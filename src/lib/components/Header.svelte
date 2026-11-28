@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { afterNavigate, goto } from '$app/navigation';
+  import { afterNavigate } from '$app/navigation';
   import { Menu, X, Github, ExternalLink } from '@lucide/svelte';
   import { base } from '$app/paths';
   import type { ManifestGroup } from '$lib/docs/types';
@@ -35,15 +35,6 @@
     mobileOpen = false;
   }
   afterNavigate(closeMenu);
-
-  function changeContext(nextLang: string, nextVersion: string) {
-    const current = $page.url.pathname;
-    const destination = $page.params.lang && $page.params.version
-      ? current.replace(`/${lang}/${version}/`, `/${nextLang}/${nextVersion}/`)
-      : `${base}/${nextLang}/${nextVersion}/`;
-    closeMenu();
-    void goto(destination);
-  }
 
   onMount(() => {
     const saved = localStorage.getItem('cvolo-docs-theme');
@@ -106,41 +97,32 @@
 
 <!-- Native modal keeps keyboard focus inside and closes on Escape. -->
 <dialog id="mobile-site-menu" bind:this={mobileMenu} onclose={() => (mobileOpen = false)} aria-label={lang === 'ru' ? 'Навигация' : 'Navigation'} class="mobile-site-menu">
-  <div class="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-    <span class="font-semibold">Cvolo Docs</span>
-    <button type="button" onclick={closeMenu} aria-label={lang === 'ru' ? 'Закрыть меню' : 'Close menu'} class="grid size-10 place-items-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900"><X class="size-5" /></button>
+  <div class="flex shrink-0 items-center gap-1.5 border-b border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
+    <div class="min-w-0 flex-1"><VersionSelect portalTarget={mobileMenu} /></div>
+    <LocaleSelect portalTarget={mobileMenu} />
+    <button type="button" onclick={toggleTheme} class="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white" aria-label={t(lang, 'common.toggleTheme')}>
+        {#if dark}
+          <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+        {:else}
+          <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.7 6.7 0 0 0 21 12.8Z"/></svg>
+        {/if}
+      </button>
+    <button type="button" onclick={closeMenu} aria-label={lang === 'ru' ? 'Закрыть меню' : 'Close menu'} class="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"><X class="size-5" /></button>
   </div>
-  <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-    <div class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">{lang === 'ru' ? 'Документация' : 'Documentation'}</div>
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-5">
     <nav aria-label={lang === 'ru' ? 'Разделы' : 'Sections'} class="grid gap-1">
       {#each sections as section}
-        <a onclick={closeMenu} href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-lg border border-zinc-200 px-3 py-2.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-900">{section.title}</a>
+        <a onclick={closeMenu} href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-md py-2 text-sm font-medium text-zinc-700 hover:text-violet-600 dark:text-zinc-200 dark:hover:text-violet-400">{section.title}</a>
       {/each}
     </nav>
-    <div class="mt-5 grid gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">{lang === 'ru' ? 'Настройки' : 'Settings'}</div>
-      <label class="grid gap-1 text-sm">
-        <span>{lang === 'ru' ? 'Версия документации' : 'Documentation version'}</span>
-        <select value={version} onchange={(event) => changeContext(lang, event.currentTarget.value)} class="rounded-lg border border-zinc-200 bg-transparent p-2.5 dark:border-zinc-700 dark:bg-zinc-900">
-          {#each siteConfig.versions as item}<option value={item.id}>{item.label}</option>{/each}
-        </select>
-      </label>
-      <label class="grid gap-1 text-sm">
-        <span>{lang === 'ru' ? 'Язык' : 'Language'}</span>
-        <select value={lang} onchange={(event) => changeContext(event.currentTarget.value, version)} class="rounded-lg border border-zinc-200 bg-transparent p-2.5 dark:border-zinc-700 dark:bg-zinc-900">
-          {#each siteConfig.languages as item}<option value={item.id}>{item.label}</option>{/each}
-        </select>
-      </label>
-      <button type="button" onclick={toggleTheme} class="flex items-center justify-between rounded-lg border border-zinc-200 px-3 py-3 text-sm dark:border-zinc-700" aria-pressed={dark}>
-        {t(lang, 'common.toggleTheme')} <span>{dark ? (lang === 'ru' ? 'Тёмная' : 'Dark') : (lang === 'ru' ? 'Светлая' : 'Light')}</span>
-      </button>
-    </div>
     {#if githubLinks.length}
-      <div class="mt-4 grid gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <div class="px-3 pb-1 text-xs font-semibold text-zinc-500">GitHub</div>
-        {#each githubLinks as link}
-          <a href={link.url} target="_blank" rel="noreferrer" onclick={closeMenu} class="flex items-center gap-2 rounded-lg px-3 py-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900"><Github class="size-4 shrink-0" /><span class="flex-1">{link.label}</span><ExternalLink class="size-4 shrink-0 text-zinc-400" /></a>
-        {/each}
+      <div class="mt-auto pt-12">
+        <div class="grid gap-1 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <div class="pb-1 text-xs font-medium text-zinc-500">GitHub</div>
+          {#each githubLinks as link}
+            <a href={link.url} target="_blank" rel="noreferrer" onclick={closeMenu} class="flex items-center gap-2.5 rounded-md py-2 text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"><Github class="size-4 shrink-0" /><span class="min-w-0 flex-1">{link.label}</span><ExternalLink class="size-3.5 shrink-0 text-zinc-400" /></a>
+          {/each}
+        </div>
       </div>
     {/if}
   </div>
@@ -151,7 +133,7 @@
     position: fixed;
     inset: 0 0 0 auto;
     margin: 0;
-    width: min(100%, 360px);
+    width: min(100%, 400px);
     height: 100dvh;
     max-width: 100%;
     max-height: 100dvh;
@@ -160,7 +142,9 @@
     background: white;
     color: #18181b;
   }
-  .mobile-site-menu[open] { display: flex; flex-direction: column; }
+  .mobile-site-menu[open] { display: flex; flex-direction: column; animation: mobile-menu-enter .18s ease-out; }
+  @keyframes mobile-menu-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce) { .mobile-site-menu[open] { animation: none; } }
   :global(.dark) .mobile-site-menu { background: #09090b; color: #f4f4f5; color-scheme: dark; }
   .mobile-site-menu::backdrop { background: rgb(0 0 0 / .5); }
   .mobile-site-menu { overscroll-behavior: contain; }
