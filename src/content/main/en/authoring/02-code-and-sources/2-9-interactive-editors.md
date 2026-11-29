@@ -905,4 +905,4 @@ The `array` and `matrix` controls accept a rectangular numeric `default`, `maxRo
 
 ## Large arrays and matrices
 
-Arrays support up to 1024 elements; matrices up to 32 × 32. The input editor is paginated without discarding hidden values. Sum, length and size refer to the full data set. SVG previews show the first 12 array elements or a 4 × 4 matrix window by default. Set `columnOffset` and `rowOffset` in `$numbers` to select a different window. Paging the input editor does not change the SVG window. Shrinking a dimension discards out-of-range values.
+Arrays support up to 1024 elements; matrices up to 32 × 32. The input editor is paginated without discarding hidden values. Sum, length and size refer to the full data set. SVG previews show the first 12 array elements or a 4 × 4 matrix window by default. Set `columnOffset` and `rowOffset` in `$numbers` to select a different window. Paging the input editor updates the SVG window and export. Explicit `rowOffset` and `columnOffset` expressions take precedence. Shrinking a dimension discards out-of-range values.
