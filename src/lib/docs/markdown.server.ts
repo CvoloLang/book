@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import { resolveDiagramStyleLibrary } from '../../../scripts/lib/visual-styles.mjs';
 import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
 import anchorsData from '$lib/generated/anchors.json';
@@ -1152,7 +1153,7 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
   for (const block of extracted.blocks) {
     if (block.kind === 'diagram') {
       try {
-        const prepared = await prepareCodeHighlights(block.code, highlightDiagramCode);
+        const prepared = await prepareCodeHighlights(await resolveDiagramStyleLibrary(block.code), highlightDiagramCode);
         rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.code), language: 'diagram' });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
