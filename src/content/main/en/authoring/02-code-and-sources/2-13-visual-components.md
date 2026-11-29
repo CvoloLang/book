@@ -414,7 +414,7 @@ These components complement the existing primitives rather than replacing them. 
       },
       {
         "kind": "tree",
-        "levelGap": 48,
+        "levelGap": 64,
         "siblingGap": 18,
         "root": {
           "$switch": "expression",
