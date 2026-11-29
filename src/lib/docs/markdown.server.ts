@@ -298,6 +298,7 @@ type FileTreeSource = {
 type CodeBlock = {
   id: string;
   sourceLine: number;
+  visualId?: string;
   language: string;
   code: string;
   tab?: string;
@@ -424,6 +425,7 @@ function parseFenceInfo(info: string) {
 
   return {
     language,
+    visualId: attributes['visual-id'],
     tab: attributes.tab,
     github: normalizeGithubRepository(attributes.github),
     ref: attributes.ref?.trim() || 'main',
@@ -460,7 +462,7 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
       localDirectiveIndex += 1;
     }
     const goToDefinitions = mergeGoToDefinitionRules(sharedDefinitions, localRules);
-    const { language, tab, github, ref, root, sourcePath, lineNumbers, highlightedLines, markedText, markedSlices } = parseFenceInfo(opener[2] ?? '');
+    const { language, visualId, tab, github, ref, root, sourcePath, lineNumbers, highlightedLines, markedText, markedSlices } = parseFenceInfo(opener[2] ?? '');
     const body: string[] = [];
     i += 1;
     while (i < lines.length) {
@@ -499,8 +501,12 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
       activeTabGroup = undefined;
     }
     const normalizedCode = normalizeCodeBlock(body.join('\n'));
+    if (visualId && (kind !== 'code' || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(visualId) || blocks.some(block => block.visualId === visualId))) {
+      throw new Error('Invalid or duplicate visual-id: ' + visualId);
+    }
     blocks.push({
       id,
+      visualId,
       sourceLine,
       language: kind === 'files' ? 'files' : kind === 'input' ? 'input' : kind === 'output' ? 'output' : language,
       code: normalizedCode,
@@ -888,7 +894,7 @@ function decorateMarkedFragments(block: CodeBlock, highlightedHtml: string) {
 }
 
 function ensureLineMarkup(block: CodeBlock, highlightedHtml: string) {
-  const needsLineMarkup = block.lineNumbers || block.highlightedLines.length > 0 || block.markedText.length > 0 || block.markedSlices.length > 0 || /^(?:diff|patch)$/i.test(block.language) || isCvoloDiffLanguage(block.language);
+  const needsLineMarkup = Boolean(block.visualId) || block.lineNumbers || block.highlightedLines.length > 0 || block.markedText.length > 0 || block.markedSlices.length > 0 || /^(?:diff|patch)$/i.test(block.language) || isCvoloDiffLanguage(block.language);
   if (!needsLineMarkup || highlightedHtml.includes('class="line"') || !highlightedHtml.includes('plain-code')) {
     return highlightedHtml;
   }
@@ -923,7 +929,7 @@ function decorateCodeLines(block: CodeBlock, highlightedHtml: string) {
       else if (sourceLine.startsWith('@@')) classes.push('code-line-hunk');
     }
 
-    return `<span class="${classes.join(' ')}">`;
+    return `<span class="${classes.join(' ')}"${block.visualId ? ` data-visual-code-line="${lineIndex}" tabindex="0"` : ''}>`;
   });
 }
 
@@ -983,7 +989,7 @@ function renderCodeFrame(block: CodeBlock, highlightedHtml: string, displayLangu
       )
     : '';
   return [
-    `<div class="code-frame${terminalHtml ? ' code-frame-with-terminal code-frame-with-output' : ''}${block.lineNumbers ? ' code-line-numbers' : ''}" data-language="${label}"${goToDefinitionAttribute(block.goToDefinitions)}>`,
+    `<div class="code-frame${terminalHtml ? ' code-frame-with-terminal code-frame-with-output' : ''}${block.lineNumbers ? ' code-line-numbers' : ''}" data-language="${label}"${block.visualId ? ` data-visual-code-block="${escapeHtml(block.visualId)}"` : ''}${goToDefinitionAttribute(block.goToDefinitions)}>`,
     '<div class="code-toolbar">',
     `<span class="code-language"><span class="code-toolbar-icon">${codeToolbarIcon()}</span><span>${label}</span></span>`,
     '<span class="code-actions">',
@@ -1028,7 +1034,7 @@ function renderCodeTabs(groupId: number, blocks: CodeBlock[], rendered: Map<stri
     const lineNumberClass = block.lineNumbers ? ' code-line-numbers' : '';
     const terminalClass = terminalHtml ? ' code-tab-panel-with-terminal code-tab-panel-with-output' : '';
     const panelLanguage = escapeHtml(item.language || block.language || 'code');
-    return `<div class="code-tab-panel${lineNumberClass}${terminalClass}" data-language="${panelLanguage}" role="tabpanel" id="${tabsId}-panel-${index}" aria-labelledby="${tabsId}-tab-${index}" data-code-tab-panel data-tab-index="${index}"${goToDefinitionAttribute(block.goToDefinitions)}${index === 0 ? '' : ' hidden'}>${decorateMarkedFragments(block, decorateCodeLines(block, item.html))}${terminalHtml}</div>`;
+    return `<div class="code-tab-panel${lineNumberClass}${terminalClass}" data-language="${panelLanguage}" role="tabpanel" id="${tabsId}-panel-${index}" aria-labelledby="${tabsId}-tab-${index}" data-code-tab-panel data-tab-index="${index}"${block.visualId ? ` data-visual-code-block="${escapeHtml(block.visualId)}"` : ''}${goToDefinitionAttribute(block.goToDefinitions)}${index === 0 ? '' : ' hidden'}>${decorateMarkedFragments(block, decorateCodeLines(block, item.html))}${terminalHtml}</div>`;
   }).join('');
 
   return [
