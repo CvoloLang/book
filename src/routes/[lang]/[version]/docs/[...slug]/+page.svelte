@@ -286,7 +286,7 @@
       for (const [select, destroy] of selects) {
         if (!node.contains(select)) { destroy(); selects.delete(select); }
       }
-      for (const select of node.querySelectorAll<HTMLSelectElement>('.book-diagram-steps > select')) {
+      for (const select of node.querySelectorAll<HTMLSelectElement>('.book-diagram-steps > select, .book-step-playback > select[data-playback-speed]')) {
         if (selects.has(select)) continue;
         const host = document.createElement('div');
         host.dataset.diagramSelectHost = '';
