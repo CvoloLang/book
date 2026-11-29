@@ -3,8 +3,8 @@ import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
 import anchorsData from '$lib/generated/anchors.json';
 import siteConfigData from '$lib/generated/site-config.json';
-import { escapeHtml, highlightCode } from './highlighter.server';
-import { renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
+import { escapeHtml, highlightCode, highlightDiagramCode } from './highlighter.server';
+import { renderDiagramFigure, prepareCodeHighlights } from '../../../packages/visuals/src/index.ts';
 
 const sourceLinks = sourceLinksData as unknown as Record<string, Record<string, string>>;
 const anchors = anchorsData as unknown as Record<string, Record<string, Record<string, string>>>;
@@ -1146,7 +1146,8 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
   for (const block of extracted.blocks) {
     if (block.kind === 'diagram') {
       try {
-        rendered.set(block.id, { html: renderDiagramFigure(block.code, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id), language: 'diagram' });
+        const prepared = await prepareCodeHighlights(block.code, highlightDiagramCode);
+        rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.code), language: 'diagram' });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         throw new Error(`${sourcePath}:${block.sourceLine + 1}: ${message}`);
