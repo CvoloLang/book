@@ -1,4 +1,4 @@
-# 2.13 Visual components
+# 3.8 Visual components
 
 These components complement the existing primitives rather than replacing them. The queue uses an ordinary list and declarative actions; the tree generates links between nodes automatically.
 

@@ -1,4 +1,4 @@
-# 2.15 Visual styles
+# 3.10 Visual styles
 
 Named styles remove repeated visual configuration. `styles` defines local entries, `styleRef` selects one entry, and `style` overrides its properties. `styleLibrary` loads one named file in `config/visuals`, with an explicit `.toml` or `.json` extension. An extensionless reference prefers TOML and falls back to JSON. Resolution happens before the document enters the engine; SVG and standalone HTML need no TOML file at viewing time.
 

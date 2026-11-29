@@ -1,10 +1,10 @@
-# 2.7 Interactive visualizations
+# 3.2 Интерактивные визуализации
 
-Parameters and calculations update diagrams without reloading the page. The selected state exports to SVG. These are educational models, not compiler measurements.
+Параметры и вычисления изменяют схему без перезагрузки страницы. Выбранное состояние экспортируется в SVG. Это учебные модели, а не результаты запуска компилятора.
 
-## Gallery
+## Галерея
 
-### Type specialization
+### Специализация типа
 
 ```diagram
 {
@@ -15,7 +15,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
       ">"
     ]
   },
-  "caption": "Illustrative model: Player is 8 B, long is 8 B, uint is 4 B. Actual ABI depends on the target.",
+  "caption": "Учебная модель: Player — 8 B, long — 8 B, uint — 4 B. Фактический ABI зависит от платформы.",
   "width": 730,
   "controls": [
     {
@@ -31,7 +31,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
     {
       "kind": "tabs",
       "id": "view",
-      "label": "View",
+      "label": "Представление",
       "options": [
         { "label": "Memory layout", "value": "layout" },
         { "label": "Fields", "value": "fields" },
@@ -189,7 +189,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
           },
           "code": {
             "kind": "node",
-            "title": "Illustrative expansion",
+            "title": "Условное представление",
             "width": 640,
             "code": {
               "$switch": "history",
@@ -241,27 +241,27 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Size, alignment and padding
+### Размер, выравнивание и padding
 
 ```diagram
 {
-  "title": "Structure layout optimization",
+  "title": "Оптимизация layout структуры",
   "width": 730,
   "caption": {
     "$concat": [
-      "Assuming the size and alignment of ",
+      "При условии, что размер и выравнивание ",
       { "$var": "type" },
-      " are ",
+      " составляют ",
       { "$ref": "typeSize" },
       " B. ",
-      "Natural-alignment model."
+      "Модель естественного выравнивания."
     ]
   },
   "controls": [
     {
       "kind": "tabs",
       "id": "type",
-      "label": "Value field type",
+      "label": "Тип поля Value",
       "options": [
         { "label": "byte", "value": "byte" },
         { "label": "short", "value": "short" },
@@ -270,7 +270,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
       ],
       "default": "int"
     },
-    { "kind": "slider", "id": "count", "label": "Element count", "min": 1000, "max": 1000000, "step": 1000, "default": 1000000 }
+    { "kind": "slider", "id": "count", "label": "Количество элементов", "min": 1000, "max": 1000000, "step": 1000, "default": 1000000 }
   ],
   "data": {
     "typeSize": {
@@ -371,7 +371,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "memory-layout",
         "title": {
           "$concat": [
-            "Original layout · ",
+            "Исходный layout · ",
             {
               "$format": "bytes",
               "value": { "$ref": "beforeSize" }
@@ -389,7 +389,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "memory-layout",
         "title": {
           "$concat": [
-            "Optimized layout · ",
+            "Оптимизированный layout · ",
             {
               "$format": "bytes",
               "value": { "$ref": "afterSize" }
@@ -442,7 +442,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "bar",
         "title": {
           "$concat": [
-            "Before: ",
+            "До: ",
             {
               "$format": "mib",
               "value": { "$ref": "beforeBytes" }
@@ -458,7 +458,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "bar",
         "title": {
           "$concat": [
-            "After: ",
+            "После: ",
             {
               "$format": "mib",
               "value": { "$ref": "afterBytes" }
@@ -476,7 +476,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "children": [
           {
             "kind": "metric",
-            "title": "Memory savings",
+            "title": "Экономия памяти",
             "code": {
               "$format": "percent",
               "value": { "$ref": "ratio" }
@@ -487,7 +487,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
           },
           {
             "kind": "metric",
-            "title": "Array savings",
+            "title": "Экономия на массиве",
             "code": {
               "$format": "mb",
               "value": { "$ref": "saved" }
@@ -510,14 +510,14 @@ Parameters and calculations update diagrams without reloading the page. The sele
 
 ```diagram
 {
-  "title": "Particle data organization",
+  "title": "Организация данных частиц",
   "width": 730,
-  "caption": "Illustrative equal-sized fields. Highlighting indicates the processed field, not guaranteed speedup.",
+  "caption": "Условная модель с одинаковым размером полей. Выделение показывает обрабатываемое поле, а не гарантированное ускорение.",
   "controls": [
     {
       "kind": "tabs",
       "id": "storage",
-      "label": "View",
+      "label": "Представление",
       "options": [
         { "label": "AoS", "value": "aos" },
         { "label": "SoA", "value": "soa" }
@@ -527,7 +527,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
     {
       "kind": "tabs",
       "id": "field",
-      "label": "Processed field",
+      "label": "Обрабатываемое поле",
       "options": [
         { "label": "X", "value": "X" },
         { "label": "Y", "value": "Y" },
@@ -1043,7 +1043,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         }
       },
       { "kind": "divider", "width": 640, "height": 12 },
-      { "kind": "text", "text": "Physical order" },
+      { "kind": "text", "text": "Физическая последовательность" },
       {
         "kind": "memory-layout",
         "scale": 36,
@@ -1478,7 +1478,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "text",
         "text": {
           "$switch": "storage",
-          "cases": { "aos": "Selected fields are separated by other structure fields.", "soa": "Selected fields are contiguous in a separate array." }
+          "cases": { "aos": "Выбранные поля разделены другими полями структуры.", "soa": "Выбранные поля находятся подряд в отдельном массиве." }
         },
         "width": 640
       }
@@ -1488,13 +1488,13 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Matrices
+### Матрицы
 
 ```diagram
 {
-  "title": "Matrix multiplication",
+  "title": "Умножение матриц",
   "width": 730,
-  "caption": "Inner dimensions must match: 3 × 4 times 4 × 2 gives 3 × 2.",
+  "caption": "Внутренние размерности должны совпадать: 3 × 4 умножается на 4 × 2, результат — 3 × 2.",
   "body": {
     "kind": "row",
     "children": [
@@ -1750,11 +1750,11 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Architecture
+### Архитектура
 
 ```diagram
 {
-  "title": "Application architecture",
+  "title": "Архитектура приложения",
   "width": 730,
   "body": {
     "kind": "column",
@@ -1763,7 +1763,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "node",
         "title": "Svelte 5 UI",
         "id": "ui",
-        "text": "Shared pages and components",
+        "text": "Общие страницы и компоненты",
         "width": 390,
         "style": { "color": "#a855f7", "fillOpacity": 0.12, "fontSize": 17 }
       },
@@ -1771,7 +1771,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
         "kind": "node",
         "title": "Repositories / API Client",
         "id": "api",
-        "text": "Unified API contract",
+        "text": "Единый API-контракт",
         "width": 430,
         "style": { "color": "#64748b", "fillOpacity": 0.12, "fontSize": 17 }
       },
@@ -1789,7 +1789,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
                 "width": 275,
                 "style": { "color": "#0ea5e9", "fillOpacity": 0.12 }
               },
-              { "kind": "node", "title": "Fixtures", "id": "fixtures", "text": "Test fixtures\nPlaywright / VRT", "width": 275 }
+              { "kind": "node", "title": "Fixtures", "id": "fixtures", "text": "Тестовые данные\nPlaywright / VRT", "width": 275 }
             ],
             "gap": 32
           },
@@ -1804,7 +1804,7 @@ Parameters and calculations update diagrams without reloading the page. The sele
                 "width": 275,
                 "style": { "color": "#16a34a", "fillOpacity": 0.12 }
               },
-              { "kind": "node", "title": "PostgreSQL / Redis", "id": "db", "text": "MQTT / BenchAgent\nReal hardware", "width": 275 }
+              { "kind": "node", "title": "PostgreSQL / Redis", "id": "db", "text": "MQTT / BenchAgent\nРеальное оборудование", "width": 275 }
             ],
             "gap": 32
           }
@@ -1865,23 +1865,23 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Branching
+### Ветвление
 
 ```diagram
 {
   "title": "Constraint Evaluator",
-  "caption": "Three possible constraint evaluation results.",
+  "caption": "Три возможных результата вычисления условия.",
   "width": 730,
   "body": {
     "kind": "column",
     "children": [
-      { "kind": "node", "title": "Constraint Evaluator", "id": "eval", "text": "Evaluate where expression", "width": 380 },
+      { "kind": "node", "title": "Constraint Evaluator", "id": "eval", "text": "Вычисление выражения where", "width": 380 },
       {
         "kind": "row",
         "children": [
-          { "kind": "node", "title": "✓ Satisfied", "id": "yes", "text": "Constraint satisfied", "tone": "success", "width": 200 },
-          { "kind": "node", "title": "✕ Unsatisfied", "id": "no", "text": "Constraint is false", "tone": "error", "width": 200 },
-          { "kind": "node", "title": "! Invalid", "id": "invalid", "text": "Evaluation error", "tone": "write", "width": 200 }
+          { "kind": "node", "title": "✓ Satisfied", "id": "yes", "text": "Условие выполнено", "tone": "success", "width": 200 },
+          { "kind": "node", "title": "✕ Unsatisfied", "id": "no", "text": "Условие ложно", "tone": "error", "width": 200 },
+          { "kind": "node", "title": "! Invalid", "id": "invalid", "text": "Ошибка вычисления", "tone": "write", "width": 200 }
         ],
         "gap": 15
       }
@@ -1896,16 +1896,16 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Type sets
+### Множества типов
 
 ```diagram
 {
-  "title": "Type set",
-  "caption": "Illustrative type contract, not a compiler conformance check.",
+  "title": "Множество типов",
+  "caption": "Иллюстрация контракта типов; не проверка компилятора.",
   "width": 730,
   "body": {
     "kind": "group",
-    "title": "All Cvolo types",
+    "title": "Все типы Cvolo",
     "width": 660,
     "children": [
       {
@@ -1970,12 +1970,12 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Ownership between threads
+### Владение между потоками
 
 ```diagram
 {
-  "title": "Ownership transfer across threads",
-  "caption": "A resource transfer model, not shared access.",
+  "title": "Передача владения между потоками",
+  "caption": "Модель передачи ресурса, а не совместного доступа.",
   "width": 730,
   "body": {
     "kind": "row",
@@ -2023,13 +2023,13 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-### Diagnostic card
+### Карточка диагностики
 
 ```diagram
 {
-  "title": "Future diagnostic example",
+  "title": "Пример будущей диагностики",
   "width": 730,
-  "caption": "Diagnostic concept, not actual Cvolo output.",
+  "caption": "Концепт сообщения об ошибке, а не фактический вывод Cvolo.",
   "body": {
     "kind": "group",
     "tone": "neutral",
@@ -2054,23 +2054,23 @@ Parameters and calculations update diagrams without reloading the page. The sele
 }
 ```
 
-## Interactive format
+## Формат интерактивности
 
-`controls` declares up to six parameters: `tabs` shows clearly selected options, `select` is a drop-down list, and `slider` declares `min`, `max`, `step`, and `default`. Options have a `label` and a string or numeric `value`. `data` stores named values and calculations. Authors provide data rather than executable JavaScript.
+`controls` объявляет до шести параметров: `tabs` — явно выделенные варианты, `select` — список, `slider` — ползунок с `min`, `max`, `step`, `default`. Варианты содержат `label` и `value` (строку или число). `data` хранит именованные вычисления и значения. Автор задаёт данные, а не исполняемый JavaScript.
 
-| Expression | Purpose |
+| Выражение | Назначение |
 | --- | --- |
-| `{"$var":"count"}` | Parameter value |
-| `{"$ref":"bytes"}` | Named data value |
-| `{"$switch":"type","cases":{...}}` | Select a value by parameter |
+| `{"$var":"count"}` | Значение параметра |
+| `{"$ref":"bytes"}` | Значение из data |
+| `{"$switch":"type","cases":{...}}` | Выбор по параметру |
 | `{"$op":"mul","args":[a,b]}` | add, sub, mul, div, min, max |
 | `{"$format":"bytes","value":n}` | bytes, kib, mib, mb, percent, number |
-| `{"$concat":[a,b]}` | Join strings |
-| `{"$layout":[...],"pick":"segments"}` | Natural alignment; pick: segments, size, alignment, padding |
+| `{"$concat":[a,b]}` | Соединение строк |
+| `{"$layout":[...],"pick":"segments"}` | Расчёт выравнивания; pick: segments, size, alignment, padding |
 
-Each layout field has `name`, `size`, `alignment`, optional `tone` and `style`. Field order is preserved; internal and trailing padding are calculated automatically. Compare layouts with the same SVG units per byte (`scale`). This model does not run Cvolo or model special ABI, packing, or compiler optimization rules.
+В `$layout` поля описываются `name`, `size`, `alignment`, необязательными `tone` и `style`. Порядок полей сохраняется, внутренний и конечный padding вычисляются автоматически. Сравнивайте layout при одинаковом количестве SVG-единиц на байт (`scale`). Модель не исполняет компилятор и не учитывает специальные правила ABI, packing или оптимизацию Cvolo.
 
-### Source example
+### Пример исходного блока
 
 ````markdown
 ```diagram
@@ -2095,32 +2095,32 @@ Each layout field has `name`, `size`, `alignment`, optional `tone` and `style`. 
 ```
 ````
 
-## New primitives
+## Новые примитивы
 
-- `memory-layout`: segments with `name`, `bytes`, `tone`, `style`, and `padding`; segment width is proportional to byte count. `scale` sets SVG units per byte.
-- `grid`: `columns` and `children` arranged in rows.
-- `table`: `rows` (strings and numbers) and minimum column `widths`.
-- `metric`: large `code` value and `title`.
-- `bar`: numeric `value` and `max`, labelled by `title`.
-- `divider`: horizontal line.
-- `ellipse`: set container with children.
+- `memory-layout`: `segments` из объектов `name`, `bytes`, `tone`, `style`, `padding`; ширина сегмента пропорциональна числу байт. `scale` задаёт единицы SVG на байт.
+- `grid`: `columns` и `children`, компоновка по строкам.
+- `table`: `rows` (строки и числа) и `widths` (минимальные ширины колонок).
+- `metric`: крупное значение в `code` и подпись в `title`.
+- `bar`: числовые `value`, `max`, название через `title`.
+- `divider`: горизонтальная линия.
+- `ellipse`: контейнер-множество с дочерними элементами.
 
-## Export
+## Экспорт
 
-SVG downloads in the top-right “⋯” menu follow the selected parameters. Command-line usage:
+Кнопки SVG в меню «⋯» обновляются при изменении параметров. Для экспорта из командной строки:
 
 ```bash
 npm run diagrams:export -- article.md ./images both all
 npm run diagrams:export -- diagram.json ./images dark '{"count":10000}'
-npm run diagrams:html -- article.md ./visuals.html en
+npm run diagrams:html -- article.md ./visuals.html ru
 ```
 
-`all` enumerates finite choices (up to 48 combinations) with default slider values. Parameter JSON is for a single diagram with matching controls. SVG captures one state; HTML embeds diagrams, styles, and interactive code for local use without Book or network requests.
+`all` перебирает конечные варианты (до 48 комбинаций), оставляя слайдеры в значениях по умолчанию. JSON параметров предназначен для одной схемы с соответствующими параметрами. SVG сохраняет только выбранное состояние. HTML включает схемы, стили и интерактивный код для локального открытия без Book и сетевых запросов.
 
-## Limits
+## Ограничения
 
-Text measurement is approximate; long labels may require extra width. Crossings between individual edges and labels are not fully optimized. Tables and grids share the general layout engine. Sliders do not execute code. A future field editor can reuse `computeMemoryLayout` in `model.ts`; editing fields is not part of the current format.
+Текст измеряется приближённо; длинные подписи могут потребовать большей ширины. Пересечения отдельных стрелок и подписей не оптимизируются полностью. Таблицы и сетки используют общий движок. Слайдеры не исполняют код. Будущий редактор полей структуры может использовать `computeMemoryLayout` из `model.ts`; редактирование полей пока не входит в текущий формат.
 
-The title and “⋯” menu remain in the card header outside the scrolling graphic. On mobile viewports (up to 767 CSS pixels), diagrams retain their original size and scroll horizontally if needed; larger viewports fit the available width. The menu lets readers override the mode for each diagram. Standalone SVG exports retain their title.
+Заголовок и меню «⋯» находятся в шапке карточки и не прокручиваются вместе с графикой. На мобильных экранах (до 767 CSS-пикселей) используется исходный размер схемы с горизонтальной прокруткой при необходимости, на более широких — масштабирование по ширине. В меню можно вручную переключить режим для конкретной схемы. Заголовок экспортируется и в самостоятельный SVG.
 
-Choose View source in the “⋯” menu to inspect the complete Markdown fence. Closing the viewer preserves the selected parameters. The independent engine lives in `packages/visuals`.
+В меню «⋯» выберите «Посмотреть исходник», чтобы открыть полный Markdown-блок визуализации. При закрытии окна выбранные параметры сохраняются. Независимый движок расположен в `packages/visuals`.

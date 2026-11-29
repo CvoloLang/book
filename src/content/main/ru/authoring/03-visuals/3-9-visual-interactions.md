@@ -1,6 +1,6 @@
-# 2.14 Visual interactions
+# 3.9 Интерактивность визуализаций
 
-## Link to source code
+## Связь с исходным кодом
 
 
 ```cvolo visual-id=entry lines
@@ -13,7 +13,7 @@ struct Entry
 
 ```diagram
 {
-  "title": "Inspect structure",
+  "title": "Исследование структуры",
   "width": 640,
   "body": {
     "kind": "column",
@@ -29,7 +29,7 @@ struct Entry
             "bytes": 1,
             "tone": "read",
             "link": "kind",
-            "description": "Structure field",
+            "description": "Поле структуры",
             "inspector": {
               "source": {
                 "block": "entry",
@@ -49,7 +49,7 @@ struct Entry
                   "value": "1 B"
                 },
                 {
-                  "label": "Type and alignment",
+                  "label": "Тип и выравнивание",
                   "children": [
                     {
                       "label": "Alignment",
@@ -83,7 +83,7 @@ struct Entry
             "bytes": 4,
             "tone": "success",
             "link": "value",
-            "description": "Structure field",
+            "description": "Поле структуры",
             "inspector": {
               "source": {
                 "block": "entry",
@@ -103,7 +103,7 @@ struct Entry
                   "value": "4 B"
                 },
                 {
-                  "label": "Type and alignment",
+                  "label": "Тип и выравнивание",
                   "children": [
                     {
                       "label": "Alignment",
@@ -120,7 +120,7 @@ struct Entry
         "kind": "legend",
         "items": [
           {
-            "label": "Fields",
+            "label": "Поля",
             "tone": "read"
           },
           {
@@ -134,45 +134,45 @@ struct Entry
 }
 ```
 
-The `inspector` property supports `properties`, `links` and `source`. Properties contain a `label`, scalar `value` and optional nested `children`. Links contain `label` and `href` (HTTP(S) or a local anchor). `source` identifies `block`, `from` and optional `to` (one-based line numbers after normalization). The Markdown fence declares `visual-id=entry`, unique within the article. Selecting a line selects the related element; selecting an element highlights the source lines. Hover and focus highlight temporarily. SVG contains no interaction handlers. In a standalone document without the corresponding Markdown block, source linking is unavailable, but inspection still works.
+Свойство `inspector` поддерживает `properties`, `links` и `source`. Свойства содержат `label`, скалярное `value` и необязательные вложенные `children`. Ссылки содержат `label` и `href` (HTTP(S) либо локальный якорь). `source` указывает `block`, `from` и необязательное `to` (номера строк от 1 после нормализации блока). Блок Markdown объявляет `visual-id=entry`; ID должен быть уникальным в статье. Выбор строки выделяет связанный элемент, а выбор элемента подсвечивает строки. При наведении и фокусе подсветка временная. SVG не содержит интерактивных обработчиков. В автономном документе, не содержащем соответствующего блока Markdown, связь не разрешается, но инспектор работает.
 
-## Step playback
+## Воспроизведение шагов
 
 ```diagram
 {
-  "title": "Step-by-step sorting",
+  "title": "Пошаговая сортировка",
   "width": 660,
   "controls": [
     {
       "kind": "steps",
       "id": "step",
-      "label": "Step",
+      "label": "Шаг",
       "playback": {
         "interval": 950
       },
       "options": [
         {
-          "label": "State 1",
+          "label": "Состояние 1",
           "value": 0
         },
         {
-          "label": "State 2",
+          "label": "Состояние 2",
           "value": 1
         },
         {
-          "label": "State 3",
+          "label": "Состояние 3",
           "value": 2
         },
         {
-          "label": "State 4",
+          "label": "Состояние 4",
           "value": 3
         },
         {
-          "label": "State 5",
+          "label": "Состояние 5",
           "value": 4
         },
         {
-          "label": "State 6",
+          "label": "Состояние 6",
           "value": 5
         }
       ],
@@ -490,23 +490,23 @@ The `inspector` property supports `properties`, `links` and `source`. Properties
       }
     }
   },
-  "caption": "An authored sequence of adjacent swaps, not program execution."
+  "caption": "Авторская последовательность соседних перестановок; это не исполнение программы."
 }
 ```
 
-`steps.playback` accepts `true` (1000 ms) or an object with `interval` between 400 and 10000 ms. Playback never starts automatically, ends at the final step, and stops on manual navigation or when the control or page is hidden. Speed 0.5×, 1× or 2× is view-only; export retains the selected step. Compatible edge routes interpolate, while incompatible ones cross-fade. Motion respects the reduced-motion preference.
+`steps.playback` принимает `true` (1000 мс) или объект с `interval` от 400 до 10000 мс. Воспроизведение не начинается автоматически, заканчивается на последнем шаге и останавливается при ручном переходе, скрытии контрола или страницы. Скорость 0.5×, 1× или 2× относится только к интерфейсу; экспорт сохраняет выбранный шаг. Совместимые маршруты стрелок интерполируются, несовместимые заменяются плавным переходом прозрачности. Анимации учитывают системную настройку уменьшения движения.
 
-## Expand nested elements
+## Раскрытие вложенных элементов
 
 ```diagram
 {
-  "title": "Expand a tree",
+  "title": "Раскрытие дерева",
   "width": 620,
   "controls": [
     {
       "kind": "toggle",
       "id": "expanded",
-      "label": "Show nested expression",
+      "label": "Показать вложенное выражение",
       "default": true
     }
   ],
@@ -580,4 +580,4 @@ The `inspector` property supports `properties`, `links` and `source`. Properties
 }
 ```
 
-Nested visual elements expand through an ordinary `toggle` and `$if`. The state affects layout and export, while stable IDs preserve node identity. Nested inspector properties expand independently of the diagram.
+Вложенные элементы раскрываются через обычный `toggle` и `$if`. В этом случае состояние влияет на компоновку и экспорт, а стабильные ID сохраняют идентичность узлов. Вложенные свойства инспектора раскрываются независимо от схемы.

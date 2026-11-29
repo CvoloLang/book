@@ -1,4 +1,4 @@
-# 2.12 State and actions
+# 3.7 State and actions
 
 Controls, editors and buttons use the same state model. Author data is never executed as JavaScript. Expressions are deterministic and every update is validated against its control declaration.
 

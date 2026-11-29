@@ -1,4 +1,4 @@
-# 2.6 Declarative diagrams
+# 3.1 Declarative diagrams
 
 A `diagram` fence renders a JSON description as a vector illustration. It supports nested containers, memory cells, variable states and connections. Rendering takes place on the server; no browser graphics engine is required. The embedded figure follows the Book Cvolo theme.
 
@@ -303,7 +303,7 @@ The root accepts a minimum `width` and `style` (background, border, opacity and 
 
 Use #RGB, #RGBA, #RRGGBB or #RRGGBBAA. HEX alpha multiplies explicit opacity; set `fillOpacity: 1` for an opaque fill. Edges support `label` and `arrow: false` for connectors without arrowheads. Properties apply to relevant primitives, not arbitrary CSS.
 
-See [interactive visualizations](2-7-interactive-diagrams.md).
+See [interactive visualizations](3-2-interactive-diagrams.md).
 
 The title and “⋯” menu remain in the card header outside the scrolling graphic. On mobile viewports (up to 767 CSS pixels), diagrams retain their original size and scroll horizontally if needed; larger viewports fit the available width. The menu lets readers override the mode for each diagram. Standalone SVG exports retain their title.
 

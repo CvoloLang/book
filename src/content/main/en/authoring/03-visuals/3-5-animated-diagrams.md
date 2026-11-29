@@ -1,27 +1,27 @@
-# 2.10 Анимации и инспектор
+# 3.5 Animation and inspection
 
-Стабильные `id` элементов позволяют анимировать изменение положения и размеров. Новые элементы появляются, удалённые плавно исчезают. Переход длится 240 мс; при включённой системной настройке уменьшения движения анимация отключается. Связи перерисовываются сразу, без интерполяции траектории.
+Stable element `id` values animate movement and size changes. New elements fade in and removed elements fade out. Transitions take 240 ms and respect the reduced-motion preference. Edges redraw immediately rather than interpolating paths.
 
-## Связь кода и памяти
+## Source and memory
 
 
 ```diagram
 {
-  "title": "Расположение полей",
+  "title": "Field layout",
   "width": 720,
-  "caption": "Учебная модель естественного выравнивания. Выбери объявление или область памяти.",
+  "caption": "Natural alignment model. Select a declaration or a memory segment.",
   "controls": [
     {
       "kind": "tabs",
       "id": "layout",
-      "label": "Порядок полей",
+      "label": "Field order",
       "options": [
         {
-          "label": "Исходный",
+          "label": "Original",
           "value": "original"
         },
         {
-          "label": "Оптимизированный",
+          "label": "Optimized",
           "value": "optimized"
         }
       ],
@@ -41,7 +41,7 @@
         "id": "code-kind",
         "link": "kind",
         "code": "byte Kind;",
-        "description": "Однобайтовый идентификатор.",
+        "description": "One-byte identifier.",
         "width": 590,
         "style": {
           "textAlign": "start",
@@ -53,7 +53,7 @@
         "id": "code-value",
         "link": "value",
         "code": "int Value;",
-        "description": "Целое число с выравниванием 4.",
+        "description": "Integer with alignment 4.",
         "width": 590,
         "style": {
           "textAlign": "start",
@@ -65,7 +65,7 @@
         "id": "code-flags",
         "link": "flags",
         "code": "byte Flags;",
-        "description": "Однобайтовые флаги.",
+        "description": "One-byte flags.",
         "width": 590,
         "style": {
           "textAlign": "start",
@@ -124,7 +124,7 @@
       {
         "kind": "memory-layout",
         "id": "layout",
-        "title": "Физическое расположение",
+        "title": "Physical layout",
         "width": 640,
         "scale": 48,
         "segments": {
@@ -136,7 +136,7 @@
                 "name": "Kind",
                 "bytes": 1,
                 "tone": "read",
-                "description": "Однобайтовый идентификатор.",
+                "description": "One-byte identifier.",
                 "link": "kind"
               },
               {
@@ -144,7 +144,7 @@
                 "name": "Padding",
                 "bytes": 3,
                 "tone": "neutral",
-                "description": "Выравнивание поля Value.",
+                "description": "Aligns Value.",
                 "padding": true
               },
               {
@@ -152,7 +152,7 @@
                 "name": "Value",
                 "bytes": 4,
                 "tone": "success",
-                "description": "Целое число с выравниванием 4.",
+                "description": "Integer with alignment 4.",
                 "link": "value"
               },
               {
@@ -160,7 +160,7 @@
                 "name": "Flags",
                 "bytes": 1,
                 "tone": "write",
-                "description": "Однобайтовые флаги.",
+                "description": "One-byte flags.",
                 "link": "flags"
               },
               {
@@ -168,7 +168,7 @@
                 "name": "Padding",
                 "bytes": 3,
                 "tone": "neutral",
-                "description": "Округление размера структуры.",
+                "description": "Rounds the structure size.",
                 "padding": true
               }
             ],
@@ -178,7 +178,7 @@
                 "name": "Value",
                 "bytes": 4,
                 "tone": "success",
-                "description": "Целое число с выравниванием 4.",
+                "description": "Integer with alignment 4.",
                 "link": "value"
               },
               {
@@ -186,7 +186,7 @@
                 "name": "Kind",
                 "bytes": 1,
                 "tone": "read",
-                "description": "Однобайтовый идентификатор.",
+                "description": "One-byte identifier.",
                 "link": "kind"
               },
               {
@@ -194,7 +194,7 @@
                 "name": "Flags",
                 "bytes": 1,
                 "tone": "write",
-                "description": "Однобайтовые флаги.",
+                "description": "One-byte flags.",
                 "link": "flags"
               },
               {
@@ -202,7 +202,7 @@
                 "name": "Padding",
                 "bytes": 2,
                 "tone": "neutral",
-                "description": "Округление размера структуры.",
+                "description": "Rounds the structure size.",
                 "padding": true
               }
             ]
@@ -214,26 +214,26 @@
 }
 ```
 
-У узлов и сегментов `link` задаёт общую группу выделения, `description` — пояснение. Одинаковые `link` подсвечивают связанные части одной схемы; выбор осуществляется нажатием или Enter/Space. Пример показывает объявления внутри схемы, не связывает отдельные Markdown-блоки. У сегмента стабильный ключ состоит из `id` блока памяти и собственного `id`. Экспорт SVG содержит итоговое состояние и текстовые подсказки, но не анимацию.
+Nodes and segments can share a `link` group and a `description`. Matching links highlight associated parts in the same figure. Click or use Enter/Space to inspect. The example uses declarations inside the figure, not a separate Markdown code block. A segment's stable key combines the memory strip ID and its own ID. SVG exports contain the final state and text tooltips, not animation.
 
-## Появление и исчезновение
+## Enter and leave
 
 ```diagram
 {
-  "title": "Появление и исчезновение",
+  "title": "Enter and leave",
   "width": 650,
   "controls": [
     {
       "kind": "steps",
       "id": "step",
-      "label": "Шаг",
+      "label": "Step",
       "options": [
         {
-          "label": "До",
+          "label": "Before",
           "value": 0
         },
         {
-          "label": "После",
+          "label": "After",
           "value": 1
         }
       ],

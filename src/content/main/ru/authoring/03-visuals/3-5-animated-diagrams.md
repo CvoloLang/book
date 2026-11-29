@@ -1,27 +1,27 @@
-# 2.10 Animation and inspection
+# 3.5 Анимации и инспектор
 
-Stable element `id` values animate movement and size changes. New elements fade in and removed elements fade out. Transitions take 240 ms and respect the reduced-motion preference. Edges redraw immediately rather than interpolating paths.
+Стабильные `id` элементов позволяют анимировать изменение положения и размеров. Новые элементы появляются, удалённые плавно исчезают. Переход длится 240 мс; при включённой системной настройке уменьшения движения анимация отключается. Связи перерисовываются сразу, без интерполяции траектории.
 
-## Source and memory
+## Связь кода и памяти
 
 
 ```diagram
 {
-  "title": "Field layout",
+  "title": "Расположение полей",
   "width": 720,
-  "caption": "Natural alignment model. Select a declaration or a memory segment.",
+  "caption": "Учебная модель естественного выравнивания. Выбери объявление или область памяти.",
   "controls": [
     {
       "kind": "tabs",
       "id": "layout",
-      "label": "Field order",
+      "label": "Порядок полей",
       "options": [
         {
-          "label": "Original",
+          "label": "Исходный",
           "value": "original"
         },
         {
-          "label": "Optimized",
+          "label": "Оптимизированный",
           "value": "optimized"
         }
       ],
@@ -41,7 +41,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
         "id": "code-kind",
         "link": "kind",
         "code": "byte Kind;",
-        "description": "One-byte identifier.",
+        "description": "Однобайтовый идентификатор.",
         "width": 590,
         "style": {
           "textAlign": "start",
@@ -53,7 +53,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
         "id": "code-value",
         "link": "value",
         "code": "int Value;",
-        "description": "Integer with alignment 4.",
+        "description": "Целое число с выравниванием 4.",
         "width": 590,
         "style": {
           "textAlign": "start",
@@ -65,7 +65,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
         "id": "code-flags",
         "link": "flags",
         "code": "byte Flags;",
-        "description": "One-byte flags.",
+        "description": "Однобайтовые флаги.",
         "width": 590,
         "style": {
           "textAlign": "start",
@@ -124,7 +124,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
       {
         "kind": "memory-layout",
         "id": "layout",
-        "title": "Physical layout",
+        "title": "Физическое расположение",
         "width": 640,
         "scale": 48,
         "segments": {
@@ -136,7 +136,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Kind",
                 "bytes": 1,
                 "tone": "read",
-                "description": "One-byte identifier.",
+                "description": "Однобайтовый идентификатор.",
                 "link": "kind"
               },
               {
@@ -144,7 +144,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Padding",
                 "bytes": 3,
                 "tone": "neutral",
-                "description": "Aligns Value.",
+                "description": "Выравнивание поля Value.",
                 "padding": true
               },
               {
@@ -152,7 +152,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Value",
                 "bytes": 4,
                 "tone": "success",
-                "description": "Integer with alignment 4.",
+                "description": "Целое число с выравниванием 4.",
                 "link": "value"
               },
               {
@@ -160,7 +160,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Flags",
                 "bytes": 1,
                 "tone": "write",
-                "description": "One-byte flags.",
+                "description": "Однобайтовые флаги.",
                 "link": "flags"
               },
               {
@@ -168,7 +168,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Padding",
                 "bytes": 3,
                 "tone": "neutral",
-                "description": "Rounds the structure size.",
+                "description": "Округление размера структуры.",
                 "padding": true
               }
             ],
@@ -178,7 +178,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Value",
                 "bytes": 4,
                 "tone": "success",
-                "description": "Integer with alignment 4.",
+                "description": "Целое число с выравниванием 4.",
                 "link": "value"
               },
               {
@@ -186,7 +186,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Kind",
                 "bytes": 1,
                 "tone": "read",
-                "description": "One-byte identifier.",
+                "description": "Однобайтовый идентификатор.",
                 "link": "kind"
               },
               {
@@ -194,7 +194,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Flags",
                 "bytes": 1,
                 "tone": "write",
-                "description": "One-byte flags.",
+                "description": "Однобайтовые флаги.",
                 "link": "flags"
               },
               {
@@ -202,7 +202,7 @@ Stable element `id` values animate movement and size changes. New elements fade 
                 "name": "Padding",
                 "bytes": 2,
                 "tone": "neutral",
-                "description": "Rounds the structure size.",
+                "description": "Округление размера структуры.",
                 "padding": true
               }
             ]
@@ -214,26 +214,26 @@ Stable element `id` values animate movement and size changes. New elements fade 
 }
 ```
 
-Nodes and segments can share a `link` group and a `description`. Matching links highlight associated parts in the same figure. Click or use Enter/Space to inspect. The example uses declarations inside the figure, not a separate Markdown code block. A segment's stable key combines the memory strip ID and its own ID. SVG exports contain the final state and text tooltips, not animation.
+У узлов и сегментов `link` задаёт общую группу выделения, `description` — пояснение. Одинаковые `link` подсвечивают связанные части одной схемы; выбор осуществляется нажатием или Enter/Space. Пример показывает объявления внутри схемы, не связывает отдельные Markdown-блоки. У сегмента стабильный ключ состоит из `id` блока памяти и собственного `id`. Экспорт SVG содержит итоговое состояние и текстовые подсказки, но не анимацию.
 
-## Enter and leave
+## Появление и исчезновение
 
 ```diagram
 {
-  "title": "Enter and leave",
+  "title": "Появление и исчезновение",
   "width": 650,
   "controls": [
     {
       "kind": "steps",
       "id": "step",
-      "label": "Step",
+      "label": "Шаг",
       "options": [
         {
-          "label": "Before",
+          "label": "До",
           "value": 0
         },
         {
-          "label": "After",
+          "label": "После",
           "value": 1
         }
       ],

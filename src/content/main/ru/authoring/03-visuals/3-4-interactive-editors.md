@@ -1,19 +1,19 @@
-# 2.9 Interactive editors
+# 3.4 Интерактивные редакторы
 
-Change field types and names, add, remove, and reorder fields. Size, alignment, padding and the declaration update automatically. Move `Value` to the top: the size in this model changes from 12 to 8 bytes.
+Меняйте типы и имена полей, добавляйте, удаляйте и переставляйте их. Размер, выравнивание, padding и объявление структуры пересчитываются автоматически. Переместите `Value` вверх: размер в этой модели изменится с 12 до 8 байт.
 
-## Structure editor
+## Редактор структуры
 
 ```diagram
 {
-  "title": "Structure layout editor",
+  "title": "Редактор расположения структуры в памяти",
   "width": 730,
-  "caption": "Natural alignment model. Actual ABI and compiler rules may differ.",
+  "caption": "Модель естественного выравнивания. Реальные правила ABI и компилятора могут отличаться.",
   "controls": [
     {
       "kind": "fields",
       "id": "fields",
-      "label": "Structure fields",
+      "label": "Поля структуры",
       "maxFields": 24,
       "types": [
         {
@@ -136,7 +136,7 @@ Change field types and names, add, remove, and reorder fields. Size, alignment, 
       {
         "kind": "memory-layout",
         "id": "memory",
-        "title": "Physical layout",
+        "title": "Физическое расположение",
         "width": 640,
         "segments": {
           "$layout": {
@@ -151,7 +151,7 @@ Change field types and names, add, remove, and reorder fields. Size, alignment, 
       },
       {
         "kind": "node",
-        "title": "Structure declaration",
+        "title": "Объявление структуры",
         "width": 640,
         "code": {
           "$concat": [
@@ -173,32 +173,32 @@ Change field types and names, add, remove, and reorder fields. Size, alignment, 
 }
 ```
 
-## Format
+## Формат
 
-The `fields` control declares `id`, `label`, `types`, `default` and optional `maxFields` (1–24, default 24). Each type declares `name`, `size`, `alignment` and optional HEX `color`. Initial rows contain `name` and `type`. Type sizes are author-defined, not compiler-derived.
+Контрол `fields` объявляет `id`, `label`, `types`, `default` и необязательный `maxFields` (1–24, по умолчанию 24). Каждый тип задаёт `name`, `size`, `alignment` и необязательный HEX `color`. Начальный список содержит объекты `name` и `type`. Размеры типов задаются автором, а не определяются компилятором.
 
-- `$fields` resolves the current rows into sized, aligned fields for `$layout`.
-- `$fieldCode` generates field declaration lines.
-- Ordering by alignment is an illustrative heuristic, not a compiler optimization pass.
+- `$fields` преобразует текущий список в поля с размером и выравниванием для `$layout`.
+- `$fieldCode` генерирует строки объявлений полей.
+- Упорядочивание по выравниванию — учебная эвристика, а не проход оптимизации компилятора.
 
-SVG downloads reflect the current state. The Markdown source retains author defaults. CLI `all` uses the initial list; explicit JSON state can export a modified list.
+SVG в меню экспортирует текущее состояние. Исходник Markdown сохраняет авторские начальные значения. CLI `all` использует начальный список, а явный JSON состояния позволяет экспортировать изменённый список.
 
-Drag fields by the handle at the left. Keyboard users can focus the handle and press Up or Down. `Point` is a custom type with author-defined size 8 and alignment 4; these values are not inferred from a compiler declaration.
+Поля перетаскиваются за маркер слева. При управлении с клавиатуры используйте стрелки вверх и вниз на том же маркере. `Point` — пример пользовательского типа: размер 8 байт и выравнивание 4 заданы автором. Они не вычисляются по объявлению типа в компиляторе.
 
-## Array editor
+## Редактор массива
 
-Edit the length and values. The size assumes a 4-byte `int`; the sum updates on input.
+Меняйте длину и элементы. Размер рассчитан для 4-байтового `int`; сумма пересчитывается при редактировании.
 
 ```diagram
 {
-  "title": "Array editor",
+  "title": "Редактор массива",
   "width": 740,
-  "caption": "Growing the array initializes new elements to zero. Values are integers from −9999 to 9999.",
+  "caption": "При увеличении длины новые элементы равны нулю. Значения ограничены целыми числами от −9999 до 9999.",
   "controls": [
     {
       "kind": "array",
       "id": "a",
-      "label": "Array elements",
+      "label": "Элементы массива",
       "maxColumns": 1024,
       "default": [
         [
@@ -280,20 +280,20 @@ Edit the length and values. The size assumes a 4-byte `int`; the sum updates on 
 }
 ```
 
-## Matrix editor
+## Редактор матрицы
 
-Change rows, columns and values. The transposed matrix is shown below.
+Изменяйте число строк, столбцов и значения. Внизу отображается транспонированная матрица.
 
 ```diagram
 {
-  "title": "Matrix editor",
+  "title": "Редактор матрицы",
   "width": 750,
-  "caption": "Transposition exchanges rows and columns. This is an illustrative numeric model.",
+  "caption": "Транспонирование меняет строки и столбцы местами. Это учебная числовая модель.",
   "controls": [
     {
       "kind": "matrix",
       "id": "m",
-      "label": "Dimensions and elements",
+      "label": "Размерность и элементы",
       "maxRows": 32,
       "maxColumns": 32,
       "default": [
@@ -316,7 +316,7 @@ Change rows, columns and values. The transposed matrix is shown below.
     "children": [
       {
         "kind": "metric",
-        "title": "Shape",
+        "title": "Размерность",
         "code": {
           "$concat": [
             {
@@ -360,15 +360,15 @@ Change rows, columns and values. The transposed matrix is shown below.
 }
 ```
 
-## Generic type editor
+## Редактор параметров типа
 
-Bind generic arguments to the numeric model with existing `tabs` and `$switch` expressions.
+Параметры обобщённого типа можно связать с числовой моделью посредством обычных `tabs` и `$switch`.
 
 ```diagram
 {
-  "title": "Generic type editor",
+  "title": "Редактор параметров типа",
   "width": 730,
-  "caption": "Illustrative inline buffer without a header or additional fields; not a compiler result.",
+  "caption": "Пример модели inline-буфера без заголовка и дополнительных полей. Это не результат компиляции.",
   "controls": [
     {
       "kind": "tabs",
@@ -542,18 +542,18 @@ Bind generic arguments to the numeric model with existing `tabs` and `$switch` e
 
 ## Memory playground
 
-Combine the structure editor with an element-count slider. The model accounts for inline storage only, excluding external allocations.
+Совместите редактор структуры со слайдером количества элементов. Модель считает только inline-хранение, без внешних аллокаций.
 
 ```diagram
 {
-  "title": "Memory playground",
+  "title": "Расход памяти для массива структур",
   "width": 730,
-  "caption": "Natural alignment model. Actual ABI and compiler rules may differ.",
+  "caption": "Модель естественного выравнивания. Реальные правила ABI и компилятора могут отличаться.",
   "controls": [
     {
       "kind": "fields",
       "id": "fields",
-      "label": "Structure fields",
+      "label": "Поля структуры",
       "maxFields": 24,
       "types": [
         {
@@ -605,7 +605,7 @@ Combine the structure editor with an element-count slider. The model accounts fo
     {
       "kind": "slider",
       "id": "count",
-      "label": "Element count",
+      "label": "Количество элементов",
       "min": 100,
       "max": 1000000,
       "step": 100,
@@ -689,7 +689,7 @@ Combine the structure editor with an element-count slider. The model accounts fo
       {
         "kind": "memory-layout",
         "id": "memory",
-        "title": "One element",
+        "title": "Один элемент",
         "width": 640,
         "segments": {
           "$layout": {
@@ -700,7 +700,7 @@ Combine the structure editor with an element-count slider. The model accounts fo
       },
       {
         "kind": "node",
-        "title": "Padding across the array",
+        "title": "Padding во всём массиве",
         "code": {
           "$format": "mib",
           "value": {
@@ -727,18 +727,18 @@ Combine the structure editor with an element-count slider. The model accounts fo
 
 ## Code playground
 
-Edit field declarations and click Apply. For example, `Point Position;` and `byte Flags;`. Invalid input preserves the last valid layout.
+Введите объявления полей и нажмите «Применить». Например, `Point Position;` и `byte Flags;`. Если объявление неверно, сохраняется последнее корректное расположение.
 
 ```diagram
 {
-  "title": "Code playground",
+  "title": "Редактирование объявлений",
   "width": 730,
-  "caption": "Only Type Name; declarations from the type catalog are supported. No code is executed.",
+  "caption": "Поддерживаются только объявления полей Type Name; из каталога. Никакой код не исполняется.",
   "controls": [
     {
       "kind": "fields",
       "id": "fields",
-      "label": "Fields (Type Name;)",
+      "label": "Поля (Type Name;)",
       "maxFields": 24,
       "types": [
         {
@@ -862,7 +862,7 @@ Edit field declarations and click Apply. For example, `Point Position;` and `byt
       {
         "kind": "memory-layout",
         "id": "memory",
-        "title": "Physical layout",
+        "title": "Физическое расположение",
         "width": 640,
         "segments": {
           "$layout": {
@@ -877,7 +877,7 @@ Edit field declarations and click Apply. For example, `Point Position;` and `byt
       },
       {
         "kind": "node",
-        "title": "Structure declaration",
+        "title": "Объявление структуры",
         "width": 640,
         "code": {
           "$concat": [
@@ -899,10 +899,10 @@ Edit field declarations and click Apply. For example, `Point Position;` and `byt
 }
 ```
 
-## Numeric editor format
+## Числовые редакторы
 
-The `array` and `matrix` controls accept a rectangular numeric `default`, `maxRows` and `maxColumns`. An array has one row. `$numbers` supports `grid`, `transpose`, `rows`, `columns`, `length` and `sum` projections. For `fields`, `"editor": "code"` replaces field rows with a declaration editor. SVG exports reflect each editor's applied state.
+Контролы `array` и `matrix` принимают прямоугольный массив чисел `default`, `maxRows` и `maxColumns`. У массива одна строка. `$numbers` с `pick` поддерживает `grid`, `transpose`, `rows`, `columns`, `length`, `sum`. Для `fields` режим `"editor": "code"` заменяет список полей редактором деклараций. SVG отражает принятое состояние каждого редактора.
 
-## Large arrays and matrices
+## Большие массивы и матрицы
 
-Arrays support up to 1024 elements; matrices up to 32 × 32. The input editor is paginated without discarding hidden values. Sum, length and size refer to the full data set. SVG previews show the first 12 array elements or a 4 × 4 matrix window by default. Set `columnOffset` and `rowOffset` in `$numbers` to select a different window. Paging the input editor updates the SVG window and export. Explicit `rowOffset` and `columnOffset` expressions take precedence. Shrinking a dimension discards out-of-range values.
+Массив поддерживает до 1024 элементов, матрица — до 32 × 32. Значения редактируются постранично, без удаления скрытых элементов. Сумма, длина и размер относятся ко всем данным. По умолчанию SVG показывает первые 12 элементов массива или область 4 × 4 матрицы. Положение окна задаётся выражениями `columnOffset` и `rowOffset` в `$numbers`. Переключение страниц полей ввода обновляет окно SVG и экспорт. Явные `rowOffset` и `columnOffset` имеют приоритет. Уменьшение размерности отбрасывает выходящие за её пределы значения.

@@ -1,4 +1,4 @@
-# 2.8 Step-by-step visualizations
+# 3.3 Step-by-step visualizations
 
 The `steps` control presents an ordered sequence of states. Readers can navigate using arrows or select a specific step. Unlike ordinary tabs, the order of steps is meaningful.
 

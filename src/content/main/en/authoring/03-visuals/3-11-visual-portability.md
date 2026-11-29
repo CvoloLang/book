@@ -1,4 +1,4 @@
-# 2.16 Visual portability
+# 3.11 Visual portability
 
 Portability means using a diagram outside Book as a standalone SVG or interactive HTML file, without the documentation server. JSON and TOML are equivalent authoring formats for one model. TOML uses tables, arrays of tables and inline tables; expression keys containing `$` must be quoted. Dates, infinities and other values that cannot be represented faithfully in the JSON model are unsupported.
 

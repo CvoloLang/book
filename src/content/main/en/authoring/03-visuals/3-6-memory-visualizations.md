@@ -1,4 +1,4 @@
-# 2.11 Bits and memory management
+# 3.6 Bits and memory management
 
 ## Byte representation
 
