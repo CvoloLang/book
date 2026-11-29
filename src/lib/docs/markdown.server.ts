@@ -432,7 +432,7 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
     }
 
     const marker = opener[1];
-    const sourceLine = output.length;
+    const sourceLine = i;
     const localRules: GoToDefinitionRule[] = [];
     while (localDirectiveIndex < localDirectives.length && localDirectives[localDirectiveIndex].line < i) {
       localRules.push(...localDirectives[localDirectiveIndex].rules);

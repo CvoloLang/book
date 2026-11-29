@@ -1,6 +1,6 @@
 # 2.15 Visual styles
 
-Named styles remove repeated visual configuration. `styles` defines local entries, `styleRef` selects one entry, and `style` overrides its properties. `styleLibrary` loads one named file in `config/visuals`, with an explicit `.toml` or `.json` extension. An extensionless reference works when only one matching file exists. Resolution happens before the document enters the engine; SVG and standalone HTML need no TOML file at viewing time.
+Named styles remove repeated visual configuration. `styles` defines local entries, `styleRef` selects one entry, and `style` overrides its properties. `styleLibrary` loads one named file in `config/visuals`, with an explicit `.toml` or `.json` extension. An extensionless reference prefers TOML and falls back to JSON. Resolution happens before the document enters the engine; SVG and standalone HTML need no TOML file at viewing time.
 
 ```toml
 [styles.value]
@@ -100,7 +100,7 @@ radius = 3
 }
 ```
 
-Precedence is engine defaults, TOML, an inline JSON definition with the same name, then element-level overrides. Style references are resolved on the root, elements, memory segments and edges. Tree nodes also support references. This is not CSS: no inheritance, selectors or arbitrary properties. Libraries can use TOML tables or a JSON `styles` object. Both are validated against the same properties. Duplicate TOML definitions are rejected.
+Precedence is engine defaults, the external library, an inline definition with the same name, then element-level overrides. Style references are resolved on the root, elements, memory segments and edges. Tree nodes also support references. This is not CSS: no inheritance, selectors or arbitrary properties. Libraries can use TOML tables or a JSON `styles` object. Both are validated against the same properties. Duplicate TOML definitions are rejected.
 
 For ordinary layout containers, `style.padding` sets inner spacing from 0 to 80. `width`, `height`, `gap` and `align` remain layout properties. Semantic `tone` follows the active theme; explicit HEX colors remain the same in both themes. Opacity and stroke are separate properties.
 
