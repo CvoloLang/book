@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import { normalizeCodeBlock } from '../../../scripts/lib/visual-fences.ts';
 import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
 import { diagramFenceFormat, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
 import path from 'node:path';
@@ -318,33 +319,6 @@ type CodeBlock = {
 
 function codePlaceholder(id: string) {
   return `<!-- code-placeholder:${id} -->`;
-}
-
-function normalizeCodeBlock(code: string) {
-  const lines = code.replace(/\r\n/g, '\n').split('\n');
-
-  while (lines.length && !lines[0].trim()) lines.shift();
-  while (lines.length && !lines.at(-1)?.trim()) lines.pop();
-
-  const nonEmpty = lines.filter((line) => line.trim());
-  const commonIndent = nonEmpty.length
-    ? Math.min(...nonEmpty.map((line) => line.match(/^[ \t]*/)?.[0].replace(/\t/g, '    ').length ?? 0))
-    : 0;
-
-  if (!commonIndent) return lines.join('\n');
-
-  return lines.map((line) => {
-    if (!line.trim()) return '';
-    let remaining = commonIndent;
-    let index = 0;
-    while (index < line.length && remaining > 0) {
-      if (line[index] === '\t') remaining -= 4;
-      else if (line[index] === ' ') remaining -= 1;
-      else break;
-      index += 1;
-    }
-    return line.slice(index);
-  }).join('\n');
 }
 
 function normalizeGithubRepository(value?: string) {
