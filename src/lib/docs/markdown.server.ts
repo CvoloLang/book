@@ -1,11 +1,12 @@
 import { marked } from 'marked';
-import { resolveDiagramStyleLibrary } from '../../../scripts/lib/visual-styles.mjs';
+import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
+import { diagramFenceFormat, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
 import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
 import anchorsData from '$lib/generated/anchors.json';
 import siteConfigData from '$lib/generated/site-config.json';
-import { escapeHtml, highlightCode, highlightDiagramCode } from './highlighter.server';
-import { renderDiagramFigure, prepareCodeHighlights } from '../../../packages/visuals/src/index.ts';
+import { escapeHtml, highlightCode } from './highlighter.server';
+import { renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
 
 const sourceLinks = sourceLinksData as unknown as Record<string, Record<string, string>>;
 const anchors = anchorsData as unknown as Record<string, Record<string, Record<string, string>>>;
@@ -300,6 +301,7 @@ type CodeBlock = {
   id: string;
   sourceLine: number;
   visualId?: string;
+  diagramFormat?: DiagramFormat;
   language: string;
   code: string;
   tab?: string;
@@ -474,7 +476,8 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
     }
 
     const id = `cvolo-code-${blocks.length}`;
-    const kind = /^diagram$/i.test(language)
+    const diagramFormat = diagramFenceFormat(opener[2] ?? '');
+    const kind = diagramFormat
       ? 'diagram'
       : /^(?:files?|filetree|tree)$/i.test(language)
         ? 'files'
@@ -501,13 +504,14 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
     } else {
       activeTabGroup = undefined;
     }
-    const normalizedCode = normalizeCodeBlock(body.join('\n'));
+    const normalizedCode = diagramFormat ? body.join('\n') : normalizeCodeBlock(body.join('\n'));
     if (visualId && (kind !== 'code' || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(visualId) || blocks.some(block => block.visualId === visualId))) {
       throw new Error('Invalid or duplicate visual-id: ' + visualId);
     }
     blocks.push({
       id,
       visualId,
+      diagramFormat,
       sourceLine,
       language: kind === 'files' ? 'files' : kind === 'input' ? 'input' : kind === 'output' ? 'output' : language,
       code: normalizedCode,
@@ -1153,8 +1157,8 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
   for (const block of extracted.blocks) {
     if (block.kind === 'diagram') {
       try {
-        const prepared = await prepareCodeHighlights(await resolveDiagramStyleLibrary(block.code), highlightDiagramCode);
-        rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.code), language: 'diagram' });
+        const prepared = await prepareDiagram(block.code, block.diagramFormat);
+        rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.code, block.diagramFormat), language: 'diagram' });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         throw new Error(`${sourcePath}:${block.sourceLine + 1}: ${message}`);

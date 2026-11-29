@@ -225,9 +225,10 @@
     sourceOpen = true;
     try {
       const { highlightSource } = await import('$lib/docs/highlighter.client');
-      // Highlight the JSON body while keeping the original Markdown fence for copying.
-      const json = markdown.slice(markdown.indexOf('\n') + 1, markdown.lastIndexOf('\n'));
-      const html = await highlightSource(json, 'diagram.json');
+      // Highlight the original authoring format, not the prepared JSON.
+      const fence = markdown.slice(0, markdown.indexOf('\n'));
+      const code = markdown.slice(markdown.indexOf('\n') + 1, markdown.lastIndexOf('\n'));
+      const html = await highlightSource(code, fence.endsWith(' toml') ? 'diagram.toml' : 'diagram.json');
       if (request === sourceRequest) sourceHtml = html;
     } catch {
       if (request === sourceRequest) sourceHtml = '';
@@ -488,7 +489,7 @@
             {#if sourceGithubUrl}<a href={sourceGithubUrl} target="_blank" rel="noreferrer">{t(lang, 'source.openOnGithub')}</a>{/if}
           </div>
         {:else}
-          {#if diagramSource && sourceHtml}<div class="diagram-source-fence">```diagram</div>{/if}
+          {#if diagramSource && sourceHtml}<div class="diagram-source-fence">{sourceCode.split('\n')[0]}</div>{/if}
           <div class="source-modal-highlight">{#if sourceHtml}{@html sourceHtml}{:else}<pre class="shiki plain-code"><code>{sourceCode}</code></pre>{/if}</div>
           {#if diagramSource && sourceHtml}<div class="diagram-source-fence">```</div>{/if}
         {/if}
