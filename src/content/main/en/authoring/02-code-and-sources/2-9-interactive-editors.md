@@ -14,7 +14,7 @@ Change field types and names, add, remove, and reorder fields. Size, alignment, 
       "kind": "fields",
       "id": "fields",
       "label": "Structure fields",
-      "maxFields": 8,
+      "maxFields": 24,
       "types": [
         {
           "name": "byte",
@@ -135,6 +135,7 @@ Change field types and names, add, remove, and reorder fields. Size, alignment, 
       },
       {
         "kind": "memory-layout",
+        "id": "memory",
         "title": "Physical layout",
         "width": 640,
         "segments": {
@@ -174,7 +175,7 @@ Change field types and names, add, remove, and reorder fields. Size, alignment, 
 
 ## Format
 
-The `fields` control declares `id`, `label`, `types`, `default` and optional `maxFields` (1–12, default 8). Each type declares `name`, `size`, `alignment` and optional HEX `color`. Initial rows contain `name` and `type`. Type sizes are author-defined, not compiler-derived.
+The `fields` control declares `id`, `label`, `types`, `default` and optional `maxFields` (1–24, default 24). Each type declares `name`, `size`, `alignment` and optional HEX `color`. Initial rows contain `name` and `type`. Type sizes are author-defined, not compiler-derived.
 
 - `$fields` resolves the current rows into sized, aligned fields for `$layout`.
 - `$fieldCode` generates field declaration lines.
@@ -198,7 +199,7 @@ Edit the length and values. The size assumes a 4-byte `int`; the sum updates on 
       "kind": "array",
       "id": "a",
       "label": "Array elements",
-      "maxColumns": 8,
+      "maxColumns": 1024,
       "default": [
         [
           15,
@@ -293,8 +294,8 @@ Change rows, columns and values. The transposed matrix is shown below.
       "kind": "matrix",
       "id": "m",
       "label": "Dimensions and elements",
-      "maxRows": 4,
-      "maxColumns": 4,
+      "maxRows": 32,
+      "maxColumns": 32,
       "default": [
         [
           1,
@@ -553,7 +554,7 @@ Combine the structure editor with an element-count slider. The model accounts fo
       "kind": "fields",
       "id": "fields",
       "label": "Structure fields",
-      "maxFields": 8,
+      "maxFields": 24,
       "types": [
         {
           "name": "byte",
@@ -687,6 +688,7 @@ Combine the structure editor with an element-count slider. The model accounts fo
       },
       {
         "kind": "memory-layout",
+        "id": "memory",
         "title": "One element",
         "width": 640,
         "segments": {
@@ -737,7 +739,7 @@ Edit field declarations and click Apply. For example, `Point Position;` and `byt
       "kind": "fields",
       "id": "fields",
       "label": "Fields (Type Name;)",
-      "maxFields": 8,
+      "maxFields": 24,
       "types": [
         {
           "name": "byte",
@@ -859,6 +861,7 @@ Edit field declarations and click Apply. For example, `Point Position;` and `byt
       },
       {
         "kind": "memory-layout",
+        "id": "memory",
         "title": "Physical layout",
         "width": 640,
         "segments": {
@@ -899,3 +902,7 @@ Edit field declarations and click Apply. For example, `Point Position;` and `byt
 ## Numeric editor format
 
 The `array` and `matrix` controls accept a rectangular numeric `default`, `maxRows` and `maxColumns`. An array has one row. `$numbers` supports `grid`, `transpose`, `rows`, `columns`, `length` and `sum` projections. For `fields`, `"editor": "code"` replaces field rows with a declaration editor. SVG exports reflect each editor's applied state.
+
+## Large arrays and matrices
+
+Arrays support up to 1024 elements; matrices up to 32 × 32. The input editor is paginated without discarding hidden values. Sum, length and size refer to the full data set. SVG previews show the first 12 array elements or a 4 × 4 matrix window by default. Set `columnOffset` and `rowOffset` in `$numbers` to select a different window. Paging the input editor does not change the SVG window. Shrinking a dimension discards out-of-range values.
