@@ -1,0 +1,23 @@
+name: Check documentation
+
+on:
+  push:
+    branches: [master, dev, feature/markdown-diagrams]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx --no-install tsc -p packages/visuals/tsconfig.json
