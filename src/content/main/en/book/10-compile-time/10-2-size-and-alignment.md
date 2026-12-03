@@ -97,7 +97,7 @@ struct EventRecord
 }
 ```
 
-In the current Cvolo version, fields are laid out in declaration order with natural alignment. The `[SequentialLayout]` attribute is not supported and is not required to preserve field order.
+In release 0.0.21-alpha, fields are laid out in declaration order with natural alignment. The `[SequentialLayout]` attribute is not supported and is not required to preserve field order.
 
 `Kind` occupies the first byte of the structure. `ObjectId` requires four-byte alignment, so it cannot be placed immediately after `Kind` at offset `1`. The compiler leaves three bytes of padding. Another three bytes follow `Flags` so the next instance in an array is also correctly aligned.
 
@@ -110,7 +110,7 @@ The fields occupy six bytes of payload, but the complete structure representatio
 
 ## Changing field order
 
-A developer can reduce a structure's size by changing the declaration order of its fields. For example, placing fields with stricter alignment requirements before those with weaker requirements often reduces padding. The current compiler does not perform this reordering automatically.
+A developer can reduce a structure's size by changing the declaration order of its fields. For example, placing fields with stricter alignment requirements before those with weaker requirements often reduces padding. The 0.0.21-alpha release compiler does not perform this reordering automatically.
 
 Compare two types with the same fields declared in different orders:
 
@@ -163,6 +163,43 @@ Offsets:      0       1..3      4..7      8       9..11
 For an array of ten thousand records, the difference is 40,000 bytes. This saves memory but does not itself guarantee faster execution: performance also depends on data access patterns, processor characteristics, and code optimization.
 
 When accessing `record.ObjectId`, the compiler uses the actual field layout. When changing field declaration order, consider the binary representation contract if data is passed to external code or stored as raw bytes. A named initializer allows fields to be addressed by name.
+
+## Automatic layout in the development branch
+
+**Only in `develop/0.0.21` (243d157).** This revision's layout planner considers a stable sort by descending field alignment and adopts the reordered layout only when it strictly reduces size. The `[SequentialLayout]` attribute preserves declaration order without disabling natural alignment.
+
+```cvolo
+using System;
+
+struct AutomaticEvent
+{
+    byte Kind;
+    int ObjectId;
+    byte Flags;
+}
+
+[SequentialLayout]
+struct SequentialEvent
+{
+    byte Kind;
+    int ObjectId;
+    byte Flags;
+}
+
+int main()
+{
+    Console.WriteLine(sizeof<AutomaticEvent>());
+    Console.WriteLine(sizeof<SequentialEvent>());
+    return 0;
+}
+```
+
+```output
+8
+12
+```
+
+On the platform under discussion, both types have the same fields, but automatic layout saves four bytes in the first structure. Generic types are planned for each concrete specialization. The 0.0.21-alpha release has no such mode; reduce its structure size by explicitly reordering fields as shown above.
 
 ## Value size and owned resources
 

@@ -225,4 +225,4 @@ In that case, specify the required namespace explicitly: `Game.Movement.Value` o
 
 `using` is convenient when a file frequently uses declarations from one namespace. When short names conflict, explicitly specify the required namespace.
 
-[Section 9.3, "Fully Qualified Names and Name Conflicts"](9-3-namespace-aliases.md) examines these situations and distinguishes type aliases from unsupported namespace aliases.
+[Section 9.3, "Fully Qualified Names and Name Conflicts"](9-3-namespace-aliases.md) examines these situations and distinguishes type aliases from namespace aliases available in the development branch.

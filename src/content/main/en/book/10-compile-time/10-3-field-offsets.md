@@ -102,6 +102,8 @@ These results correspond to the current layout algorithm and the compiler tests'
 
 > **Important:** Field declaration order alone does not guarantee the same representation on every architecture. Alignment and the sizes of native types may depend on the target platform.
 
+> **Version difference:** in `develop/0.0.21` (243d157), the compiler can reorder fields automatically to reduce size. Leaving the original `EventRecord` declaration unannotated yields the compact offsets in the table. To retain the original offsets 0, 4, and 8, put `[SequentialLayout]` before the structure declaration. In release 0.0.21-alpha, declaration order directly determines field order. In both versions, `offsetof` reports the actual layout.
+
 ## Nested structures
 
 Offsets can be obtained not only for top-level fields but also for nested fields stored directly inside a structure.

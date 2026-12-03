@@ -160,7 +160,7 @@ Recursive functions are a separate case. If a recursive function is marked `[Inl
 
 In [10.2, "Type Size and Alignment"](10-2-size-and-alignment.md) and [10.3, "Field Offsets"](10-3-field-offsets.md), we examined how field declaration order affects layout.
 
-The current version does not support `[SequentialLayout]`. Fields are laid out in declaration order with natural alignment; concrete specializations of a generic structure also have layouts determined by their fields:
+Release 0.0.21-alpha does not support `[SequentialLayout]`. Fields are laid out in declaration order with natural alignment; concrete specializations of a generic structure also have layouts determined by their fields:
 
 ```cvolo
 using System;
@@ -187,6 +187,8 @@ Value: 4
 `Record<int>` retains `Kind` before `Value`. `Value` still uses natural alignment, and the structure may contain padding. Declaration order does not define packing, arbitrary offsets, or a universal binary format.
 
 If layout is part of a particular contract, verify it using `sizeof`, `alignof`, and `offsetof`. Change field order to reduce padding deliberately. Native interoperability is covered in Chapter 12.
+
+**Development branch `develop/0.0.21` (243d157):** `[SequentialLayout]` is supported on structures, including generic structures. It prevents automatic field reordering while preserving natural alignment. This revision requires the attribute on structures crossing the C ABI by value, including nested by-value structures. See [10.2](10-2-size-and-alignment.md) and [12.3](../12-ffi/12-3-native-data.md).
 
 ## Warnings and errors
 

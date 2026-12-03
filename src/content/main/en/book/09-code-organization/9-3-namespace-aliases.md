@@ -2,7 +2,7 @@
 
 The `using` directive allows declarations to be referenced without specifying their namespace. However, a short name does not always make code clearer. For example, an object's world coordinates and a UI element's screen coordinates belong to different coordinate systems. If both subsystems provide a type named `Position`, the short name does not identify which system is involved.
 
-In the current version of Cvolo, `using` imports an entire namespace. Namespace alias syntax is not supported. Use fully qualified names to resolve conflicts; the separate `alias` construct can shorten the name of an individual type.
+In release 0.0.21-alpha, `using` imports an entire namespace. Namespace alias syntax is not supported in that release. Use fully qualified names to resolve conflicts; the separate `alias` construct can shorten the name of an individual type.
 
 ## Distinguishing types with identical names
 
@@ -150,7 +150,7 @@ alias ScreenPosition = Game.UI.Position;
 
 These declarations do not create new types or import namespace functions. For example, `WorldPosition` cannot be used to access arbitrary functions from `Game.Scene`.
 
-Do not confuse `alias` with a namespace alias. In the current grammar, the following directives are invalid:
+Do not confuse `alias` with a namespace alias. In the 0.0.21-alpha release grammar, the following directives are invalid:
 
 ```cvolo
 using World = Game.Scene; // Syntax error.
@@ -158,6 +158,33 @@ using Screen = Game.UI; // Syntax error.
 ```
 
 Use an ordinary `using`, a fully qualified name, or an alias for an individual type, depending on the task.
+
+## Namespace aliases in the development branch
+
+**Only in `develop/0.0.21` (243d157).** This revision supports directives of the following form:
+
+```cvolo
+using World = Game.Scene;
+using Screen = Game.UI;
+```
+
+An alias replaces the namespace prefix when resolving a qualified name. For the two `Position` structures above, the conversion function can be written as follows:
+
+```cvolo
+using World = Game.Scene;
+using Screen = Game.UI;
+
+Screen.Position ToScreen(ref World.Position position, ref World.Position camera, int scale)
+{
+    val x = (position.X - camera.X) * scale;
+    val y = (position.Y - camera.Y) * scale;
+    Screen.Position result(X: x, Y: y);
+
+    return result;
+}
+```
+
+An alias is file-scoped, does not import short member names, and does not create a new type. Duplicate aliases, aliases targeting nonexistent namespaces or types instead of namespaces, and `expose using Alias = Namespace;` are invalid. These restrictions are covered by `NamespaceAliasesTests.cs`. For the release, use the fully qualified names in the earlier examples.
 
 ## What's next
 
