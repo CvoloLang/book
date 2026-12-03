@@ -135,24 +135,138 @@ In the first case, the library calls `HalfDamage`; in the second, `IgnoreDamage`
 
 The control flow is:
 
-```text
-Cvolo main
-    |
-    | ResolveDamage(armor, 30)
-    v
-C game_resolve_damage
-    |
-    | modifier(30)
-    v
-Cvolo HalfDamage
-    |
-    | 15
-    v
-C game_resolve_damage
-    |
-    | 15
-    v
-Cvolo main
+```diagram
+{
+  "title": "Native callback invocation",
+  "width": 620,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Call C",
+          "value": 0
+        },
+        {
+          "label": "Callback",
+          "value": 1
+        },
+        {
+          "label": "Return to C",
+          "value": 2
+        },
+        {
+          "label": "Return result",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "Cvolo supplies the HalfDamage address and 30.",
+      "1": "C invokes the function through its supplied address.",
+      "2": "HalfDamage returns 15; C clamps the result to zero.",
+      "3": "C returns 15 to the caller."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 62,
+    "children": [
+      {
+        "kind": "node",
+        "id": "main",
+        "title": "Cvolo main",
+        "width": 310,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "neutral",
+            "2": "neutral",
+            "3": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "native",
+        "title": "C game_resolve_damage",
+        "width": 310,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "read",
+            "1": "owner",
+            "2": "success",
+            "3": "read"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "callback",
+        "title": "Cvolo HalfDamage",
+        "width": 310,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "read",
+            "2": "owner",
+            "3": "neutral"
+          }
+        }
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "from": "main",
+          "to": "native",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "30 + callback"
+        }
+      ],
+      "1": [
+        {
+          "from": "native",
+          "to": "callback",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "30"
+        }
+      ],
+      "2": [
+        {
+          "from": "callback",
+          "to": "native",
+          "fromSide": "top",
+          "toSide": "bottom",
+          "label": "15"
+        }
+      ],
+      "3": [
+        {
+          "from": "native",
+          "to": "main",
+          "fromSide": "top",
+          "toSide": "bottom",
+          "label": "15"
+        }
+      ]
+    }
+  }
+}
 ```
 
 ## Receiving a pointer from an external library

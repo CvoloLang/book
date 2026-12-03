@@ -48,6 +48,94 @@ In both examples, the first variable contains the number `0`, and the second hol
 
 > **Important:** `int?` is not simply an `int` with an extra numeric value. It is a distinct type that represents whether a value is present. The declaration `var missing = Option.None;` is invalid because the compiler has no information from which to determine the missing payload type.
 
+Select a variant: zero and absence remain distinct despite the same variable type.
+
+```diagram
+{
+  "title": "Option<int> variants",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "variant",
+      "label": "Value",
+      "options": [
+        {
+          "label": "Some(0)",
+          "value": 0
+        },
+        {
+          "label": "None",
+          "value": 1
+        },
+        {
+          "label": "Some(-20)",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Some(0) is a present value, not None. The figure shows logical form, not binary layout.",
+  "body": {
+    "kind": "column",
+    "gap": 30,
+    "children": [
+      {
+        "kind": "node",
+        "id": "option",
+        "title": "Option<int>",
+        "width": 300,
+        "tone": "read"
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "tag",
+            "title": "Active variant",
+            "width": 220,
+            "code": {
+              "$switch": "variant",
+              "cases": {
+                "0": "Some",
+                "1": "None",
+                "2": "Some"
+              }
+            },
+            "tone": "owner"
+          },
+          {
+            "kind": "node",
+            "id": "payload",
+            "title": "Payload",
+            "width": 220,
+            "code": {
+              "$switch": "variant",
+              "cases": {
+                "0": "0",
+                "1": "—",
+                "2": "-20"
+              }
+            },
+            "tone": {
+              "$switch": "variant",
+              "cases": {
+                "0": "read",
+                "1": "neutral",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Returning an Optional Value from a Function
 
 Let's implement a lookup for a checkpoint coordinate by identifier. For this example, the map contains two checkpoints with identifiers `1` and `2`. Coordinates may be any integer.

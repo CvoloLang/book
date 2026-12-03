@@ -86,6 +86,158 @@ If `temperature >= 18` evaluates to `true`, the first block executes. Otherwise,
 
 The `else` keyword has no condition of its own: it marks the alternative branch of the preceding `if`.
 
+Change the temperature and follow the selected branch. The inactive block does not execute; control continues after the selected block.
+
+```diagram
+{
+  "title": "Choosing an if / else branch",
+  "width": 660,
+  "caption": {
+    "$switch": "temperature",
+    "cases": {
+      "0": "12 < 18: only else executes.",
+      "1": "18 >= 18: only if executes.",
+      "2": "25 >= 18: only if executes."
+    }
+  },
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "temperature",
+      "label": "temperature",
+      "options": [
+        {
+          "label": "12",
+          "value": 0
+        },
+        {
+          "label": "18",
+          "value": 1
+        },
+        {
+          "label": "25",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 48,
+    "children": [
+      {
+        "kind": "node",
+        "id": "condition",
+        "title": "temperature >= 18",
+        "width": 260,
+        "code": {
+          "$switch": "temperature",
+          "cases": {
+            "0": "false",
+            "1": "true",
+            "2": "true"
+          }
+        },
+        "tone": "read"
+      },
+      {
+        "kind": "row",
+        "gap": 72,
+        "children": [
+          {
+            "kind": "node",
+            "id": "warm",
+            "title": "if",
+            "width": 180,
+            "code": "\"Warm\"",
+            "tone": {
+              "$switch": "temperature",
+              "cases": {
+                "0": "neutral",
+                "1": "success",
+                "2": "success"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "cool",
+            "title": "else",
+            "width": 180,
+            "code": "\"Cool\"",
+            "tone": {
+              "$switch": "temperature",
+              "cases": {
+                "0": "success",
+                "1": "neutral",
+                "2": "neutral"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "next",
+        "title": "Next statement",
+        "width": 260
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "temperature",
+    "cases": {
+      "0": [
+        {
+          "from": "condition",
+          "to": "cool",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "false"
+        },
+        {
+          "from": "cool",
+          "to": "next",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "condition",
+          "to": "warm",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "true"
+        },
+        {
+          "from": "warm",
+          "to": "next",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "condition",
+          "to": "warm",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "true"
+        },
+        {
+          "from": "warm",
+          "to": "next",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
+```
+
 ## Checking Multiple Conditions with `else if`
 
 When there are more than two possible outcomes, you can check several conditions in sequence using `else if`:

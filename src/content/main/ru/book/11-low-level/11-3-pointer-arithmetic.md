@@ -42,13 +42,144 @@ int main()
 
 Для типа `int` размер элемента составляет 4 байта. Если условно обозначить адрес начала массива как `A`, адреса будут располагаться следующим образом:
 
-```text
-              samples[0]   samples[1]   samples[2]
-              +----------+ +----------+ +----------+
-Значение      | 10       | | 20       | | 30       |
-              +----------+ +----------+ +----------+
-Адрес         A            A + 4        A + 8
-Выражение     start        start + 1    start + 2
+```diagram
+{
+  "title": "Смещение типизированного указателя",
+  "width": 670,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "offset",
+      "label": "Смещение в элементах",
+      "options": [
+        {
+          "label": "0",
+          "value": 0
+        },
+        {
+          "label": "1",
+          "value": 1
+        },
+        {
+          "label": "2",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "A — условный адрес начала. int занимает 4 байта. Схема ограничена тремя допустимыми элементами; реальный указатель не проверяет границы.",
+  "body": {
+    "kind": "column",
+    "gap": 48,
+    "children": [
+      {
+        "kind": "node",
+        "id": "pointer",
+        "title": {
+          "$switch": "offset",
+          "cases": {
+            "0": "start",
+            "1": "start + 1",
+            "2": "start + 2"
+          }
+        },
+        "width": 260,
+        "code": {
+          "$switch": "offset",
+          "cases": {
+            "0": "A",
+            "1": "A + 4",
+            "2": "A + 8"
+          }
+        },
+        "tone": "owner"
+      },
+      {
+        "kind": "cells",
+        "children": [
+          {
+            "kind": "node",
+            "id": "sample0",
+            "title": "samples[0]",
+            "width": 150,
+            "code": "10",
+            "text": "A",
+            "tone": {
+              "$switch": "offset",
+              "cases": {
+                "0": "read",
+                "1": "neutral",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "sample1",
+            "title": "samples[1]",
+            "width": 150,
+            "code": "20",
+            "text": "A + 4",
+            "tone": {
+              "$switch": "offset",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "sample2",
+            "title": "samples[2]",
+            "width": 150,
+            "code": "30",
+            "text": "A + 8",
+            "tone": {
+              "$switch": "offset",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "offset",
+    "cases": {
+      "0": [
+        {
+          "from": "pointer",
+          "to": "sample0",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "pointer",
+          "to": "sample1",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "pointer",
+          "to": "sample2",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
 ```
 
 Выражение `start + 1` учитывает размер `int` автоматически. Если бы указатель имел тип `byte*`, смещение на один элемент соответствовало бы одному байту. Для структуры размер элемента определяется её фактическим размещением в памяти, включая необходимое выравнивание.

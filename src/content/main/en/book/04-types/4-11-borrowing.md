@@ -61,6 +61,150 @@ Line 2 creates a read-only reference even though the mutable reference will be u
 
 This rule concerns simultaneous borrowing. Obtaining read-only and mutable access sequentially is allowed.
 
+Switch scenarios to compare shared reading, exclusive mutation, and an attempted conflicting reference. The model assumes independently created references to the same instance active at the same time.
+
+```diagram
+{
+  "title": "Active borrows of one value",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "mode",
+      "label": "Scenario",
+      "options": [
+        {
+          "label": "Two reads",
+          "value": 0
+        },
+        {
+          "label": "One mutation",
+          "value": 1
+        },
+        {
+          "label": "Conflict",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "mode",
+    "cases": {
+      "0": "Two active local ref borrows may coexist if other restrictions are satisfied.",
+      "1": "An active refvar requires exclusive access.",
+      "2": "The second reference is not created: the compiler rejects the conflict. This is a teaching model, not analyzer output."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 48,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 70,
+        "children": [
+          {
+            "kind": "node",
+            "id": "first",
+            "title": {
+              "$switch": "mode",
+              "cases": {
+                "0": "ref first",
+                "1": "refvar first",
+                "2": "refvar first"
+              }
+            },
+            "width": 180,
+            "tone": {
+              "$switch": "mode",
+              "cases": {
+                "0": "read",
+                "1": "owner",
+                "2": "owner"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "second",
+            "title": {
+              "$switch": "mode",
+              "cases": {
+                "0": "ref second",
+                "1": "No second reference",
+                "2": "ref second"
+              }
+            },
+            "width": 180,
+            "text": {
+              "$switch": "mode",
+              "cases": {
+                "0": "Read",
+                "1": "—",
+                "2": "Rejected"
+              }
+            },
+            "tone": {
+              "$switch": "mode",
+              "cases": {
+                "0": "read",
+                "1": "neutral",
+                "2": "error"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "player",
+        "title": "player",
+        "width": 300,
+        "code": "PlayerState",
+        "tone": "owner"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "mode",
+    "cases": {
+      "0": [
+        {
+          "from": "first",
+          "to": "player",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "second",
+          "to": "player",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "first",
+          "to": "player",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "first",
+          "to": "player",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
+```
+
 ## When does a borrow end?
 
 The scope of a reference's name and the period during which its borrow remains active are not necessarily identical. The compiler analyzes subsequent uses of the reference. If it is no longer needed, the restriction may be lifted before the end of the block.

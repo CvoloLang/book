@@ -135,24 +135,138 @@ int main()
 
 Последовательность передачи управления выглядит так:
 
-```text
-Cvolo main
-    |
-    | ResolveDamage(armor, 30)
-    v
-C game_resolve_damage
-    |
-    | modifier(30)
-    v
-Cvolo HalfDamage
-    |
-    | 15
-    v
-C game_resolve_damage
-    |
-    | 15
-    v
-Cvolo main
+```diagram
+{
+  "title": "Вызов нативного callback",
+  "width": 620,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "Вызов C",
+          "value": 0
+        },
+        {
+          "label": "Обратный вызов",
+          "value": 1
+        },
+        {
+          "label": "Возврат в C",
+          "value": 2
+        },
+        {
+          "label": "Возврат результата",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "Cvolo передаёт адрес HalfDamage и число 30.",
+      "1": "C вызывает функцию по сохранённому адресу.",
+      "2": "HalfDamage возвращает 15; C ограничивает результат снизу нулём.",
+      "3": "C возвращает 15 вызывающей программе."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 62,
+    "children": [
+      {
+        "kind": "node",
+        "id": "main",
+        "title": "Cvolo main",
+        "width": 310,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "neutral",
+            "2": "neutral",
+            "3": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "native",
+        "title": "C game_resolve_damage",
+        "width": 310,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "read",
+            "1": "owner",
+            "2": "success",
+            "3": "read"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "callback",
+        "title": "Cvolo HalfDamage",
+        "width": 310,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "read",
+            "2": "owner",
+            "3": "neutral"
+          }
+        }
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "from": "main",
+          "to": "native",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "30 + callback"
+        }
+      ],
+      "1": [
+        {
+          "from": "native",
+          "to": "callback",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "30"
+        }
+      ],
+      "2": [
+        {
+          "from": "callback",
+          "to": "native",
+          "fromSide": "top",
+          "toSide": "bottom",
+          "label": "15"
+        }
+      ],
+      "3": [
+        {
+          "from": "native",
+          "to": "main",
+          "fromSide": "top",
+          "toSide": "bottom",
+          "label": "15"
+        }
+      ]
+    }
+  }
+}
 ```
 
 ## Получение указателя от внешней библиотеки

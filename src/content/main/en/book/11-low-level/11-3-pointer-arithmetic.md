@@ -42,13 +42,144 @@ Here the fixed-size array stores its elements contiguously. `&samples` obtains t
 
 An `int` element occupies four bytes. If the array's starting address is represented by `A`, the addresses are arranged as follows:
 
-```text
-              samples[0]   samples[1]   samples[2]
-              +----------+ +----------+ +----------+
-Value         | 10       | | 20       | | 30       |
-              +----------+ +----------+ +----------+
-Address       A            A + 4        A + 8
-Expression    start        start + 1    start + 2
+```diagram
+{
+  "title": "Typed pointer offset",
+  "width": 670,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "offset",
+      "label": "Element offset",
+      "options": [
+        {
+          "label": "0",
+          "value": 0
+        },
+        {
+          "label": "1",
+          "value": 1
+        },
+        {
+          "label": "2",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "A denotes the starting address. An int occupies four bytes. The model is restricted to three valid elements; a real pointer does not check bounds.",
+  "body": {
+    "kind": "column",
+    "gap": 48,
+    "children": [
+      {
+        "kind": "node",
+        "id": "pointer",
+        "title": {
+          "$switch": "offset",
+          "cases": {
+            "0": "start",
+            "1": "start + 1",
+            "2": "start + 2"
+          }
+        },
+        "width": 260,
+        "code": {
+          "$switch": "offset",
+          "cases": {
+            "0": "A",
+            "1": "A + 4",
+            "2": "A + 8"
+          }
+        },
+        "tone": "owner"
+      },
+      {
+        "kind": "cells",
+        "children": [
+          {
+            "kind": "node",
+            "id": "sample0",
+            "title": "samples[0]",
+            "width": 150,
+            "code": "10",
+            "text": "A",
+            "tone": {
+              "$switch": "offset",
+              "cases": {
+                "0": "read",
+                "1": "neutral",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "sample1",
+            "title": "samples[1]",
+            "width": 150,
+            "code": "20",
+            "text": "A + 4",
+            "tone": {
+              "$switch": "offset",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "sample2",
+            "title": "samples[2]",
+            "width": 150,
+            "code": "30",
+            "text": "A + 8",
+            "tone": {
+              "$switch": "offset",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "offset",
+    "cases": {
+      "0": [
+        {
+          "from": "pointer",
+          "to": "sample0",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "pointer",
+          "to": "sample1",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "pointer",
+          "to": "sample2",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
 ```
 
 The expression `start + 1` accounts for the size of `int` automatically. If the pointer were a `byte*`, an offset of one element would correspond to one byte. For a structure, element size is determined by its actual memory layout, including necessary padding.
