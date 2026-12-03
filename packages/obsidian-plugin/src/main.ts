@@ -1,8 +1,9 @@
-import { MarkdownRenderChild, Plugin, getLanguage, type MarkdownPostProcessorContext } from 'obsidian';
+import { MarkdownRenderChild, Plugin, getLanguage, Notice, type App, type MarkdownPostProcessorContext } from 'obsidian';
 import { OfflineHighlighter } from './highlighter.ts';
 import { prepareCodeHighlights, renderDiagramFigure } from '../../visuals/src/index.ts';
 import { NoteRuntimes } from './runtime.ts';
 import { findLinkedCode, renderLinkedLines, applyLinkedHighlights } from './linked-code.ts';
+import { editDiagram } from './source-edit.ts';
 import { prepareDiagram, resolveFormat } from './prepare.ts';
 
 const modules = import.meta.glob<string>('../../../config/visuals/*.{toml,json}', {
@@ -19,7 +20,8 @@ class DiagramChild extends MarkdownRenderChild {
   private generation = 0;
 
   constructor(container: HTMLElement, private readonly source: string,
-    private readonly openingLine: string | undefined, private readonly runtimes: NoteRuntimes, private readonly highlighter: OfflineHighlighter) {
+    private readonly openingLine: string | undefined, private readonly runtimes: NoteRuntimes, private readonly highlighter: OfflineHighlighter,
+    private readonly app: App, private readonly path: string, private readonly section: ReturnType<MarkdownPostProcessorContext['getSectionInfo']>) {
     super(container);
   }
 
@@ -44,6 +46,7 @@ class DiagramChild extends MarkdownRenderChild {
       const figure = parsed.body.firstElementChild;
       if (!figure || figure.tagName !== 'FIGURE') throw new Error('Diagram: invalid renderer output');
       this.containerEl.append(owner.importNode(figure, true));
+      this.addEditButton(format, locale);
       this.dispose = this.runtimes.acquire(this.containerEl);
     } catch (error) {
       if (generation !== this.generation) return;
@@ -52,6 +55,24 @@ class DiagramChild extends MarkdownRenderChild {
       message.setAttribute('role', 'alert');
       message.textContent = error instanceof Error ? error.message : String(error);
     }
+  }
+
+  private addEditButton(format: 'json' | 'toml', locale: 'ru' | 'en') {
+    // Keep the host's built-in source editing behavior. This shortcut is
+    // useful when an interactive widget itself captures pointer events.
+    const button = this.containerEl.ownerDocument.createElement('button');
+    button.type = 'button';
+    button.className = 'cvolo-visuals-edit';
+    button.textContent = locale === 'ru' ? 'Редактировать Markdown' : 'Edit Markdown';
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!editDiagram(this.app, this.containerEl, this.path, this.source, format, this.section ?? undefined)) {
+        new Notice(locale === 'ru' ? 'Не удалось однозначно найти блок. Откройте исходный режим.' :
+          'Cannot locate this diagram unambiguously. Open Source mode.');
+      }
+    });
+    this.containerEl.prepend(button);
   }
 
   onunload() {
@@ -83,6 +104,7 @@ class LinkedCodeChild extends MarkdownRenderChild {
   }
 
   onunload() {
+    this.generation++;
     this.dispose?.();
     this.dispose = undefined;
   }
@@ -97,7 +119,7 @@ export default class CvoloVisualsPlugin extends Plugin {
     const render = (source: string, el: HTMLElement, context: MarkdownPostProcessorContext) => {
       const section = context.getSectionInfo(el);
       const openingLine = section?.text.split(/\r?\n/)[section.lineStart];
-      context.addChild(new DiagramChild(el, source, openingLine, this.runtimes, this.highlighter));
+      context.addChild(new DiagramChild(el, source, openingLine, this.runtimes, this.highlighter, this.app, context.sourcePath, section));
     };
     this.registerMarkdownCodeBlockProcessor('diagram', render);
     this.registerMarkdownPostProcessor((el, context) => {
@@ -109,7 +131,7 @@ export default class CvoloVisualsPlugin extends Plugin {
       for (const code of blocks) {
         const pre = code.parentElement;
         if (!pre || code.closest('.cvolo-visuals, .cvolo-visuals-linked-code') ||
-            !pre.closest('.markdown-preview-view')) continue;
+            !pre.closest('.markdown-preview-view, .markdown-source-view.is-live-preview')) continue;
         const section = context.getSectionInfo(pre) ?? context.getSectionInfo(el);
         if (!section) continue;
         const block = findLinkedCode(section, code.textContent ?? '');

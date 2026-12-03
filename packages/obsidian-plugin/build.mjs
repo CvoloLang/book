@@ -13,4 +13,6 @@ await writeFile(here('./dist/styles.css'), css.replaceAll('.dark .book-diagram',
   '.cvolo-visuals-linked-code .cvolo-visuals-code-line { display: inline-block; min-width: 100%; white-space: pre; }\n' +
   '.cvolo-visuals-token { color: var(--token-light, inherit); }\n' +
   '.theme-dark .cvolo-visuals-token { color: var(--token-dark, inherit); }\n' +
+  '.cvolo-visuals-edit { display: none; }\n' +
+  '.markdown-source-view.is-live-preview .cvolo-visuals-edit { display: block; margin-inline-start: auto; }\n' +
   '.cvolo-visuals-error { color: var(--text-error); white-space: pre-wrap; }\n');

@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
       if (name !== 'obsidian') throw new Error('Unexpected dependency ' + name);
       return {
         getLanguage: () => 'en',
+        Notice: class { constructor(message) { window.notice = message; } },
         Plugin: class {
           registerMarkdownCodeBlockProcessor(language, callback) { this.render = callback; }
           registerMarkdownPostProcessor(callback) { this.postprocess = callback; }
@@ -33,11 +34,13 @@ test.beforeEach(async ({ page }) => {
   await page.addScriptTag({ path: dist('main.js') });
   await page.evaluate(() => {
     window.plugin = new window.module.exports();
+    window.plugin.app = { workspace: { getLeavesOfType: () => window.leaves ?? [] } };
     window.plugin.onload();
-    window.renderBlock = (id, source, opening = '```diagram') => {
+    window.renderBlock = (id, source, opening = '```diagram', path = 'note.md', section) => {
       const el = document.getElementById(id);
       const context = {
-        getSectionInfo: () => ({ text: opening, lineStart: 0, lineEnd: 0 }),
+        sourcePath: path,
+        getSectionInfo: () => section ?? ({ text: opening, lineStart: 0, lineEnd: 0 }),
         addChild: child => { window.children.set(id, child); child.onload(); }
       };
       window.plugin.render(source, el, context);
@@ -118,4 +121,63 @@ test('unloading a pending diagram prevents late DOM insertion', async ({ page })
   });
   await expect(page.locator('#b svg .book-code-token').first()).toBeVisible();
   await expect(page.locator('#a figure')).toHaveCount(0);
+});
+
+test('Live Preview shares state and edits only the owning editor', async ({ page }) => {
+  const source = JSON.stringify({ title: 'Live', controls: [
+    { kind: 'number', id: 'n', label: 'Count', min: 0, max: 10, default: 2 }
+  ], shared: { scope: 'live', controls: ['n'] }, body: { kind: 'node', title: 'Cell' } });
+  await page.evaluate(source => {
+    const pane = document.getElementById('one');
+    pane.className = 'markdown-source-view is-live-preview';
+    const content = document.createElement('div');
+    content.className = 'cm-content';
+    content.append(...pane.childNodes);
+    pane.append(content);
+    const opening = '```diagram';
+    const text = ['Intro', opening, source, '```', '', opening, source, '```'].join('\n');
+    const editor = { getValue: () => text, getLine: line => text.split('\n')[line],
+      setCursor: cursor => { window.cursor = cursor; }, scrollIntoView: () => {}, focus: () => {} };
+    window.leaves = [
+      { view: { containerEl: document.getElementById('two'), file: { path: 'note.md' }, getMode: () => 'source',
+        editor: { setCursor: () => { throw new Error('Wrong pane'); } } } },
+      { view: { containerEl: pane, file: { path: 'note.md' }, getMode: () => 'source', editor } }
+    ];
+    window.renderBlock('a', source, opening, 'note.md', { text, lineStart: 1, lineEnd: 3 });
+    window.renderBlock('b', source, opening, 'note.md', { text, lineStart: 5, lineEnd: 7 });
+    window.renderBlock('c', source);
+  }, source);
+  await expect(page.locator('#a svg[role="group"]')).toBeVisible();
+  await expect(page.locator('#b svg[role="group"]')).toBeVisible();
+  await page.locator('#a [data-diagram-number-step="1"]').click();
+  await expect(page.locator('#b [data-diagram-control="n"]')).toHaveValue('3');
+  await expect(page.locator('#c [data-diagram-control="n"]')).toHaveValue('2');
+  await page.locator('#b .cvolo-visuals-edit').click();
+  expect(await page.evaluate(() => window.cursor)).toEqual({ line: 5, ch: 10 });
+  await expect(page.locator('#c .cvolo-visuals-edit')).not.toBeVisible();
+});
+
+test('render children inserted after loading join the Live Preview runtime', async ({ page }) => {
+  const source = JSON.stringify({ controls: [
+    { kind: 'number', id: 'n', label: 'Count', min: 0, max: 10, default: 2 }
+  ], shared: { scope: 'live', controls: ['n'] }, body: { kind: 'node', title: 'Cell' } });
+  await page.evaluate(source => {
+    const pane = document.getElementById('one');
+    pane.className = 'markdown-source-view is-live-preview';
+    const content = document.createElement('div');
+    content.className = 'cm-content';
+    content.append(...pane.childNodes);
+    pane.append(content);
+    const detached = document.getElementById('b');
+    detached.remove();
+    window.renderBlock('a', source);
+    window.plugin.render(source, detached, { sourcePath: 'note.md', getSectionInfo: () => null,
+      addChild: child => { window.children.set('b', child); child.onload(); } });
+    window.attach = () => content.append(detached);
+  }, source);
+  await expect(page.locator('#a svg[role="group"]')).toBeVisible();
+  await page.evaluate(() => window.attach());
+  await expect(page.locator('#b svg[role="group"]')).toBeVisible();
+  await page.locator('#a [data-diagram-number-step="1"]').click();
+  await expect(page.locator('#b [data-diagram-control="n"]')).toHaveValue('3');
 });
