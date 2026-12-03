@@ -42,14 +42,163 @@ The result has type `nuint`. The operator is evaluated at compile time. No `Even
 
 Here `Kind` is at the start of the structure. It is followed by three padding bytes, so `ObjectId` starts at offset `4`. `ObjectId` occupies four bytes, and `Flags` begins at offset `8`.
 
-```text
-          0       1       2       3       4       5       6       7       8       9      10      11
-        +-------+-------+-------+-------+-------------------------------+-------+-------+-------+-------+
-        | Kind  |        padding        |           ObjectId            | Flags |        padding        |
-        +-------+-------+-------+-------+-------------------------------+-------+-------+-------+-------+
+```diagram
+{
+  "title": "Field offsets and alignment",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Highlight",
+      "options": [
+        {
+          "label": "Kind",
+          "value": 0
+        },
+        {
+          "label": "ObjectId",
+          "value": 1
+        },
+        {
+          "label": "Flags",
+          "value": 2
+        },
+        {
+          "label": "Padding",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Offsets are relative to the start of the instance. Selecting a field does not change its size.",
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "layout",
+        "title": "Original layout · 12 bytes",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad1",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          },
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad2",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Byte offset",
+            "width": 310,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0",
+                "1": "4",
+                "2": "8",
+                "3": "1..3, 9..11"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "size",
+            "title": "Field / padding size",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "1",
+                "1": "4",
+                "2": "1",
+                "3": "6"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-The numbers above the diagram are byte positions relative to the start of the instance. For example, `offsetof<EventRecord>(ObjectId)` returns `4`, not `1`, even though `ObjectId` is the second declared field.
+The offsets in the diagram are byte positions relative to the start of the instance. For example, `offsetof<EventRecord>(ObjectId)` returns `4`, not `1`, even though `ObjectId` is the second declared field.
 
 ## Offsets after changing field order
 
@@ -84,11 +233,145 @@ Flags: 5
 
 These results correspond to the current layout algorithm and the compiler tests' target platform. `ObjectId` is now physically first, followed by `Kind` and `Flags`:
 
-```text
-          0       1       2       3       4       5       6       7
-        +-------------------------------+-------+-------+---------------+
-        |           ObjectId            | Kind  | Flags |    padding    |
-        +-------------------------------+-------+-------+---------------+
+```diagram
+{
+  "title": "Field offsets and alignment",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Highlight",
+      "options": [
+        {
+          "label": "Kind",
+          "value": 0
+        },
+        {
+          "label": "ObjectId",
+          "value": 1
+        },
+        {
+          "label": "Flags",
+          "value": 2
+        },
+        {
+          "label": "Padding",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Offsets are relative to the start of the instance. Selecting a field does not change its size.",
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "layout",
+        "title": "Compact layout · 8 bytes",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad",
+            "name": "Padding",
+            "bytes": 2,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Byte offset",
+            "width": 310,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "4",
+                "1": "0",
+                "2": "5",
+                "3": "6..7"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "size",
+            "title": "Field / padding size",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "1",
+                "1": "4",
+                "2": "1",
+                "3": "2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 | Field | Compact layout | Original layout |
@@ -358,11 +641,101 @@ Packet size: 12
 
 `Header` occupies eight bytes and has four-byte alignment. In `Packet` it begins at offset `4`. Within `Header` itself, `Length` also begins at offset `4`. Thus `Length` is at offset `8` relative to the beginning of `Packet`.
 
-```text
-Packet (12 bytes)
-0          4                 8                12
-| Kind ... | Version ...     | Length          |
-           |<------- Header (8 bytes) ------->|
+```diagram
+{
+  "title": "Nested field offset",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Relative to",
+      "options": [
+        {
+          "label": "Packet",
+          "value": 0
+        },
+        {
+          "label": "Header",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "field",
+    "cases": {
+      "0": "Header starts at 4, Length within Header at 4: total offset 8.",
+      "1": "Within Header, Length has offset 4."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "packet",
+        "title": "Packet · 12 B",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind + Padding",
+            "bytes": 4,
+            "tone": "neutral"
+          },
+          {
+            "id": "version",
+            "name": "Version + Padding",
+            "bytes": 4,
+            "tone": "neutral"
+          },
+          {
+            "id": "length",
+            "name": "Length",
+            "bytes": 4,
+            "tone": "owner"
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "header",
+        "title": "Header · 8 B",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "version",
+            "name": "Version + Padding",
+            "bytes": 4,
+            "tone": "neutral"
+          },
+          {
+            "id": "length",
+            "name": "Length",
+            "bytes": 4,
+            "tone": "owner"
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "offset",
+        "title": "Length offset",
+        "width": 300,
+        "code": {
+          "$switch": "field",
+          "cases": {
+            "0": "4 + 4 = 8",
+            "1": "4"
+          }
+        }
+      }
+    ]
+  }
+}
 ```
 
 The path `Header.Length` in the `offsetof` argument describes a sequence of nested stored fields. The operator does not read data from an existing header or obtain an instance's address. The compiler calculates the field position from the layouts of both types.

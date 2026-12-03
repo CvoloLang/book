@@ -101,9 +101,160 @@ In release 0.0.21-alpha, fields are laid out in declaration order with natural a
 
 `Kind` occupies the first byte of the structure. `ObjectId` requires four-byte alignment, so it cannot be placed immediately after `Kind` at offset `1`. The compiler leaves three bytes of padding. Another three bytes follow `Flags` so the next instance in an array is also correctly aligned.
 
-```text
-Offsets:      0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram
+{
+  "title": "Field offsets and alignment",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Highlight",
+      "options": [
+        {
+          "label": "Kind",
+          "value": 0
+        },
+        {
+          "label": "ObjectId",
+          "value": 1
+        },
+        {
+          "label": "Flags",
+          "value": 2
+        },
+        {
+          "label": "Padding",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Offsets are relative to the start of the instance. Selecting a field does not change its size.",
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "layout",
+        "title": "Original layout · 12 bytes",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad1",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          },
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad2",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Byte offset",
+            "width": 310,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0",
+                "1": "4",
+                "2": "8",
+                "3": "1..3, 9..11"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "size",
+            "title": "Field / padding size",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "1",
+                "1": "4",
+                "2": "1",
+                "3": "6"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 The fields occupy six bytes of payload, but the complete structure representation occupies twelve bytes.
@@ -150,14 +301,225 @@ Original array: 120000
 
 On the platform used in the tests, the record with reordered fields occupies eight bytes. `ObjectId` is placed first, followed by the two byte fields:
 
-```text
-Compact layout (8 bytes)
-Offsets:      0..3       4       5       6..7
-             ObjectId   Kind    Flags   padding
-
-Original layout (12 bytes)
-Offsets:      0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram
+{
+  "title": "Compare field layouts",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Highlight",
+      "options": [
+        {
+          "label": "Kind",
+          "value": 0
+        },
+        {
+          "label": "ObjectId",
+          "value": 1
+        },
+        {
+          "label": "Flags",
+          "value": 2
+        },
+        {
+          "label": "Padding",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Offsets are relative to the start of the instance. Selecting a field does not change its size.",
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "original",
+        "title": "Original layout · 12 bytes",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad1",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          },
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad2",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "compact",
+        "title": "Compact layout · 8 bytes",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad",
+            "name": "Padding",
+            "bytes": 2,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Offset: original / compact",
+            "width": 310,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0 / 4",
+                "1": "4 / 0",
+                "2": "8 / 5",
+                "3": "1..3, 9..11 / 6..7"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "size",
+            "title": "Field / padding size",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "1",
+                "1": "4",
+                "2": "1",
+                "3": "6 / 2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 For an array of ten thousand records, the difference is 40,000 bytes. This saves memory but does not itself guarantee faster execution: performance also depends on data access patterns, processor characteristics, and code optimization.

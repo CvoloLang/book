@@ -58,16 +58,111 @@ An `asm<T>` expression must have exactly one output operand. `T` determines the 
 
 Suppose a binary format stores a 32-bit word in byte order opposite to the required order. On x86, the `bswap` instruction reverses the bytes.
 
-Original value:
-
-```text
-12 34 56 78
-```
-
-After reversal:
-
-```text
-78 56 34 12
+```diagram
+{
+  "title": "Byte reversal with bswap",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Original value",
+          "value": 0
+        },
+        {
+          "label": "After bswap",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Bytes are shown in 32-bit numeric order, most significant first, not in memory-address order.",
+  "body": {
+    "kind": "column",
+    "gap": 20,
+    "children": [
+      {
+        "kind": "cells",
+        "children": [
+          {
+            "kind": "node",
+            "id": "byte0",
+            "title": "3",
+            "width": 100,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "12",
+                "1": "78"
+              }
+            },
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "byte1",
+            "title": "2",
+            "width": 100,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "34",
+                "1": "56"
+              }
+            },
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "byte2",
+            "title": "1",
+            "width": 100,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "56",
+                "1": "34"
+              }
+            },
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "byte3",
+            "title": "0",
+            "width": 100,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "78",
+                "1": "12"
+              }
+            },
+            "tone": "read"
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "word",
+        "title": "Value",
+        "width": 300,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "0x12345678",
+            "1": "0x78563412"
+          }
+        },
+        "tone": "owner"
+      }
+    ]
+  }
+}
 ```
 
 The following uses one output operand and an input with constraint `"0"`, which ties the input to the first output operand. This is necessary because `bswap` reads and modifies the same register.

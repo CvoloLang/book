@@ -101,9 +101,160 @@ struct EventRecord
 
 Поле `Kind` занимает один байт с начала структуры. Для `ObjectId` требуется выравнивание в четыре байта, поэтому его нельзя расположить сразу после `Kind` по смещению `1`. Компилятор оставляет три байта промежутка (padding). После `Flags` добавляется ещё три байта, чтобы следующий экземпляр в массиве также был правильно выровнен.
 
-```text
-Смещения:    0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram
+{
+  "title": "Смещения и выравнивание полей",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Выделить",
+      "options": [
+        {
+          "label": "Kind",
+          "value": 0
+        },
+        {
+          "label": "ObjectId",
+          "value": 1
+        },
+        {
+          "label": "Flags",
+          "value": 2
+        },
+        {
+          "label": "Промежуток",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Смещения отсчитываются от начала экземпляра. Выбор поля не меняет размер структуры.",
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "layout",
+        "title": "Исходное размещение · 12 байт",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad1",
+            "name": "Промежуток",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          },
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad2",
+            "name": "Промежуток",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Смещение в байтах",
+            "width": 310,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0",
+                "1": "4",
+                "2": "8",
+                "3": "1..3, 9..11"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "size",
+            "title": "Размер поля / промежутков",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "1",
+                "1": "4",
+                "2": "1",
+                "3": "6"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 Занятый полями объём составляет шесть байтов, но полное представление структуры занимает двенадцать байтов.
@@ -150,14 +301,225 @@ Original array: 120000
 
 На используемой в тестах платформе запись с изменённым порядком полей занимает восемь байтов. Поле `ObjectId` располагается первым, а два байтовых поля следуют за ним:
 
-```text
-Компактное размещение (8 байтов)
-Смещения:    0..3       4       5       6..7
-             ObjectId   Kind    Flags   padding
-
-Исходное размещение (12 байтов)
-Смещения:    0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram
+{
+  "title": "Сравнение размещения полей",
+  "width": 720,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Выделить",
+      "options": [
+        {
+          "label": "Kind",
+          "value": 0
+        },
+        {
+          "label": "ObjectId",
+          "value": 1
+        },
+        {
+          "label": "Flags",
+          "value": 2
+        },
+        {
+          "label": "Промежуток",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Смещения отсчитываются от начала экземпляра. Выбор поля не меняет размер структуры.",
+  "body": {
+    "kind": "column",
+    "gap": 24,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "original",
+        "title": "Исходное размещение · 12 байт",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad1",
+            "name": "Промежуток",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          },
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad2",
+            "name": "Промежуток",
+            "bytes": 3,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "compact",
+        "title": "Компактное размещение · 8 байт",
+        "scale": 46,
+        "segments": [
+          {
+            "id": "object",
+            "name": "ObjectId",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "flags",
+            "name": "Flags",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad",
+            "name": "Промежуток",
+            "bytes": 2,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner"
+              }
+            },
+            "padding": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 24,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Смещение: исходное / компактное",
+            "width": 310,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0 / 4",
+                "1": "4 / 0",
+                "2": "8 / 5",
+                "3": "1..3, 9..11 / 6..7"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "size",
+            "title": "Размер поля / промежутков",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "1",
+                "1": "4",
+                "2": "1",
+                "3": "6 / 2"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 Для массива из десяти тысяч записей разница составляет 40 000 байтов. Это экономия памяти, но сама по себе она не гарантирует ускорения алгоритма: на производительность также влияют порядок доступа к данным, особенности процессора и оптимизация кода.
