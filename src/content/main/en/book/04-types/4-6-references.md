@@ -188,7 +188,7 @@ Here, `state` already contains a read-only reference, so it is unnecessary to cr
 
 For a mutable local reference, distinguish writing a new value through the existing reference from reassigning the reference itself. For instance, assigning to `position.X` modifies the original field, whereas assigning a reference expression to the reference variable changes the path through which it accesses data. The compiler checks whether the new borrow is valid.
 
-References do not extend the lifetime of the underlying data. Section 4.11, "Borrowing and Lifetimes", discusses borrowing and returning references in more detail.
+References do not extend the lifetime of the underlying data. [Section 4.11, "Borrowing and Lifetimes"](4-11-borrowing.md) discusses borrowing and returning references in more detail.
 
 ## References to array elements
 
@@ -258,7 +258,7 @@ By the time `second` is created, `first` is no longer used and the first borrow 
 
 For the same reason, these restrictions do not prevent passing a value by reference in successive calls. Each call to `ApplyDamage` in the previous example uses its own reference to the player's state.
 
-> **Important:** Sections 4.10, "Ownership, Copying, and Moving", and 4.11, "Borrowing and Lifetimes", cover ownership, borrowing, and reference restrictions in greater detail.
+> **Important:** [Section 4.10, "Ownership, Copying, and Moving"](4-10-ownership.md) and [Section 4.11, "Borrowing and Lifetimes"](4-11-borrowing.md) cover ownership, borrowing, and reference restrictions in greater detail.
 
 ## Which reference should you use?
 

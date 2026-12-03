@@ -184,7 +184,7 @@ var wrong = Box<int>
 };
 ```
 
-You also cannot assume that every type substituted for `T` supports every operation. Cvolo provides `where` constraints to specify which capabilities generic code may use. We'll cover these after interfaces (Section 4.13) and protocols (Section 4.14).
+You also cannot assume that every type substituted for `T` supports every operation. Cvolo provides `where` constraints to specify which capabilities generic code may use. We'll cover these after [interfaces (Section 4.13)](4-13-interfaces.md) and [protocols (Section 4.14)](4-14-protocols.md).
 
 ## What's Next
 

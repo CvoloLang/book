@@ -226,4 +226,4 @@ A borrowing conflict means that the order or duration of access must be reconsid
 
 ## What's next
 
-Section 4.12, "Operator Overloading", explains how to define operations for user-defined types.
+[Section 4.12, "Operator Overloading"](4-12-operator-overloads.md) explains how to define operations for user-defined types.

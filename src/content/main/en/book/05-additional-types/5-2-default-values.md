@@ -229,7 +229,7 @@ A constructor determines how an instance is created when it is called. `default(
 
 This does not mean a default value is always suitable for application logic. For example, health with a zero maximum might be an invalid state for a player. In that case, construct it through the constructor rather than `default`.
 
-Section 4.8, "Constructors and Destructors", discusses constructors in more detail.
+[Section 4.8, "Constructors and Destructors"](../04-types/4-8-constructors-and-destructors.md) discusses constructors in more detail.
 
 ## Not every type has a default value
 

@@ -8,7 +8,7 @@ However, not every type is suitable for every task. For example, a metrics subsy
 
 ## Interface constraints
 
-Section 4.13, "Interfaces", introduces explicit type contracts. Use an interface to describe a source of integer readings:
+[Section 4.13, "Interfaces"](../04-types/4-13-interfaces.md) introduces explicit type contracts. Use an interface to describe a source of integer readings:
 
 ```cvolo
 interface IReading
@@ -114,7 +114,7 @@ Even an unconstrained generic function is checked when it is specialized. An ope
 
 Interfaces are useful when a type must explicitly implement a particular contract. In some cases, however, we need to use existing types whose authors did not provide that interface.
 
-For these tasks, Cvolo provides protocols, introduced in Section 4.14, "Protocols". A protocol describes required operations. Conformance does not require the protocol's name to appear explicitly in an extension block.
+For these tasks, Cvolo provides protocols, introduced in [Section 4.14, "Protocols"](../04-types/4-14-protocols.md). A protocol describes required operations. Conformance does not require the protocol's name to appear explicitly in an extension block.
 
 For example, a statistics subsystem needs to obtain element counts from different sources. Some sources belong to the application, while others come from external libraries.
 

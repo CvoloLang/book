@@ -265,7 +265,7 @@ The compiler rejects this declaration with diagnostic `CVL1040`: `Resource` is n
 
 These requirements apply specifically to the **default argument**. They do not imply that every explicitly supplied generic type argument must be classified as `TrivialCopy`. Whether an explicit argument is valid depends on the rules of the generic type and the operations performed on it.
 
-Section 4.10, "Ownership, Copying, and Moving", explains copy classification in more detail.
+[Section 4.10, "Ownership, Copying, and Moving"](../04-types/4-10-ownership.md) explains copy classification in more detail.
 
 ## Default type arguments in functions
 

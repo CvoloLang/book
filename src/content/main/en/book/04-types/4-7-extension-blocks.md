@@ -167,7 +167,7 @@ These are alternative declarations of the structure and extension block from the
 
 The call syntax does not change: `player.IsAlive()` and `player.ApplyDamage(30)`. The `this` parameter corresponds to the instance before the dot rather than an argument inside the parentheses.
 
-Section 4.15, "Attributes", discusses attributes in more detail.
+[Section 4.15, "Attributes"](4-15-attributes.md) discusses attributes in more detail.
 
 ## Associated functions
 
@@ -207,4 +207,4 @@ An associated function cannot directly access fields of the current instance bec
 
 ## What's next
 
-The next section, 4.8, "Constructors and Destructors", introduces custom initialization and cleanup.
+[Section 4.8, "Constructors and Destructors"](4-8-constructors-and-destructors.md) introduces custom initialization and cleanup.
