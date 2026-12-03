@@ -26,3 +26,7 @@ Sources: [New Era context](https://github.com/IgorShaposhnikov/Cvolo002123/blob/
 ## Practice
 
 [Practical New Era examples](../02-practical-new-era/index.md) — combining mechanisms in application scenarios.
+
+## Next stage: 0.0.23
+
+[Shared refvar](../03-shared-refvar/index.md) — a separate future borrowing concept, not activated as part of New Era.
