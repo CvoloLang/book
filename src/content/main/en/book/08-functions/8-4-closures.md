@@ -46,12 +46,78 @@ This is useful when an operation should work with parameters fixed at its creati
 
 After modifying the variable, the state can be represented schematically as follows:
 
-```text
-attackRange = 20
-
-canAttack
-    closure environment
-        attackRange = 10
+```diagram
+{
+  "title": "Capture by value",
+  "width": 670,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Create delegate",
+          "value": 0
+        },
+        {
+          "label": "Change variable",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "The captured copy of attackRange remains 10.",
+  "body": {
+    "kind": "row",
+    "gap": 60,
+    "children": [
+      {
+        "kind": "node",
+        "id": "outer",
+        "title": "Outer variable",
+        "width": 230,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "attackRange = 10",
+            "1": "attackRange = 20"
+          }
+        }
+      },
+      {
+        "kind": "column",
+        "gap": 42,
+        "children": [
+          {
+            "kind": "node",
+            "id": "delegate",
+            "title": "canAttack",
+            "width": 190,
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "environment",
+            "title": "Closure environment",
+            "width": 230,
+            "code": "attackRange = 10",
+            "tone": "owner"
+          }
+        ]
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "delegate",
+      "to": "environment",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Default capture in Cvolo does not imply shared access to a mutable outer variable. It creates an immutable snapshot of copyable data.

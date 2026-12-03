@@ -92,11 +92,120 @@ struct event_header
 
 On a typical supported platform, `int` requires four-byte alignment. The compiler leaves three padding bytes after `Kind`, so `Id` begins at offset 4:
 
-```text
-Offset:    0    1    2    3    4    5    6    7
-           +----+----+----+----+-------------------+
-           |Kind|   padding   |        Id         |
-           +----+----+----+----+-------------------+
+```diagram
+{
+  "title": "Matching Cvolo and C layout",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Highlight field",
+      "options": [
+        {
+          "label": "Kind / kind",
+          "value": 0
+        },
+        {
+          "label": "Id / id",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "field",
+    "cases": {
+      "0": "Kind / kind: offset 0, size 1 byte. Followed by 3 padding bytes.",
+      "1": "Id / id: offset 4, size 4 bytes. Both structures occupy 8 bytes."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 30,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "cvolo",
+        "title": "Cvolo EventHeader",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": "neutral",
+            "padding": true
+          },
+          {
+            "id": "id",
+            "name": "Id",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "c",
+        "title": "C event_header",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "ckind",
+            "name": "kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "id": "cpad",
+            "name": "Padding",
+            "bytes": 3,
+            "tone": "neutral",
+            "padding": true
+          },
+          {
+            "id": "cid",
+            "name": "id",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 The structure occupies eight bytes, not five. Field declaration order does not imply tightly packed storage without padding: natural alignment requirements still apply.

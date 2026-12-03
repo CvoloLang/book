@@ -24,21 +24,120 @@ unsafe union SampleBits
 
 Для приведённого типа на обычной платформе, где `int` и `float` занимают по 4 байта, модель размещения выглядит следующим образом:
 
-```text
-Структура с двумя полями:
-
-смещение       0                  4                  8
-               +------------------+------------------+
-               | Integer (4 байта)| Floating (4 байта)|
-               +------------------+------------------+
-
-Небезопасное объединение:
-
-смещение       0                  4
-               +------------------+
-Integer        | те же 4 байта    |
-Floating       | те же 4 байта    |
-               +------------------+
+```diagram
+{
+  "title": "Структура и unsafe union",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Поле",
+      "options": [
+        {
+          "label": "Integer",
+          "value": 0
+        },
+        {
+          "label": "Floating",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "field",
+    "cases": {
+      "0": "Integer: в struct смещение 0, в union тоже 0. Поля union перекрываются.",
+      "1": "Floating: в struct смещение 4, в union 0. Выделяются те же четыре байта."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 25,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "struct",
+        "title": "struct · 8 байт",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "integer",
+            "name": "Integer",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "id": "floating",
+            "name": "Floating",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "union",
+        "title": "unsafe union · 4 байта",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "shared",
+            "name": {
+              "$switch": "field",
+              "cases": {
+                "0": "Integer",
+                "1": "Floating"
+              }
+            },
+            "bytes": 4,
+            "tone": "owner"
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 36,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Смещение поля в struct",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0",
+                "1": "4"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "unionoffset",
+            "title": "Смещение поля в union",
+            "width": 240,
+            "code": "0"
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 В `unsafe union` нет скрытого дискриминанта, который сообщал бы, какое поле было выбрано при записи. Все поля начинаются с одного смещения, равного нулю.

@@ -46,12 +46,78 @@ int main()
 
 Схематически после изменения переменной состояние выглядит так:
 
-```text
-attackRange = 20
-
-canAttack
-    окружение замыкания
-        attackRange = 10
+```diagram
+{
+  "title": "Захват по значению",
+  "width": 670,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "Создание делегата",
+          "value": 0
+        },
+        {
+          "label": "Изменение переменной",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Захваченная копия attackRange остаётся равной 10.",
+  "body": {
+    "kind": "row",
+    "gap": 60,
+    "children": [
+      {
+        "kind": "node",
+        "id": "outer",
+        "title": "Внешняя переменная",
+        "width": 230,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "attackRange = 10",
+            "1": "attackRange = 20"
+          }
+        }
+      },
+      {
+        "kind": "column",
+        "gap": 42,
+        "children": [
+          {
+            "kind": "node",
+            "id": "delegate",
+            "title": "canAttack",
+            "width": 190,
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "environment",
+            "title": "Окружение замыкания",
+            "width": 230,
+            "code": "attackRange = 10",
+            "tone": "owner"
+          }
+        ]
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "delegate",
+      "to": "environment",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 В Cvolo захват по умолчанию не означает совместный доступ к изменяемой внешней переменной. Он создаёт неизменяемый снимок копируемых данных.

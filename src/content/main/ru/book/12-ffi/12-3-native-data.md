@@ -92,11 +92,120 @@ struct event_header
 
 На типичной поддерживаемой платформе `int` требует выравнивания по четырём байтам. После `Kind` компилятор оставляет три байта заполнения (padding), поэтому `Id` начинается с позиции 4:
 
-```text
-Смещение:  0    1    2    3    4    5    6    7
-           +----+----+----+----+-------------------+
-           |Kind|   padding   |        Id         |
-           +----+----+----+----+-------------------+
+```diagram
+{
+  "title": "Совпадение размещения Cvolo и C",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Выделить поле",
+      "options": [
+        {
+          "label": "Kind / kind",
+          "value": 0
+        },
+        {
+          "label": "Id / id",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "field",
+    "cases": {
+      "0": "Kind / kind: смещение 0, размер 1 байт. После него 3 байта padding.",
+      "1": "Id / id: смещение 4, размер 4 байта. Общий размер обеих структур — 8 байт."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 30,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "cvolo",
+        "title": "Cvolo EventHeader",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "kind",
+            "name": "Kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "id": "pad",
+            "name": "Промежуток",
+            "bytes": 3,
+            "tone": "neutral",
+            "padding": true
+          },
+          {
+            "id": "id",
+            "name": "Id",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "c",
+        "title": "C event_header",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "ckind",
+            "name": "kind",
+            "bytes": 1,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "id": "cpad",
+            "name": "Промежуток",
+            "bytes": 3,
+            "tone": "neutral",
+            "padding": true
+          },
+          {
+            "id": "cid",
+            "name": "id",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 Размер структуры составляет 8, а не 5 байт. Порядок объявления полей не означает плотную упаковку без заполнения: требования естественного выравнивания по-прежнему действуют.

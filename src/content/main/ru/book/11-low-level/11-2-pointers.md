@@ -33,11 +33,109 @@ int main()
 
 Здесь `sample` содержит число `42`, а `address` содержит адрес этого числа. Инструкция `int* address = &sample;` не выделяет новый экземпляр `int` и не копирует его значение.
 
-```text
-address                    sample
-+-----------+              +-----------+
-| адрес ----+------------->| 42        |
-+-----------+              +-----------+
+```diagram
+{
+  "title": "Адрес и значение",
+  "width": 620,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "sample = 42",
+          "value": 0
+        },
+        {
+          "label": "address = &sample",
+          "value": 1
+        },
+        {
+          "label": "*address",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "Существует только sample.",
+      "1": "Указатель хранит адрес A, а не копию числа.",
+      "2": "Разыменование читает 42 из sample."
+    }
+  },
+  "body": {
+    "kind": "row",
+    "gap": 100,
+    "children": [
+      {
+        "kind": "node",
+        "id": "address",
+        "title": "address",
+        "width": 190,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "—",
+            "1": "A",
+            "2": "A"
+          }
+        },
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "owner"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "sample",
+        "title": "sample",
+        "width": 190,
+        "code": "42",
+        "text": "A",
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "read",
+            "2": "success"
+          }
+        }
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [],
+      "1": [
+        {
+          "from": "address",
+          "to": "sample",
+          "fromSide": "right",
+          "toSide": "left",
+          "label": "&sample"
+        }
+      ],
+      "2": [
+        {
+          "from": "address",
+          "to": "sample",
+          "fromSide": "right",
+          "toSide": "left",
+          "label": "*address"
+        }
+      ]
+    }
+  }
+}
 ```
 
 Схема условная: конкретное числовое значение адреса определяется при выполнении программы.

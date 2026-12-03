@@ -35,10 +35,131 @@ Console.WriteLine(another(30));
 
 Both delegates use the same captured bonus. Their relationship can be illustrated as follows:
 
-```text
-calculate ───┐
-             ├──> closure environment
-another ─────┘       bonus = 15
+```diagram
+{
+  "title": "Shared delegate environment",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Create calculate",
+          "value": 0
+        },
+        {
+          "label": "Copy delegate",
+          "value": 1
+        },
+        {
+          "label": "another(30)",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "One environment is created.",
+      "1": "another uses the same environment.",
+      "2": "The call uses bonus = 15 and returns 45."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 42,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 70,
+        "children": [
+          {
+            "kind": "node",
+            "id": "calculate",
+            "title": "calculate",
+            "width": 190,
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "another",
+            "title": "another",
+            "width": 190,
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "success"
+              }
+            },
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "calculate",
+                "2": "30 + 15 = 45"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "environment",
+        "title": "Closure environment",
+        "width": 300,
+        "code": "bonus = 15",
+        "tone": "owner"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "from": "calculate",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "calculate",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "another",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "calculate",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "another",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
 ```
 
 The environment belongs to the execution scope in which the lambda was created, not to each delegate variable. In the current safe-delegate model, the environment is not automatically moved to the heap or reference-counted.

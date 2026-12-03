@@ -63,12 +63,103 @@ int main()
 
 В режиме `unbound` компилятор не применяет обычную проверку исключительности заимствования к таким локальным ссылкам. Обе ссылки обращаются к `value`, поэтому изменение через `first` видно при чтении через `second`, и наоборот.
 
-```text
-first  --------+
-               v
-             value: 42
-               ^
-second --------+
+```diagram
+{
+  "title": "Две ссылки в unbound",
+  "width": 640,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "Создание ссылок",
+          "value": 0
+        },
+        {
+          "label": "first = 10",
+          "value": 1
+        },
+        {
+          "label": "second = first + 32",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Обе ссылки указывают на одно значение. Это разрешённый локальный сценарий unbound, а не копирование.",
+  "body": {
+    "kind": "column",
+    "gap": 42,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 70,
+        "children": [
+          {
+            "kind": "node",
+            "id": "first",
+            "title": "refvar first",
+            "width": 190,
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "owner",
+                "2": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "second",
+            "title": "refvar second",
+            "width": 190,
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "value",
+        "title": "value",
+        "width": 260,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "0",
+            "1": "10",
+            "2": "42"
+          }
+        },
+        "tone": "owner"
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "first",
+      "to": "value",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "second",
+      "to": "value",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Обратите внимание: это не копирование значений. Изменяемые ссылки сохраняют свою семантику `refvar`. Разработчик отвечает за то, чтобы операции через пересекающиеся пути доступа выполнялись в корректном порядке и не нарушали инварианты структуры данных.
@@ -147,12 +238,85 @@ int main()
 
 Первое присваивание связывает поле `Next` первого узла со вторым узлом. Второе устанавливает обратную связь. При вычислении `forward` получаем `1 + 2 = 3`, а `backward` обращается к первому узлу и возвращает `1`. При этом оба узла остаются локальными значениями функции.
 
-```text
-        Next
-first --------> second
-  ^                |
-  +----------------+
-        Prev
+```diagram
+{
+  "title": "Связывание двух узлов",
+  "width": 670,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "До связывания",
+          "value": 0
+        },
+        {
+          "label": "first.Next",
+          "value": 1
+        },
+        {
+          "label": "second.Prev",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Показаны только инициализированные связи. Остальные ссылочные поля нельзя читать.",
+  "body": {
+    "kind": "column",
+    "gap": 100,
+    "children": [
+      {
+        "kind": "node",
+        "id": "first",
+        "title": "first",
+        "width": 190,
+        "code": "Value = 1"
+      },
+      {
+        "kind": "node",
+        "id": "second",
+        "title": "second",
+        "width": 190,
+        "code": "Value = 2"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [],
+      "1": [
+        {
+          "from": "first",
+          "to": "second",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "Next"
+        }
+      ],
+      "2": [
+        {
+          "from": "first",
+          "to": "second",
+          "fromSide": "right",
+          "toSide": "right",
+          "label": "Next"
+        },
+        {
+          "from": "second",
+          "to": "first",
+          "fromSide": "left",
+          "toSide": "left",
+          "label": "Prev"
+        }
+      ]
+    }
+  }
+}
 ```
 
 В данном ограниченном примере компилятор допускает отложенное заполнение ссылочных полей. Используются только два явно установленных пути доступа: `first.Next` и `second.Prev`. Читать незаполненные `first.Prev` и `second.Next` нельзя. Не следует воспринимать такую инициализацию как способ создать безопасную пустую ссылку.

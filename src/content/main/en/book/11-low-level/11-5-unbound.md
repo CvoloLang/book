@@ -63,12 +63,103 @@ int main()
 
 In `unbound`, the compiler does not apply ordinary exclusive borrowing checks to these local references. Both refer to `value`, so a modification through `first` is visible when reading through `second`, and vice versa.
 
-```text
-first  --------+
-               v
-             value: 42
-               ^
-second --------+
+```diagram
+{
+  "title": "Two references in unbound",
+  "width": 640,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Create references",
+          "value": 0
+        },
+        {
+          "label": "first = 10",
+          "value": 1
+        },
+        {
+          "label": "second = first + 32",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Both references point to one value. This is a local unbound scenario, not copying.",
+  "body": {
+    "kind": "column",
+    "gap": 42,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 70,
+        "children": [
+          {
+            "kind": "node",
+            "id": "first",
+            "title": "refvar first",
+            "width": 190,
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "owner",
+                "2": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "second",
+            "title": "refvar second",
+            "width": 190,
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "value",
+        "title": "value",
+        "width": 260,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "0",
+            "1": "10",
+            "2": "42"
+          }
+        },
+        "tone": "owner"
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "first",
+      "to": "value",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "second",
+      "to": "value",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Notice that this is not value copying. The mutable references retain their `refvar` semantics. The developer is responsible for ensuring that operations through overlapping access paths occur in the correct order and preserve data structure invariants.
@@ -147,12 +238,85 @@ int main()
 
 The first assignment connects the first node's `Next` field to the second node. The second establishes the reverse connection. Calculating `forward` gives `1 + 2 = 3`, while `backward` refers to the first node and returns `1`. Both nodes remain local values of the function.
 
-```text
-        Next
-first --------> second
-  ^                |
-  +----------------+
-        Prev
+```diagram
+{
+  "title": "Connecting two nodes",
+  "width": 670,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Before linking",
+          "value": 0
+        },
+        {
+          "label": "first.Next",
+          "value": 1
+        },
+        {
+          "label": "second.Prev",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Only initialized links are shown. Other reference fields must not be read.",
+  "body": {
+    "kind": "column",
+    "gap": 100,
+    "children": [
+      {
+        "kind": "node",
+        "id": "first",
+        "title": "first",
+        "width": 190,
+        "code": "Value = 1"
+      },
+      {
+        "kind": "node",
+        "id": "second",
+        "title": "second",
+        "width": 190,
+        "code": "Value = 2"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [],
+      "1": [
+        {
+          "from": "first",
+          "to": "second",
+          "fromSide": "bottom",
+          "toSide": "top",
+          "label": "Next"
+        }
+      ],
+      "2": [
+        {
+          "from": "first",
+          "to": "second",
+          "fromSide": "right",
+          "toSide": "right",
+          "label": "Next"
+        },
+        {
+          "from": "second",
+          "to": "first",
+          "fromSide": "left",
+          "toSide": "left",
+          "label": "Prev"
+        }
+      ]
+    }
+  }
+}
 ```
 
 In this limited example, the compiler permits deferred initialization of the reference fields. Only two explicitly established access paths are used: `first.Next` and `second.Prev`. The uninitialized `first.Prev` and `second.Next` fields must not be read. Do not treat this initialization pattern as a way to create a safe empty reference.

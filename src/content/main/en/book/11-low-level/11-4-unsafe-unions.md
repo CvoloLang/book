@@ -24,21 +24,120 @@ An ordinary structure with the same fields must allocate space for both values. 
 
 For this type on a conventional platform where `int` and `float` each occupy four bytes, the layout is illustrated below:
 
-```text
-Structure with two fields:
-
-offset         0                  4                  8
-               +------------------+------------------+
-               | Integer (4 bytes)| Floating (4 bytes)|
-               +------------------+------------------+
-
-Unsafe union:
-
-offset         0                  4
-               +------------------+
-Integer        | same 4 bytes    |
-Floating       | same 4 bytes    |
-               +------------------+
+```diagram
+{
+  "title": "Structure and unsafe union",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "field",
+      "label": "Field",
+      "options": [
+        {
+          "label": "Integer",
+          "value": 0
+        },
+        {
+          "label": "Floating",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "field",
+    "cases": {
+      "0": "Integer: offset 0 in both types. Union fields overlap.",
+      "1": "Floating: offset 4 in the struct, 0 in the union. The same four bytes are highlighted."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 25,
+    "children": [
+      {
+        "kind": "memory-layout",
+        "id": "struct",
+        "title": "struct · 8 bytes",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "integer",
+            "name": "Integer",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "id": "floating",
+            "name": "Floating",
+            "bytes": 4,
+            "tone": {
+              "$switch": "field",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "union",
+        "title": "unsafe union · 4 bytes",
+        "scale": 44,
+        "segments": [
+          {
+            "id": "shared",
+            "name": {
+              "$switch": "field",
+              "cases": {
+                "0": "Integer",
+                "1": "Floating"
+              }
+            },
+            "bytes": 4,
+            "tone": "owner"
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 36,
+        "children": [
+          {
+            "kind": "node",
+            "id": "offset",
+            "title": "Field offset in struct",
+            "width": 240,
+            "code": {
+              "$switch": "field",
+              "cases": {
+                "0": "0",
+                "1": "4"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "unionoffset",
+            "title": "Field offset in union",
+            "width": 240,
+            "code": "0"
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
 An `unsafe union` has no hidden discriminant identifying the field selected during a write. All fields begin at offset zero.

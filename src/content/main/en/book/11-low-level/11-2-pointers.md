@@ -33,11 +33,109 @@ int main()
 
 Here `sample` contains `42`, and `address` contains the address of that number. The statement `int* address = &sample;` does not allocate another `int` instance or copy its value.
 
-```text
-address                    sample
-+-----------+              +-----------+
-| addr  ----+------------->| 42        |
-+-----------+              +-----------+
+```diagram
+{
+  "title": "Address and value",
+  "width": 620,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "sample = 42",
+          "value": 0
+        },
+        {
+          "label": "address = &sample",
+          "value": 1
+        },
+        {
+          "label": "*address",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "Only sample exists.",
+      "1": "The pointer stores address A, not a copy of the number.",
+      "2": "Dereferencing reads 42 from sample."
+    }
+  },
+  "body": {
+    "kind": "row",
+    "gap": 100,
+    "children": [
+      {
+        "kind": "node",
+        "id": "address",
+        "title": "address",
+        "width": 190,
+        "code": {
+          "$switch": "step",
+          "cases": {
+            "0": "—",
+            "1": "A",
+            "2": "A"
+          }
+        },
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "owner"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "sample",
+        "title": "sample",
+        "width": 190,
+        "code": "42",
+        "text": "A",
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "read",
+            "2": "success"
+          }
+        }
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [],
+      "1": [
+        {
+          "from": "address",
+          "to": "sample",
+          "fromSide": "right",
+          "toSide": "left",
+          "label": "&sample"
+        }
+      ],
+      "2": [
+        {
+          "from": "address",
+          "to": "sample",
+          "fromSide": "right",
+          "toSide": "left",
+          "label": "*address"
+        }
+      ]
+    }
+  }
+}
 ```
 
 The diagram is schematic: the numeric address is determined when the program runs.

@@ -35,10 +35,131 @@ Console.WriteLine(another(30));
 
 Оба делегата используют один захваченный бонус. Схематически связь можно представить следующим образом:
 
-```text
-calculate ───┐
-             ├──> окружение замыкания
-another ─────┘       bonus = 15
+```diagram
+{
+  "title": "Общее окружение делегатов",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "Создание calculate",
+          "value": 0
+        },
+        {
+          "label": "Копирование делегата",
+          "value": 1
+        },
+        {
+          "label": "another(30)",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "Создаётся одно окружение.",
+      "1": "another использует то же окружение.",
+      "2": "Вызов использует bonus = 15 и возвращает 45."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 42,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 70,
+        "children": [
+          {
+            "kind": "node",
+            "id": "calculate",
+            "title": "calculate",
+            "width": 190,
+            "tone": "read"
+          },
+          {
+            "kind": "node",
+            "id": "another",
+            "title": "another",
+            "width": 190,
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "success"
+              }
+            },
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "calculate",
+                "2": "30 + 15 = 45"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "environment",
+        "title": "Окружение замыкания",
+        "width": 300,
+        "code": "bonus = 15",
+        "tone": "owner"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "from": "calculate",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "calculate",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "another",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "calculate",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "another",
+          "to": "environment",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
 ```
 
 Владельцем окружения является область выполнения, в которой создана лямбда, а не каждая переменная делегата. В текущей модели безопасных делегатов окружение не переносится автоматически в кучу и не получает счётчик владельцев.
