@@ -121,6 +121,159 @@ The figure deliberately assigns no byte offsets. The IDE must obtain them from a
 
 Navigate to a conflicting field's origin, inspect excluded accessible filter candidates, and see only shared guarantees for OR constraints. Do not expose inaccessible private package data. Hover, inlay hints, virtual documents and panels are possible implementations; editors with limited capabilities need readable fallbacks. This is an IDE proposal, not extra runtime API.
 
+## Preferred view: virtual fields in the editor
+
+The first variant from the INC is an expandable virtual region directly after the source declaration:
+
+```text
+// Generated fields: 3 | size 12B | align 4B
+struct PlayerState
+{
+    public ..Fields;
+    | Generated from Player · [Replicated]
+    | Player.Id     offset 0B  size 4B
+    | public uint Id;
+    | Player.X      offset 4B  size 4B
+    | public float X;
+    | Player.Health offset 8B  size 4B
+    | public int Health;
+}
+```
+
+This illustrates three four-byte fields, not a universal target layout promise. Metadata is muted and field declarations emphasized; no line is inserted into source. A merged slot appears once with all authorized origins. A bodyless declaration uses hover or a separate virtual view rather than fake braces and source ranges.
+
+
+```diagram
+{
+  "title": "Effective representation",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Category",
+      "default": "0",
+      "options": [
+        {
+          "label": "Struct",
+          "value": "0"
+        },
+        {
+          "label": "Merged embed",
+          "value": "1"
+        },
+        {
+          "label": "Union",
+          "value": "2"
+        },
+        {
+          "label": "Enum",
+          "value": "3"
+        },
+        {
+          "label": "Open generic",
+          "value": "4"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "PlayerState",
+            "text": "Id · X · Health",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Layout",
+            "text": "Size / alignment / offsets from compiler",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "One physical slot",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Origins",
+            "text": "Health.Current · Energy.Current",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Discriminator",
+            "text": "Active alternative",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Payload",
+            "text": "Overlapping variant storage",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "3": [
+          {
+            "kind": "node",
+            "title": "Constants",
+            "text": "Names and numbers",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Storage",
+            "text": "One integral value",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "4": [
+          {
+            "kind": "node",
+            "title": "Known",
+            "text": "Declared requirements",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Layout",
+            "text": "Unknown sizes and offsets are not displayed",
+            "tone": "neutral",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+A separate advanced panel showing filter stages, exclusion reasons, resulting pack and layout is a useful second option, not a mandatory MVP. Real compiler symbols and target layout supply the facts, not independent editor calculations. Navigation targets actual declarations and origins, never fabricated locations. LSP clients need appropriate fallbacks; inaccessible package-private information must not be disclosed.
+
+[Design rationale (RU)](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/19%20-%20Type%20Expansion%20View.md).
+
 ## What's next
 
 These chapters preserve the intended user-facing design. They neither replace INCs nor claim 0.0.22 is available. The next step is to compare examples and limits with full sources, recover individual requirements and approve open syntax choices. [Back to New Era](index.md).

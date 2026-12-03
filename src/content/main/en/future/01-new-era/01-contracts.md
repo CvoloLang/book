@@ -621,6 +621,170 @@ Expected exit code is 0 in a supported no-Base build. Structural contracts need 
 
 Recovered detail sources: [Structural Data Protocols — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Structural%20Data%20Protocols.md), [Generic Extension Method Constraints - Agreed — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Generic%20Extension%20Method%20Constraints%20-%20Agreed.md).
 
+## Independent interface and owner parameters
+
+The reconstructed INC preserves this generic dispatch example:
+
+```cvolo
+interface IValue<T>
+{
+    T Get();
+}
+
+struct Book
+{
+    int Value;
+}
+
+extension Book : IValue<int>
+{
+    int Get()
+    {
+        return Value;
+    }
+}
+
+T Read<T, B>(IValue<T> book, B evidence) where B : IValue<T>
+{
+    return book.Get();
+}
+```
+
+Book need not have its own T parameter. In Read the first argument's contract and the second argument's constraint depend on a common T, but B denotes its own concrete type. This is not assignment between interface objects or runtime boxing. IValue<int> differs from IValue<bool> even when some specialized signatures coincide.
+
+## Inheritance and prerequisites
+
+
+```cvolo
+protocol ITagged<T>
+{
+    T Tag();
+}
+
+interface IReader<T>
+{
+    T Read();
+}
+
+interface IBook<T> : IReader<T> for ITagged<T>
+{
+}
+```
+
+IBook<int> inherits IReader<int> specifically and requires ITagged<int>. These are different relationships: inheritance forms interface requirements while for checks a prerequisite contract. Each source's generic parameters are substituted according to its own declaration, not by matching names or owner parameter count.
+
+
+```diagram
+{
+  "title": "Independent contracts",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Scenario",
+      "default": "0",
+      "options": [
+        {
+          "label": "Both satisfied",
+          "value": "0"
+        },
+        {
+          "label": "Wrong Tag",
+          "value": "1"
+        },
+        {
+          "label": "Signatures only",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "IBook<int>",
+            "text": "Inherits IReader<int>",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Prerequisite",
+            "text": "ITagged<int> satisfied",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Valid evidence if all other requirements hold",
+            "tone": "success",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "IBook<int>",
+            "text": "Inherits IReader<int>",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Prerequisite",
+            "text": "ITagged<bool> instead of ITagged<int>",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "A matching name cannot replace exact specialization",
+            "tone": "error",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Owner",
+            "text": "Read and Tag signatures match",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "IBook<int>",
+            "text": "No explicit nominal conformance",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Does not automatically implement the interface",
+            "tone": "error",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+A canonical inherited requirement reached through a diamond is not duplicated; incompatible signatures and cycles fail. A protocol may also require a specialized nominal interface through for. The missing complete original INC prevents guaranteeing every historical inference, overload and package-dispatch detail. The reconstructed example is source evidence, not an executed test result.
+
+[Design rationale (RU)](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/01%20-%20Generic%20Interfaces.md).
+
 Next: [generic type packs](02-packs.md).
 
 **Design sources:** [Generic Interfaces](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Generic%20Interfaces.md) · [Generic Extension Method Constraints](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Generic%20Extension%20Method%20Constraints.md) · [Structural Data Protocols](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Data%20Protocols.md).

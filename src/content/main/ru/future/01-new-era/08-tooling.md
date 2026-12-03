@@ -122,6 +122,159 @@ struct PlayerState
 
 При диагностике несовместимого поля можно перейти к его происхождению, при фильтрации увидеть исключённый доступный кандидат, при OR-ограничении — только общие гарантии. Нельзя раскрывать недоступные private данные пакета. Hover, inlay hints, виртуальный документ и отдельная панель — варианты реализации; редакторы с ограниченными возможностями должны иметь читаемый fallback. Это проект IDE, не дополнительное runtime API.
 
+## Предпочтительный вид: виртуальные поля в редакторе
+
+Первый вариант из INC — раскрываемая виртуальная область непосредственно после исходного объявления:
+
+```text
+// Generated fields: 3 | size 12B | align 4B
+struct PlayerState
+{
+    public ..Fields;
+    | Generated from Player · [Replicated]
+    | Player.Id     offset 0B  size 4B
+    | public uint Id;
+    | Player.X      offset 4B  size 4B
+    | public float X;
+    | Player.Health offset 8B  size 4B
+    | public int Health;
+}
+```
+
+Это пример визуального представления для трёх четырёхбайтовых полей, не обещание layout любого target. Служебные сведения приглушены, декларации полей выделены; ни одной строки не добавляется в исходник. Объединённый слот виден один раз со всеми допустимыми origins. Для bodyless объявления применяется hover или отдельный виртуальный вид, а не искусственные скобки и фиктивные source ranges.
+
+
+```diagram
+{
+  "title": "Эффективное представление",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Категория",
+      "default": "0",
+      "options": [
+        {
+          "label": "Struct",
+          "value": "0"
+        },
+        {
+          "label": "Merged embed",
+          "value": "1"
+        },
+        {
+          "label": "Union",
+          "value": "2"
+        },
+        {
+          "label": "Enum",
+          "value": "3"
+        },
+        {
+          "label": "Open generic",
+          "value": "4"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "PlayerState",
+            "text": "Id · X · Health",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Layout",
+            "text": "Size / alignment / offsets из компилятора",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "Один физический слот",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Origins",
+            "text": "Health.Current · Energy.Current",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Discriminator",
+            "text": "Активная альтернатива",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Payload",
+            "text": "Перекрывающееся хранение вариантов",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "3": [
+          {
+            "kind": "node",
+            "title": "Constants",
+            "text": "Имена и числа",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Storage",
+            "text": "Одно интегральное значение",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "4": [
+          {
+            "kind": "node",
+            "title": "Known",
+            "text": "Объявленные требования",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Layout",
+            "text": "Неизвестные размеры и offsets не показываются",
+            "tone": "neutral",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+Отдельная расширенная панель с этапами фильтра, причинами исключения, результирующим pack и layout — второй вариант, полезный, но не обязательный для MVP. Источник сведений — реальные символы компилятора и target layout, не независимое вычисление в редакторе. Навигация ведёт к существующим декларациям и происхождению, не выдуманным позициям. Поддержка разных клиентов LSP требует fallback; private данные из пакета не раскрываются без права доступа.
+
+[История выбора интерфейса](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/19%20-%20Type%20Expansion%20View.md).
+
 ## Что дальше
 
 Эти главы описывают пользовательскую задумку. Они не заменяют INC и не утверждают, что 0.0.22 уже доступна. Следующий шаг — сверить примеры и ограничения с полными источниками, восстановить отдельные требования и согласовать открытые формы синтаксиса. [К началу New Era](index.md).

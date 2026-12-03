@@ -622,6 +622,170 @@ int main()
 
 Источники восстановленных деталей: [Structural Data Protocols — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Structural%20Data%20Protocols.md), [Generic Extension Method Constraints - Agreed — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Generic%20Extension%20Method%20Constraints%20-%20Agreed.md).
 
+## Независимые параметры интерфейса и владельца
+
+В восстановленном INC сохранён следующий пример generic dispatch:
+
+```cvolo
+interface IValue<T>
+{
+    T Get();
+}
+
+struct Book
+{
+    int Value;
+}
+
+extension Book : IValue<int>
+{
+    int Get()
+    {
+        return Value;
+    }
+}
+
+T Read<T, B>(IValue<T> book, B evidence) where B : IValue<T>
+{
+    return book.Get();
+}
+```
+
+Book не обязан иметь собственный параметр T. В Read контракт первого аргумента и ограничение второго аргумента зависят от общего T, но B обозначает собственный конкретный тип. Это не присваивание одного объекта интерфейса другому и не runtime boxing. Специализация IValue<int> отличается от IValue<bool>, даже если отдельные методы двух специализаций случайно имеют одинаковые сигнатуры.
+
+## Наследование и предварительное требование
+
+
+```cvolo
+protocol ITagged<T>
+{
+    T Tag();
+}
+
+interface IReader<T>
+{
+    T Read();
+}
+
+interface IBook<T> : IReader<T> for ITagged<T>
+{
+}
+```
+
+IBook<int> наследует именно IReader<int> и требует соответствующий ITagged<int>. Это разные отношения: наследование формирует требования интерфейса, for проверяет предварительный контракт. Generic-параметры каждого источника подставляются по его собственной декларации, а не по совпадению имён или числа параметров владельца.
+
+
+```diagram
+{
+  "title": "Два независимых контракта",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Сценарий",
+      "default": "0",
+      "options": [
+        {
+          "label": "Оба выполнены",
+          "value": "0"
+        },
+        {
+          "label": "Неверный Tag",
+          "value": "1"
+        },
+        {
+          "label": "Только сигнатуры",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "IBook<int>",
+            "text": "Наследует IReader<int>",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Prerequisite",
+            "text": "ITagged<int> выполнен",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Результат",
+            "text": "Допустимое свидетельство при выполнении всех остальных требований",
+            "tone": "success",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "IBook<int>",
+            "text": "Наследует IReader<int>",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Prerequisite",
+            "text": "ITagged<bool> вместо ITagged<int>",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Результат",
+            "text": "Совпадение имени не заменяет точную специализацию",
+            "tone": "error",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Владелец",
+            "text": "Read и Tag совпадают по сигнатуре",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "IBook<int>",
+            "text": "Нет явной nominal conformance",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Результат",
+            "text": "Не становится реализацией интерфейса автоматически",
+            "tone": "error",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+Одинаковое каноническое наследуемое требование не дублируется через ромб; несовместимые сигнатуры и циклы отклоняются. Протокол также может требовать специализированный nominal interface через for. Отсутствие полного оригинального INC не позволяет гарантировать все исторические детали inference, overload и package dispatch. Пример из восстановленного INC сохраняется как source evidence, не как результат запуска теста.
+
+[История выбора модели](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/01%20-%20Generic%20Interfaces.md).
+
 Далее: [обобщённые пакеты](02-packs.md).
 
 **Источники проекта:** [Generic Interfaces](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Generic%20Interfaces.md) · [Generic Extension Method Constraints](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Generic%20Extension%20Method%20Constraints.md) · [Structural Data Protocols](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Data%20Protocols.md).
