@@ -39,3 +39,34 @@ jobs:
           name: visuals-browser-failures
           path: test-results/
           if-no-files-found: ignore
+  tooling-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve current test dependencies
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact @playwright/test@1.65.2 ajv@8.20.0
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const old = JSON.parse(execFileSync('git', ['show', 'HEAD:package-lock.json'], { encoding: 'utf8' }));
+          const next = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          for (const [path, entry] of Object.entries(next.packages)) {
+            if (path && (JSON.stringify(old.packages[path]) !== JSON.stringify(entry) || !entry.integrity)) {
+              if (!entry.integrity && entry.resolved && entry.version) {
+                const name = path.split('node_modules/').at(-1);
+                const integrity = JSON.parse(execFileSync('npm', ['view', name + '@' + entry.version, 'dist.integrity', '--json'], { encoding: 'utf8' }));
+                if (typeof integrity === 'string') entry.integrity = integrity;
+              }
+              console.log('LOCK_ENTRY ' + JSON.stringify([path, entry]));
+            }
+          }
+          for (const path of Object.keys(old.packages)) {
+            if (!(path in next.packages)) console.log('LOCK_REMOVE ' + JSON.stringify(path));
+          }
+          console.log('LOCK_ROOT ' + JSON.stringify(next.packages[''].devDependencies));
+          JS
