@@ -1,0 +1,186 @@
+# 4. Unions and Enums
+
+> **Future concept (0.0.22).** Examples illustrate intended behavior, not current compiler support. Candidate syntax and unresolved decisions are identified separately. Interactive figures are teaching models, not Cvolo execution.
+
+A function that returns one of several results can express that explicitly with a union. New composition lets us reuse variant and constant sets without duplicating declarations.
+
+## Explicit contract results
+
+```cvolo
+union HealthUnion<T, U>
+{
+    public T First;
+    public U Second;
+}
+
+HealthUnion<IHealth, Enemy> Restore(IHealth value, bool enemy)
+{
+    if (enemy)
+    {
+        return (Second: Enemy());
+    }
+
+    return (First: value);
+}
+```
+
+The contextual initializer and Enemy creation are illustrative; assume Enemy and a legal constructor are declared. With Player input the result is HealthUnion<Player, Enemy>. With Enemy input it is HealthUnion<Enemy, Enemy>, where First and Second remain distinct named variants. The signature declares the result type, not inference from return bodies. Unlisted return types fail. Scalar generics already suffice; variadics are not required.
+
+## Type-generated and named alternatives
+
+```cvolo
+union HealthUnion<T, U> embed T, U;
+union Union<..N> embed ..N;
+```
+
+Generated alternatives deduplicate repeated canonical payload types, including aliases. This does not remove generic arguments or change nominal specialization identity. A one-alternative union stays a union. Generated selector syntax and implicit payload injection remain open.
+
+```cvolo
+union FileError
+{
+    public int Code;
+    public void NotFound;
+}
+
+union NetworkError
+{
+    public string Message;
+    public void Timeout;
+}
+
+union Error embed FileError, NetworkError
+{
+    public void Unknown;
+}
+```
+
+This includes named source variants, not their payload fields. Repeated canonical origins coalesce; independently named alternatives do not collapse solely because payload types match. Dependent union operands (nested payload versus including alternatives) need a separate policy. Source and destination tags need not match. Exactly one payload is active; only its live resource is destroyed.
+
+```diagram
+{
+  "title": "Explicit result and generated variants",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Specialization",
+      "options": [
+        {
+          "label": "Player, Enemy",
+          "value": "0"
+        },
+        {
+          "label": "Enemy, Enemy",
+          "value": "1"
+        }
+      ],
+      "default": "0"
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "id": "slot-0",
+            "title": "HealthUnion<Player, Enemy>",
+            "text": "First: Player · Second: Enemy",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-1",
+            "title": "Generated",
+            "text": "Player · Enemy",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-2",
+            "title": "Storage",
+            "text": "One active payload, not two fields",
+            "tone": "success",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "id": "slot-0",
+            "title": "HealthUnion<Enemy, Enemy>",
+            "text": "First: Enemy · Second: Enemy",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-1",
+            "title": "Generated",
+            "text": "Enemy (one canonical type)",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-2",
+            "title": "Identity",
+            "text": "Still HealthUnion<Enemy, Enemy>",
+            "tone": "success",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+## Enums
+
+```cvolo
+enum BaseError : int
+{
+    Unknown = 0,
+    NotFound = 1
+}
+
+enum NetworkError : int embed BaseError
+{
+    Timeout = 2,
+    Disconnected = 3
+}
+```
+
+NetworkError preserves original numeric values, not renumbered variants. The resulting enum is a separate nominal type storing one integral value. There is no implicit conversion from BaseError. Same-name conflicting values fail; exact storage, alias and automatic numbering policy needs approval.
+
+```cvolo
+[Flags]
+enum BasePermissions : uint
+{
+    None = 0,
+    Read = 1,
+    Write = 2
+}
+
+[Flags]
+enum Permissions : uint embed BasePermissions
+{
+    Execute = 4,
+    All = Read | Write | Execute
+}
+```
+
+Flags should preserve masks and validate destination attributes, occupied bits and composites. NonExhaustive and cross-package evolution remain separate questions.
+
+> **Release boundary:** the existing union payload read defect involving : / = initialization is a regression, not a New Era user feature. It must be fixed independently; original observations do not prove it has been resolved.
+
+Next: [reflection and type generation](05-reflection.md).
+
+**Design sources:** [Explicit Contract Result Unions](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Explicit%20Contract%20Result%20Unions.md) · [Union Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Union%20Embed%20Composition.md) · [Enum Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Enum%20Embed%20Composition.md) · [Union Initializer Payload Regression](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Union%20Initializer%20Payload%20Regression.md).

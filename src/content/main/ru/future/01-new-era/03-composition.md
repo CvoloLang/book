@@ -1,0 +1,281 @@
+# 3. Композиция и создание типов
+
+> **Будущая концепция (0.0.22).** Примеры показывают предполагаемое поведение, а не возможности текущего компилятора. Кандидатные формы синтаксиса и открытые решения отмечены отдельно. Интерактивные схемы — учебные модели, не выполнение Cvolo.
+
+Композиция обычных полей создаёт вложенные значения. Расширенный embed позволяет собрать один тип из нескольких описаний состояния, не создавая отдельных родительских объектов.
+
+## Несколько источников и generic embed
+
+```cvolo
+struct Player embed Position, Health, Identity
+{
+    public uint Level;
+}
+
+struct Versioned<T> embed T
+{
+    public uint Version;
+}
+
+struct Entity<..N> embed ..N
+{
+    public uint Id;
+}
+```
+
+Player — самостоятельный владелец, а не набор указателей на Position, Health и Identity. Его поля имеют обычный layout; не появляется vtable, автоматическое приведение к предку или ссылка на родительский объект. История происхождения членов сохраняется для разрешения методов и номинальных ограничений. Общий канонический предок в ромбе включается один раз; циклы запрещены.
+
+## Совместимые поля
+
+```cvolo
+struct A
+{
+    public int X;
+    public int Y;
+}
+
+struct B
+{
+    public int Y;
+    public int Z;
+}
+
+struct C embed A, B
+{
+}
+```
+
+При совместимом public Y у C один слот Y, а не два. Типы, доступ, изменяемость и lifecycle должны быть совместимы. Независимое скрытое состояние не объединяется по имени. Если ресурсные поля имеют несовместимую или недоказанную инициализацию/уничтожение, объединение недопустимо. Один слот означает один объект, одно состояние перемещения и одну обязанность уничтожения.
+
+```diagram
+{
+  "title": "Состояние A + B",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Поле B.Y",
+      "options": [
+        {
+          "label": "Совместимое public",
+          "value": "0"
+        },
+        {
+          "label": "Private",
+          "value": "1"
+        },
+        {
+          "label": "Protected",
+          "value": "2"
+        },
+        {
+          "label": "Другой тип",
+          "value": "3"
+        }
+      ],
+      "default": "0"
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "id": "slot-0",
+            "title": "A",
+            "text": "public int X; public int Y;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-1",
+            "title": "B",
+            "text": "public int Y; public int Z;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-2",
+            "title": "C",
+            "text": "X · Y (A и B) · Z",
+            "tone": "success",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "id": "slot-0",
+            "title": "A",
+            "text": "public int X; public int Y;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-1",
+            "title": "B",
+            "text": "private int Y; public int Z;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-2",
+            "title": "C",
+            "text": "X · A.Y · B.Y (private) · Z",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "id": "slot-0",
+            "title": "A",
+            "text": "public int X; public int Y;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-1",
+            "title": "B",
+            "text": "protected int Y; public int Z;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-2",
+            "title": "C",
+            "text": "X · A.Y · B.Y (protected) · Z",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "3": [
+          {
+            "kind": "node",
+            "id": "slot-0",
+            "title": "A",
+            "text": "public int Y;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-1",
+            "title": "B",
+            "text": "public float Y;",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "id": "slot-2",
+            "title": "C",
+            "text": "Конфликт совместно видимых полей",
+            "tone": "error",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+Это логическая схема слотов, не порядок байтов. Скрытые поля остаются частью размера независимо от того, вызываются ли их методы.
+
+## Видимость и происхождение методов
+
+```cvolo
+struct Identity
+{
+    public uint Id;
+    protected uint Generation;
+    private uint Secret;
+}
+
+struct Player embed Identity
+{
+}
+```
+
+В предлагаемой модели authorized extension Player может обращаться к Generation, но не к Secret. Внешнему коду доступен Id. Private должен принадлежать объявляющему типу, а protected — разрешённым номинальным потомкам в допустимом receiver-контексте. Кто именно вправе объявлять закрытые implementation extensions, как мигрировать старый file-private и как объединять internal поля — открытые решения.
+
+
+```cvolo
+extension Player
+{
+    void Reset(refvar this)
+    {
+        base<Health>.Reset();
+        base<Energy>.Reset();
+    }
+}
+```
+
+В примере предполагается, что Health и Energy являются достижимыми источниками. `base<T>` выбирает исходное объявление в receiver-backed реализации. Это не объект, не cast и не способ обойти private. Если два квалификатора выбирают объединённое поле, запись меняет один и тот же слот. Собственный метод назначения имеет приоритет; несвязанные конкурирующие методы не выбираются по порядку embed. Вызов, который требует физического старого владельца, нельзя просто перенести.
+
+## Структурная проекция
+
+```cvolo
+struct Position3D
+{
+    public float X;
+    public float Y;
+    public float Z;
+}
+
+struct Position2D
+{
+    public float X;
+    public float Y;
+}
+
+// Candidate syntax:
+var projected = Position2D(position);
+```
+
+Предполагаемая форма Position2D(position) создаёт новое значение, выбирая все поля назначения по доступному имени и точному типу; Z не нужен. Недостающее поле назначения — ошибка даже при наличии default. Неявные числовые преобразования, private bypass и ref-cast не применяются. Копируемые поля копируются, владение ресурсами переносится только при законном частичном move. Синтаксис проекции и consuming conversion ещё не утверждены.
+
+## Контролируемое создание
+
+```cvolo
+[RequireConstructor]
+struct Percentage
+{
+    public int Value;
+}
+
+extension Percentage
+{
+    Percentage(int value)
+    {
+        Value = value > 100 ? 100 : value;
+    }
+}
+```
+
+Атрибут-кандидат требует разрешённого конструктора: прямой aggregate initializer или проекция не должны обходить это требование. Это не readonly: корректно созданное значение можно переносить, возвращать и изменять по обычным правилам. Пример ограничивает верхнее значение, не обещает полный инвариант процента на всё время жизни. Default, массивы, вложенная инициализация и embed не должны создавать скрытые пути обхода; точный lifecycle и полномочия конструктора остаются открытыми.
+
+## Объявления без тела
+
+```cvolo
+struct Player embed Position, Health;
+```
+
+Точка с запятой обозначает законченное объявление без локальных членов, эквивалентное пустым фигурным скобкам при допустимом итоговом типе, а не forward declaration. Это финальное улучшение синтаксиса группы Generics/Embed. Пустые union/enum не становятся законными автоматически; вариант для extension ещё обсуждается.
+
+Далее: [объединения и перечисления](04-results.md).
+
+**Источники проекта:** [Advanced Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Advanced%20Embed%20Composition.md) · [Visibility and Protected Access](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Visibility%20and%20Protected%20Access.md) · [Structural Type Conversion](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Type%20Conversion.md) · [RequireConstructor Attribute](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20RequireConstructor%20Attribute.md) · [Bodyless Type Declarations](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Bodyless%20Type%20Declarations.md).
