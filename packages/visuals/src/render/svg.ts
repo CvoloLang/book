@@ -40,17 +40,20 @@ export function paintText(lines: TextLine[], x: number, y: number, centered: boo
 // Groups wrap only an element's own shapes, never its descendants. This
 // keeps independent animation transforms from being applied twice.
 function visualGroup(content: string, theme: Theme, key: string | undefined,
-  info: { link?: string; description?: string; inspector?: InspectorDetails }, label: string): string {
+  info: { link?: string; description?: string; inspector?: InspectorDetails; action?: string; pressed?: boolean; actionEnabled?: boolean }, label: string): string {
   if (!content) return content;
   const inspect = Boolean(info.link || info.description || info.inspector);
   const title = inspect ? '<title>' + escapeXml(label + (info.description ? ': ' + info.description : '')) + '</title>' : '';
   if (theme !== 'book') return inspect ? '<g>' + title + content + '</g>' : content;
   if (!key && !inspect) return content;
+  const action = info.action ? ' data-visual-action="' + escapeXml(info.action) + '" role="button" tabindex="' +
+    (info.actionEnabled ? '0' : '-1') + '" aria-disabled="' + String(!info.actionEnabled) + '" aria-label="' + escapeXml(label) + '"' +
+    (info.pressed === undefined ? '' : ' aria-pressed="' + String(info.pressed) + '"') : '';
   return '<g' + (key ? ' data-visual-key="' + escapeXml(key) + '"' : '') +
     (inspect ? ' data-visual-inspect="" data-visual-label="' + escapeXml(label) + '" data-visual-description="' +
       escapeXml(info.description ?? '') + '"' + (info.link ? ' data-visual-link="' + escapeXml(info.link) + '"' : '') +
       (info.inspector ? ' data-visual-details="' + escapeXml(JSON.stringify(info.inspector)) + '"' : '') +
-      ' tabindex="0" role="button" aria-pressed="false" aria-label="' + escapeXml(label) + '"' : '') +
+      ' tabindex="0" role="button" aria-pressed="false" aria-label="' + escapeXml(label) + '"' : '') + action +
     '>' + title + content + '</g>';
 }
 
@@ -99,12 +102,19 @@ export function paint(layout: Layout, theme: Theme, cell = false): string {
     parts.push(paintText(lines, x, y, align === 'center', theme, moved ? 'error' : tone, style.textColor, align));
   }
   const own = visualGroup(parts.join(''), theme, element.id ? 'element:' + element.id : undefined,
-    element, element.title ?? element.code ?? element.text ?? element.id ?? kind);
+    element, element.action ? [element.title, element.text].filter(Boolean).join(' ') || element.id! :
+      element.title ?? element.code ?? element.text ?? element.id ?? kind);
   return own + children.map(child => paint(child, theme, kind === 'cells')).join('');
 }
 
 // A byte strip is deliberately independent of ordinary node minimum widths.
 // A one-byte segment is always exactly half as wide as a two-byte segment.
+/** Keep neighboring segment outlines disjoint, even when inspection
+ * thickens one stroke. The logical byte interval and labels stay unchanged. */
+function memorySegmentInset(length: number, strokeWidth: number, neighborStroke: number) {
+  return Math.min(length / 4, Math.max(2.5, strokeWidth, neighborStroke) / 2 + .35);
+}
+
 function paintPlot(layout: Layout, theme: Theme) {
   const { element, bounds: r, lines } = layout;
   const style = element.style;
@@ -137,7 +147,7 @@ function paintPlot(layout: Layout, theme: Theme) {
   let offset = 0;
   let lastLabelEnd = -Infinity;
   const finalLabelStart = x + total * scale - textWidth(String(total),12,false);
-  for (const segment of element.segments) {
+  for (const [index, segment] of element.segments.entries()) {
     const sx = x + offset * scale;
     const w = segment.bytes * scale;
     const colorValue = segment.style.color ?? color(theme, segment.tone);
@@ -146,7 +156,10 @@ function paintPlot(layout: Layout, theme: Theme) {
       result += label(String(offset), sx, y + 8, 12, color(theme,'muted'), 'start');
       lastLabelEnd = sx + labelWidth;
     }
-    let segmentMarkup = '<rect x="' + sx + '" y="' + (y+18) + '" width="' + w + '" height="54" rx="' + (segment.style.radius ?? 3) +
+    const stroke = segment.style.strokeWidth ?? 1.2;
+    const left = index === 0 ? 0 : memorySegmentInset(w, stroke, element.segments[index - 1].style.strokeWidth ?? 1.2);
+    const right = index === element.segments.length - 1 ? 0 : memorySegmentInset(w, stroke, element.segments[index + 1].style.strokeWidth ?? 1.2);
+    let segmentMarkup = '<rect x="' + (sx + left) + '" y="' + (y+18) + '" width="' + (w - left - right) + '" height="54" rx="' + (segment.style.radius ?? 3) +
       '" fill="' + (segment.style.fill ?? colorValue) + '" fill-opacity="' + (segment.style.fillOpacity ?? .16) + '" stroke="' +
       (segment.style.stroke ?? colorValue) + '" stroke-opacity="' + (segment.style.strokeOpacity ?? 1) + '" stroke-width="' + (segment.style.strokeWidth ?? 1.2) +
       '"' + (segment.padding || segment.style.dashed ? ' stroke-dasharray="5 3"' : '') + '/>';
@@ -174,7 +187,7 @@ function paintVerticalMemory(layout: Layout, theme: Theme, top: number) {
     '<text x="' + cx + '" y="' + cy + '" font-size="' + size + '" text-anchor="' + anchor + '" fill="' + fill + '">' + escapeXml(value) + '</text>';
   let result = '';
   let lastOffset = -Infinity;
-  for (const entry of geometry.segments) {
+  for (const [index, entry] of geometry.segments.entries()) {
     const { segment, offset, height } = entry;
     const y = top + entry.y;
     const labelY = top + entry.labelY;
@@ -184,7 +197,10 @@ function paintVerticalMemory(layout: Layout, theme: Theme, top: number) {
       lastOffset = y;
     }
     const edgeX = x + geometry.stripWidth;
-    let markup = '<rect x="' + x + '" y="' + y + '" width="' + geometry.stripWidth + '" height="' + height +
+    const stroke = segment.style.strokeWidth ?? 1.2;
+    const before = index === 0 ? 0 : memorySegmentInset(height, stroke, geometry.segments[index - 1].segment.style.strokeWidth ?? 1.2);
+    const after = index === geometry.segments.length - 1 ? 0 : memorySegmentInset(height, stroke, geometry.segments[index + 1].segment.style.strokeWidth ?? 1.2);
+    let markup = '<rect x="' + x + '" y="' + (y + before) + '" width="' + geometry.stripWidth + '" height="' + (height - before - after) +
       '" rx="' + (segment.style.radius ?? 3) + '" fill="' + (segment.style.fill ?? accent) + '" fill-opacity="' +
       (segment.style.fillOpacity ?? .16) + '" stroke="' + (segment.style.stroke ?? accent) + '" stroke-opacity="' +
       (segment.style.strokeOpacity ?? 1) + '" stroke-width="' + (segment.style.strokeWidth ?? 1.2) + '"' +

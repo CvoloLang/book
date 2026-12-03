@@ -13,6 +13,7 @@ import { getControls, getState, getControlAvailability, type State } from './mod
 import { buildDiagramViews } from './render/document.ts';
 import { syncAvailability, syncActions, syncControlInputs, onNumberStep, syncSteps, onStepClick, activateDiagramControls } from './client/controls.ts';
 import { enhanceDiagramToolbar, type DiagramClientOptions } from './client/toolbar.ts';
+import { enhanceDiagramViewport } from './client/viewport.ts';
 
 /** Coordinate delegated article events, validated state and batched redraws. */
 export function enhanceDiagrams(article: HTMLElement, options: DiagramClientOptions = {}) {
@@ -21,6 +22,8 @@ export function enhanceDiagrams(article: HTMLElement, options: DiagramClientOpti
   let frame = 0;
   let pending = new Set<HTMLElement>();
   let synchronizingControls = false;
+  let destroyed = false;
+  const activeHosts = new Set<HTMLElement>();
   function redraw(figure: HTMLElement) {
     const source = figure.dataset.diagramSource;
     if (!source) return;
@@ -41,6 +44,7 @@ export function enhanceDiagrams(article: HTMLElement, options: DiagramClientOpti
         const focused = scroll.contains(figure.ownerDocument.activeElement)
           ? (figure.ownerDocument.activeElement as SVGElement | null)?.dataset.visualKey : undefined;
         replaceVisualSvg(scroll, view.svg);
+        activeHosts.add(scroll);
         if (focused) {
           const replacement = Array.from(scroll.querySelectorAll<SVGGElement>('[data-visual-key]'))
             .find(node=>node.dataset.visualKey===focused);
@@ -132,19 +136,29 @@ export function enhanceDiagrams(article: HTMLElement, options: DiagramClientOpti
     }
   }
 
-  function onAction(event: MouseEvent) {
+  function onAction(event: Event) {
     if (!(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLButtonElement>('[data-diagram-action]');
-    const figure = button?.closest<HTMLElement>('[data-diagram-source]');
+    const button = event.target.closest<HTMLButtonElement>('button[data-diagram-action]');
+    const node = event.target.closest<SVGGElement>('[data-visual-action]');
+    const target = button ?? node;
+    const figure = target?.closest<HTMLElement>('[data-diagram-source]');
     const source = figure?.dataset.diagramSource;
-    const actionId = button?.dataset.diagramAction;
-    if (!button || button.disabled || !figure || !source || !actionId || !article.contains(figure)) return;
+    const actionId = button?.dataset.diagramAction ?? node?.dataset.visualAction;
+    if (!target || button?.disabled || node?.getAttribute('aria-disabled') === 'true' ||
+      !figure || !source || !actionId || !article.contains(figure)) return;
     try {
       const previous = states.get(figure) ?? getState(getControls(source));
       commitState(figure, source, previous, applyAction(source, previous, actionId), true);
     } catch (cause) {
       showError(figure, cause);
     }
+  }
+
+  function onActionKeydown(event: KeyboardEvent) {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-visual-action]') ||
+      (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    onAction(event);
   }
 
   function onInput(event: Event) {
@@ -209,11 +223,27 @@ export function enhanceDiagrams(article: HTMLElement, options: DiagramClientOpti
     if (link?.getAttribute('aria-disabled') === 'true') event.preventDefault();
   }
 
-  const destroyToolbar = enhanceDiagramToolbar(article, options);
+  const viewport = enhanceDiagramViewport(article);
+  // The host may replace article HTML without unmounting the runtime.
+  // Cancel detached animations and discard strong references immediately.
+  const lifecycle = new MutationObserver(records => {
+    if (!records.some(record => record.removedNodes.length)) return;
+    for (const host of activeHosts) {
+      if (article.contains(host)) continue;
+      cancelVisualMotion(host);
+      activeHosts.delete(host);
+    }
+    for (const figure of pending) if (!article.contains(figure)) pending.delete(figure);
+    inspection.prune();
+    viewport.prune();
+  });
+  lifecycle.observe(article, { childList: true, subtree: true });
+  const destroyToolbar = enhanceDiagramToolbar(article, options, viewport.close);
   article.addEventListener('click',beforeDownload);
   article.addEventListener('input',onInput);
   article.addEventListener('change',onInput);
   article.addEventListener('click',onAction);
+  article.addEventListener('keydown', onActionKeydown);
   article.addEventListener('click',onNumberStep);
   const destroyFieldEditors = enhanceFieldEditors(article);
   const destroyNumberEditors = enhanceNumberEditors(article);
@@ -224,15 +254,21 @@ export function enhanceDiagrams(article: HTMLElement, options: DiagramClientOpti
   // Server-rendered markup may be visible before the host attaches listeners.
   article.setAttribute('data-visuals-ready', '');
   return () => {
+    if (destroyed) return;
+    destroyed = true;
+    lifecycle.disconnect();
     article.removeAttribute('data-visuals-ready');
     deactivateControls();
     destroyToolbar();
+    viewport.destroy();
     article.removeEventListener('click',beforeDownload);
     article.removeEventListener('input',onInput);
     article.removeEventListener('change',onInput);
     article.removeEventListener('click',onAction);
+    article.removeEventListener('keydown', onActionKeydown);
     article.removeEventListener('click',onNumberStep);
-    for (const scroll of article.querySelectorAll<HTMLElement>('.book-diagram-scroll')) cancelVisualMotion(scroll);
+    for (const scroll of activeHosts) cancelVisualMotion(scroll);
+    activeHosts.clear();
     destroyPlayback();
     inspection.destroy();
     destroyFieldEditors();

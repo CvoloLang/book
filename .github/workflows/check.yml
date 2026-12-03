@@ -21,7 +21,22 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx --no-install tsc -p packages/visuals/tsconfig.json
+      - run: npm run build
+      - name: Dependency audit
+        run: |
+          npm audit --json > audit.json || test -s audit.json
+          node --input-type=module -e 'import fs from "node:fs"; const report = JSON.parse(fs.readFileSync("audit.json", "utf8")); if (!report.metadata) throw Error("Audit report unavailable"); console.log(JSON.stringify({ counts: report.metadata.vulnerabilities, vulnerabilities: Object.entries(report.vulnerabilities ?? {}).map(([name, value]) => ({name, severity: value.severity, range: value.range, fixAvailable: value.fixAvailable})) }, null, 2));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: audit.json
+          if-no-files-found: ignore
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -31,10 +46,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run diagrams:browser
+      - run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run diagrams:browser -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: success() && matrix.browser == 'chromium'
         with:
           name: visuals-motion-frames
           path: test-results/motion-*/*-midpoint.png
@@ -42,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: visuals-browser-failures
+          name: visuals-browser-failures-${{ matrix.browser }}
           path: test-results/
           if-no-files-found: ignore
 

@@ -131,8 +131,9 @@ test('bar and metric: width interpolates and rapid updates start from the displa
   const figure = diagram(page, 1);
   const bar = key(figure, 'element:after-bar').locator('rect').last();
   const original = await numericStyle(bar, 'width');
+  const originalAttribute = Number(await bar.getAttribute('width'));
   await choose(figure, 'type', 0);
-  await expect.poll(async () => Number(await bar.getAttribute('width'))).toBeGreaterThan(original);
+  await expect.poll(async () => Number(await bar.getAttribute('width'))).toBeGreaterThan(originalAttribute + 1);
   const final = Number(await bar.getAttribute('width'));
   expect(await numericStyle(bar, 'width')).toBeCloseTo(original, 0);
   await seek(figure, 120);
@@ -285,7 +286,7 @@ test('semantic copy: the source remains while a separate destination travels int
   expectSamePosition(await displayedBox(source), start);
   await capture(figure, testInfo, 'copy-midpoint');
   await finish(figure);
-  expect((await displayedBox(copy)).x).toBeCloseTo(Number(await copy.getAttribute('x')), 0);
+  expect(await numericStyle(copy, 'x')).toBeCloseTo(Number(await copy.getAttribute('x')), 0);
   await expect(figure.locator('[data-motion-ghost]')).toHaveCount(0);
 });
 
@@ -332,7 +333,7 @@ test('semantic reveal: children enter from their parent direction and retain fin
   expect((await displayedBox(child.locator('rect'))).y).toBeGreaterThan(initial.y);
   await capture(figure, testInfo, 'reveal-midpoint');
   await finish(figure);
-  expect((await displayedBox(child.locator('rect'))).y).toBeCloseTo(targetY, 0);
+  expect(await numericStyle(child.locator('rect'), 'y')).toBeCloseTo(targetY, 0);
 });
 
 test('semantic flow: pulse follows the routed edge, cancels cleanly and is not exported', async ({ page }, testInfo) => {
@@ -488,7 +489,7 @@ test('motion starts and stops gently rather than launching a block at full speed
   await seek(figure, 360);
   expect((end - (await displayedBox(target)).x) / distance).toBeLessThan(.05);
   await finish(figure);
-  expect((await displayedBox(target)).x).toBeCloseTo(end, 0);
+  expect(await numericStyle(target, 'x')).toBeCloseTo(end, 0);
 });
 
 test('FIFO dequeue preserves the identity and displayed position of equal values', async ({ page }) => {
@@ -534,4 +535,81 @@ test('memory orientation changes preserve segment identity and the byte ratios',
   expect(await numericStyle(host, 'height')).toBeLessThan(before);
   await expect(host).not.toHaveAttribute('data-motion-height', '');
   await expect(figure.locator('[data-motion-ghost]')).toHaveCount(0);
+});
+
+test('obsolete edges disappear before the node movement finishes', async ({ page }) => {
+  await open(page, '3-5-animated-diagrams');
+  const host = page.locator('#edge-exit-fixture');
+  await page.evaluate(async () => {
+    const { replaceVisualSvg } = await import('/packages/visuals/src/motion.ts');
+    const host = document.createElement('div');
+    host.id = 'edge-exit-fixture';
+    host.className = 'book-diagram-scroll';
+    document.body.append(host);
+    const svg = (x, edge) => '<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
+      '<g data-visual-key="element:a"><rect x="' + x + '" y="20" width="50" height="20"/></g>' +
+      (edge ? '<g data-visual-edge="a:b:0"><polyline points="70,30 200,30" fill="none" stroke="red"/></g>' : '') + '</svg>';
+    host.innerHTML = svg(20, true);
+    replaceVisualSvg(host, svg(180, false));
+  });
+  const old = host.locator('[data-motion-edge-exit]');
+  const node = host.locator('[data-visual-key="element:a"] rect');
+  await expect(old).toHaveCount(1);
+  await seek(host, 50);
+  expect(await numericStyle(old, 'opacity')).toBeLessThan(.4);
+  // A paused animation does not dispatch finish merely by seeking past
+  // its active interval. Verify the duration and finish only the old edge.
+  expect(await old.evaluate(node => node.getAnimations()[0].effect.getTiming().duration)).toBe(100);
+  await seek(host, 99);
+  expect(await numericStyle(old, 'opacity')).toBeLessThan(.02);
+  await old.evaluate(node => node.getAnimations().forEach(animation => animation.finish()));
+  await expect(old).toHaveCount(0);
+  expect(await numericStyle(node, 'x')).toBeLessThan(180);
+  await finish(host);
+  expect(await numericStyle(node, 'x')).toBe(180);
+});
+
+test('call stack: internal group grows and shrinks with its frames', async ({ page }, testInfo) => {
+  await open(page, '3-14-algorithm-traces');
+  const figure = diagram(page, 2);
+  const group = key(figure, 'element:call-stack-frame');
+  const frame = group.locator('rect');
+  const header = group.locator('text');
+  const start = await numericStyle(frame, 'height');
+  await figure.locator('[data-diagram-step="1"]').click();
+  await expect(key(figure, 'element:process')).toHaveCount(1);
+  const expanded = Number(await frame.getAttribute('height'));
+  expect(expanded).toBeGreaterThan(start);
+  expect(await numericStyle(frame, 'height')).toBeCloseTo(start, 0);
+  await seek(figure, 200);
+  expect(await numericStyle(frame, 'height')).toBeGreaterThan(start);
+  expect(await numericStyle(frame, 'height')).toBeLessThan(expanded);
+  expect(await header.evaluate(node => {
+    const value = getComputedStyle(node).transform;
+    const matrix = new DOMMatrix(value === 'none' ? undefined : value);
+    return [matrix.a, matrix.d];
+  })).toEqual([1, 1]);
+  await capture(figure, testInfo, 'call-stack-growth-midpoint');
+  await finish(figure);
+  expect(await numericStyle(frame, 'height')).toBeCloseTo(expanded, 0);
+
+  await figure.locator('[data-diagram-step="-1"]').click();
+  await expect(key(figure, 'element:process')).toHaveCount(0);
+  expect(await numericStyle(frame, 'height')).toBeCloseTo(expanded, 0);
+  await seek(figure, 200);
+  const shrinking = await numericStyle(frame, 'height');
+  expect(shrinking).toBeGreaterThan(start);
+  expect(shrinking).toBeLessThan(expanded);
+  // Reverse while the internal frame is still shrinking.
+  await figure.locator('[data-diagram-step="1"]').click();
+  await expect(key(figure, 'element:process')).toHaveCount(1);
+  expect(await numericStyle(frame, 'height')).toBeCloseTo(shrinking, 0);
+  await finish(figure);
+  expect(await numericStyle(frame, 'height')).toBeCloseTo(expanded, 0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await figure.locator('[data-diagram-step="-1"]').click();
+  await expect(key(figure, 'element:process')).toHaveCount(0);
+  expect(await numericStyle(frame, 'height')).toBeCloseTo(start, 0);
+  expect(await frame.evaluate(node => node.getAnimations().length)).toBe(0);
 });

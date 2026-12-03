@@ -57,6 +57,11 @@ async function verifyTranslations() {
   const versions = versionConfig.versions.map((version) => String(version.id));
   const strict = process.argv.includes('--strict-translations');
   const missing = [];
+  const allowPending = process.argv.includes('--allow-pending-translations');
+  const pending = allowPending
+    ? new Set(JSON.parse(await readFile(path.join(root, 'config', 'pending-translations.json'), 'utf8')))
+    : new Set();
+  const deferred = [];
 
   for (const version of versions) {
     const expected = new Set(
@@ -67,11 +72,18 @@ async function verifyTranslations() {
       const actual = byContext.get(`${version}/${lang}`) ?? new Set();
       for (const slug of [...expected].sort()) {
         if (!actual.has(slug)) {
-          missing.push(`missing translation: ${version}/${lang}/${slug}`);
+          const key = `${version}/${lang}/${slug}`;
+          if (pending.delete(key)) deferred.push(key);
+          else missing.push(`missing translation: ${key}`);
         }
       }
     }
   }
+
+  if (deferred.length) {
+    console.warn(`${deferred.length} pending translations listed in config/pending-translations.json. Run npm run docs:audit to report all missing translations.`);
+  }
+  for (const key of pending) failures.push(`stale pending translation: ${key}`);
 
   if (strict) {
     failures.push(...missing);

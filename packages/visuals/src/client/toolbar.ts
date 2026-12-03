@@ -1,7 +1,7 @@
 export type DiagramClientOptions = { openSource?: (markdown: string, title: string) => void };
 
 /** Native toolbar and source dialog; independent of simulation state. */
-export function enhanceDiagramToolbar(article: HTMLElement, options: DiagramClientOptions) {
+export function enhanceDiagramToolbar(article: HTMLElement, options: DiagramClientOptions, closeViewport: (figure: HTMLElement) => void) {
   // Native details handles Enter/Space and works before hydration. The
   // delegated listeners add dismissal and the optional original-size view.
   const owner = article.ownerDocument;
@@ -12,7 +12,7 @@ export function enhanceDiagramToolbar(article: HTMLElement, options: DiagramClie
   function openSource(figure: HTMLElement) {
     const code = figure.querySelector<HTMLElement>('[data-diagram-markdown]');
     if (!code) return;
-    if (options.openSource) {
+    if (options.openSource && owner.fullscreenElement !== figure) {
       options.openSource(code.textContent ?? '', figure.querySelector('[data-diagram-title]')?.textContent ?? '');
       return;
     }
@@ -30,7 +30,7 @@ export function enhanceDiagramToolbar(article: HTMLElement, options: DiagramClie
       status.textContent = button.dataset.copySuccess ?? 'Source copied';
     } catch {
       openSource(figure);
-      if (options.openSource) return;
+      if (options.openSource && owner.fullscreenElement !== figure) return;
       const range = owner.createRange();
       range.selectNodeContents(code);
       const selection = owner.getSelection();
@@ -76,6 +76,7 @@ export function enhanceDiagramToolbar(article: HTMLElement, options: DiagramClie
       if (!figure) return;
       const scroll = figure.querySelector<HTMLElement>('.book-diagram-scroll');
       if (!scroll) return;
+      closeViewport(figure);
       // Read the current CSS mode so the responsive breakpoint has one source
       // of truth. A manual choice overrides the default for this figure only.
       const native = owner.defaultView?.getComputedStyle(scroll).overflowX === 'auto';
@@ -99,5 +100,7 @@ export function enhanceDiagramToolbar(article: HTMLElement, options: DiagramClie
   return () => {
     owner.removeEventListener('click', onMenuClick);
     owner.removeEventListener('keydown', onMenuKeydown);
+    for (const menu of article.querySelectorAll<HTMLDetailsElement>('.book-diagram-menu[open]')) closeMenu(menu);
+    for (const dialog of article.querySelectorAll<HTMLDialogElement>('.book-diagram-source-dialog[open]')) dialog.close();
   };
 }
