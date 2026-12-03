@@ -184,6 +184,120 @@ enum Permissions : uint embed BasePermissions
 
 > **Граница релиза:** существующая ошибка чтения payload union с инициализаторами `:` / `=` — регрессия текущего поведения, не пользовательское нововведение New Era. Она должна быть устранена независимо от композиции; исходные наблюдения не доказывают, что ошибка уже исправлена.
 
+## Ромбовидная композиция enum
+
+
+```cvolo
+enum Common : int
+{
+    None = 0
+}
+
+enum Local : int embed Common
+{
+    LocalFailure = 1
+}
+
+enum Remote : int embed Common
+{
+    RemoteFailure = 2
+}
+
+enum Failure : int embed Local, Remote
+{
+    Unexpected = 3
+}
+```
+
+
+Common.None достигается двумя путями, но включается один раз. Failure содержит None=0, LocalFailure=1, RemoteFailure=2, Unexpected=3. Исходные числа не пересчитываются по порядку обхода. Все варианты образуют итоговый набор для switch/exhaustiveness; одна переменная Failure хранит одно интегральное значение, а не четыре поля.
+
+
+```diagram
+{
+  "title": "Общие константы и происхождение",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Представление",
+      "default": "0",
+      "options": [
+        {
+          "label": "Граф",
+          "value": "0"
+        },
+        {
+          "label": "Итог",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Common",
+            "text": "None = 0",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Local / Remote",
+            "text": "Оба включают Common",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Failure",
+            "text": "Включает Local и Remote",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Failure",
+            "text": "None=0 · LocalFailure=1 · RemoteFailure=2 · Unexpected=3",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "None",
+            "text": "Одна декларация, два пути происхождения",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Storage",
+            "text": "Одно интегральное значение",
+            "tone": "neutral",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+Предыдущий INC также требует согласованности существующих metadata Min/Max/Count/Name/Values с итоговым набором, если они доступны по действующим правилам. Совместимое слияние независимых одноимённых одинаковых чисел, aliases, implicit numbering, flags и NonExhaustive остаются проектными вопросами. Enum embed не создаёт nominal where relation или продвижение методов.
+
+Источник: [Enum Embed Composition — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Enum%20Embed%20Composition.md).
+
 Далее: [рефлексия и генерация типов](05-reflection.md).
 
 **Источники проекта:** [Explicit Contract Result Unions](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Explicit%20Contract%20Result%20Unions.md) · [Union Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Union%20Embed%20Composition.md) · [Enum Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Enum%20Embed%20Composition.md) · [Union Initializer Payload Regression](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Union%20Initializer%20Payload%20Regression.md).

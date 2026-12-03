@@ -276,6 +276,210 @@ struct Player embed Position, Health;
 
 Точка с запятой обозначает законченное объявление без локальных членов, эквивалентное пустым фигурным скобкам при допустимом итоговом типе, а не forward declaration. Это финальное улучшение синтаксиса группы Generics/Embed. Пустые union/enum не становятся законными автоматически; вариант для extension ещё обсуждается.
 
+## Номинальное ограничение и структурное совпадение
+
+
+```cvolo
+uint GetId<T>(ref T value)
+    where T : Identity
+{
+    return value.Id;
+}
+```
+
+
+Это требование точной Identity или достижимого канонического embed-предка. Другая структура с uint Id не подходит автоматически; для этого нужен структурный контракт. Тело специализируется на T. Ни присваивание Player в Identity, ни ref Identity на Player, ни передача Player в функцию с конкретным ref Identity не следуют из embed. Даже одинаковые offsets не создают такую возможность.
+
+## Два метода могут изменять один слот
+
+В подробном INC сохранился важный пример совместного Current:
+
+
+```cvolo
+struct Health
+{
+    public int Current;
+}
+
+struct Energy
+{
+    public int Current;
+}
+
+extension Health
+{
+    void Reset(refvar this)
+    {
+        Current = 100;
+    }
+}
+
+extension Energy
+{
+    void Reset(refvar this)
+    {
+        Current = 50;
+    }
+}
+
+struct Player embed Health, Energy
+{
+    public int Level;
+}
+
+extension Player
+{
+    void Reset(refvar this)
+    {
+        base<Health>.Reset();
+        base<Energy>.Reset();
+        Level = 1;
+    }
+}
+```
+
+
+При совместимых public полях результат Reset — Current=50, Level=1. Первый вызов записывает 100, второй — 50 в тот же физический слот. Health и Energy здесь не независимые подобъекты. Конкурирующие методы без собственного разрешающего метода не выбираются по порядку embed; разные перегрузки могут сосуществовать. Associated functions и конструкторы не продвигаются автоматически.
+
+
+```diagram
+{
+  "title": "Один Current и два происхождения",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Этап",
+      "default": "0",
+      "options": [
+        {
+          "label": "До Reset",
+          "value": "0"
+        },
+        {
+          "label": "Health.Reset",
+          "value": "1"
+        },
+        {
+          "label": "Energy.Reset",
+          "value": "2"
+        },
+        {
+          "label": "Завершение",
+          "value": "3"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Player",
+            "text": "Current · Level",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Origins",
+            "text": "Health.Current = Energy.Current (один слот)",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "100",
+            "tone": "write",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Level",
+            "text": "Ещё не присвоен этим методом",
+            "tone": "neutral",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "50",
+            "tone": "write",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Level",
+            "text": "Ещё не присвоен этим методом",
+            "tone": "neutral",
+            "width": 540
+          }
+        ],
+        "3": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "50",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Level",
+            "text": "1",
+            "tone": "success",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+Если одноимённые поля имеют разные области доступа, результат другой:
+
+```cvolo
+struct A
+{
+    public int X;
+}
+
+struct B
+{
+    protected int X;
+}
+
+struct C embed A, B
+{
+}
+
+extension C
+{
+    void Set(refvar this)
+    {
+        base<A>.X = 100;
+        base<B>.X = 200;
+    }
+}
+```
+
+При разрешённом protected доступе это два слота, A.X=100 и B.X=200. Квалификатор не создаёт ссылку на предка, не предоставляет private доступ и не разделяет borrow одного объединённого слота. Политика authority и protected receiver всё ещё открыта.
+
+Источники: [Advanced Embed Composition — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Advanced%20Embed%20Composition.md).
+
 Далее: [объединения и перечисления](04-results.md).
 
 **Источники проекта:** [Advanced Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Advanced%20Embed%20Composition.md) · [Visibility and Protected Access](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Visibility%20and%20Protected%20Access.md) · [Structural Type Conversion](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Type%20Conversion.md) · [RequireConstructor Attribute](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20RequireConstructor%20Attribute.md) · [Bodyless Type Declarations](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Bodyless%20Type%20Declarations.md).

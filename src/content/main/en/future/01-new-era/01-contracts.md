@@ -251,6 +251,376 @@ IHealth Restore(IHealth value)
 
 For a Player input the result is Player, including Id. This is the short form of the idea T Restore<T>(T value) where T : IHealth, not an abstract runtime object. Returning a different matching owner is invalid. Value passing uses Copy/Move for the entire owner; ref and refvar retain ordinary read-only and mutable borrow rules. The contract does not create field-limited borrowing or thread safety. Ambiguous input bindings and reference returns need further design.
 
+## A complete dependent method constraint example
+
+The earlier agreed INC preserves a complete example using two source types, showing an actual expected result rather than just the Assign signature.
+
+
+```cvolo
+using System;
+
+interface IValue<T>
+{
+    T Get();
+}
+
+struct IntSource
+{
+    public int Value;
+}
+
+extension IntSource : IValue<int>
+{
+    int Get()
+    {
+        return Value;
+    }
+}
+
+struct LongSource
+{
+    public long Value;
+}
+
+extension LongSource : IValue<long>
+{
+    long Get()
+    {
+        return Value;
+    }
+}
+
+struct Container<T>
+{
+    public T Value;
+}
+
+extension Container<T>
+{
+    void Assign<U>(refvar this, ref U source)
+        where U : IValue<T>
+    {
+        Value = source.Get();
+    }
+}
+
+int main()
+{
+    var ints = Container<int> { Value: 0 };
+    var longs = Container<long> { Value: 0 };
+    var a = IntSource { Value: 42 };
+    var b = LongSource { Value: 77 };
+
+    ints.Assign<IntSource>(ref a);
+    longs.Assign<LongSource>(ref b);
+
+    Console.WriteLine(ints.Value);
+    Console.WriteLine(longs.Value);
+
+    return 0;
+}
+```
+
+
+Expected output is 42 and 77, not executed test results. Calling Container<int> with LongSource fails IValue<int>, despite numeric compatibility between int and long. The constraint does not restrict neighboring methods. Owner and method arguments are substituted independently. Concrete calls need no extra runtime contract object. Ordinary Copy/Move and receiver rules still apply.
+
+## One generic data contract for independent owner shapes
+
+
+```cvolo
+using System;
+
+struct protocol IValue<T>
+{
+    T Value;
+}
+
+struct Box<T>
+{
+    public T Value;
+}
+
+struct Counter
+{
+    public int Value;
+}
+
+struct Holder<T>
+    where T : IValue<int>
+{
+    public T Item;
+}
+
+int Read(ref IValue<int> value)
+{
+    return value.Value;
+}
+
+int main()
+{
+    Box<int> box = Box<int>
+    {
+        Value: 42
+    };
+
+    Counter counter = Counter
+    {
+        Value: 7
+    };
+
+    Holder<Counter> holder = Holder<Counter>
+    {
+        Item: counter
+    };
+
+    Console.WriteLine(Read(ref box));
+    Console.WriteLine(Read(ref counter));
+
+    return 0;
+}
+```
+
+
+Expected output is 42 and 7. Counter has no generic parameters but satisfies IValue<int>; Box<bool> does not. This is specific to data-only protocols. The earlier INC separately preserves the existing context-dependent ordinary-protocol policy (width-lock for direct dispatch, existing exception for constructed generic where checks). Do not extend new arity independence to interfaces or ordinary protocols implicitly.
+
+Data-only inheritance permits only data-only bases, even if an ordinary protocol currently has only fields. A for prerequisite restricts owners without importing members. Repeated local requirements remain duplicates; compatible inherited requirements merge. In the first design a field and method with the same simple name conflict. These details are retained from the historical revision for review before freezing.
+
+## Generating requirements, not only fields
+
+
+```cvolo
+struct Record<..N>
+{
+    public ..N;
+}
+
+struct protocol IHealth
+{
+    int Health;
+}
+
+alias Player = Record<Name: string, Health: int>;
+```
+
+
+Player has a real Health field after expansion. A group-scoped Items.Health does not automatically become direct Health.
+
+
+```cvolo
+struct protocol IRecord<..N>
+{
+    ..N;
+}
+
+struct protocol IOptionalRecord<..N>
+{
+    ..N?;
+}
+```
+
+
+IRecord<Health: int, Name: string> requires two fields; IOptionalRecord with the same arguments requires their corresponding Option types. This is conditional integration after Variadic Generics, not a new independent pack rule. Labels are required, nested Option is preserved, and requirements create no storage. Grouped requirement syntax ..N Items; is not introduced. The full original variadic INC is still missing.
+
+
+```diagram
+{
+  "title": "Generating requirements",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Contract",
+      "default": "0",
+      "options": [
+        {
+          "label": "IRecord",
+          "value": "0"
+        },
+        {
+          "label": "IOptionalRecord",
+          "value": "1"
+        },
+        {
+          "label": "Group",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Pack",
+            "text": "Health: int · Name: string",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Requirements",
+            "text": "int Health; string Name;",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Storage",
+            "text": "No physical protocol object",
+            "tone": "neutral",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Pack",
+            "text": "Health: int · Name: string",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Requirements",
+            "text": "int? Health; string? Name;",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Storage",
+            "text": "No physical protocol object",
+            "tone": "neutral",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Owner",
+            "text": "Items.Health",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Direct requirement",
+            "text": "Health",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Rejected",
+            "text": "A group does not promote a direct name",
+            "tone": "error",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+## Independent packages
+
+Combat need not depend on GameData, nor GameData on Combat.
+
+Package A:
+
+```cvolo
+namespace Combat;
+
+public struct protocol IHealth
+{
+    int Health;
+}
+
+public void Kill(refvar IHealth value)
+{
+    value.Health = 0;
+}
+```
+
+Package B:
+
+```cvolo
+namespace GameData;
+
+public struct Player
+{
+    public int Health;
+    public int Level;
+}
+```
+
+Application:
+
+```cvolo
+using System;
+using Combat;
+using GameData;
+
+int main()
+{
+    var player = Player
+    {
+        Health: 100,
+        Level: 7
+    };
+
+    Kill(ref player);
+    Console.WriteLine(player.Health);
+
+    return 0;
+}
+```
+
+Expected output is 0; Level remains 7. Kill(ref player) is preserved from the historical example; its compatibility with the actual refvar call grammar needs verification, not silent rewriting. An inaccessible Health field from another package must fail. Specialization cannot grant access absent in the original library context.
+
+## No mandatory Base
+
+
+```cvolo
+struct protocol IData
+{
+    int Value;
+}
+
+struct Data
+{
+    public int Value;
+}
+
+int Read(ref IData data)
+{
+    return data.Value;
+}
+
+int main()
+{
+    Data data = Data
+    {
+        Value: 7
+    };
+
+    return Read(ref data) - 7;
+}
+```
+
+
+Expected exit code is 0 in a supported no-Base build. Structural contracts need no reflection, SDK or runtime tables. This is a historical INC requirement, not confirmed current support.
+
+Recovered detail sources: [Structural Data Protocols — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Structural%20Data%20Protocols.md), [Generic Extension Method Constraints - Agreed — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Generic%20Extension%20Method%20Constraints%20-%20Agreed.md).
+
 Next: [generic type packs](02-packs.md).
 
 **Design sources:** [Generic Interfaces](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Generic%20Interfaces.md) · [Generic Extension Method Constraints](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Generic%20Extension%20Method%20Constraints.md) · [Structural Data Protocols](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Data%20Protocols.md).

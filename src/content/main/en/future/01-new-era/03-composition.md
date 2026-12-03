@@ -275,6 +275,210 @@ struct Player embed Position, Health;
 
 A semicolon is a complete definition with no local members, equivalent to empty braces when the effective type is valid, not a forward declaration. This is the final syntax refinement of the Generics/Embed group. Empty union/enum types do not automatically become legal; extension shorthand remains a proposal.
 
+## Nominal constraints and structural matches
+
+
+```cvolo
+uint GetId<T>(ref T value)
+    where T : Identity
+{
+    return value.Id;
+}
+```
+
+
+This requires exact Identity or a reachable canonical embedded ancestor. An unrelated struct with uint Id does not qualify automatically; use a structural contract for that. The body specializes for T. Neither assigning Player to Identity, referencing Player as ref Identity, nor passing it to a concrete ref Identity function follows from embed. Equal offsets do not grant such a conversion.
+
+## Two methods can mutate one slot
+
+The detailed INC preserves an important shared Current example:
+
+
+```cvolo
+struct Health
+{
+    public int Current;
+}
+
+struct Energy
+{
+    public int Current;
+}
+
+extension Health
+{
+    void Reset(refvar this)
+    {
+        Current = 100;
+    }
+}
+
+extension Energy
+{
+    void Reset(refvar this)
+    {
+        Current = 50;
+    }
+}
+
+struct Player embed Health, Energy
+{
+    public int Level;
+}
+
+extension Player
+{
+    void Reset(refvar this)
+    {
+        base<Health>.Reset();
+        base<Energy>.Reset();
+        Level = 1;
+    }
+}
+```
+
+
+With compatible public fields, Reset yields Current=50 and Level=1. The first call writes 100, the second writes 50 to the same physical slot. Health and Energy are not independent subobjects here. Competing methods without an outer resolution are not selected by embed order; distinct overloads can coexist. Associated functions and constructors are not automatically promoted.
+
+
+```diagram
+{
+  "title": "One Current, two origins",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Stage",
+      "default": "0",
+      "options": [
+        {
+          "label": "Before Reset",
+          "value": "0"
+        },
+        {
+          "label": "Health.Reset",
+          "value": "1"
+        },
+        {
+          "label": "Energy.Reset",
+          "value": "2"
+        },
+        {
+          "label": "Finish",
+          "value": "3"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Player",
+            "text": "Current · Level",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Origins",
+            "text": "Health.Current = Energy.Current (one slot)",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "100",
+            "tone": "write",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Level",
+            "text": "Not assigned by this method yet",
+            "tone": "neutral",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "50",
+            "tone": "write",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Level",
+            "text": "Not assigned by this method yet",
+            "tone": "neutral",
+            "width": 540
+          }
+        ],
+        "3": [
+          {
+            "kind": "node",
+            "title": "Current",
+            "text": "50",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Level",
+            "text": "1",
+            "tone": "success",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+If same-name fields have different access domains, the result differs:
+
+```cvolo
+struct A
+{
+    public int X;
+}
+
+struct B
+{
+    protected int X;
+}
+
+struct C embed A, B
+{
+}
+
+extension C
+{
+    void Set(refvar this)
+    {
+        base<A>.X = 100;
+        base<B>.X = 200;
+    }
+}
+```
+
+With authorized protected access these are two slots, A.X=100 and B.X=200. The qualifier creates no ancestor reference, grants no private access and does not split borrowing of a merged slot. Authority and protected receiver policy remain open.
+
+Source: [Advanced Embed Composition — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Advanced%20Embed%20Composition.md).
+
 Next: [unions and enums](04-results.md).
 
 **Design sources:** [Advanced Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Advanced%20Embed%20Composition.md) · [Visibility and Protected Access](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Visibility%20and%20Protected%20Access.md) · [Structural Type Conversion](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Type%20Conversion.md) · [RequireConstructor Attribute](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20RequireConstructor%20Attribute.md) · [Bodyless Type Declarations](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Bodyless%20Type%20Declarations.md).

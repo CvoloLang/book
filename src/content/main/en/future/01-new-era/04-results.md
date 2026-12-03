@@ -181,6 +181,120 @@ Flags should preserve masks and validate destination attributes, occupied bits a
 
 > **Release boundary:** the existing union payload read defect involving : / = initialization is a regression, not a New Era user feature. It must be fixed independently; original observations do not prove it has been resolved.
 
+## Diamond enum composition
+
+
+```cvolo
+enum Common : int
+{
+    None = 0
+}
+
+enum Local : int embed Common
+{
+    LocalFailure = 1
+}
+
+enum Remote : int embed Common
+{
+    RemoteFailure = 2
+}
+
+enum Failure : int embed Local, Remote
+{
+    Unexpected = 3
+}
+```
+
+
+Common.None is reachable along two paths but included once. Failure contains None=0, LocalFailure=1, RemoteFailure=2, Unexpected=3. Original numbers are not recalculated by traversal order. The effective set participates in switch/exhaustiveness; one Failure variable stores one integral value, not four fields.
+
+
+```diagram
+{
+  "title": "Shared constants and origins",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "View",
+      "default": "0",
+      "options": [
+        {
+          "label": "Graph",
+          "value": "0"
+        },
+        {
+          "label": "Effective set",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Common",
+            "text": "None = 0",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Local / Remote",
+            "text": "Both include Common",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Failure",
+            "text": "Includes Local and Remote",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Failure",
+            "text": "None=0 · LocalFailure=1 · RemoteFailure=2 · Unexpected=3",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "None",
+            "text": "One declaration, two origin paths",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Storage",
+            "text": "One integral value",
+            "tone": "neutral",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+The previous INC also requires existing Min/Max/Count/Name/Values metadata to agree with the effective set wherever available under current rules. Compatible merging of independent same-name same-value constants, aliases, implicit numbering, flags and NonExhaustive remain design questions. Enum embed establishes neither nominal where relationships nor method promotion.
+
+Source: [Enum Embed Composition — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Enum%20Embed%20Composition.md).
+
 Next: [reflection and type generation](05-reflection.md).
 
 **Design sources:** [Explicit Contract Result Unions](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Explicit%20Contract%20Result%20Unions.md) · [Union Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Union%20Embed%20Composition.md) · [Enum Embed Composition](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Enum%20Embed%20Composition.md) · [Union Initializer Payload Regression](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Union%20Initializer%20Payload%20Regression.md).
