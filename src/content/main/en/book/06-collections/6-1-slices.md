@@ -20,7 +20,7 @@ A slice contains information about the location of a sequence of elements in mem
 
 Write a function that calculates total damage from an array of events. The calculation requires the element count and each element's value, but not a fixed size:
 
-```cvolo
+```cvolo smoke
 using System;
 
 int CalculateDamage(int[] events)

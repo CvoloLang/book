@@ -52,7 +52,7 @@ In both examples, the first variable contains the number `0`, and the second hol
 
 Let's implement a lookup for a checkpoint coordinate by identifier. For this example, the map contains two checkpoints with identifiers `1` and `2`. Coordinates may be any integer.
 
-```cvolo
+```cvolo smoke
 using System;
 
 int? FindCheckpointX(int id)

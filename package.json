@@ -15,7 +15,8 @@
     "diagrams:export": "node --experimental-strip-types scripts/export-diagrams.mjs",
     "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs",
     "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs",
-    "docs:audit": "npm run docs:build && npm run docs:verify"
+    "docs:audit": "npm run docs:build && npm run docs:verify",
+    "docs:examples": "node scripts/test-examples.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

@@ -20,7 +20,7 @@ int main() {
 
 ## Program output
 
-```cvolo
+```cvolo smoke
 using System;
 
 int main() {

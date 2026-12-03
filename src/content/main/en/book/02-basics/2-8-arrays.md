@@ -60,7 +60,7 @@ The declarations `int[3] prices = { 120, 80, 160 };` and `val int[3] prices = { 
 
 This program stores the prices of three products. It then updates the second product's price and calculates the total using the array elements.
 
-```cvolo
+```cvolo smoke
 using System;
 
 int main()

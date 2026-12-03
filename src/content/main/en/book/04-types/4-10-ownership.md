@@ -10,7 +10,7 @@ In Cvolo, passing by value can involve either **copying** or **moving**. The cho
 
 Game logic sometimes needs to preserve an object's original position while independently calculating its predicted position after movement. Use the `Point` structure from the earlier articles:
 
-```cvolo
+```cvolo smoke
 using System;
 
 struct Point

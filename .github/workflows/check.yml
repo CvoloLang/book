@@ -45,3 +45,28 @@ jobs:
           name: visuals-browser-failures
           path: test-results/
           if-no-files-found: ignore
+
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prepare the published Cvolo compiler
+        shell: bash
+        run: |
+          archive=cvolo-compiler-0.0.21-alpha-linux-x64.tar.gz
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/$archive" "https://github.com/IgorShaposhnikov/Cvolo/releases/download/v0.0.21-alpha/$archive"
+          echo "3b160c028a52cddeddd1d45639894a4684e8d91aacd6d2d54c784c3bdd92f6b8  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/cvolo"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/cvolo"
+          if ! command -v clang >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang
+          fi
+          "$RUNNER_TEMP/cvolo/Cvolo" --version
+      - run: npm run docs:examples -- "$RUNNER_TEMP/cvolo/Cvolo"
