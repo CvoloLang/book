@@ -57,6 +57,94 @@ val predicted = PredictPosition(current, 5, 10);
 
 The function calculates a new position, and the original value remains accessible to the caller. Simple numeric values such as `int` and `double`, as well as `bool`, are also copyable.
 
+Switch between the steps to inspect copying a simple value: the source remains accessible and the destination receives an independent value.
+
+```diagram
+{
+  "title": "Copy a value",
+  "width": 620,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Before copy",
+          "value": 0
+        },
+        {
+          "label": "After copy",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "motion": {
+    "$switch": "step",
+    "cases": {
+      "0": [],
+      "1": [
+        {
+          "kind": "copy",
+          "from": "original",
+          "to": "copy"
+        }
+      ]
+    }
+  },
+  "body": {
+    "kind": "row",
+    "gap": 64,
+    "children": [
+      {
+        "kind": "group",
+        "title": "Source",
+        "width": 208,
+        "children": [
+          {
+            "kind": "node",
+            "id": "original",
+            "title": "42",
+            "width": 164,
+            "height": 56,
+            "tone": "read"
+          }
+        ]
+      },
+      {
+        "kind": "group",
+        "title": "Destination",
+        "width": 208,
+        "children": [
+          {
+            "$switch": "step",
+            "cases": {
+              "0": {
+                "kind": "node",
+                "title": "Empty",
+                "width": 164,
+                "height": 56
+              },
+              "1": {
+                "kind": "node",
+                "id": "copy",
+                "title": "42",
+                "width": 164,
+                "height": 56,
+                "tone": "success"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "caption": "The original remains in place; the destination receives a separate value."
+}
+```
+
 ## Why is moving necessary?
 
 Copying is not suitable for every type. If an instance is responsible for releasing a resource, duplicating its fields does not necessarily create a new, independent resource. For example, copying the identifier of an open resource does not open a second resource. If both instances consider themselves owners, each might attempt to release the same resource.
@@ -135,6 +223,112 @@ Console.WriteLine(activePass.Id); // Error: value has been moved.
 On line 2, `submittedPass` becomes the new owner. Moving does not invoke a `RenderPass` constructor to create a second independent pass. It transfers the existing value.
 
 The `=` notation alone does not tell us whether the value is copied or moved. For `Point` it copies data, whereas for `RenderPass` it transfers ownership. Similar rules apply to returning values from functions: a resource-owning return value is received by the caller, who takes responsibility for it.
+
+Compare this with moving a resource. After switching to the second step, the previous owner cannot use the moved value until valid reinitialization.
+
+```diagram
+{
+  "title": "Ownership transfer",
+  "width": 620,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Before move",
+          "value": 0
+        },
+        {
+          "label": "After move",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "motion": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "kind": "move",
+          "from": "destination",
+          "to": "source"
+        }
+      ],
+      "1": [
+        {
+          "kind": "move",
+          "from": "source",
+          "to": "destination"
+        }
+      ]
+    }
+  },
+  "body": {
+    "kind": "row",
+    "gap": 64,
+    "children": [
+      {
+        "kind": "group",
+        "title": "Owner A",
+        "width": 208,
+        "children": [
+          {
+            "$switch": "step",
+            "cases": {
+              "0": {
+                "kind": "node",
+                "id": "source",
+                "title": "Buffer",
+                "width": 164,
+                "height": 56,
+                "tone": "owner"
+              },
+              "1": {
+                "kind": "node",
+                "title": "Moved",
+                "width": 164,
+                "height": 56,
+                "moved": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "group",
+        "title": "Owner B",
+        "width": 208,
+        "children": [
+          {
+            "$switch": "step",
+            "cases": {
+              "0": {
+                "kind": "node",
+                "title": "Empty",
+                "width": 164,
+                "height": 56
+              },
+              "1": {
+                "kind": "node",
+                "id": "destination",
+                "title": "Buffer",
+                "width": 164,
+                "height": 56,
+                "tone": "success"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "caption": "Conceptual model: the object leaves its original owner. The final state is authored explicitly."
+}
+```
 
 ## Reinitialization
 

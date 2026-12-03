@@ -201,6 +201,192 @@ int main()
 
 On the platform under discussion, both types have the same fields, but automatic layout saves four bytes in the first structure. Generic types are planned for each concrete specialization. The 0.0.21-alpha release has no such mode; reduce its structure size by explicitly reordering fields as shown above.
 
+Try changing field types, their order and the number of instances. The editor models natural alignment in declaration order; it does not run the compiler or simulate automatic layout in the development branch.
+
+```diagram
+{
+  "title": "Memory playground",
+  "width": 730,
+  "caption": "Natural alignment model. Actual ABI and compiler rules may differ.",
+  "controls": [
+    {
+      "kind": "fields",
+      "id": "fields",
+      "label": "Structure fields",
+      "maxFields": 24,
+      "types": [
+        {
+          "name": "byte",
+          "size": 1,
+          "alignment": 1,
+          "color": "#3478cf"
+        },
+        {
+          "name": "short",
+          "size": 2,
+          "alignment": 2,
+          "color": "#0891b2"
+        },
+        {
+          "name": "int",
+          "size": 4,
+          "alignment": 4,
+          "color": "#188b40"
+        },
+        {
+          "name": "long",
+          "size": 8,
+          "alignment": 8,
+          "color": "#9333ea"
+        },
+        {
+          "name": "Point",
+          "size": 8,
+          "alignment": 4,
+          "color": "#0d9488"
+        }
+      ],
+      "default": [
+        {
+          "name": "Kind",
+          "type": "byte"
+        },
+        {
+          "name": "Value",
+          "type": "int"
+        },
+        {
+          "name": "Flags",
+          "type": "byte"
+        }
+      ]
+    },
+    {
+      "kind": "slider",
+      "id": "count",
+      "label": "Element count",
+      "min": 100,
+      "max": 1000000,
+      "step": 100,
+      "default": 100000
+    }
+  ],
+  "data": {
+    "layoutFields": {
+      "$fields": "fields"
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 10,
+        "children": [
+          {
+            "kind": "metric",
+            "id": "metric-1",
+            "title": "Size",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$layout": {
+                  "$ref": "layoutFields"
+                },
+                "pick": "size"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-2",
+            "title": "Padding",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$layout": {
+                  "$ref": "layoutFields"
+                },
+                "pick": "padding"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-3",
+            "title": "Total",
+            "code": {
+              "$format": "mib",
+              "value": {
+                "$op": "mul",
+                "args": [
+                  {
+                    "$layout": {
+                      "$ref": "layoutFields"
+                    },
+                    "pick": "size"
+                  },
+                  {
+                    "$var": "count"
+                  }
+                ]
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "memory",
+        "title": "One element",
+        "width": 640,
+        "segments": {
+          "$layout": {
+            "$ref": "layoutFields"
+          },
+          "pick": "segments"
+        }
+      },
+      {
+        "kind": "node",
+        "title": "Padding across the array",
+        "code": {
+          "$format": "mib",
+          "value": {
+            "$op": "mul",
+            "args": [
+              {
+                "$layout": {
+                  "$ref": "layoutFields"
+                },
+                "pick": "padding"
+              },
+              {
+                "$var": "count"
+              }
+            ]
+          }
+        },
+        "width": 640
+      }
+    ]
+  }
+}
+```
+
 ## Value size and owned resources
 
 `sizeof` describes the type's own representation, including padding. It does not count all the memory a value may indirectly retain.

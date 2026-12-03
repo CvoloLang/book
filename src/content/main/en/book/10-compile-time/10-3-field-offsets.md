@@ -104,6 +104,220 @@ These results correspond to the current layout algorithm and the compiler tests'
 
 > **Version difference:** in `develop/0.0.21` (243d157), the compiler can reorder fields automatically to reduce size. Leaving the original `EventRecord` declaration unannotated yields the compact offsets in the table. To retain the original offsets 0, 4, and 8, put `[SequentialLayout]` before the structure declaration. In release 0.0.21-alpha, declaration order directly determines field order. In both versions, `offsetof` reports the actual layout.
 
+Choose a field order and select a declaration or its memory segment to inspect the correspondence. This models offsets under natural alignment.
+
+```diagram
+{
+  "title": "Field layout",
+  "width": 720,
+  "caption": "Natural alignment model. Select a declaration or a memory segment.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "layout",
+      "label": "Field order",
+      "options": [
+        {
+          "label": "Original",
+          "value": "original"
+        },
+        {
+          "label": "Optimized",
+          "value": "optimized"
+        }
+      ],
+      "default": "original"
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "kind": "text",
+        "code": "struct Entry"
+      },
+      {
+        "kind": "node",
+        "id": "code-kind",
+        "link": "kind",
+        "code": "byte Kind;",
+        "description": "One-byte identifier.",
+        "width": 590,
+        "style": {
+          "textAlign": "start",
+          "fillOpacity": 0.03
+        }
+      },
+      {
+        "kind": "node",
+        "id": "code-value",
+        "link": "value",
+        "code": "int Value;",
+        "description": "Integer with alignment 4.",
+        "width": 590,
+        "style": {
+          "textAlign": "start",
+          "fillOpacity": 0.03
+        }
+      },
+      {
+        "kind": "node",
+        "id": "code-flags",
+        "link": "flags",
+        "code": "byte Flags;",
+        "description": "One-byte flags.",
+        "width": 590,
+        "style": {
+          "textAlign": "start",
+          "fillOpacity": 0.03
+        }
+      },
+      {
+        "kind": "divider",
+        "width": 640
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "id": "metric-1",
+            "title": "Size",
+            "code": {
+              "$switch": "layout",
+              "cases": {
+                "original": "12 B",
+                "optimized": "8 B"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-2",
+            "title": "Padding",
+            "code": {
+              "$switch": "layout",
+              "cases": {
+                "original": "6 B",
+                "optimized": "2 B"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-3",
+            "title": "Alignment",
+            "code": "4 B",
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "layout",
+        "title": "Physical layout",
+        "width": 640,
+        "scale": 48,
+        "segments": {
+          "$switch": "layout",
+          "cases": {
+            "original": [
+              {
+                "id": "kind",
+                "name": "Kind",
+                "bytes": 1,
+                "tone": "read",
+                "description": "One-byte identifier.",
+                "link": "kind"
+              },
+              {
+                "id": "internal",
+                "name": "Padding",
+                "bytes": 3,
+                "tone": "neutral",
+                "description": "Aligns Value.",
+                "padding": true
+              },
+              {
+                "id": "value",
+                "name": "Value",
+                "bytes": 4,
+                "tone": "success",
+                "description": "Integer with alignment 4.",
+                "link": "value"
+              },
+              {
+                "id": "flags",
+                "name": "Flags",
+                "bytes": 1,
+                "tone": "write",
+                "description": "One-byte flags.",
+                "link": "flags"
+              },
+              {
+                "id": "tail",
+                "name": "Padding",
+                "bytes": 3,
+                "tone": "neutral",
+                "description": "Rounds the structure size.",
+                "padding": true
+              }
+            ],
+            "optimized": [
+              {
+                "id": "value",
+                "name": "Value",
+                "bytes": 4,
+                "tone": "success",
+                "description": "Integer with alignment 4.",
+                "link": "value"
+              },
+              {
+                "id": "kind",
+                "name": "Kind",
+                "bytes": 1,
+                "tone": "read",
+                "description": "One-byte identifier.",
+                "link": "kind"
+              },
+              {
+                "id": "flags",
+                "name": "Flags",
+                "bytes": 1,
+                "tone": "write",
+                "description": "One-byte flags.",
+                "link": "flags"
+              },
+              {
+                "id": "tail",
+                "name": "Padding",
+                "bytes": 2,
+                "tone": "neutral",
+                "description": "Rounds the structure size.",
+                "padding": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
 ## Nested structures
 
 Offsets can be obtained not only for top-level fields but also for nested fields stored directly inside a structure.

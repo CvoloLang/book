@@ -201,6 +201,192 @@ int main()
 
 На рассматриваемой платформе оба типа имеют одинаковый набор полей, но автоматическая компоновка первой структуры экономит четыре байта. Для обобщённых типов решение принимается для конкретной специализации. В релизе 0.0.21-alpha такого режима нет; там уменьшить размер можно явной перестановкой полей, как показано выше.
 
+Попробуйте менять типы и порядок полей, а также количество экземпляров. Редактор моделирует естественное выравнивание в порядке объявления; это не запуск компилятора и не автоматическая компоновка ветки разработки.
+
+```diagram
+{
+  "title": "Расход памяти для массива структур",
+  "width": 730,
+  "caption": "Модель естественного выравнивания. Реальные правила ABI и компилятора могут отличаться.",
+  "controls": [
+    {
+      "kind": "fields",
+      "id": "fields",
+      "label": "Поля структуры",
+      "maxFields": 24,
+      "types": [
+        {
+          "name": "byte",
+          "size": 1,
+          "alignment": 1,
+          "color": "#3478cf"
+        },
+        {
+          "name": "short",
+          "size": 2,
+          "alignment": 2,
+          "color": "#0891b2"
+        },
+        {
+          "name": "int",
+          "size": 4,
+          "alignment": 4,
+          "color": "#188b40"
+        },
+        {
+          "name": "long",
+          "size": 8,
+          "alignment": 8,
+          "color": "#9333ea"
+        },
+        {
+          "name": "Point",
+          "size": 8,
+          "alignment": 4,
+          "color": "#0d9488"
+        }
+      ],
+      "default": [
+        {
+          "name": "Kind",
+          "type": "byte"
+        },
+        {
+          "name": "Value",
+          "type": "int"
+        },
+        {
+          "name": "Flags",
+          "type": "byte"
+        }
+      ]
+    },
+    {
+      "kind": "slider",
+      "id": "count",
+      "label": "Количество элементов",
+      "min": 100,
+      "max": 1000000,
+      "step": 100,
+      "default": 100000
+    }
+  ],
+  "data": {
+    "layoutFields": {
+      "$fields": "fields"
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 10,
+        "children": [
+          {
+            "kind": "metric",
+            "id": "metric-1",
+            "title": "Size",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$layout": {
+                  "$ref": "layoutFields"
+                },
+                "pick": "size"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-2",
+            "title": "Padding",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$layout": {
+                  "$ref": "layoutFields"
+                },
+                "pick": "padding"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-3",
+            "title": "Total",
+            "code": {
+              "$format": "mib",
+              "value": {
+                "$op": "mul",
+                "args": [
+                  {
+                    "$layout": {
+                      "$ref": "layoutFields"
+                    },
+                    "pick": "size"
+                  },
+                  {
+                    "$var": "count"
+                  }
+                ]
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "memory",
+        "title": "Один элемент",
+        "width": 640,
+        "segments": {
+          "$layout": {
+            "$ref": "layoutFields"
+          },
+          "pick": "segments"
+        }
+      },
+      {
+        "kind": "node",
+        "title": "Padding во всём массиве",
+        "code": {
+          "$format": "mib",
+          "value": {
+            "$op": "mul",
+            "args": [
+              {
+                "$layout": {
+                  "$ref": "layoutFields"
+                },
+                "pick": "padding"
+              },
+              {
+                "$var": "count"
+              }
+            ]
+          }
+        },
+        "width": 640
+      }
+    ]
+  }
+}
+```
+
 ## Размер значения и его ресурсы
 
 `sizeof` описывает собственное представление типа, включая промежутки. Он не подсчитывает всю память, которую значение может косвенно удерживать.

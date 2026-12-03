@@ -104,6 +104,220 @@ Flags: 5
 
 > **Различие версий:** в `develop/0.0.21` (243d157) компилятор может сам переставить поля для уменьшения размера. Если оставить исходное объявление `EventRecord` без атрибута, ожидаются смещения компактного варианта из таблицы. Чтобы сохранить исходные смещения 0, 4 и 8, используйте `[SequentialLayout]` перед объявлением структуры. В релизе 0.0.21-alpha порядок определяется непосредственно объявлением. В обеих версиях `offsetof` показывает фактическое размещение.
 
+Выберите вариант расположения полей и нажмите на поле в объявлении или соответствующий участок памяти, чтобы сопоставить их. Это модель смещений при естественном выравнивании.
+
+```diagram
+{
+  "title": "Расположение полей",
+  "width": 720,
+  "caption": "Учебная модель естественного выравнивания. Выбери объявление или область памяти.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "layout",
+      "label": "Порядок полей",
+      "options": [
+        {
+          "label": "Исходный",
+          "value": "original"
+        },
+        {
+          "label": "Оптимизированный",
+          "value": "optimized"
+        }
+      ],
+      "default": "original"
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "kind": "text",
+        "code": "struct Entry"
+      },
+      {
+        "kind": "node",
+        "id": "code-kind",
+        "link": "kind",
+        "code": "byte Kind;",
+        "description": "Однобайтовый идентификатор.",
+        "width": 590,
+        "style": {
+          "textAlign": "start",
+          "fillOpacity": 0.03
+        }
+      },
+      {
+        "kind": "node",
+        "id": "code-value",
+        "link": "value",
+        "code": "int Value;",
+        "description": "Целое число с выравниванием 4.",
+        "width": 590,
+        "style": {
+          "textAlign": "start",
+          "fillOpacity": 0.03
+        }
+      },
+      {
+        "kind": "node",
+        "id": "code-flags",
+        "link": "flags",
+        "code": "byte Flags;",
+        "description": "Однобайтовые флаги.",
+        "width": 590,
+        "style": {
+          "textAlign": "start",
+          "fillOpacity": 0.03
+        }
+      },
+      {
+        "kind": "divider",
+        "width": 640
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "id": "metric-1",
+            "title": "Size",
+            "code": {
+              "$switch": "layout",
+              "cases": {
+                "original": "12 B",
+                "optimized": "8 B"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-2",
+            "title": "Padding",
+            "code": {
+              "$switch": "layout",
+              "cases": {
+                "original": "6 B",
+                "optimized": "2 B"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-3",
+            "title": "Alignment",
+            "code": "4 B",
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          }
+        ]
+      },
+      {
+        "kind": "memory-layout",
+        "id": "layout",
+        "title": "Физическое расположение",
+        "width": 640,
+        "scale": 48,
+        "segments": {
+          "$switch": "layout",
+          "cases": {
+            "original": [
+              {
+                "id": "kind",
+                "name": "Kind",
+                "bytes": 1,
+                "tone": "read",
+                "description": "Однобайтовый идентификатор.",
+                "link": "kind"
+              },
+              {
+                "id": "internal",
+                "name": "Padding",
+                "bytes": 3,
+                "tone": "neutral",
+                "description": "Выравнивание поля Value.",
+                "padding": true
+              },
+              {
+                "id": "value",
+                "name": "Value",
+                "bytes": 4,
+                "tone": "success",
+                "description": "Целое число с выравниванием 4.",
+                "link": "value"
+              },
+              {
+                "id": "flags",
+                "name": "Flags",
+                "bytes": 1,
+                "tone": "write",
+                "description": "Однобайтовые флаги.",
+                "link": "flags"
+              },
+              {
+                "id": "tail",
+                "name": "Padding",
+                "bytes": 3,
+                "tone": "neutral",
+                "description": "Округление размера структуры.",
+                "padding": true
+              }
+            ],
+            "optimized": [
+              {
+                "id": "value",
+                "name": "Value",
+                "bytes": 4,
+                "tone": "success",
+                "description": "Целое число с выравниванием 4.",
+                "link": "value"
+              },
+              {
+                "id": "kind",
+                "name": "Kind",
+                "bytes": 1,
+                "tone": "read",
+                "description": "Однобайтовый идентификатор.",
+                "link": "kind"
+              },
+              {
+                "id": "flags",
+                "name": "Flags",
+                "bytes": 1,
+                "tone": "write",
+                "description": "Однобайтовые флаги.",
+                "link": "flags"
+              },
+              {
+                "id": "tail",
+                "name": "Padding",
+                "bytes": 2,
+                "tone": "neutral",
+                "description": "Округление размера структуры.",
+                "padding": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
 ## Вложенные структуры
 
 Смещение можно получить не только для поля верхнего уровня, но и для вложенного поля, хранящегося непосредственно внутри структуры.
