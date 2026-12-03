@@ -62,7 +62,9 @@ Position: 15, 17
 
 The function receives a `Point` value rather than a reference to the original variable. Changes to the local copy in C do not affect `origin`. The result is returned through the native ABI and becomes a new `Point` value.
 
-The current Cvolo version preserves field declaration order with natural alignment. `[SequentialLayout]` is neither required nor supported. Verify that size, alignment, and offsets match the type on the C side.
+Release 0.0.21-alpha preserves field declaration order with natural alignment. `[SequentialLayout]` is neither required nor supported. Verify that size, alignment, and offsets match the type on the C side.
+
+**Development branch `develop/0.0.21` (243d157):** for C ABI compatibility, add `[SequentialLayout]` before `Point` and every other structure crossing the native boundary by value (including nested structures). To preserve the layout of `EventHeader` in the following example, annotate it too.
 
 ## Alignment and padding
 

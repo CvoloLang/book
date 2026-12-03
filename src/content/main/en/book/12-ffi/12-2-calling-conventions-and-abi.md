@@ -193,7 +193,9 @@ An enum without an explicit storage type is rejected at the native boundary (`CV
 
 ## Composite type restrictions
 
-Cvolo validates whether a type can be represented at the C ABI boundary. In the current version, structure fields are stored in declaration order with natural alignment. Passing a structure by value requires matching its layout to C, including nested structures, and checking that all fields are representable at the C ABI boundary. `[SequentialLayout]` is not supported.
+Cvolo validates whether a type can be represented at the C ABI boundary. In release 0.0.21-alpha, structure fields are stored in declaration order with natural alignment. Passing a structure by value requires matching its layout to C, including nested structures, and checking that all fields are representable at the C ABI boundary. `[SequentialLayout]` is not supported in that release.
+
+**Development branch `develop/0.0.21` (243d157):** automatic struct layout is supported. Passing a structure by value across the C ABI requires `[SequentialLayout]` on it and every nested by-value structure. See [10.2](../10-compile-time/10-2-size-and-alignment.md).
 
 Even correct layout does not guarantee support for passing by value. The implementation admits a conservative subset of the aggregate ABI on supported x86-64 and AArch64 targets for Windows, Linux, and macOS. In particular, the current classifier permits small integer-class aggregates of up to eight bytes and supported large aggregates above sixteen bytes. Aggregates of nine to sixteen bytes and small floating-point-only aggregates are rejected with `CVLF2051`. Support for this category also depends on the target platform.
 

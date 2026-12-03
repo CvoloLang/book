@@ -130,6 +130,8 @@ The example targets Linux with `libm` available. Availability of a library with 
 
 ## Configuration in `.cvlproj`
 
+> **Development branch only (`develop/0.0.21`, 243d157):** project-level `NativeLibraries` groups, selectors, and `RuntimeFile` are absent from release 0.0.21-alpha. With the release, use the `[LibraryImport]` paths shown above and arrange runtime availability of shared libraries yourself. The following project mapping and runtime-file subsections describe the development branch.
+
 Specifying paths in source is convenient for small demonstrations. Real applications benefit from separating native API declarations from the way libraries are distributed.
 
 The source only needs to retain the logical dependency:
@@ -255,10 +257,10 @@ The second approach is useful for checking declarations and call representation,
 
 | Problem | What to check |
 | --- | --- |
-| `CVL1704`: native library not resolved | Dependency name, path, file existence, system lookup availability |
-| `CVL1705`: fallback to system lookup | Whether a mapping exists for the selected target |
-| `CVL1706`: runtime output file collision | Whether different files are copied under the same name |
-| `CVL1707`: runtime file cannot be staged | Existence and accessibility of the specified `RuntimeFile` |
+| `CVL1704` (development branch): native library not resolved | Dependency name, path, file existence, system lookup availability |
+| `CVL1705` (development branch): fallback to system lookup | Whether a mapping exists for the selected target |
+| `CVL1706` (development branch): runtime output file collision | Whether different files are copied under the same name |
+| `CVL1707` (development branch): runtime file cannot be staged | Existence and accessibility of the specified `RuntimeFile` |
 | Undefined symbol during linking | Import name and exported symbol match |
 | Object file format error | Architecture, OS, format, and toolchain compatibility |
 | Loading error at runtime | DLL/so/dylib availability, transitive dependencies, search paths |

@@ -223,7 +223,7 @@ unsafe union Value
 
 With overlapping fields, the union's state alone cannot identify which resource exists in memory or which destructor should run. Cvolo therefore does not permit arbitrary resource-owning types in native raw representations.
 
-The restrictions apply to nested types too. A structure stored by value in a raw union must not have a destructor, and its fields must recursively satisfy C ABI representability requirements. The `[SequentialLayout]` attribute is neither required nor supported in the current version: field order is determined by declaration order. A safe delegate or another unsuitable field inside an array does not become acceptable merely because that array is nested in an `unsafe union`. Chapter 12 examines these requirements in greater detail.
+The restrictions apply to nested types too. A structure stored by value in a raw union must not have a destructor, and its fields must recursively satisfy C ABI representability requirements. In release 0.0.21-alpha, `[SequentialLayout]` is neither required nor supported: field order is determined by declaration order. In the `develop/0.0.21` branch (243d157), the attribute is required on all structures stored by value inside a raw union, including nested by-value fields. A safe delegate or another unsuitable field inside an array does not become acceptable merely because that array is nested in an `unsafe union`. Chapter 12 examines these requirements in greater detail.
 
 ## When to use an unsafe union
 
