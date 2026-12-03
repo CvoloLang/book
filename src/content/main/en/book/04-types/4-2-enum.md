@@ -101,7 +101,7 @@ int code = (int)TaskState.Running;
 
 You can also explicitly convert an integer to an enumeration, but not every integer corresponds to a declared variant. In safe code, the compiler therefore compares the number against the variants' numeric values. If it finds a match, the result contains the corresponding variant; otherwise, the result indicates that no matching value exists. For the declaration above, `5` corresponds to `TaskState.Running`, while `10` matches no variant.
 
-The expression `(TaskState)code` has the type `Option<TaskState>`: it produces `Some` when a match exists and `None` when it does not. We'll explore `Option<T>` in detail in the later [article about `Option<T>`](../06-optional-values/6-1-option.md).
+The expression `(TaskState)code` has the type `Option<TaskState>`: it produces `Some` when a match exists and `None` when it does not. We'll explore `Option<T>` in detail in the later [article about `Option<T>`](../07-errors/7-1-option.md).
 
 ## Using Enumerations in `switch`
 
@@ -259,7 +259,7 @@ Additional rules apply to `[Flags]`:
 
 A `switch` over `[Flags]` does not have to list every variant because flags can be combined. However, if no branch matches at runtime and there is no `default`, the program terminates abnormally. A fallback branch is therefore particularly useful here.
 
-The general rules for applying attributes will be covered in a separate [article 4.16, "Attributes"](4-16-attributes.md).
+The general rules for applying attributes will be covered in a separate Section 4.15, "Attributes".
 
 ## Enumerations with `[NonExhaustive]`
 
