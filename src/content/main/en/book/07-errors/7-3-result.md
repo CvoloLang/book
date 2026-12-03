@@ -67,6 +67,140 @@ Result<int, SettingError> ValidatePercent(int value)
 
 The return type indicates that validation produces either a valid `int` or a `SettingError`. For `0`, the function returns a successful result because zero volume is valid. For `120`, it returns `AboveMaximum`. The error is returned as an ordinary value rather than thrown as an exception.
 
+```diagram
+{
+  "title": "Percentage validation result",
+  "width": 720,
+  "caption": "Ok contains the valid value; Err carries the reason for rejection.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "step",
+      "label": "value",
+      "options": [
+        {
+          "label": "-1",
+          "value": 0
+        },
+        {
+          "label": "0",
+          "value": 1
+        },
+        {
+          "label": "50",
+          "value": 2
+        },
+        {
+          "label": "100",
+          "value": 3
+        },
+        {
+          "label": "101",
+          "value": 4
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "input",
+            "title": "ValidatePercent(value)",
+            "width": 350,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "-1",
+                "1": "0",
+                "2": "50",
+                "3": "100",
+                "4": "101"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "read",
+                "4": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "ok",
+            "title": "Ok",
+            "width": 230,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "0",
+                "2": "50",
+                "3": "100",
+                "4": "—"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "success",
+                "2": "success",
+                "3": "success",
+                "4": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "err",
+            "title": "Err",
+            "width": 230,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "BelowMinimum",
+                "1": "—",
+                "2": "—",
+                "3": "—",
+                "4": "AboveMaximum"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "error",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral",
+                "4": "error"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Handling a Result
 
 Use union pattern matching to retrieve the payload. The following function can be placed alongside `ValidatePercent` in a program with `using System;`:

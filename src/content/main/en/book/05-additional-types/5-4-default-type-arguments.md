@@ -74,6 +74,148 @@ In this case, `Timestamp` has type `long`. The compiler does not substitute `int
 
 `Sample<double>` and `Sample<double, int>` denote the same type, whereas `Sample<double, long>` is another specialization of the same structure. A default argument does not create a distinct user-defined type or require a conversion between the short and full forms.
 
+```diagram
+{
+  "title": "Default type substitution",
+  "width": 720,
+  "caption": "Omitting TTime selects int. An explicit long overrides the default.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "step",
+      "label": "Type spelling",
+      "options": [
+        {
+          "label": "Sample<double>",
+          "value": 0
+        },
+        {
+          "label": "Sample<double, int>",
+          "value": 1
+        },
+        {
+          "label": "Sample<double, long>",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "syntax",
+            "title": "Spelling",
+            "width": 400,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "Sample<double>",
+                "1": "Sample<double, int>",
+                "2": "Sample<double, long>"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "value",
+            "title": "TValue",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "double",
+                "1": "double",
+                "2": "double"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "time",
+            "title": "TTime",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "int",
+                "1": "int",
+                "2": "long"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "result",
+            "title": "Concrete type",
+            "width": 400,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "Sample<double, int>",
+                "1": "Sample<double, int>",
+                "2": "Sample<double, long>"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "success",
+                "1": "success",
+                "2": "success"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Which arguments can be omitted?
 
 Type arguments correspond to parameters in declaration order. If only the first argument is supplied, the compiler uses it for the first parameter and attempts to find declared defaults for the remaining parameters.

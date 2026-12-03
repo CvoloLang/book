@@ -60,6 +60,218 @@ for (var i = 0; i < 4; i += 1)
 
 Если индекс не нужен для вычислений, первый вариант обычно читается проще. Если требуется обращаться к соседним элементам или выбирать произвольный шаг, обычный индексный цикл может быть удобнее.
 
+```diagram
+{
+  "title": "Накопление суммы в foreach",
+  "width": 720,
+  "caption": "damage — локальное значение итерации. Исходный массив не изменяется.",
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "До цикла",
+          "value": 0
+        },
+        {
+          "label": "[0] = 15",
+          "value": 1
+        },
+        {
+          "label": "[1] = 20",
+          "value": 2
+        },
+        {
+          "label": "[2] = 10",
+          "value": 3
+        },
+        {
+          "label": "[3] = 5",
+          "value": 4
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "cell0",
+            "title": "[0]",
+            "width": 130,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "15",
+                "1": "15",
+                "2": "15",
+                "3": "15",
+                "4": "15"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "owner",
+                "2": "success",
+                "3": "success",
+                "4": "success"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "cell1",
+            "title": "[1]",
+            "width": 130,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "20",
+                "1": "20",
+                "2": "20",
+                "3": "20",
+                "4": "20"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "owner",
+                "3": "success",
+                "4": "success"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "cell2",
+            "title": "[2]",
+            "width": 130,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "10",
+                "1": "10",
+                "2": "10",
+                "3": "10",
+                "4": "10"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "owner",
+                "4": "success"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "cell3",
+            "title": "[3]",
+            "width": 130,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "5",
+                "1": "5",
+                "2": "5",
+                "3": "5",
+                "4": "5"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral",
+                "4": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "damage",
+            "title": "damage",
+            "width": 220,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "15",
+                "2": "20",
+                "3": "10",
+                "4": "5"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "read",
+                "3": "read",
+                "4": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "total",
+            "title": "total",
+            "width": 220,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "0",
+                "1": "15",
+                "2": "35",
+                "3": "45",
+                "4": "50"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "owner",
+                "1": "owner",
+                "2": "owner",
+                "3": "owner",
+                "4": "owner"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Тип переменной цикла
 
 Тип элемента можно указать явно. Обе записи ниже эквивалентны для массива `int`:

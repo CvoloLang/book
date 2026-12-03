@@ -74,6 +74,148 @@ val sample = Sample<double, long>
 
 `Sample<double>` и `Sample<double, int>` обозначают один тип, а `Sample<double, long>` - другую специализацию той же структуры. Аргумент по умолчанию не создаёт отдельный пользовательский тип и не требует преобразования между краткой и полной формой записи.
 
+```diagram
+{
+  "title": "Подстановка аргумента типа",
+  "width": 720,
+  "caption": "При отсутствии TTime подставляется int. Явный аргумент long переопределяет значение по умолчанию.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "step",
+      "label": "Запись типа",
+      "options": [
+        {
+          "label": "Sample<double>",
+          "value": 0
+        },
+        {
+          "label": "Sample<double, int>",
+          "value": 1
+        },
+        {
+          "label": "Sample<double, long>",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "syntax",
+            "title": "Запись",
+            "width": 400,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "Sample<double>",
+                "1": "Sample<double, int>",
+                "2": "Sample<double, long>"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "value",
+            "title": "TValue",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "double",
+                "1": "double",
+                "2": "double"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "time",
+            "title": "TTime",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "int",
+                "1": "int",
+                "2": "long"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "result",
+            "title": "Конкретный тип",
+            "width": 400,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "Sample<double, int>",
+                "1": "Sample<double, int>",
+                "2": "Sample<double, long>"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "success",
+                "1": "success",
+                "2": "success"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Какие аргументы можно опускать?
 
 Аргументы типа сопоставляются с параметрами в порядке их объявления. Если передан только первый аргумент, компилятор использует его для первого параметра, а для оставшихся пытается найти объявленные аргументы по умолчанию.

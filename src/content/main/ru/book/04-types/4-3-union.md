@@ -92,6 +92,142 @@ CellValue cell = CellValue { Number = 42 };
 
 Контекстная форма также подходит для полей составных типов, которые рассмотрим в следующей статье.
 
+```diagram
+{
+  "title": "Активный вариант CellValue",
+  "width": 720,
+  "caption": "Один активный вариант; показана логическая модель, не физическая ABI-компоновка.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "step",
+      "label": "Вариант",
+      "options": [
+        {
+          "label": "Number",
+          "value": 0
+        },
+        {
+          "label": "Text",
+          "value": 1
+        },
+        {
+          "label": "Empty",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "type",
+            "title": "CellValue",
+            "width": 300,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "Number",
+                "1": "Text",
+                "2": "Empty"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "owner",
+                "1": "owner",
+                "2": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "number",
+            "title": "Number",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "42",
+                "1": "—",
+                "2": "—"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "neutral",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "text",
+            "title": "Text",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "\"hello\"",
+                "2": "—"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "empty",
+            "title": "Empty",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "—",
+                "2": "void"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Проверка активного варианта
 
 Чтобы обработать содержимое ячейки, сначала нужно определить, какой вариант активен. Для этого отлично подходит конструкция `switch`:

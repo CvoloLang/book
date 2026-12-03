@@ -67,6 +67,140 @@ Result<int, SettingError> ValidatePercent(int value)
 
 Возвращаемый тип показывает, что результат проверки содержит либо допустимый `int`, либо `SettingError`. При `0` функция возвращает успешный результат: нулевой уровень громкости допустим. При `120` возвращается ошибка `AboveMaximum`. Ошибка передаётся обычным возвращаемым значением, а не через исключение.
 
+```diagram
+{
+  "title": "Результат проверки процента",
+  "width": 720,
+  "caption": "Ok содержит допустимое значение; Err содержит причину отказа.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "step",
+      "label": "value",
+      "options": [
+        {
+          "label": "-1",
+          "value": 0
+        },
+        {
+          "label": "0",
+          "value": 1
+        },
+        {
+          "label": "50",
+          "value": 2
+        },
+        {
+          "label": "100",
+          "value": 3
+        },
+        {
+          "label": "101",
+          "value": 4
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "input",
+            "title": "ValidatePercent(value)",
+            "width": 350,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "-1",
+                "1": "0",
+                "2": "50",
+                "3": "100",
+                "4": "101"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "read",
+                "4": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "ok",
+            "title": "Ok",
+            "width": 230,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "—",
+                "1": "0",
+                "2": "50",
+                "3": "100",
+                "4": "—"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "neutral",
+                "1": "success",
+                "2": "success",
+                "3": "success",
+                "4": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "err",
+            "title": "Err",
+            "width": 230,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "BelowMinimum",
+                "1": "—",
+                "2": "—",
+                "3": "—",
+                "4": "AboveMaximum"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "error",
+                "1": "neutral",
+                "2": "neutral",
+                "3": "neutral",
+                "4": "error"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Обработка результата
 
 Для получения содержимого используем проверку вариантов объединения. Следующая функция может находиться рядом с `ValidatePercent` в программе с `using System;`:

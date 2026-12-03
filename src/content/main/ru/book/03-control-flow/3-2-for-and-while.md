@@ -56,6 +56,154 @@ Done
 
 Для счётчика используется `var`, поскольку его значение изменяется. Запись `i++` увеличивает `i` на единицу. Операторы `++` и `--` подробно рассмотрены в разделе [2.6 «Присваивание и изменение значения»](../02-basics/2-6-assignment.md).
 
+```diagram
+{
+  "title": "Состояние счётчика for",
+  "width": 720,
+  "caption": "При истинном условии выполняются тело и i++. При i = 3 цикл заканчивается.",
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Проверка условия",
+      "options": [
+        {
+          "label": "i = 0",
+          "value": 0
+        },
+        {
+          "label": "i = 1",
+          "value": 1
+        },
+        {
+          "label": "i = 2",
+          "value": 2
+        },
+        {
+          "label": "i = 3",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "counter",
+            "title": "i",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "0",
+                "1": "1",
+                "2": "2",
+                "3": "3"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "condition",
+            "title": "i < 3",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "true",
+                "1": "true",
+                "2": "true",
+                "3": "false"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "success",
+                "1": "success",
+                "2": "success",
+                "3": "error"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "update",
+            "title": "i++",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "→ 1",
+                "1": "→ 2",
+                "2": "→ 3",
+                "3": "—"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "neutral"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "output",
+            "title": "Вывод после шага",
+            "width": 420,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "0",
+                "1": "0, 1",
+                "2": "0, 1, 2",
+                "3": "0, 1, 2, Done"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "read"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Цикл `while`
 
 Цикл `while` выполняет блок кода **пока условие истинно**. В отличие от `for`, в круглых скобках после `while` записывается только условие. Если нужен счётчик, его объявление и изменение указывают отдельно.

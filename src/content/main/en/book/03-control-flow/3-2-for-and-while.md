@@ -56,6 +56,154 @@ Notice that the loop prints `0`, `1`, and `2`, **but not `3`**. The `<` operator
 
 We use `var` for the counter because its value changes. The expression `i++` increases `i` by one. The `++` and `--` operators are covered in detail in section [2.6 "Assignment and Updating Values"](../02-basics/2-6-assignment.md).
 
+```diagram
+{
+  "title": "for counter state",
+  "width": 720,
+  "caption": "A true condition executes the body and i++. At i = 3, the loop ends.",
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Condition check",
+      "options": [
+        {
+          "label": "i = 0",
+          "value": 0
+        },
+        {
+          "label": "i = 1",
+          "value": 1
+        },
+        {
+          "label": "i = 2",
+          "value": 2
+        },
+        {
+          "label": "i = 3",
+          "value": 3
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 18,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "counter",
+            "title": "i",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "0",
+                "1": "1",
+                "2": "2",
+                "3": "3"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "read"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "condition",
+            "title": "i < 3",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "true",
+                "1": "true",
+                "2": "true",
+                "3": "false"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "success",
+                "1": "success",
+                "2": "success",
+                "3": "error"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "update",
+            "title": "i++",
+            "width": 180,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "→ 1",
+                "1": "→ 2",
+                "2": "→ 3",
+                "3": "—"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "neutral"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "node",
+            "id": "output",
+            "title": "Output after step",
+            "width": 420,
+            "code": {
+              "$switch": "step",
+              "cases": {
+                "0": "0",
+                "1": "0, 1",
+                "2": "0, 1, 2",
+                "3": "0, 1, 2, Done"
+              }
+            },
+            "tone": {
+              "$switch": "step",
+              "cases": {
+                "0": "read",
+                "1": "read",
+                "2": "read",
+                "3": "read"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## The `while` Loop
 
 A `while` loop executes a block of code **as long as its condition is true**. Unlike `for`, the parentheses after `while` contain only the condition. If you need a counter, you declare and update it separately.
