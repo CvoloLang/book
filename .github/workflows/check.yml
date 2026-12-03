@@ -34,6 +34,12 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run diagrams:browser
       - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: visuals-motion-frames
+          path: test-results/motion-*/*-midpoint.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: visuals-browser-failures
