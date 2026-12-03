@@ -22,3 +22,7 @@ This chapter groups future ideas by user tasks, not compiler implementation orde
 Tuple, readonly, runtime ECS, full concurrency, arbitrary dynamic invocation and runtime type generation are outside this group. Fixing existing union payload reads is an independent regression, not a feature.
 
 Sources: [New Era context](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Design-Context-RU.md) and [original specification index](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/README.md). Each article links its own INCs; technical details remain in those sources. Figures are bounded models for understanding intent and recovering user requirements, not proof of compiler behavior.
+
+## Practice
+
+[Practical New Era examples](../02-practical-new-era/index.md) — combining mechanisms in application scenarios.
