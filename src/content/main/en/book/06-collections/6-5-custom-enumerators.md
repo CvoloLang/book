@@ -197,4 +197,4 @@ The compiler checks whether the required operations match:
 
 ## What's next
 
-We have examined fixed-size and dynamic sequences, three iteration modes, and how to add `foreach` support to user-defined types. The next chapter introduces optional values and error handling.
+We have examined fixed-size and dynamic sequences, three iteration modes, and how to add `foreach` support to user-defined types. [Section 6.6, "Collection Models"](6-6-collection-models.md) explores interactive models of lists, stacks, queues, and deques.

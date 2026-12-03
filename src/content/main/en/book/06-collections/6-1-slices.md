@@ -99,12 +99,152 @@ The compiler provides bounds checking for array and slice element access. An ind
 
 A slice can be represented as two related values: the address of the first element and the element count. The elements themselves are stored separately and contiguously in memory.
 
-```text
-Slice                     Data
-┌───────────────┐         ┌────┬────┬────┐
-│ Address       ├────────►│ 10 │ 15 │ 20 │
-│ Length: 3     │         └────┴────┴────┘
-└───────────────┘
+Select an index to inspect its element without changing the slice itself.
+
+```diagram
+{
+  "title": "Slice and its elements",
+  "width": 680,
+  "caption": "An address and length describe existing elements. Selecting an index neither allocates memory nor changes the length.",
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "index",
+      "label": "Index",
+      "options": [
+        {
+          "label": "0",
+          "value": 0
+        },
+        {
+          "label": "1",
+          "value": 1
+        },
+        {
+          "label": "2",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 35,
+    "children": [
+      {
+        "kind": "group",
+        "title": "Slice int[]",
+        "children": [
+          {
+            "kind": "row",
+            "gap": 12,
+            "children": [
+              {
+                "kind": "node",
+                "id": "address",
+                "title": "Data address",
+                "tone": "owner",
+                "width": 190
+              },
+              {
+                "kind": "node",
+                "title": "Length",
+                "code": "3",
+                "width": 150
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "group",
+        "title": "Existing data region",
+        "children": [
+          {
+            "kind": "cells",
+            "children": [
+              {
+                "kind": "node",
+                "id": "element0",
+                "title": "[0]",
+                "code": "10",
+                "width": 110,
+                "tone": {
+                  "$switch": "index",
+                  "cases": {
+                    "0": "read",
+                    "1": "neutral",
+                    "2": "neutral"
+                  }
+                }
+              },
+              {
+                "kind": "node",
+                "id": "element1",
+                "title": "[1]",
+                "code": "15",
+                "width": 110,
+                "tone": {
+                  "$switch": "index",
+                  "cases": {
+                    "0": "neutral",
+                    "1": "read",
+                    "2": "neutral"
+                  }
+                }
+              },
+              {
+                "kind": "node",
+                "id": "element2",
+                "title": "[2]",
+                "code": "20",
+                "width": 110,
+                "tone": {
+                  "$switch": "index",
+                  "cases": {
+                    "0": "neutral",
+                    "1": "neutral",
+                    "2": "read"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "metric",
+        "title": {
+          "$concat": [
+            "events[",
+            {
+              "$var": "index"
+            },
+            "]"
+          ]
+        },
+        "code": {
+          "$switch": "index",
+          "cases": {
+            "0": "10",
+            "1": "15",
+            "2": "20"
+          }
+        },
+        "width": 220
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "address",
+      "to": "element0",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 This diagram shows a logical representation, not exact field sizes or alignment on a particular platform. Addresses are covered in the chapter on low-level programming.
