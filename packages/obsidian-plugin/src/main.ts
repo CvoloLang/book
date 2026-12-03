@@ -1,6 +1,7 @@
 import { MarkdownRenderChild, Plugin, getLanguage, type MarkdownPostProcessorContext } from 'obsidian';
 import { renderDiagramFigure } from '../../visuals/src/index.ts';
-import { enhanceDiagrams } from '../../visuals/src/client.ts';
+import { NoteRuntimes } from './runtime.ts';
+import { findLinkedCode, renderLinkedLines } from './linked-code.ts';
 import { prepareDiagram, resolveFormat } from './prepare.ts';
 
 const modules = import.meta.glob<string>('../../../config/visuals/*.{toml,json}', {
@@ -16,7 +17,7 @@ class DiagramChild extends MarkdownRenderChild {
   private dispose?: () => void;
 
   constructor(container: HTMLElement, private readonly source: string,
-    private readonly openingLine: string | undefined) {
+    private readonly openingLine: string | undefined, private readonly runtimes: NoteRuntimes) {
     super(container);
   }
 
@@ -34,7 +35,7 @@ class DiagramChild extends MarkdownRenderChild {
       const figure = parsed.body.firstElementChild;
       if (!figure || figure.tagName !== 'FIGURE') throw new Error('Diagram: invalid renderer output');
       this.containerEl.append(owner.importNode(figure, true));
-      this.dispose = enhanceDiagrams(this.containerEl);
+      this.dispose = this.runtimes.acquire(this.containerEl);
     } catch (error) {
       this.containerEl.replaceChildren();
       const message = this.containerEl.createDiv({ cls: 'cvolo-visuals-error' });
@@ -51,13 +52,55 @@ class DiagramChild extends MarkdownRenderChild {
   }
 }
 
+/** Linked code joins the same preview runtime as its diagrams. */
+class LinkedCodeChild extends MarkdownRenderChild {
+  private dispose?: () => void;
+  constructor(container: HTMLElement, private readonly code: HTMLElement,
+    private readonly block: NonNullable<ReturnType<typeof findLinkedCode>>, private readonly runtimes: NoteRuntimes) {
+    super(container);
+  }
+
+  onload() {
+    const restore = renderLinkedLines(this.containerEl, this.code, this.block);
+    const release = this.runtimes.acquire(this.containerEl);
+    this.dispose = () => { release(); restore(); };
+  }
+
+  onunload() {
+    this.dispose?.();
+    this.dispose = undefined;
+  }
+}
+
 export default class CvoloVisualsPlugin extends Plugin {
+  private readonly runtimes = new NoteRuntimes();
+
   onload() {
     const render = (source: string, el: HTMLElement, context: MarkdownPostProcessorContext) => {
       const section = context.getSectionInfo(el);
       const openingLine = section?.text.split(/\r?\n/)[section.lineStart];
-      context.addChild(new DiagramChild(el, source, openingLine));
+      context.addChild(new DiagramChild(el, source, openingLine, this.runtimes));
     };
     this.registerMarkdownCodeBlockProcessor('diagram', render);
+    this.registerMarkdownPostProcessor((el, context) => {
+      const blocks = Array.from(el.querySelectorAll<HTMLElement>('pre > code'));
+      if (el.matches('pre')) {
+        const code = el.querySelector<HTMLElement>(':scope > code');
+        if (code && !blocks.includes(code)) blocks.push(code);
+      }
+      for (const code of blocks) {
+        const pre = code.parentElement;
+        if (!pre || code.closest('.cvolo-visuals, .cvolo-visuals-linked-code') ||
+            !pre.closest('.markdown-preview-view')) continue;
+        const section = context.getSectionInfo(pre) ?? context.getSectionInfo(el);
+        if (!section) continue;
+        const block = findLinkedCode(section, code.textContent ?? '');
+        if (block) context.addChild(new LinkedCodeChild(pre, code, block, this.runtimes));
+      }
+    });
+  }
+
+  onunload() {
+    this.runtimes.dispose();
   }
 }
