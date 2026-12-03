@@ -123,6 +123,84 @@ In the source HTTP/JSON scenario Deserialize<PlayerDto> reads a known type, the 
 
 Unmarked fields do not enter the pack; a hidden marker cannot grant access; DTO fields have their own layout; Player methods and constructors are not transferred. Type generation alone does not guarantee safe serialization or schema compatibility. A network protocol needs separate format and version rules.
 
+## The full example from the design INC
+
+The original linear scenario with a composed Player is preserved below. It demonstrates the complete chain: component declarations → field selection → concrete PlayerDto → runtime HTTP/JSON → explicit creation and modification of Player → sending selected fields.
+
+
+```cvolo
+struct Identity
+{
+    [Serializable]
+    public uint Id;
+
+    [Serializable]
+    public string Name;
+}
+
+struct Health
+{
+    [Serializable]
+    public int Current;
+
+    [Serializable]
+    public int Maximum;
+}
+
+struct Entity<..N> embed ..N;
+
+struct Player embed Entity<Identity, Health>
+{
+    public uint SessionToken;
+}
+
+struct Dto<..N>
+{
+    public ..N;
+}
+
+alias ..SerializableFields<T> = typeof<T>().Fields
+    .Where(field => field.IsPublic)
+    .Where(field => field.HasAttribute<SerializableAttribute>())
+    .ToPack();
+
+alias PlayerDto = Dto<..SerializableFields<Player>>;
+
+int main()
+{
+    var response = Http.Get("/api/player/42");
+    var dto = Json.Deserialize<PlayerDto>(response.Body);
+
+    var player = Player
+    {
+        Id: dto.Id,
+        Name: dto.Name,
+        Current: dto.Current,
+        Maximum: dto.Maximum,
+        SessionToken: 12345
+    };
+
+    player.Current = player.Maximum;
+
+    var updated = PlayerDto
+    {
+        Id: player.Id,
+        Name: player.Name,
+        Current: player.Current,
+        Maximum: player.Maximum
+    };
+
+    Http.Post("/api/player/42", Json.Serialize(ref updated));
+
+    return 0;
+}
+```
+
+
+This is the original prospective example, not a verified program. Http and Json are illustrative APIs, Serializable is a user marker; error handling and dependencies were omitted in the source. Strings and other fields obey existing Copy/Move classification: no claim is made that every transfer of Name leaves the source fully available. Actual initialization and resource use must be checked before turning this into an executable test.
+
+SessionToken is deliberately absent in the DTO and formed locally. Deserialization does not construct new types from runtime JSON. Changing Current and Maximum does not change the DTO shape. The example does not introduce automatic projection: both directions of value formation are explicit. This preserves the motivation for type generation without depending on the unresolved structural conversion syntax.
+
 See [reflection](../01-new-era/05-reflection.md) and [projection](../01-new-era/03-composition.md).
 
 **Related INCs:** [Reflection Pack Transformations](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Reflection%20Pack%20Transformations.md) · [Compile-time Reflection Core](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compile-time%20Reflection%20Core.md) · [Structural Type Conversion](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Structural%20Type%20Conversion.md) · [RequireConstructor Attribute](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20RequireConstructor%20Attribute.md).

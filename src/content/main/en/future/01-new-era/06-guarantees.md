@@ -244,6 +244,264 @@ Fields is a proposed static descriptor sequence. For Id, Name and Health the mod
 
 Val is not a compile-time qualifier. No mandatory comptime marker is needed for already static alias/where contexts. Start with restricted deterministic expressions and filters, then investigate reusable functions. Exact marker, captures, arithmetic, limits and break/continue/return/defer remain open. Network, files, clocks and arbitrary runtime effects must not run implicitly. A runtime value cannot become a static pack argument.
 
+## A reusable constraint as part of a library contract
+
+
+```cvolo
+alias NetworkData<T> = where
+    IsCopyType<T>() && sizeof<T>() <= 1024;
+
+alias NetworkEntity<T> = where
+    T : IIdentity && NetworkData<T>;
+
+void Process<T>(ref T value) where NetworkEntity<T>
+{
+    // Access to proven members and operations.
+}
+```
+
+
+This complete source fragment adds an application of NetworkEntity<T> to Process. In a valid specialization the body can rely on constituent requirements, not just a true boolean. The grammar is a candidate. The discussed for where form is not adopted; ordinary method-local where is independent.
+
+Universal pack checking means one invalid entry rejects the whole specialization. Repeating a type under different labels does not waive checking, and an empty pack satisfies the predicate only logically: the resulting declaration must still be legal. For IHealth || IEnergy each entry may satisfy its own branch; the whole pack need not choose one common branch.
+
+
+```diagram
+{
+  "title": "Checking every entry",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Pack",
+      "default": "0",
+      "options": [
+        {
+          "label": "All Copy",
+          "value": "0"
+        },
+        {
+          "label": "One resource",
+          "value": "1"
+        },
+        {
+          "label": "Empty",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Entries",
+            "text": "X: int · Y: int",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "CopyType",
+            "text": "Both satisfy",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Valid subject to ordinary rules",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Entries",
+            "text": "Id: int · Image: owning Texture",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "CopyType",
+            "text": "Image is not copyable",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Specialization rejected",
+            "tone": "error",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Entries",
+            "text": "No entries",
+            "tone": "neutral",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Universal condition",
+            "text": "Satisfied",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Declaration",
+            "text": "Effective validity checked separately",
+            "tone": "read",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+Texture is a hypothetical Resource Move Type, not an existing API. A compiler capability is not an arbitrary user predicate. Similar names CopyType, BitwiseCopyable, Zeroable or ThreadTransferable do not imply identical guarantees. The latter require separate rules; thread capabilities are deferred. Negation and static refinement of an OR branch are not part of a frozen initial semantics.
+
+## A reusable descriptor filter
+
+
+```cvolo
+bool ShouldSerialize(Field field)
+{
+    if (!field.IsPublic)
+    {
+        return false;
+    }
+
+    return !field.HasAttribute<IgnoreAttribute>();
+}
+```
+
+
+This is the original example of an investigated static function. If Field is a compile-time-only descriptor, classification by signature is possible; an explicit [CompileTime] or keyword was another option. No form is frozen. Where(ShouldSerialize) would be useful when selection rules repeat across types, but does not promise execution of arbitrary ordinary Cvolo functions during compilation.
+
+The proposed first stage supports restricted expressions, statically bound lambdas and permitted descriptor queries. Capturing runtime values in a static filter is invalid; evaluation order, overflow, permitted calls, loops/recursion and limits still require definition.
+
+
+```diagram
+{
+  "title": "Evaluation phases",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Value source",
+      "default": "0",
+      "options": [
+        {
+          "label": "Known type",
+          "value": "0"
+        },
+        {
+          "label": "Scalar",
+          "value": "1"
+        },
+        {
+          "label": "User input",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Input",
+            "text": "Field descriptor, visibility, attribute",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Phase",
+            "text": "Static filter (candidate)",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Named pack after permitted conversion",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Input",
+            "text": "sizeof<T>() for the active target",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Static number; may materialize as a runtime constant",
+            "tone": "success",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Input",
+            "text": "Field name received after launch",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Static alias",
+            "text": "Runtime dependency is invalid",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Alternative",
+            "text": "Explicit runtime lookup",
+            "tone": "read",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+No hidden HTTP, clocks, files or mutable runtime globals during compilation. Layout uses the target, not the host platform. Static foreach expands operations without executing runtime effects; break/continue/return/defer semantics need separate agreement. No general AST macro or full evaluator without demonstrated need.
+
+Design rationale: [Capabilities](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/17%20-%20Compiler%20Capabilities%20and%20Constraint%20Templates.md), [Static Evaluation](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/18%20-%20Compile-time%20Evaluation%20and%20Static%20Iteration.md).
+
 Next: [custom collections](07-collections.md).
 
 **Design sources:** [Compiler Capabilities and Constraint Templates](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compiler%20Capabilities%20and%20Constraint%20Templates.md) · [Compile-time Evaluation and Static Iteration](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compile-time%20Evaluation%20and%20Static%20Iteration.md).

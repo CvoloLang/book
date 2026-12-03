@@ -269,6 +269,324 @@ Ordinary unannotated types retain existing rules. Proven facts need no unnecessa
 
 Public attributes, argument roles, proof limits, ABI and conditional effects require approval; do not treat them as ready SDK APIs. Shared refvar belongs to a separate later release.
 
+## Liveness, availability and proof
+
+Allocation, slot, live object and resource are different things. Even if zero-sized elements have the same address their logical slots may differ. IsElementLive returns a boolean for liveness in its valid query domain. MaybeLive is uncertainty in compiler knowledge, not a mandatory third runtime state. False for an index outside capacity does not prove a vacant valid slot exists there.
+
+| Fact | What it does not prove by itself |
+| --- | --- |
+| Allocated memory | An object is initialized |
+| Live object | Reading through a particular pointer is legal |
+| Equal address | Two places have identical logical identity |
+| Known owner | No overlapping borrow exists |
+| Declared predicate | Its assertion is correct |
+
+Safe access needs relevant bounds, alignment, provenance, allocation lifetime and capability. Known invalid operations are compile-time errors; permitted dynamic uncertainty needs sufficient checking before access using evaluated operands without repeating evaluation. If no sufficient check or proof exists, safe code is rejected. Verified contracts and trusted unsafe assumptions are distinct.
+
+
+```diagram
+{
+  "title": "Slot access",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Known facts",
+      "default": "0",
+      "options": [
+        {
+          "label": "Proven",
+          "value": "0"
+        },
+        {
+          "label": "Dynamic index",
+          "value": "1"
+        },
+        {
+          "label": "Known vacant",
+          "value": "2"
+        },
+        {
+          "label": "Unproven",
+          "value": "3"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Operation",
+            "text": "Live slot, bounds and borrow established",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Allowed; redundant check unnecessary",
+            "tone": "success",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Operation",
+            "text": "Sufficient supported check exists",
+            "tone": "read",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Check before access; failure follows panic policy",
+            "tone": "owner",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Operation",
+            "text": "Read a moved-out object",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Compile-time error",
+            "tone": "error",
+            "width": 540
+          }
+        ],
+        "3": [
+          {
+            "kind": "node",
+            "title": "Operation",
+            "text": "Unknown provenance or overlap",
+            "tone": "error",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Result",
+            "text": "Reject safe code without sufficient checking",
+            "tone": "error",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+## Success and failure have different effects
+
+Some on extraction transfers an object from a valid live slot without destroying the transferred resource. None when no extraction occurred must not inherit successful Take effects. If an argument was consumed on both paths, failure does not automatically restore it. Ok/Err similarly require the actual described effects. Exact outcome clauses for annotations remain open.
+
+
+```diagram
+{
+  "title": "Conditional Take",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "Outcome",
+      "default": "0",
+      "options": [
+        {
+          "label": "Some",
+          "value": "0"
+        },
+        {
+          "label": "None",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Before",
+            "text": "Slot holds resource R",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "After",
+            "text": "Slot unavailable; result owns R",
+            "tone": "success",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Destruction",
+            "text": "Result owner is responsible for R",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Before",
+            "text": "No object to extract",
+            "tone": "neutral",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "After",
+            "text": "No successful transfer occurred",
+            "tone": "neutral",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Arguments",
+            "text": "Consumption common to both outcomes remains",
+            "tone": "read",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+Temporary invariant violations during internal mutation require tracking actual lifetime transitions and restoring the invariant at required observation boundaries. A callback or destructor must not observe count claiming a live object that has already moved. Changing a counter or tag does not itself create or restore an object. No new panic-unwinding policy is introduced.
+
+## Different containers, shared operation semantics
+
+| Representation | What the future model should express |
+| --- | --- |
+| Fixed array | Partial move across supported boundaries, live-only cleanup |
+| HeapArray | Allocator instance, live slots, logical ZST identity |
+| List | Live prefix, shift, grow, replace without mandatory bitmap |
+| RingBuffer | Wraparound, empty/full, transfer of live elements |
+| ObjectPool | Independent release/reuse, stale handles |
+| Dictionary | Tags, tombstones, key/value, rehash and error cleanup |
+| LinkedList | Owning chain, non-owning back links, detach/splice |
+| BTree | Transfer of median and child owners in split/merge, partial cleanup |
+| Graph/arena | External owner and non-owning cycles without automatic GC |
+
+The ObjectPool figure uses a conceptual occupied/vacant state only for illustration: the API may use a free list or another representation. Releasing a slot does not free the entire allocation. An old handle does not automatically access a new object in the same slot; the actual generation policy is container-specific.
+
+
+```diagram
+{
+  "title": "Reusing a slot",
+  "width": 660,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "scenario",
+      "label": "State",
+      "default": "0",
+      "options": [
+        {
+          "label": "Before release",
+          "value": "0"
+        },
+        {
+          "label": "Release",
+          "value": "1"
+        },
+        {
+          "label": "Reuse",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": {
+      "$switch": "scenario",
+      "cases": {
+        "0": [
+          {
+            "kind": "node",
+            "title": "Slot 1",
+            "text": "Live object A",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Handle",
+            "text": "Refers to A under valid conditions",
+            "tone": "read",
+            "width": 540
+          }
+        ],
+        "1": [
+          {
+            "kind": "node",
+            "title": "Slot 1",
+            "text": "Vacant; A destroyed under release contract",
+            "tone": "neutral",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Handle",
+            "text": "No longer grants access to A",
+            "tone": "error",
+            "width": 540
+          }
+        ],
+        "2": [
+          {
+            "kind": "node",
+            "title": "Slot 1",
+            "text": "New object B",
+            "tone": "owner",
+            "width": 540
+          },
+          {
+            "kind": "node",
+            "title": "Old handle",
+            "text": "Index alone cannot authorize access to B",
+            "tone": "error",
+            "width": 540
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+
+These containers are acceptance targets, not ready implementations. Type attributes bind region and predicate declarations; method attributes describe actual effects. A region effect may conservatively be a may-effect, not proof of exactly one changed element. Place selection, purity, lifetime, trust, conditional effects and package ABI need their own rules. Necessary liveness facts and cleanup obligations travel with partially available owners only across supported boundaries.
+
+Measure actual allocations, checks, metadata and operation costs. A proven prefix needs no extra bitmap, but this is not zero overhead for every dynamic access. See the [practical RingBuffer model](../02-practical-new-era/07-ring-buffer.md).
+
 Next: [inspecting the effective type](08-tooling.md).
 
 **Design sources:** [Extensible Storage and Ownership Contracts](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Extensible%20Storage%20and%20Ownership%20Contracts.md).
