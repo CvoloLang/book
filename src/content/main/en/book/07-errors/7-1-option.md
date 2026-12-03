@@ -35,14 +35,16 @@ int? missing = Option.None;
 ```cvolo tab="Full form"
 Option<int> coordinate = Option<int>
 {
-    Some = 0
+    Some: 0
 };
 
 Option<int> missing = Option<int>
 {
-    None = void
+    None: void
 };
 ```
+
+The full form uses `:` for compatibility with the published release. The development branch extends initializer syntax; do not transfer its `=` examples to the release without verification.
 
 In both examples, the first variable contains the number `0`, and the second holds the `None` variant. Assigning a plain value to a variable of type `T?` creates the `Some` variant. `Option.None` selects the variant without a payload when the type `Option<T>` is already known from context.
 
@@ -147,15 +149,15 @@ int? FindCheckpointX(int id)
 {
     if (id == 1)
     {
-        return 0;
+        return Option<int> { Some: 0 };
     }
 
     if (id == 2)
     {
-        return -20;
+        return Option<int> { Some: -20 };
     }
 
-    return Option.None;
+    return Option<int> { None: void };
 }
 
 int main()
@@ -182,7 +184,7 @@ int main()
 Checkpoint not found
 ```
 
-The function's return type is `int?`, so the caller knows in advance that a result may be absent. Returning `0` or `-20` creates `Some`, while `return Option.None;` returns the empty variant. No valid coordinate has lost its original meaning.
+The function's return type is `int?`, so the caller knows in advance that a result may be absent. Release `0.0.21-alpha` requires an explicitly constructed `Option<int>` return value: `Some` contains the coordinate and `None` has no payload. This release does not support implicitly lifting a plain number or resolving `Option.None` directly in a return expression. The `develop/0.0.21` branch (243d157) supports target-typed `return Option.None;` (`OptionNoneTargetTyped.cvl`). No valid coordinate has lost its original meaning.
 
 The expression `coordinate is Some x` tests the active variant and makes its `int` payload available as `x`. The next article covers variant handling in more detail.
 
@@ -223,8 +225,8 @@ struct Point
 
 var point = Point
 {
-    X = 10,
-    Y = 20
+    X: 10,
+    Y: 20
 };
 
 var ref Point? selected = ref point;
