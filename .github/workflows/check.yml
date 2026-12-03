@@ -21,3 +21,21 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx --no-install tsc -p packages/visuals/tsconfig.json
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run diagrams:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visuals-browser-failures
+          path: test-results/
+          if-no-files-found: ignore
