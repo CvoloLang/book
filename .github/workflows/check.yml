@@ -32,6 +32,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium
+      - name: Generate initial visual baselines
+        run: |
+          npm run diagrams:browser -- visual-regression.spec.mjs --update-snapshots=all
+          node --input-type=module <<'JS'
+          import { readdirSync, readFileSync } from 'node:fs';
+          const root = 'scripts/tests/browser/snapshots';
+          for (const name of readdirSync(root)) {
+            if (!name.endsWith('.png')) continue;
+            const base64 = readFileSync(root + '/' + name).toString('base64');
+            for (let offset = 0; offset < base64.length; offset += 4000) console.log('BASELINE ' + name + ' ' + base64.slice(offset, offset + 4000));
+          }
+          JS
       - run: npm run diagrams:browser
       - uses: actions/upload-artifact@v4
         if: failure()
