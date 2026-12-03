@@ -1,0 +1,7 @@
+namespace Game.World;
+
+struct Position
+{
+    internal int X;
+    internal int Y;
+}

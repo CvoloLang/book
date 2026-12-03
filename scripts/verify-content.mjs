@@ -1,6 +1,7 @@
 import routes from '../src/lib/generated/routes.json' with { type: 'json' };
 import topics from '../src/lib/generated/topics.json' with { type: 'json' };
 import { readdir, readFile } from 'node:fs/promises';
+import { marked } from 'marked';
 import { readToml } from './lib/toml.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +47,38 @@ for (const version of new Set(routes.map((r) => r.version))) {
   }
 }
 
+
+// Compare all generated routes, including chapter index pages, across configured locales.
+// A missing locale must be reported even when no routes were generated for it.
+async function verifyTranslations() {
+  const book = await readToml(path.join(root, 'config', 'book.toml'));
+  const versionConfig = await readToml(path.join(root, 'config', 'versions.toml'));
+  const languages = book.languages.map((language) => String(language.id));
+  const versions = versionConfig.versions.map((version) => String(version.id));
+  const strict = process.argv.includes('--strict-translations');
+  const missing = [];
+
+  for (const version of versions) {
+    const expected = new Set(
+      routes.filter((route) => route.version === version).map((route) => route.slug)
+    );
+
+    for (const lang of languages) {
+      const actual = byContext.get(`${version}/${lang}`) ?? new Set();
+      for (const slug of [...expected].sort()) {
+        if (!actual.has(slug)) {
+          missing.push(`missing translation: ${version}/${lang}/${slug}`);
+        }
+      }
+    }
+  }
+
+  if (strict) {
+    failures.push(...missing);
+  } else if (missing.length) {
+    console.warn(`${missing.length} missing translated routes. Run npm run docs:audit for the complete list.`);
+  }
+}
 
 async function verifySourceTree() {
   const validVersions = new Set(routes.map((route) => route.version));
@@ -118,7 +151,52 @@ async function verifySourceTree() {
   }
 }
 
+
+/**
+ * Check actual relative Markdown destinations rather than relying on the
+ * renderer's historical basename and transliteration fallbacks. The lexer
+ * excludes fenced examples and inline code from link discovery.
+ */
+function verifyMarkdownLinks() {
+  const bySource = new Map(
+    Object.values(topics).map((topic) => [
+      `${topic.version}/${topic.lang}/${topic.sourcePath}`,
+      topic
+    ])
+  );
+
+  for (const topic of Object.values(topics)) {
+    marked.walkTokens(marked.lexer(topic.markdown), (token) => {
+      if (token.type !== 'link') return;
+
+      const href = token.href;
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(href)) return;
+
+      const rawPath = href.split('#', 1)[0];
+      if (!/\.md$/i.test(rawPath)) return;
+
+      let decodedPath;
+      try {
+        decodedPath = decodeURIComponent(rawPath);
+      } catch {
+        failures.push(`invalid Markdown link encoding: ${topic.version}/${topic.lang}/${topic.sourcePath} -> ${href}`);
+        return;
+      }
+
+      const targetPath = path.posix.normalize(
+        path.posix.join(path.posix.dirname(topic.sourcePath), decodedPath.replaceAll('\\', '/'))
+      );
+      const targetKey = `${topic.version}/${topic.lang}/${targetPath}`;
+      if (!bySource.has(targetKey)) {
+        failures.push(`missing Markdown link target: ${topic.version}/${topic.lang}/${topic.sourcePath} -> ${href}`);
+      }
+    });
+  }
+}
+
 await verifySourceTree();
+await verifyTranslations();
+verifyMarkdownLinks();
 
 if (failures.length) {
   console.error(failures.join('\n'));

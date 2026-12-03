@@ -171,7 +171,7 @@ var price = Choose<double>(false, 1.5, 2.5);
 
 `selected` has type `int` and value `10`, while `price` has type `double` and value `2.5`. One function declaration serves both calls.
 
-Generic methods in `extension` blocks are supported as well, but we'll discuss them in [Section 4.10, "Extension Blocks"](4-10-extension-blocks.md).
+Generic methods in `extension` blocks are supported as well, but we'll discuss them in [Section 4.7, "Extension Blocks"](4-7-extension-blocks.md).
 
 ## Things to Keep in Mind
 
@@ -184,10 +184,10 @@ var wrong = Box<int>
 };
 ```
 
-You also cannot assume that every type substituted for `T` supports every operation. Cvolo provides `where` constraints to specify which capabilities generic code may use. We'll cover these after [interfaces (Section 4.14)](4-14-interfaces.md) and [protocols (Section 4.15)](4-15-protocols.md).
+You also cannot assume that every type substituted for `T` supports every operation. Cvolo provides `where` constraints to specify which capabilities generic code may use. We'll cover these after [interfaces (Section 4.13)](4-13-interfaces.md) and [protocols (Section 4.14)](4-14-protocols.md).
 
 ## What's Next
 
 Generic types let you reuse `struct` and `union` declarations with different type arguments. Creating, passing, and modifying their instances still follows the same ownership rules as other values.
 
-In the next article, [4.6, "Ownership, Copying, and Moving"](4-6-ownership.md), we'll learn what happens when these values are passed between variables and functions.
+In the next article, [4.6, "References"](4-6-references.md), we will learn how to access existing values without copying them or transferring ownership.

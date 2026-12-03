@@ -11,5 +11,3 @@ Use these features when they make an explanation easier to scan or verify. Keep 
 - code tabs;
 - file trees;
 - source links and Go To Definition.
-
-Diagrams and interactive visualizations are covered in the separate Visuals chapter.

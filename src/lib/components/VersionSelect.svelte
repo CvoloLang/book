@@ -7,8 +7,6 @@
   import siteConfig from '$lib/generated/site-config.json';
   import { t } from '$lib/i18n';
 
-  let { portalTarget }: { portalTarget?: HTMLElement } = $props();
-
   const items = siteConfig.versions.map((item) => ({
     value: item.id,
     label: item.label,
@@ -36,14 +34,14 @@
 <Select.Root type="single" value={value} onValueChange={(next) => next && change(String(next))} items={items}>
   <Select.Trigger
     aria-label={t(lang, 'common.documentationVersion')}
-    class="group flex h-8 w-full min-w-0 items-center gap-2 rounded-md border border-zinc-200/80 bg-white px-2.5 text-[12px] font-medium text-zinc-700 shadow-sm outline-none transition hover:border-zinc-300 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-violet-500/25 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
+    class="group flex h-8 min-w-[86px] items-center gap-2 rounded-md border border-zinc-200/80 bg-white px-2.5 text-[12px] font-medium text-zinc-700 shadow-sm outline-none transition hover:border-zinc-300 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-violet-500/25 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
   >
-    <GitBranch class="size-3.5 shrink-0 text-zinc-400" strokeWidth={1.8} />
-    <span class="min-w-0 truncate">{items.find((item) => item.value === value)?.label ?? value}</span>
-    <ChevronDown class="ml-auto size-3 shrink-0 text-zinc-400 transition-transform duration-150 group-data-[state=open]:rotate-180" strokeWidth={1.8} />
+    <GitBranch class="size-3.5 text-zinc-400" strokeWidth={1.8} />
+    <span>{items.find((item) => item.value === value)?.label ?? value}</span>
+    <ChevronDown class="ml-auto size-3 text-zinc-400 transition-transform duration-150 group-data-[state=open]:rotate-180" strokeWidth={1.8} />
   </Select.Trigger>
 
-  <Select.Portal to={portalTarget}>
+  <Select.Portal>
     <Select.Content
       sideOffset={6}
       class="z-[100] min-w-[190px] rounded-lg border border-zinc-200 bg-white p-1 shadow-xl shadow-black/10 outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/35"
