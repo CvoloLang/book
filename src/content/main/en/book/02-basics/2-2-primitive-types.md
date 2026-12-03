@@ -69,6 +69,91 @@ long distance = 100000L;
 
 The `U` and `L` suffixes let you explicitly select `uint` or `long`. Their syntax is covered in the next article.
 
+Toggle individual bits and compare the same byte interpreted as `byte` and `sbyte`. The signed value uses two's complement.
+
+```diagram
+{
+  "title": "Byte representation",
+  "width": 760,
+  "caption": "Signed interpretation uses two's complement. Toggle the bits.",
+  "controls": [
+    {
+      "kind": "bits",
+      "id": "byte",
+      "label": "Bits",
+      "count": 8,
+      "default": 45
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "$mask": "byte",
+        "pick": "layout"
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "title": "Unsigned",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$mask": "byte",
+                "pick": "unsigned"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Signed",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$mask": "byte",
+                "pick": "signed"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Hex",
+            "code": {
+              "$mask": "byte",
+              "pick": "hex"
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "code": {
+          "$mask": "byte",
+          "pick": "binary"
+        },
+        "width": 600
+      }
+    ]
+  }
+}
+```
+
 ## Floating-point types
 
 Cvolo provides two types for representing floating-point numbers:

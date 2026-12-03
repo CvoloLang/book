@@ -69,6 +69,91 @@ long distance = 100000L;
 
 Литералы с суффиксами `U` и `L` позволяют явно выбрать `uint` или `long`. Их синтаксис рассматривается в следующей статье.
 
+Измените отдельные биты и сравните интерпретацию одного и того же байта как `byte` и `sbyte`. Знаковое значение использует дополнительный код.
+
+```diagram
+{
+  "title": "Представление байта",
+  "width": 760,
+  "caption": "Знаковая интерпретация использует дополнительный код. Нажимай на биты.",
+  "controls": [
+    {
+      "kind": "bits",
+      "id": "byte",
+      "label": "Биты",
+      "count": 8,
+      "default": 45
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "$mask": "byte",
+        "pick": "layout"
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "title": "Unsigned",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$mask": "byte",
+                "pick": "unsigned"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Signed",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$mask": "byte",
+                "pick": "signed"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Hex",
+            "code": {
+              "$mask": "byte",
+              "pick": "hex"
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "code": {
+          "$mask": "byte",
+          "pick": "binary"
+        },
+        "width": 600
+      }
+    ]
+  }
+}
+```
+
 ## Числа с плавающей точкой
 
 Для представления дробных чисел предусмотрены два типа:

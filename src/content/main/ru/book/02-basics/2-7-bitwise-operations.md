@@ -26,6 +26,238 @@
 
 Операторы `&` и `|` встречались и при работе с `bool` в разделе [2.5 «Сравнения и логические выражения»](2-5-comparisons-and-logic.md). Здесь они применяются к целым числам и обрабатывают каждый бит отдельно.
 
+Изменяйте операнды и выбирайте операцию, чтобы увидеть результат для каждого бита. Здесь используется восьмибитовая учебная модель, а не правила продвижения типов Cvolo.
+
+```diagram
+{
+  "title": "Битовые операции",
+  "caption": "Операнды и результат — беззнаковые 8-битовые значения.",
+  "width": 740,
+  "controls": [
+    {
+      "kind": "bits",
+      "id": "a",
+      "label": "A",
+      "count": 8,
+      "default": 182
+    },
+    {
+      "kind": "bits",
+      "id": "b",
+      "label": "B",
+      "count": 8,
+      "default": 108
+    },
+    {
+      "kind": "tabs",
+      "id": "operation",
+      "label": "Операция",
+      "options": [
+        {
+          "label": "AND",
+          "value": "AND"
+        },
+        {
+          "label": "OR",
+          "value": "OR"
+        },
+        {
+          "label": "XOR",
+          "value": "XOR"
+        }
+      ],
+      "default": "AND"
+    }
+  ],
+  "data": {
+    "result": {
+      "$switch": "operation",
+      "cases": {
+        "AND": {
+          "$op": "bitAnd",
+          "args": [
+            {
+              "$var": "a"
+            },
+            {
+              "$var": "b"
+            },
+            8
+          ]
+        },
+        "OR": {
+          "$op": "bitOr",
+          "args": [
+            {
+              "$var": "a"
+            },
+            {
+              "$var": "b"
+            },
+            8
+          ]
+        },
+        "XOR": {
+          "$op": "bitXor",
+          "args": [
+            {
+              "$var": "a"
+            },
+            {
+              "$var": "b"
+            },
+            8
+          ]
+        }
+      }
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 12,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "id": "metric-1",
+            "title": "A",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$var": "a"
+              }
+            },
+            "width": 170,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-2",
+            "title": "B",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$var": "b"
+              }
+            },
+            "width": 170,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-3",
+            "title": "Result",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$ref": "result"
+              }
+            },
+            "width": 170,
+            "style": {
+              "valueSize": 23
+            }
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "gap": 4,
+        "children": {
+          "$map": [
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
+          ],
+          "as": "bit",
+          "template": {
+            "kind": "node",
+            "id": {
+              "$concat": [
+                "result-",
+                {
+                  "$var": "bit"
+                }
+              ]
+            },
+            "width": 68,
+            "title": {
+              "$format": "number",
+              "value": {
+                "$op": "bitAnd",
+                "args": [
+                  {
+                    "$op": "shiftRight",
+                    "args": [
+                      {
+                        "$ref": "result"
+                      },
+                      {
+                        "$var": "bit"
+                      },
+                      8
+                    ]
+                  },
+                  1,
+                  8
+                ]
+              }
+            },
+            "text": {
+              "$format": "number",
+              "value": {
+                "$var": "bit"
+              }
+            },
+            "tone": {
+              "$if": {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$op": "bitAnd",
+                    "args": [
+                      {
+                        "$op": "shiftRight",
+                        "args": [
+                          {
+                            "$ref": "result"
+                          },
+                          {
+                            "$var": "bit"
+                          },
+                          8
+                        ]
+                      },
+                      1,
+                      8
+                    ]
+                  },
+                  1
+                ]
+              },
+              "then": "success",
+              "else": "neutral"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
 ## Сдвиги битов
 
 Сдвиг перемещает биты числа на указанное количество позиций:

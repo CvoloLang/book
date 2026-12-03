@@ -273,6 +273,87 @@ var player = heap PlayerState(10, 20, 100);
 
 При этом выделение в куче не делает значение бессрочным: его время жизни определяется правилами владения, а не самим фактом использования `heap`.
 
+Следующая симуляция показывает принцип выделения и освобождения блоков памяти. Это абстрактный пул блоков фиксированного размера, а не модель реального аллокатора Cvolo или его правил владения.
+
+```diagram
+{
+  "title": "Аллокатор фиксированных блоков",
+  "width": 740,
+  "caption": "Учебная модель. Выделяется первый свободный блок; можно освободить конкретный занятый блок.",
+  "controls": [
+    {
+      "kind": "blocks",
+      "id": "heap",
+      "label": "Блоки по 16 байт",
+      "count": 8,
+      "blockBytes": 16,
+      "default": 37
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "$mask": "heap",
+        "pick": "layout"
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "title": "Capacity",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$mask": "heap",
+                "pick": "capacity"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Used",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$mask": "heap",
+                "pick": "used"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Free",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$mask": "heap",
+                "pick": "free"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Когда использовать стек и кучу?
 
 | Особенность | Стек | Куча |

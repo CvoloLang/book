@@ -107,6 +107,102 @@ var int[4] levels(7);    // { 7, 7, 7, 7 }
 
 With an empty initializer `{}`, the type and size must be specified explicitly because the compiler cannot infer them from elements that are not present. When listing values in `{ ... }`, the number of elements must match the declared size.
 
+Use the editor to choose the size of a new array and change its elements. The size calculation assumes four bytes per `int`. Changing the length here models creating a different fixed-size array type, not resizing an existing Cvolo array.
+
+```diagram
+{
+  "title": "Array editor",
+  "width": 740,
+  "caption": "Growing the array initializes new elements to zero. Values are integers from −9999 to 9999.",
+  "controls": [
+    {
+      "kind": "array",
+      "id": "a",
+      "label": "Array elements",
+      "maxColumns": 1024,
+      "default": [
+        [
+          15,
+          20,
+          10,
+          5
+        ]
+      ]
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 10,
+        "children": [
+          {
+            "kind": "metric",
+            "id": "metric-1",
+            "title": "Length",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$numbers": "a",
+                "pick": "length"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-2",
+            "title": "Sum",
+            "code": {
+              "$format": "number",
+              "value": {
+                "$numbers": "a",
+                "pick": "sum"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          },
+          {
+            "kind": "metric",
+            "id": "metric-3",
+            "title": "Size",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$op": "mul",
+                "args": [
+                  {
+                    "$numbers": "a",
+                    "pick": "length"
+                  },
+                  4
+                ]
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 23
+            }
+          }
+        ]
+      },
+      {
+        "$numbers": "a",
+        "pick": "grid"
+      }
+    ]
+  }
+}
+```
+
 ## Array Bounds
 
 An array with three elements has valid indexes `0`, `1`, and `2`. Index `3` does not refer to a fourth element because there is no such element.

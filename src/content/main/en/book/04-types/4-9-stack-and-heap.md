@@ -273,6 +273,87 @@ For a single structure instance created with `heap`, the compiler calls its dest
 
 Heap allocation does not make a value live indefinitely: its lifetime is governed by ownership rules, not by the mere use of `heap`.
 
+The simulation below illustrates allocating and releasing memory blocks. It is an abstract fixed-block pool, not the actual Cvolo allocator or its ownership rules.
+
+```diagram
+{
+  "title": "Fixed-block allocator",
+  "width": 740,
+  "caption": "Illustrative model. Allocate the first free block or release a particular occupied block.",
+  "controls": [
+    {
+      "kind": "blocks",
+      "id": "heap",
+      "label": "16-byte blocks",
+      "count": 8,
+      "blockBytes": 16,
+      "default": 37
+    }
+  ],
+  "body": {
+    "kind": "column",
+    "gap": 15,
+    "children": [
+      {
+        "$mask": "heap",
+        "pick": "layout"
+      },
+      {
+        "kind": "row",
+        "gap": 12,
+        "children": [
+          {
+            "kind": "metric",
+            "title": "Capacity",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$mask": "heap",
+                "pick": "capacity"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Used",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$mask": "heap",
+                "pick": "used"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          },
+          {
+            "kind": "metric",
+            "title": "Free",
+            "code": {
+              "$format": "bytes",
+              "value": {
+                "$mask": "heap",
+                "pick": "free"
+              }
+            },
+            "width": 180,
+            "style": {
+              "valueSize": 24
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## When should you use the stack or heap?
 
 | Property | Stack | Heap |
