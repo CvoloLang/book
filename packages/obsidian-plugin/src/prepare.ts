@@ -15,25 +15,46 @@ export function resolveFormat(source: string, openingLine?: string): DiagramForm
   return source.trimStart().startsWith('{') ? 'json' : 'toml';
 }
 
-/** Resolve only bundled, declarative libraries; never load scripts or remote files. */
+/** Validate the name before any host file lookup. Extensionless references
+ * prefer TOML, as in the Book. */
+export function styleLibraryCandidates(reference: unknown): string[] {
+  if (typeof reference !== 'string') throw new Error('Diagram: invalid style library name');
+  const match = /^(.*)\.(json|toml)$/.exec(reference);
+  const name = styleName(match ? match[1] : reference, 'styleLibrary');
+  return (match ? [match[2]] : ['toml', 'json']).map(extension => name + '.' + extension);
+}
+
+function mergeLibrary(normalized: string, key: string, input: string): string {
+  if (input.length > 32000) throw new Error('Diagram: style library exceeds 32,000 characters');
+  const library = parseDiagramDocument(input, key.endsWith('.json') ? 'json' : 'toml');
+  if (Object.keys(library).length !== 1 || !Object.hasOwn(library, 'styles')) {
+    throw new Error('Diagram: style library requires a styles table');
+  }
+  return mergeStyleLibrary(normalized, library.styles);
+}
+
+/** Resolve bundled declarative libraries without host I/O. */
 export function prepareDiagram(source: string, format: DiagramFormat, libraries: StyleLibraries): string {
   const normalized = normalizeDiagramDocument(source, format);
   const document = JSON.parse(normalized);
   if (document.styleLibrary === undefined) return normalized;
-  if (typeof document.styleLibrary !== 'string') throw new Error('Diagram: invalid style library name');
-  const match = /^(.*)\.(json|toml)$/.exec(document.styleLibrary);
-  const name = styleName(match ? match[1] : document.styleLibrary, 'styleLibrary');
-  const formats = match ? [match[2]] : ['toml', 'json'];
-  for (const extension of formats) {
-    const key = name + '.' + extension;
-    if (!Object.hasOwn(libraries, key)) continue;
-    const input = libraries[key];
-    if (input.length > 32000) throw new Error('Diagram: style library exceeds 32,000 characters');
-    const library = parseDiagramDocument(input, extension === 'json' ? 'json' : 'toml');
-    if (Object.keys(library).length !== 1 || !Object.hasOwn(library, 'styles')) {
-      throw new Error('Diagram: style library requires a styles table');
-    }
-    return mergeStyleLibrary(normalized, library.styles);
+  for (const key of styleLibraryCandidates(document.styleLibrary)) {
+    if (Object.hasOwn(libraries, key)) return mergeLibrary(normalized, key, libraries[key]);
+  }
+  throw new Error('Diagram: missing style library ' + document.styleLibrary);
+}
+
+/** A custom file overrides a bundled library with the same filename.
+ * Resolve only the requested candidates; never enumerate the vault. */
+export async function prepareVaultDiagram(source: string, format: DiagramFormat, libraries: StyleLibraries,
+  readCustom: (key: string) => Promise<string | undefined>): Promise<string> {
+  const normalized = normalizeDiagramDocument(source, format);
+  const document = JSON.parse(normalized);
+  if (document.styleLibrary === undefined) return normalized;
+  for (const key of styleLibraryCandidates(document.styleLibrary)) {
+    const custom = await readCustom(key);
+    if (custom !== undefined) return mergeLibrary(normalized, key, custom);
+    if (Object.hasOwn(libraries, key)) return mergeLibrary(normalized, key, libraries[key]);
   }
   throw new Error('Diagram: missing style library ' + document.styleLibrary);
 }

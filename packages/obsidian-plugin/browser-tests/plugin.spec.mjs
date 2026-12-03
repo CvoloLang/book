@@ -10,12 +10,20 @@ test.beforeEach(async ({ page }) => {
     window.module = { exports: {} };
     window.exports = window.module.exports;
     window.children = new Map();
+    const TFile = class { constructor(path, content) { this.path = path; this.content = content; this.stat = { size: content.length }; } };
+    window.styleFiles = new Map();
+    window.TFile = TFile;
     window.require = name => {
       if (name !== 'obsidian') throw new Error('Unexpected dependency ' + name);
       return {
         getLanguage: () => 'en',
         Notice: class { constructor(message) { window.notice = message; } },
+        normalizePath: path => path,
+        TFile,
+        PluginSettingTab: class { constructor(app, plugin) { this.app = app; this.plugin = plugin; } },
         Plugin: class {
+          async loadData() { return window.savedSettings; }
+          addSettingTab(tab) { this.settingTab = tab; }
           registerMarkdownCodeBlockProcessor(language, callback) { this.render = callback; }
           registerMarkdownPostProcessor(callback) { this.postprocess = callback; }
         },
@@ -32,10 +40,14 @@ test.beforeEach(async ({ page }) => {
     };
   });
   await page.addScriptTag({ path: dist('main.js') });
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     window.plugin = new window.module.exports();
-    window.plugin.app = { workspace: { getLeavesOfType: () => window.leaves ?? [] } };
-    window.plugin.onload();
+    window.libraryReads = [];
+    window.plugin.app = { workspace: { getLeavesOfType: () => window.leaves ?? [] }, vault: {
+      getAbstractFileByPath: path => window.styleFiles.get(path),
+      cachedRead: async file => { window.libraryReads.push(file.path); return file.content; }
+    } };
+    await window.plugin.onload();
     window.renderBlock = (id, source, opening = '```diagram', path = 'note.md', section) => {
       const el = document.getElementById(id);
       const context = {
@@ -182,4 +194,34 @@ test('render children inserted after loading join the Live Preview runtime', asy
   await expect(page.locator('#b svg[role="group"]')).toBeVisible();
   await page.locator('#a [data-diagram-number-step="1"]').click();
   await expect(page.locator('#b [data-diagram-control="n"]')).toHaveValue('3');
+});
+
+test('settings select display mode and disable highlighting for new blocks', async ({ page }) => {
+  await page.evaluate(() => {
+    window.plugin.settings.size = 'native';
+    window.plugin.settings.highlightCode = false;
+    window.plugin.settings.showEditButton = false;
+    document.getElementById('one').className = 'markdown-source-view is-live-preview';
+    window.renderBlock('a', JSON.stringify({ body: { kind: 'code', language: 'cvolo', code: 'val n = 2;' } }));
+  });
+  await expect(page.locator('#a figure')).toHaveAttribute('data-diagram-size-mode', 'native');
+  await expect(page.locator('#a svg')).toBeVisible();
+  await expect(page.locator('#a .book-code-token')).toHaveCount(0);
+  await expect(page.locator('#a .cvolo-visuals-edit')).toHaveCount(0);
+  expect(await page.evaluate(() => window.plugin.settingTab.getSettingDefinitions().map(def => def.control.key)))
+    .toEqual(['size', 'highlightCode', 'showEditButton', 'styleFolder']);
+});
+
+test('custom library is read only from the selected folder and unsafe names are rejected', async ({ page }) => {
+  await page.evaluate(() => {
+    window.plugin.settings.styleFolder = 'Visuals/Styles';
+    const path = 'Visuals/Styles/custom.toml';
+    window.styleFiles.set(path, new window.TFile(path, '[styles.cell]\nfill = "#123456"'));
+    const body = { kind: 'node', title: 'Cell', styleRef: 'cell' };
+    window.renderBlock('a', JSON.stringify({ styleLibrary: 'custom', body }));
+    window.renderBlock('b', JSON.stringify({ styleLibrary: '../custom', body }));
+  });
+  await expect(page.locator('#a svg [fill="#123456"]')).toHaveCount(1);
+  await expect(page.locator('#b [role="alert"]')).toContainText('invalid style name');
+  expect(await page.evaluate(() => window.libraryReads)).toEqual(['Visuals/Styles/custom.toml']);
 });
