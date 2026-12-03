@@ -1,7 +1,8 @@
 import { MarkdownRenderChild, Plugin, getLanguage, type MarkdownPostProcessorContext } from 'obsidian';
-import { renderDiagramFigure } from '../../visuals/src/index.ts';
+import { OfflineHighlighter } from './highlighter.ts';
+import { prepareCodeHighlights, renderDiagramFigure } from '../../visuals/src/index.ts';
 import { NoteRuntimes } from './runtime.ts';
-import { findLinkedCode, renderLinkedLines } from './linked-code.ts';
+import { findLinkedCode, renderLinkedLines, applyLinkedHighlights } from './linked-code.ts';
 import { prepareDiagram, resolveFormat } from './prepare.ts';
 
 const modules = import.meta.glob<string>('../../../config/visuals/*.{toml,json}', {
@@ -15,18 +16,26 @@ let nextId = 0;
 /** Each rendered block owns its listeners, animations and temporary DOM. */
 class DiagramChild extends MarkdownRenderChild {
   private dispose?: () => void;
+  private generation = 0;
 
   constructor(container: HTMLElement, private readonly source: string,
-    private readonly openingLine: string | undefined, private readonly runtimes: NoteRuntimes) {
+    private readonly openingLine: string | undefined, private readonly runtimes: NoteRuntimes, private readonly highlighter: OfflineHighlighter) {
     super(container);
   }
 
   onload() {
+    const generation = ++this.generation;
+    void this.render(generation);
+  }
+
+  private async render(generation: number) {
     this.containerEl.replaceChildren();
     this.containerEl.classList.add('cvolo-visuals');
     try {
       const format = resolveFormat(this.source, this.openingLine);
-      const prepared = prepareDiagram(this.source, format, libraries);
+      const normalized = prepareDiagram(this.source, format, libraries);
+      const prepared = await prepareCodeHighlights(normalized, (code, language) => this.highlighter.highlight(code, language));
+      if (generation !== this.generation) return;
       const locale = getLanguage() === 'ru' ? 'ru' : 'en';
       const markup = renderDiagramFigure(prepared, locale, 'obsidian-' + ++nextId, this.source, format);
       // The shared renderer validates the document and escapes authored values.
@@ -37,6 +46,7 @@ class DiagramChild extends MarkdownRenderChild {
       this.containerEl.append(owner.importNode(figure, true));
       this.dispose = this.runtimes.acquire(this.containerEl);
     } catch (error) {
+      if (generation !== this.generation) return;
       this.containerEl.replaceChildren();
       const message = this.containerEl.createDiv({ cls: 'cvolo-visuals-error' });
       message.setAttribute('role', 'alert');
@@ -45,6 +55,7 @@ class DiagramChild extends MarkdownRenderChild {
   }
 
   onunload() {
+    this.generation++;
     this.dispose?.();
     this.dispose = undefined;
     this.containerEl.replaceChildren();
@@ -55,8 +66,9 @@ class DiagramChild extends MarkdownRenderChild {
 /** Linked code joins the same preview runtime as its diagrams. */
 class LinkedCodeChild extends MarkdownRenderChild {
   private dispose?: () => void;
+  private generation = 0;
   constructor(container: HTMLElement, private readonly code: HTMLElement,
-    private readonly block: NonNullable<ReturnType<typeof findLinkedCode>>, private readonly runtimes: NoteRuntimes) {
+    private readonly block: NonNullable<ReturnType<typeof findLinkedCode>>, private readonly runtimes: NoteRuntimes, private readonly highlighter: OfflineHighlighter) {
     super(container);
   }
 
@@ -64,6 +76,10 @@ class LinkedCodeChild extends MarkdownRenderChild {
     const restore = renderLinkedLines(this.containerEl, this.code, this.block);
     const release = this.runtimes.acquire(this.containerEl);
     this.dispose = () => { release(); restore(); };
+    const generation = ++this.generation;
+    void this.highlighter.highlight(this.block.source, this.block.language).then(tokens => {
+      if (generation === this.generation && tokens) applyLinkedHighlights(this.containerEl, tokens);
+    });
   }
 
   onunload() {
@@ -74,12 +90,14 @@ class LinkedCodeChild extends MarkdownRenderChild {
 
 export default class CvoloVisualsPlugin extends Plugin {
   private readonly runtimes = new NoteRuntimes();
+  private highlighter = new OfflineHighlighter();
 
   onload() {
+    this.highlighter = new OfflineHighlighter();
     const render = (source: string, el: HTMLElement, context: MarkdownPostProcessorContext) => {
       const section = context.getSectionInfo(el);
       const openingLine = section?.text.split(/\r?\n/)[section.lineStart];
-      context.addChild(new DiagramChild(el, source, openingLine, this.runtimes));
+      context.addChild(new DiagramChild(el, source, openingLine, this.runtimes, this.highlighter));
     };
     this.registerMarkdownCodeBlockProcessor('diagram', render);
     this.registerMarkdownPostProcessor((el, context) => {
@@ -95,12 +113,13 @@ export default class CvoloVisualsPlugin extends Plugin {
         const section = context.getSectionInfo(pre) ?? context.getSectionInfo(el);
         if (!section) continue;
         const block = findLinkedCode(section, code.textContent ?? '');
-        if (block) context.addChild(new LinkedCodeChild(pre, code, block, this.runtimes));
+        if (block) context.addChild(new LinkedCodeChild(pre, code, block, this.runtimes, this.highlighter));
       }
     });
   }
 
   onunload() {
     this.runtimes.dispose();
+    this.highlighter.dispose();
   }
 }

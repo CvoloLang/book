@@ -8,6 +8,8 @@ on:
       - 'packages/visuals/**'
       - 'scripts/lib/diagram-formats.ts'
       - 'config/visuals/**'
+      - 'src/lib/docs/highlight-tokens.ts'
+      - 'src/lib/grammars/**'
       - 'package*.json'
       - '.github/workflows/obsidian-release.yml'
   workflow_dispatch:

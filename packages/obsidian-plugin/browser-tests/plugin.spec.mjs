@@ -86,3 +86,36 @@ test('malformed diagrams display an error without disabling other blocks', async
   await expect(page.locator('#a [role="alert"]')).toBeVisible();
   await expect(page.locator('#b svg[role="group"]')).toBeVisible();
 });
+
+test('highlights embedded and linked code offline and switches token colors with the theme', async ({ page }) => {
+  const requests = [];
+  await page.route('**/*', route => { requests.push(route.request().url()); return route.abort(); });
+  await page.evaluate(() => {
+    window.renderBlock('a', JSON.stringify({
+      title: 'Code', body: { kind: 'code', language: 'cvolo', code: 'val n = 2;' }
+    }));
+    const pre = document.getElementById('code');
+    window.plugin.postprocess(pre, {
+      getSectionInfo: () => ({ text: '```cvolo visual-id=sample\nval n = 2;\n```', lineStart: 0, lineEnd: 2 }),
+      addChild: child => { window.children.set('code', child); child.onload(); }
+    });
+  });
+  await expect(page.locator('#a svg .book-code-token').first()).toBeVisible();
+  const token = page.locator('#code .cvolo-visuals-token').first();
+  await expect(token).toBeVisible();
+  const light = await token.evaluate(el => getComputedStyle(el).color);
+  await page.evaluate(() => document.body.classList.add('theme-dark'));
+  await expect.poll(() => token.evaluate(el => getComputedStyle(el).color)).not.toBe(light);
+  await expect(page.locator('#code code')).toHaveText('val n = 2;');
+  expect(requests).toEqual([]);
+});
+
+test('unloading a pending diagram prevents late DOM insertion', async ({ page }) => {
+  await page.evaluate(() => {
+    window.renderBlock('a', JSON.stringify({ body: { kind: 'code', language: 'cvolo', code: 'val n = 2;' } }));
+    window.children.get('a').onunload();
+    window.renderBlock('b', JSON.stringify({ body: { kind: 'code', language: 'cvolo', code: 'val n = 2;' } }));
+  });
+  await expect(page.locator('#b svg .book-code-token').first()).toBeVisible();
+  await expect(page.locator('#a figure')).toHaveCount(0);
+});

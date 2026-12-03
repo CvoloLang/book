@@ -40,3 +40,22 @@ export function renderLinkedLines(pre: HTMLElement, code: HTMLElement, block: Li
     pre.classList.remove('cvolo-visuals-linked-code');
   };
 }
+
+/** Color existing line elements without replacing them, preserving inspection
+ * selection, focus and source mapping during asynchronous highlighting. */
+export function applyLinkedHighlights(pre: HTMLElement, tokens: import('../../visuals/src/index.ts').CodeTokens) {
+  const lines = Array.from(pre.querySelectorAll<HTMLElement>('[data-visual-code-line]'));
+  if (lines.length !== tokens.length || lines.some((line, index) =>
+    tokens[index].map(token => token.text).join('') !== line.textContent)) return;
+  for (const [index, line] of lines.entries()) {
+    const owner = line.ownerDocument;
+    line.replaceChildren(...tokens[index].map(token => {
+      const span = owner.createElement('span');
+      span.className = 'cvolo-visuals-token';
+      span.textContent = token.text;
+      if (token.light) span.style.setProperty('--token-light', token.light);
+      if (token.dark) span.style.setProperty('--token-dark', token.dark);
+      return span;
+    }));
+  }
+}
