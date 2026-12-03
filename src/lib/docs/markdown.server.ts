@@ -1,9 +1,13 @@
 import { marked } from 'marked';
+import { normalizeCodeBlock } from '../../../scripts/lib/visual-fences.ts';
+import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
+import { diagramFenceFormat, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
 import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
 import anchorsData from '$lib/generated/anchors.json';
 import siteConfigData from '$lib/generated/site-config.json';
 import { escapeHtml, highlightCode } from './highlighter.server';
+import { renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
 
 const sourceLinks = sourceLinksData as unknown as Record<string, Record<string, string>>;
 const anchors = anchorsData as unknown as Record<string, Record<string, Record<string, string>>>;
@@ -297,11 +301,13 @@ type FileTreeSource = {
 type CodeBlock = {
   id: string;
   sourceLine: number;
+  visualId?: string;
+  diagramFormat?: DiagramFormat;
   language: string;
   code: string;
   tab?: string;
   tabGroup?: number;
-  kind: 'code' | 'files' | 'input' | 'output';
+  kind: 'code' | 'files' | 'input' | 'output' | 'diagram';
   lineNumbers: boolean;
   highlightedLines: number[];
   markedText: string[];
@@ -313,33 +319,6 @@ type CodeBlock = {
 
 function codePlaceholder(id: string) {
   return `<!-- code-placeholder:${id} -->`;
-}
-
-function normalizeCodeBlock(code: string) {
-  const lines = code.replace(/\r\n/g, '\n').split('\n');
-
-  while (lines.length && !lines[0].trim()) lines.shift();
-  while (lines.length && !lines.at(-1)?.trim()) lines.pop();
-
-  const nonEmpty = lines.filter((line) => line.trim());
-  const commonIndent = nonEmpty.length
-    ? Math.min(...nonEmpty.map((line) => line.match(/^[ \t]*/)?.[0].replace(/\t/g, '    ').length ?? 0))
-    : 0;
-
-  if (!commonIndent) return lines.join('\n');
-
-  return lines.map((line) => {
-    if (!line.trim()) return '';
-    let remaining = commonIndent;
-    let index = 0;
-    while (index < line.length && remaining > 0) {
-      if (line[index] === '\t') remaining -= 4;
-      else if (line[index] === ' ') remaining -= 1;
-      else break;
-      index += 1;
-    }
-    return line.slice(index);
-  }).join('\n');
 }
 
 function normalizeGithubRepository(value?: string) {
@@ -423,6 +402,7 @@ function parseFenceInfo(info: string) {
 
   return {
     language,
+    visualId: attributes['visual-id'],
     tab: attributes.tab,
     github: normalizeGithubRepository(attributes.github),
     ref: attributes.ref?.trim() || 'main',
@@ -452,14 +432,14 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
     }
 
     const marker = opener[1];
-    const sourceLine = output.length;
+    const sourceLine = i;
     const localRules: GoToDefinitionRule[] = [];
     while (localDirectiveIndex < localDirectives.length && localDirectives[localDirectiveIndex].line < i) {
       localRules.push(...localDirectives[localDirectiveIndex].rules);
       localDirectiveIndex += 1;
     }
     const goToDefinitions = mergeGoToDefinitionRules(sharedDefinitions, localRules);
-    const { language, tab, github, ref, root, sourcePath, lineNumbers, highlightedLines, markedText, markedSlices } = parseFenceInfo(opener[2] ?? '');
+    const { language, visualId, tab, github, ref, root, sourcePath, lineNumbers, highlightedLines, markedText, markedSlices } = parseFenceInfo(opener[2] ?? '');
     const body: string[] = [];
     i += 1;
     while (i < lines.length) {
@@ -470,8 +450,11 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
     }
 
     const id = `cvolo-code-${blocks.length}`;
-    const kind = /^(?:files?|filetree|tree)$/i.test(language)
-      ? 'files'
+    const diagramFormat = diagramFenceFormat(opener[2] ?? '');
+    const kind = diagramFormat
+      ? 'diagram'
+      : /^(?:files?|filetree|tree)$/i.test(language)
+        ? 'files'
       : /^(?:input|stdin)$/i.test(language)
         ? 'input'
         : /^(?:output|stdout|result)$/i.test(language)
@@ -495,9 +478,14 @@ function extractCodeBlocks(markdown: string, sharedDefinitions: GoToDefinitionRu
     } else {
       activeTabGroup = undefined;
     }
-    const normalizedCode = normalizeCodeBlock(body.join('\n'));
+    const normalizedCode = diagramFormat ? body.join('\n') : normalizeCodeBlock(body.join('\n'));
+    if (visualId && (kind !== 'code' || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(visualId) || blocks.some(block => block.visualId === visualId))) {
+      throw new Error('Invalid or duplicate visual-id: ' + visualId);
+    }
     blocks.push({
       id,
+      visualId,
+      diagramFormat,
       sourceLine,
       language: kind === 'files' ? 'files' : kind === 'input' ? 'input' : kind === 'output' ? 'output' : language,
       code: normalizedCode,
@@ -885,7 +873,7 @@ function decorateMarkedFragments(block: CodeBlock, highlightedHtml: string) {
 }
 
 function ensureLineMarkup(block: CodeBlock, highlightedHtml: string) {
-  const needsLineMarkup = block.lineNumbers || block.highlightedLines.length > 0 || block.markedText.length > 0 || block.markedSlices.length > 0 || /^(?:diff|patch)$/i.test(block.language) || isCvoloDiffLanguage(block.language);
+  const needsLineMarkup = Boolean(block.visualId) || block.lineNumbers || block.highlightedLines.length > 0 || block.markedText.length > 0 || block.markedSlices.length > 0 || /^(?:diff|patch)$/i.test(block.language) || isCvoloDiffLanguage(block.language);
   if (!needsLineMarkup || highlightedHtml.includes('class="line"') || !highlightedHtml.includes('plain-code')) {
     return highlightedHtml;
   }
@@ -920,7 +908,7 @@ function decorateCodeLines(block: CodeBlock, highlightedHtml: string) {
       else if (sourceLine.startsWith('@@')) classes.push('code-line-hunk');
     }
 
-    return `<span class="${classes.join(' ')}">`;
+    return `<span class="${classes.join(' ')}"${block.visualId ? ` data-visual-code-line="${lineIndex}" tabindex="0"` : ''}>`;
   });
 }
 
@@ -980,7 +968,7 @@ function renderCodeFrame(block: CodeBlock, highlightedHtml: string, displayLangu
       )
     : '';
   return [
-    `<div class="code-frame${terminalHtml ? ' code-frame-with-terminal code-frame-with-output' : ''}${block.lineNumbers ? ' code-line-numbers' : ''}" data-language="${label}"${goToDefinitionAttribute(block.goToDefinitions)}>`,
+    `<div class="code-frame${terminalHtml ? ' code-frame-with-terminal code-frame-with-output' : ''}${block.lineNumbers ? ' code-line-numbers' : ''}" data-language="${label}"${block.visualId ? ` data-visual-code-block="${escapeHtml(block.visualId)}"` : ''}${goToDefinitionAttribute(block.goToDefinitions)}>`,
     '<div class="code-toolbar">',
     `<span class="code-language"><span class="code-toolbar-icon">${codeToolbarIcon()}</span><span>${label}</span></span>`,
     '<span class="code-actions">',
@@ -1025,7 +1013,7 @@ function renderCodeTabs(groupId: number, blocks: CodeBlock[], rendered: Map<stri
     const lineNumberClass = block.lineNumbers ? ' code-line-numbers' : '';
     const terminalClass = terminalHtml ? ' code-tab-panel-with-terminal code-tab-panel-with-output' : '';
     const panelLanguage = escapeHtml(item.language || block.language || 'code');
-    return `<div class="code-tab-panel${lineNumberClass}${terminalClass}" data-language="${panelLanguage}" role="tabpanel" id="${tabsId}-panel-${index}" aria-labelledby="${tabsId}-tab-${index}" data-code-tab-panel data-tab-index="${index}"${goToDefinitionAttribute(block.goToDefinitions)}${index === 0 ? '' : ' hidden'}>${decorateMarkedFragments(block, decorateCodeLines(block, item.html))}${terminalHtml}</div>`;
+    return `<div class="code-tab-panel${lineNumberClass}${terminalClass}" data-language="${panelLanguage}" role="tabpanel" id="${tabsId}-panel-${index}" aria-labelledby="${tabsId}-tab-${index}" data-code-tab-panel data-tab-index="${index}"${block.visualId ? ` data-visual-code-block="${escapeHtml(block.visualId)}"` : ''}${goToDefinitionAttribute(block.goToDefinitions)}${index === 0 ? '' : ' hidden'}>${decorateMarkedFragments(block, decorateCodeLines(block, item.html))}${terminalHtml}</div>`;
   }).join('');
 
   return [
@@ -1141,6 +1129,16 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
 
   const rendered = new Map<string, { html: string; language: string }>();
   for (const block of extracted.blocks) {
+    if (block.kind === 'diagram') {
+      try {
+        const prepared = await prepareDiagram(block.code, block.diagramFormat);
+        rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.code, block.diagramFormat), language: 'diagram' });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(`${sourcePath}:${block.sourceLine + 1}: ${message}`);
+      }
+      continue;
+    }
     if (block.kind === 'files') {
       rendered.set(block.id, { html: renderFileTree(block.code, block.fileSource), language: 'files' });
       continue;
@@ -1215,10 +1213,10 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
   for (const block of extracted.blocks) {
     if (groupedIds.has(block.id)) continue;
     const item = rendered.get(block.id)!;
-    const replacement = block.kind === 'files' || block.kind === 'input' || block.kind === 'output'
+    const replacement = block.kind === 'files' || block.kind === 'input' || block.kind === 'output' || block.kind === 'diagram'
       ? item.html
       : renderCodeFrame(block, item.html, item.language);
-    html = html.replace(codePlaceholder(block.id), replacement);
+    html = html.replace(codePlaceholder(block.id), () => replacement);
   }
 
   html = decorateAdmonitions(html);

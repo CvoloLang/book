@@ -1,2 +1,2 @@
 order = 4
-pages = ["4-1-structures", "4-2-enum", "4-3-union", "4-4-composition", "4-5-generics", "4-6-references", "4-7-extension-blocks", "4-8-constructors-and-destructors", "4-9-stack-and-heap", "4-10-ownership", "4-11-borrowing", "4-12-operator-overloads", "4-13-interfaces", "4-14-protocols", "4-15-attributes"]
+pages = ["4-1-structures", "4-2-enum", "4-3-union", "4-4-composition", "4-5-generics"]

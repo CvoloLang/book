@@ -2,16 +2,20 @@
   import { base } from '$app/paths';
   import { page } from '$app/stores';
   import Sidebar from '$lib/components/Sidebar.svelte';
+  import DiagramStepSelect from '$lib/components/DiagramStepSelect.svelte';
+  import { mount, unmount } from 'svelte';
   import PageToc from '$lib/components/PageToc.svelte';
   import { Copy, ExternalLink, Github, X } from '@lucide/svelte';
   import type { TopicPage } from '$lib/docs/types';
   import siteConfig from '$lib/generated/site-config.json';
   import { t } from '$lib/i18n';
+  import { enhanceDiagrams } from '../../../../../../packages/visuals/src/client.ts';
 
   let { data }: { data: { topic: TopicPage; html: string } } = $props();
   let mobileNav = $state(false);
   let copyReset: number | undefined;
   let sourceOpen = $state(false);
+  let diagramSource = $state(false);
   let sourceLoading = $state(false);
   let sourcePath = $state('');
   let sourceCode = $state('');
@@ -156,10 +160,14 @@
 
   function closeSource() {
     sourceOpen = false;
+    ++sourceRequest;
   }
 
   function onWindowKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && sourceOpen) closeSource();
+    if (event.key === 'Escape') {
+      if (sourceOpen) closeSource();
+      else if (mobileNav) mobileNav = false;
+    }
   }
 
   async function openSource(button: HTMLElement) {
@@ -168,6 +176,8 @@
     const path = button.dataset.sourcePath ?? '';
     if (!rawUrl) return;
 
+    diagramSource = false;
+    const request = ++sourceRequest;
     sourcePath = path;
     sourceGithubUrl = githubUrl;
     sourceError = '';
@@ -181,7 +191,6 @@
       return;
     }
 
-    const request = ++sourceRequest;
     sourceCode = '';
     sourceHtml = '';
     sourceLoading = true;
@@ -199,6 +208,30 @@
     } catch (error) {
       if (request !== sourceRequest) return;
       sourceError = error instanceof Error ? error.message : 'Could not load the source file.';
+    } finally {
+      if (request === sourceRequest) sourceLoading = false;
+    }
+  }
+
+  async function openDiagramSource(markdown: string, title: string) {
+    const request = ++sourceRequest;
+    diagramSource = true;
+    sourcePath = title || 'diagram';
+    sourceGithubUrl = '';
+    sourceError = '';
+    sourceCode = markdown;
+    sourceHtml = '';
+    sourceLoading = true;
+    sourceOpen = true;
+    try {
+      const { highlightSource } = await import('$lib/docs/highlighter.client');
+      // Highlight the original authoring format, not the prepared JSON.
+      const fence = markdown.slice(0, markdown.indexOf('\n'));
+      const code = markdown.slice(markdown.indexOf('\n') + 1, markdown.lastIndexOf('\n'));
+      const html = await highlightSource(code, fence.endsWith(' toml') ? 'diagram.toml' : 'diagram.json');
+      if (request === sourceRequest) sourceHtml = html;
+    } catch {
+      if (request === sourceRequest) sourceHtml = '';
     } finally {
       if (request === sourceRequest) sourceLoading = false;
     }
@@ -249,18 +282,34 @@
   // The action is recreated automatically when this article element changes.
   function enhanceArticle(node: HTMLElement, _html: string) {
     let generation = 0;
+    const selects = new Map<HTMLSelectElement, () => void>();
+    function enhanceStepSelects() {
+      for (const [select, destroy] of selects) {
+        if (!node.contains(select)) { destroy(); selects.delete(select); }
+      }
+      for (const select of node.querySelectorAll<HTMLSelectElement>('.book-diagram-steps > select, .book-step-playback > select[data-playback-speed]')) {
+        if (selects.has(select)) continue;
+        const host = document.createElement('div');
+        host.dataset.diagramSelectHost = '';
+        select.after(host);
+        const instance = mount(DiagramStepSelect, { target: host, props: { select } });
+        select.hidden = true;
+        selects.set(select, () => { void unmount(instance); host.remove(); select.hidden = false; });
+      }
+    }
     const scheduleDecoration = () => {
       const current = ++generation;
       queueMicrotask(() => {
-        if (current === generation) decorateGoToDefinitions(node);
+        if (current === generation) { decorateGoToDefinitions(node); enhanceStepSelects(); }
       });
     };
 
     node.addEventListener('click', articleClick);
+    const destroyDiagrams = enhanceDiagrams(node, { openSource: (markdown, title) => { void openDiagramSource(markdown, title); } });
     scheduleDecoration();
     return {
       update() { scheduleDecoration(); },
-      destroy() { node.removeEventListener('click', articleClick); }
+      destroy() { ++generation; for (const destroy of selects.values()) destroy(); selects.clear(); destroyDiagrams(); node.removeEventListener('click', articleClick); }
     };
   }
 
@@ -402,23 +451,23 @@
 </div>
 
 {#if mobileNav}
-  <div class="fixed inset-0 z-50 bg-zinc-950/30 lg:hidden" role="presentation" onclick={(event) => event.currentTarget === event.target && (mobileNav = false)}>
-    <div class="h-full w-[min(88vw,320px)] border-r border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
-      <div class="flex h-12 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
+  <div class="mobile-contents-overlay fixed inset-0 z-50 bg-zinc-950/50 lg:hidden" role="presentation" onclick={(event) => event.currentTarget === event.target && (mobileNav = false)}>
+    <div role="dialog" aria-modal="true" aria-label={t(lang, 'common.contents')} class="flex h-[100dvh] max-h-full w-[min(88vw,320px)] flex-col overflow-hidden border-r border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
+      <div class="flex h-12 shrink-0 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-800">
         <span class="text-sm font-semibold text-zinc-900 dark:text-white">{t(lang, 'common.contents')}</span>
         <button type="button" onclick={() => (mobileNav = false)} class="grid size-8 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900" aria-label={t(lang, 'common.closeNavigation')}>×</button>
       </div>
-      <Sidebar onNavigate={() => (mobileNav = false)} />
+      <Sidebar drawer onNavigate={() => (mobileNav = false)} />
     </div>
   </div>
 {/if}
 
 {#if sourceOpen}
   <div class="source-modal-backdrop" role="presentation" onclick={(event) => event.currentTarget === event.target && closeSource()}>
-    <div class="source-modal" role="dialog" aria-modal="true" aria-label={`Source: ${sourcePath}`}>
+    <div class="source-modal" class:diagram-source-modal={diagramSource} role="dialog" aria-modal="true" aria-label={`Source: ${sourcePath}`}>
       <header class="source-modal-header">
         <div class="min-w-0">
-          <div class="source-modal-eyebrow"><Github class="size-3.5" /> <span>{t(lang, 'source.githubSource')}</span></div>
+          <div class="source-modal-eyebrow">{#if diagramSource}<span>{lang === 'ru' ? 'Исходник схемы · Markdown' : 'Diagram source · Markdown'}</span>{:else}<Github class="size-3.5" /> <span>{t(lang, 'source.githubSource')}</span>{/if}</div>
           <div class="source-modal-path" title={sourcePath}>{sourcePath}</div>
         </div>
         <div class="source-modal-actions">
@@ -440,7 +489,9 @@
             {#if sourceGithubUrl}<a href={sourceGithubUrl} target="_blank" rel="noreferrer">{t(lang, 'source.openOnGithub')}</a>{/if}
           </div>
         {:else}
-          <div class="source-modal-highlight">{@html sourceHtml}</div>
+          {#if diagramSource && sourceHtml}<div class="diagram-source-fence">{sourceCode.split('\n')[0]}</div>{/if}
+          <div class="source-modal-highlight">{#if sourceHtml}{@html sourceHtml}{:else}<pre class="shiki plain-code"><code>{sourceCode}</code></pre>{/if}</div>
+          {#if diagramSource && sourceHtml}<div class="diagram-source-fence">```</div>{/if}
         {/if}
       </div>
     </div>
