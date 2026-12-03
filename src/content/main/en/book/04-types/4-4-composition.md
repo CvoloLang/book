@@ -108,16 +108,13 @@ The `Cell` structure contains three fields with different user-defined types:
 - `Content` stores one of the variants of `CellValue`;
 - `Style` stores a value of the `CellStyle` enum.
 
-Let's create a `Cell`. For `Position`, we can use the shorter form because its type, `Point`, is already known. We'll initialize the `union` variant in `Content` explicitly. The second tab shows the full form:
+Let's create a `Cell`. We can use the short form for both `Position` and `Content` because their types are known from the structure declaration. The second tab shows the full form:
 
 ```cvolo tab="Short form"
 var cell = Cell
 {
     Position = (X: 2, Y: 3),
-    Content = CellValue
-    {
-        Text = "Hello"
-    },
+    Content = (Text: "Hello"),
     Style = CellStyle.Highlighted
 };
 ```
@@ -138,7 +135,7 @@ var cell = Cell
 };
 ```
 
-In the shorter form, the compiler infers `Point` from the `Position` field. For `Content`, we use the explicit `CellValue { Text = "Hello" }` form: initializing a `union` variant with contextual parentheses is not yet supported in the current compiler version.
+In the short form, the compiler determines `Point` from the `Position` field and `CellValue` from the `Content` field. The expression `(Text: "Hello")` selects exactly one union variant and initializes its data. An empty cell can similarly use `Content = (Empty: void)`.
 
 In both examples, `Cell` **has all three fields at the same time**, but only one `Content` variant, `Text`, is active.
 
