@@ -47,6 +47,38 @@ for (const version of new Set(routes.map((r) => r.version))) {
 }
 
 
+// Compare all generated routes, including chapter index pages, across configured locales.
+// A missing locale must be reported even when no routes were generated for it.
+async function verifyTranslations() {
+  const book = await readToml(path.join(root, 'config', 'book.toml'));
+  const versionConfig = await readToml(path.join(root, 'config', 'versions.toml'));
+  const languages = book.languages.map((language) => String(language.id));
+  const versions = versionConfig.versions.map((version) => String(version.id));
+  const strict = process.argv.includes('--strict-translations');
+  const missing = [];
+
+  for (const version of versions) {
+    const expected = new Set(
+      routes.filter((route) => route.version === version).map((route) => route.slug)
+    );
+
+    for (const lang of languages) {
+      const actual = byContext.get(`${version}/${lang}`) ?? new Set();
+      for (const slug of [...expected].sort()) {
+        if (!actual.has(slug)) {
+          missing.push(`missing translation: ${version}/${lang}/${slug}`);
+        }
+      }
+    }
+  }
+
+  if (strict) {
+    failures.push(...missing);
+  } else if (missing.length) {
+    console.warn(`${missing.length} missing translated routes. Run npm run docs:audit for the complete list.`);
+  }
+}
+
 async function verifySourceTree() {
   const validVersions = new Set(routes.map((route) => route.version));
   const validLangs = new Set(routes.map((route) => route.lang));
@@ -119,6 +151,7 @@ async function verifySourceTree() {
 }
 
 await verifySourceTree();
+await verifyTranslations();
 
 if (failures.length) {
   console.error(failures.join('\n'));
