@@ -6,10 +6,10 @@ import type { App, Editor, MarkdownView } from 'obsidian';
  * match without unchanged section metadata must not move to another block. */
 export function findDiagramLine(markdown: string, source: string, format: DiagramFormat,
   hint?: { text: string; lineStart: number; lineEnd: number }): number | undefined {
-  const normalize = (value: string) => value.replace(/\r\n?/g, '\n').trim();
+  const normalize = (value: string) => value.replace(/\r\n?/g, '\n');
   try {
     const matches = extractVisualBlocks(markdown).filter(block =>
-      block.kind === 'diagram' && block.format === format && normalize(block.source) === normalize(source));
+      block.kind === 'diagram' && block.format === format && normalize(block.source).trim() === normalize(source).trim());
     if (hint && normalize(hint.text) === normalize(markdown)) {
       const inSection = matches.filter(block => block.line - 1 >= hint.lineStart && block.line - 1 <= hint.lineEnd);
       if (inSection.length === 1) return inSection[0].line - 1;

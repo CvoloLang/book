@@ -21,3 +21,8 @@ test('requires a current section hint to distinguish identical blocks', () => {
 test('locates a uniquely matching moved block despite stale metadata', () => {
   assert.equal(findDiagramLine('Intro\n' + fence, source, 'json', { text: fence, lineStart: 0, lineEnd: 2 }), 1);
 });
+
+test('leading blank lines invalidate duplicate-block section hints', () => {
+  assert.equal(findDiagramLine('\n' + duplicate, source, 'json',
+    { text: duplicate, lineStart: 0, lineEnd: 2 }), undefined);
+});

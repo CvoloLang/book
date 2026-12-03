@@ -173,9 +173,11 @@ test('render children inserted after loading join the Live Preview runtime', asy
     window.renderBlock('a', source);
     window.plugin.render(source, detached, { sourcePath: 'note.md', getSectionInfo: () => null,
       addChild: child => { window.children.set('b', child); child.onload(); } });
+    window.detached = detached;
     window.attach = () => content.append(detached);
   }, source);
   await expect(page.locator('#a svg[role="group"]')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(window.detached.querySelector('figure')))).toBe(true);
   await page.evaluate(() => window.attach());
   await expect(page.locator('#b svg[role="group"]')).toBeVisible();
   await page.locator('#a [data-diagram-number-step="1"]').click();
