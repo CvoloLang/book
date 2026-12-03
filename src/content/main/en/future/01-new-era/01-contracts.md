@@ -237,7 +237,7 @@ protocol ICharacter : IEntity
 }
 ```
 
-A data-only protocol cannot acquire methods even through inheritance. An ordinary protocol can combine field and method requirements. Compatible repeated inherited requirements coalesce; conflicting ones fail. A generic data-only contract such as IValue<int> can match owners with different generic arity; ordinary protocols and interfaces retain their own rules. A constraint on an ordinary struct, where T : Identity, is nominal, not a shape match.
+A data-only protocol cannot acquire methods even through inheritance. An ordinary protocol can combine field and method requirements. Compatible repeated inherited requirements coalesce; conflicting ones fail. A separately declared data-only contract such as IValue<int> (not the interface in the independent earlier example) can match owners with different generic arity; ordinary protocols and interfaces retain their own rules. A constraint on an ordinary struct, where T : Identity, is nominal, not a shape match.
 
 ## Returning the same concrete type
 

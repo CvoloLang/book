@@ -225,6 +225,8 @@ extension Player
 
 This example assumes Health and Energy are reachable origins. base<T> selects an original declaration in a receiver-backed implementation. It is not a value, cast or access bypass. Qualifiers selecting a merged slot write the same slot. A destination's own method takes precedence; unrelated competing methods are not selected by embed order. A method requiring the old concrete receiver layout cannot simply be transplanted.
 
+An original method preserves its declaration's lexical authority when specialized for the composed owner. An arbitrary external extension cannot gain private access by naming the receiver. Declaring-file, explicit implementation association and module authorization are candidate boundaries. Internal remains module-based; merging internal fields requires equivalent access domains. Protected does not grant access to arbitrary ancestor or sibling receivers.
+
 ## Structural projection
 
 ```cvolo
@@ -247,6 +249,8 @@ var projected = Position2D(position);
 
 The candidate Position2D(position) form creates a new value by satisfying every destination field by accessible name and exact type; Z is unnecessary. Missing target fields are errors even with defaults. No implicit numeric conversion, private bypass or ref cast. Copyable fields are copied; resources move only when ordinary partial-move rules permit. Projection syntax and whole-source consuming conversion remain open.
 
+Evaluate the source once. Source reads and destination initialization must be legal. Merely having a constructor does not prohibit projection if direct construction is legal. Candidate Target(source) must not ambiguously capture an existing constructor overload; an arbitrary constructor is not a fallback for field mismatch. Ordinary cleanup rules apply to partial initialization. Methods and nominal evidence are not transferred.
+
 ## Controlled construction
 
 ```cvolo
@@ -267,6 +271,8 @@ extension Percentage
 
 The candidate attribute requires an authorized construction path: direct aggregate initialization or projection cannot bypass it. It is not readonly; valid objects can be transferred, returned and modified under ordinary rules. The example caps the upper value, not a lifetime percentage invariant. Default, arrays, nested formation and embed cannot silently bypass construction; exact lifecycle and constructor authority remain open.
 
+Transfer of an already valid value is not construction: copy/move/borrow/return need not invoke the constructor again. Unmarked types preserve ordinary legal construction. A union may receive a valid marked payload but may not manufacture it by bypassing the attribute. Embed does not waive origin requirements. Default/zero-init, generic default, delegation, unsafe and authority remain review items; unsupported safe construction paths are rejected.
+
 ## Bodyless declarations
 
 ```cvolo
@@ -274,6 +280,29 @@ struct Player embed Position, Health;
 ```
 
 A semicolon is a complete definition with no local members, equivalent to empty braces when the effective type is valid, not a forward declaration. This is the final syntax refinement of the Generics/Embed group. Empty union/enum types do not automatically become legal; extension shorthand remains a proposal.
+
+The full set of independent examples from the source INC:
+
+```cvolo
+struct A;
+struct B<T> embed T;
+public struct Record<..N> embed ..N;
+```
+
+```cvolo
+public struct Marker;
+public struct SerializableAttribute;
+struct Player embed Position, Health;
+union Error embed FileError, NetworkError;
+union HealthUnion<T, U> embed T, U;
+union Union<..N> embed ..N;
+enum ErrorCode : int embed FileErrorCode, NetworkErrorCode;
+struct protocol IEntity : IPosition, IHealth;
+protocol ICharacter : IEntity, IAttack;
+interface IApplication : IStartable, IDisposable;
+```
+
+Each form requires support for the respective category. Empty structs are not necessarily zero-sized. Extension A; remains a candidate, not automatic conformance. The meaning of ; for functions, delegates and namespaces is unchanged; void F(); is not an empty executable function. Existing braced syntax with legal trailing ; remains valid. Equivalent forms have identical semantics and ABI.
 
 ## Nominal constraints and structural matches
 
