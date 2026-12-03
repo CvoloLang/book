@@ -43,16 +43,105 @@ cvolo pack GameRules --output Feed/GameRules.1.0.0.cvlib
 
 Теперь рабочая область будет содержать:
 
-```text
-Workspace/
-├── GameDemo/
-│   ├── GameDemo.cvlproj
-│   └── Main.cvl
-├── GameRules/
-│   ├── GameRules.cvlproj
-│   └── Score.cvl
-└── Feed/
-    └── GameRules.1.0.0.cvlib
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "Workspace/",
+      "children": [
+        {
+          "kind": "group",
+          "id": "entry1",
+          "title": "GameDemo/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry2",
+              "title": "GameDemo.cvlproj",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/GameDemo.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry3",
+              "title": "Main.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/Main.cvl"
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry4",
+          "title": "GameRules/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry5",
+              "title": "GameRules.cvlproj",
+              "width": 183,
+              "tone": "read",
+              "description": "Workspace/GameRules/GameRules.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry6",
+              "title": "Score.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameRules/Score.cvl"
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry7",
+          "title": "Feed/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry8",
+              "title": "GameRules.1.0.0.cvlib",
+              "width": 219,
+              "tone": "read",
+              "description": "Workspace/Feed/GameRules.1.0.0.cvlib"
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "Workspace/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 Команда `pack` компилирует проект и формирует пакетный контейнер. По умолчанию используется целевая платформа компьютера, на котором выполняется упаковка.
@@ -166,10 +255,96 @@ Score: 400
 
 Если `GameDemo` непосредственно объявляет `GameRules`, это прямая зависимость. Если в будущем `GameRules` будет зависеть от пакета `GameMath`, то для приложения `GameMath` станет транзитивной зависимостью:
 
-```text
-GameDemo
-└── GameRules 1.0.0
-    └── GameMath
+```diagram
+{
+  "title": "Прямые и транзитивные зависимости",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "GameMath",
+          "value": 0
+        },
+        {
+          "label": "GameRules 1.0.0",
+          "value": 1
+        },
+        {
+          "label": "GameDemo",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "GameMath — транзитивная зависимость GameDemo; стрелки указывают на зависимости.",
+  "body": {
+    "kind": "column",
+    "gap": 70,
+    "children": [
+      {
+        "kind": "node",
+        "id": "n0",
+        "title": "GameDemo",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "owner"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n1",
+        "title": "GameRules 1.0.0",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "neutral"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n2",
+        "title": "GameMath",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "neutral",
+            "2": "neutral"
+          }
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Информация о зависимостях библиотеки входит в её пакетные метаданные. Менеджер учитывает их при построении графа, даже если `GameDemo` не содержит отдельной прямой ссылки на `GameMath`.

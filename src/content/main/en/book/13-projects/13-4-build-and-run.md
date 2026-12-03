@@ -38,37 +38,277 @@ cvolo build GameDemo
 
 During an ordinary build, the compiler loads the project, checks the program, creates an intermediate representation, and uses the native toolchain to produce an executable.
 
-```text
-Main.cvl + Score.cvl + dependencies
-                 |
-                 v
-       Parsing and semantic analysis
-                 |
-                 v
-       LLVM IR and code generation
-                 |
-                 v
-        Native linking
-                 |
-                 v
-          GameDemo(.exe)
+```diagram
+{
+  "title": "Build stages",
+  "width": 680,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "stage",
+      "label": "Stage",
+      "options": [
+        {
+          "label": "Main.cvl + Score.cvl",
+          "value": 0
+        },
+        {
+          "label": "Parsing and semantic analysis",
+          "value": 1
+        },
+        {
+          "label": "LLVM IR and code generation",
+          "value": 2
+        },
+        {
+          "label": "Native linking",
+          "value": 3
+        },
+        {
+          "label": "GameDemo(.exe)",
+          "value": 4
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "stage",
+    "cases": {
+      "0": "Sources and dependencies are loaded.",
+      "1": "Syntax, types and safety rules are checked.",
+      "2": "The program is lowered to LLVM IR and machine code.",
+      "3": "The linker combines required machine modules.",
+      "4": "The executable is ready."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 52,
+    "children": [
+      {
+        "kind": "node",
+        "id": "stage0",
+        "title": "Main.cvl + Score.cvl",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "owner",
+            "1": "success",
+            "2": "success",
+            "3": "success",
+            "4": "success"
+          }
+        },
+        "text": "and dependencies"
+      },
+      {
+        "kind": "node",
+        "id": "stage1",
+        "title": "Parsing and semantic analysis",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "success",
+            "3": "success",
+            "4": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "stage2",
+        "title": "LLVM IR and code generation",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "owner",
+            "3": "success",
+            "4": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "stage3",
+        "title": "Native linking",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "neutral",
+            "3": "owner",
+            "4": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "stage4",
+        "title": "GameDemo(.exe)",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "neutral",
+            "3": "neutral",
+            "4": "owner"
+          }
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "stage0",
+      "to": "stage1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "stage1",
+      "to": "stage2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "stage2",
+      "to": "stage3",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "stage3",
+      "to": "stage4",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 The diagram shows the program transformation stages. These are not processes the application must perform each time it runs: a successful build already produces a ready executable.
 
 For an ordinary project on Windows, the result structure looks like this (main artifacts shown):
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Main.cvl
-├── Score.cvl
-├── bin/
-│   └── Debug/
-│       └── GameDemo.exe
-└── obj/
-    └── Debug/
-        └── GameDemo.ll
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "Score.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Score.cvl"
+        },
+        {
+          "kind": "group",
+          "id": "entry4",
+          "title": "bin/",
+          "children": [
+            {
+              "kind": "group",
+              "id": "entry5",
+              "title": "Debug/",
+              "children": [
+                {
+                  "kind": "node",
+                  "id": "entry6",
+                  "title": "GameDemo.exe",
+                  "width": 180,
+                  "tone": "read",
+                  "description": "GameDemo/bin/Debug/GameDemo.exe"
+                }
+              ],
+              "gap": 10
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry7",
+          "title": "obj/",
+          "children": [
+            {
+              "kind": "group",
+              "id": "entry8",
+              "title": "Debug/",
+              "children": [
+                {
+                  "kind": "node",
+                  "id": "entry9",
+                  "title": "GameDemo.ll",
+                  "width": 180,
+                  "tone": "read",
+                  "description": "GameDemo/obj/Debug/GameDemo.ll"
+                }
+              ],
+              "gap": 10
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 `bin` contains final outputs, while `obj` contains intermediate files and build state. The precise intermediate artifacts depend on compilation mode and stages; the tree is not exhaustive.

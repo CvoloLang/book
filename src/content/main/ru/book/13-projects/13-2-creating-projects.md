@@ -16,11 +16,65 @@ cvolo new GameDemo
 
 В версии 0.0.21 шаблон имеет следующую структуру:
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Geometry.cvl
-└── Main.cvl
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Geometry.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Geometry.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 `Geometry.cvl` содержит пример структуры `Point` в пространстве имён `GameDemo.Geometry`. `Main.cvl` демонстрирует её использование и вывод через внешнюю функцию `printf`. Подробно разбирать взаимодействие с C здесь не будем: для приложения достаточно знакомого `System.Console`.
@@ -61,11 +115,65 @@ Point coords: X = 10, Y = 20
 
 Структура каталога станет такой:
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Main.cvl
-└── Score.cvl
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "Score.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Score.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 ### Правила расчёта
@@ -137,12 +245,73 @@ cvolo run GameDemo
 
 Нет необходимости перечислять каждый новый файл в манифесте. Например, можно переместить `Score.cvl` в подкаталог `Scoring`:
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Main.cvl
-└── Scoring/
-    └── Score.cvl
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "group",
+          "id": "entry3",
+          "title": "Scoring/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry4",
+              "title": "Score.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "GameDemo/Scoring/Score.cvl"
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 Содержимое файла и объявленное пространство имён при таком перемещении не меняются. Имя каталога не создаёт namespace автоматически.

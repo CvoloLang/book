@@ -10,13 +10,81 @@
 
 Для примера достаточно обычного каталога исходных файлов. Создадим `GameDemo` со следующей структурой:
 
-```text
-GameDemo/
-├── Main.cvl
-├── Position.cvl
-├── PlayerState.cvl
-├── Combat.cvl
-└── Status.cvl
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Position.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Position.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "PlayerState.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/PlayerState.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry4",
+          "title": "Combat.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Combat.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry5",
+          "title": "Status.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Status.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 Назначение файлов:
@@ -251,14 +319,154 @@ Position: 15, 18; Health: 0/100
 
 В получившейся программе зависимости направлены от высокоуровневого сценария к типам и операциям, которые он использует:
 
-```text
-Main.cvl
-├── PlayerState.cvl
-│   └── Position.cvl
-├── Combat.cvl
-│   └── PlayerState.cvl
-└── Status.cvl
-    └── PlayerState.cvl
+```diagram
+{
+  "title": "Зависимости исходных файлов",
+  "width": 740,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "path",
+      "label": "Путь зависимости",
+      "options": [
+        {
+          "label": "Main → PlayerState",
+          "value": 0
+        },
+        {
+          "label": "Main → Combat",
+          "value": 1
+        },
+        {
+          "label": "Main → Status",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Стрелки показывают использование объявлений, а не порядок компиляции файлов.",
+  "body": {
+    "kind": "column",
+    "gap": 55,
+    "children": [
+      {
+        "kind": "node",
+        "id": "main",
+        "title": "Main.cvl",
+        "width": 180,
+        "tone": "owner"
+      },
+      {
+        "kind": "row",
+        "gap": 90,
+        "children": [
+          {
+            "kind": "node",
+            "id": "combat",
+            "title": "Combat.cvl",
+            "width": 180,
+            "tone": {
+              "$switch": "path",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "status",
+            "title": "Status.cvl",
+            "width": 180,
+            "tone": {
+              "$switch": "path",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "state",
+        "title": "PlayerState.cvl",
+        "width": 180,
+        "tone": "read"
+      },
+      {
+        "kind": "node",
+        "id": "position",
+        "title": "Position.cvl",
+        "width": 180,
+        "tone": "success"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "path",
+    "cases": {
+      "0": [
+        {
+          "from": "main",
+          "to": "state",
+          "fromSide": "right",
+          "toSide": "right"
+        },
+        {
+          "from": "state",
+          "to": "position",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "main",
+          "to": "combat",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "combat",
+          "to": "state",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "state",
+          "to": "position",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "main",
+          "to": "status",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "status",
+          "to": "state",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "state",
+          "to": "position",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
 ```
 
 Это схема смысловых зависимостей, а не список директив подключения файлов. Например, `Status.cvl` также использует `System`, но на схеме показаны только файлы самого проекта.

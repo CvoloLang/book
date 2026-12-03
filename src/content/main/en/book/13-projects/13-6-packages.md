@@ -43,16 +43,105 @@ cvolo pack GameRules --output Feed/GameRules.1.0.0.cvlib
 
 The workspace now contains:
 
-```text
-Workspace/
-├── GameDemo/
-│   ├── GameDemo.cvlproj
-│   └── Main.cvl
-├── GameRules/
-│   ├── GameRules.cvlproj
-│   └── Score.cvl
-└── Feed/
-    └── GameRules.1.0.0.cvlib
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "Workspace/",
+      "children": [
+        {
+          "kind": "group",
+          "id": "entry1",
+          "title": "GameDemo/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry2",
+              "title": "GameDemo.cvlproj",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/GameDemo.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry3",
+              "title": "Main.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/Main.cvl"
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry4",
+          "title": "GameRules/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry5",
+              "title": "GameRules.cvlproj",
+              "width": 183,
+              "tone": "read",
+              "description": "Workspace/GameRules/GameRules.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry6",
+              "title": "Score.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameRules/Score.cvl"
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry7",
+          "title": "Feed/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry8",
+              "title": "GameRules.1.0.0.cvlib",
+              "width": 219,
+              "tone": "read",
+              "description": "Workspace/Feed/GameRules.1.0.0.cvlib"
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "Workspace/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 `pack` compiles the project and creates a package container. The default target is the platform of the computer running the packaging process.
@@ -166,10 +255,96 @@ An exact version is convenient when first using a library. A range is useful if 
 
 If `GameDemo` declares `GameRules` directly, that is a direct dependency. If `GameRules` later depends on `GameMath`, `GameMath` becomes a transitive dependency of the application:
 
-```text
-GameDemo
-└── GameRules 1.0.0
-    └── GameMath
+```diagram
+{
+  "title": "Direct and transitive dependencies",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "GameMath",
+          "value": 0
+        },
+        {
+          "label": "GameRules 1.0.0",
+          "value": 1
+        },
+        {
+          "label": "GameDemo",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "GameMath is a transitive dependency of GameDemo; arrows point to dependencies.",
+  "body": {
+    "kind": "column",
+    "gap": 70,
+    "children": [
+      {
+        "kind": "node",
+        "id": "n0",
+        "title": "GameDemo",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "owner"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n1",
+        "title": "GameRules 1.0.0",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "neutral"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n2",
+        "title": "GameMath",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "neutral",
+            "2": "neutral"
+          }
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 The library's dependency information is included in its package metadata. The manager considers it when constructing the graph even if `GameDemo` has no separate direct `GameMath` reference.

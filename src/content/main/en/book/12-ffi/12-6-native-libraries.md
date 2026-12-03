@@ -21,10 +21,57 @@ An object file is convenient for learning FFI because a simple example does not 
 
 Create two files in one directory:
 
-```text
-native-demo/
-├── game.c
-└── Main.cvl
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "native-demo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "game.c",
+          "width": 180,
+          "tone": "read",
+          "description": "native-demo/game.c"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "native-demo/Main.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "native-demo/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 In `game.c`, implement the game event scoring calculation from [Section 12.1, "External Functions"](12-1-extern-functions.md):

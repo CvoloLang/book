@@ -8,14 +8,89 @@ Reusable code can instead be moved into a separate library project. Applications
 
 Create `GameRules` beside `GameDemo`. The parent directory now contains two projects:
 
-```text
-Workspace/
-├── GameDemo/
-│   ├── GameDemo.cvlproj
-│   └── Main.cvl
-└── GameRules/
-    ├── GameRules.cvlproj
-    └── Score.cvl
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "Workspace/",
+      "children": [
+        {
+          "kind": "group",
+          "id": "entry1",
+          "title": "GameDemo/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry2",
+              "title": "GameDemo.cvlproj",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/GameDemo.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry3",
+              "title": "Main.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/Main.cvl"
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry4",
+          "title": "GameRules/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry5",
+              "title": "GameRules.cvlproj",
+              "width": 183,
+              "tone": "read",
+              "description": "Workspace/GameRules/GameRules.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry6",
+              "title": "Score.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameRules/Score.cvl"
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "Workspace/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 Move `Score.cvl` from `GameDemo` into `GameRules`. If it was placed in a `Scoring` subdirectory earlier, move that file. Do not leave a second function declaration in the application.
@@ -141,26 +216,282 @@ This is an ordinary library development artifact. It differs from a distributabl
 
 Suppose the workspace later gains a second consumer, `GameTools`. Both the application and tools use `GameRules`:
 
-```text
-GameDemo ─────┐
-              ├──> GameRules
-GameTools ────┘
+```diagram
+{
+  "title": "Shared project dependency",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "consumer",
+      "label": "Consumer",
+      "options": [
+        {
+          "label": "GameDemo",
+          "value": 0
+        },
+        {
+          "label": "GameTools",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Both projects reference one GameRules rather than independent copies.",
+  "body": {
+    "kind": "column",
+    "gap": 65,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 72,
+        "children": [
+          {
+            "kind": "node",
+            "id": "demo",
+            "title": "GameDemo",
+            "width": 180,
+            "tone": {
+              "$switch": "consumer",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "tools",
+            "title": "GameTools",
+            "width": 180,
+            "tone": {
+              "$switch": "consumer",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "rules",
+        "title": "GameRules",
+        "width": 280,
+        "tone": "read"
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "demo",
+      "to": "rules",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "tools",
+      "to": "rules",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Arrows point from consumers to their dependency. The library does not depend on which application invokes its functions.
 
 Libraries can also depend on other libraries. If `GameRules` uses `GameMath`, the application has a dependency chain:
 
-```text
-GameDemo -> GameRules -> GameMath
+```diagram
+{
+  "title": "Dependency graph",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "GameMath",
+          "value": 0
+        },
+        {
+          "label": "GameRules",
+          "value": 1
+        },
+        {
+          "label": "GameDemo",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Dependencies are processed before their consumers.",
+  "body": {
+    "kind": "column",
+    "gap": 70,
+    "children": [
+      {
+        "kind": "node",
+        "id": "n0",
+        "title": "GameDemo",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "owner"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n1",
+        "title": "GameRules",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "neutral"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n2",
+        "title": "GameMath",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "neutral",
+            "2": "neutral"
+          }
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 When building the graph, `GameMath` is processed before `GameRules`, and `GameRules` before `GameDemo`. If several graph paths reach the same project file, the loader treats it as one node.
 
 Direct or indirect cyclic dependencies are prohibited:
 
-```text
-GameDemo -> GameRules -> GameDemo
+```diagram
+{
+  "title": "Cyclic dependency",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Step",
+      "options": [
+        {
+          "label": "Direct reference",
+          "value": 0
+        },
+        {
+          "label": "Reverse reference",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "GameDemo references GameRules.",
+      "1": "GameRules references GameDemo again: the cycle is invalid."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 70,
+    "children": [
+      {
+        "kind": "node",
+        "id": "n0",
+        "title": "GameDemo",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "error"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n1",
+        "title": "GameRules",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "read",
+            "1": "error"
+          }
+        }
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "fromSide": "right",
+          "toSide": "right"
+        },
+        {
+          "from": "n1",
+          "to": "n0",
+          "fromSide": "left",
+          "toSide": "left",
+          "label": "Cycle",
+          "tone": "error"
+        }
+      ]
+    }
+  }
+}
 ```
 
 The loader rejects such a graph. This usually indicates that the library contains logic that should be separated from the particular application. If rules depend on application data, consider passing the required data as parameters instead of adding a reverse project reference.

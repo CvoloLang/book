@@ -10,13 +10,81 @@ In this article, organize a small game-state simulator without graphics or exter
 
 For this example, an ordinary source directory is sufficient. Create `GameDemo` with the following structure:
 
-```text
-GameDemo/
-├── Main.cvl
-├── Position.cvl
-├── PlayerState.cvl
-├── Combat.cvl
-└── Status.cvl
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Position.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Position.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "PlayerState.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/PlayerState.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry4",
+          "title": "Combat.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Combat.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry5",
+          "title": "Status.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Status.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 File responsibilities:
@@ -251,14 +319,154 @@ We passed the directory to the compiler, not only `Main.cvl`: all five source fi
 
 In the resulting program, dependencies point from the high-level scenario to the types and operations it uses:
 
-```text
-Main.cvl
-├── PlayerState.cvl
-│   └── Position.cvl
-├── Combat.cvl
-│   └── PlayerState.cvl
-└── Status.cvl
-    └── PlayerState.cvl
+```diagram
+{
+  "title": "Source file dependencies",
+  "width": 740,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "path",
+      "label": "Dependency path",
+      "options": [
+        {
+          "label": "Main → PlayerState",
+          "value": 0
+        },
+        {
+          "label": "Main → Combat",
+          "value": 1
+        },
+        {
+          "label": "Main → Status",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Arrows show declaration usage, not file compilation order.",
+  "body": {
+    "kind": "column",
+    "gap": 55,
+    "children": [
+      {
+        "kind": "node",
+        "id": "main",
+        "title": "Main.cvl",
+        "width": 180,
+        "tone": "owner"
+      },
+      {
+        "kind": "row",
+        "gap": 90,
+        "children": [
+          {
+            "kind": "node",
+            "id": "combat",
+            "title": "Combat.cvl",
+            "width": 180,
+            "tone": {
+              "$switch": "path",
+              "cases": {
+                "0": "neutral",
+                "1": "read",
+                "2": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "status",
+            "title": "Status.cvl",
+            "width": 180,
+            "tone": {
+              "$switch": "path",
+              "cases": {
+                "0": "neutral",
+                "1": "neutral",
+                "2": "read"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "state",
+        "title": "PlayerState.cvl",
+        "width": 180,
+        "tone": "read"
+      },
+      {
+        "kind": "node",
+        "id": "position",
+        "title": "Position.cvl",
+        "width": 180,
+        "tone": "success"
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "path",
+    "cases": {
+      "0": [
+        {
+          "from": "main",
+          "to": "state",
+          "fromSide": "right",
+          "toSide": "right"
+        },
+        {
+          "from": "state",
+          "to": "position",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "main",
+          "to": "combat",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "combat",
+          "to": "state",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "state",
+          "to": "position",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "2": [
+        {
+          "from": "main",
+          "to": "status",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "status",
+          "to": "state",
+          "fromSide": "bottom",
+          "toSide": "top"
+        },
+        {
+          "from": "state",
+          "to": "position",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ]
+    }
+  }
+}
 ```
 
 This is a diagram of conceptual dependencies, not a list of file inclusion directives. For example, `Status.cvl` also uses `System`, but the diagram only shows files within the project.

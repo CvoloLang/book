@@ -8,14 +8,89 @@
 
 Создадим каталог `GameRules` рядом с `GameDemo`. В результате родительский каталог будет содержать два проекта:
 
-```text
-Workspace/
-├── GameDemo/
-│   ├── GameDemo.cvlproj
-│   └── Main.cvl
-└── GameRules/
-    ├── GameRules.cvlproj
-    └── Score.cvl
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "Workspace/",
+      "children": [
+        {
+          "kind": "group",
+          "id": "entry1",
+          "title": "GameDemo/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry2",
+              "title": "GameDemo.cvlproj",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/GameDemo.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry3",
+              "title": "Main.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameDemo/Main.cvl"
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry4",
+          "title": "GameRules/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry5",
+              "title": "GameRules.cvlproj",
+              "width": 183,
+              "tone": "read",
+              "description": "Workspace/GameRules/GameRules.cvlproj"
+            },
+            {
+              "kind": "node",
+              "id": "entry6",
+              "title": "Score.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "Workspace/GameRules/Score.cvl"
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "Workspace/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 Перенесите файл `Score.cvl` из `GameDemo` в `GameRules`. Если в предыдущем разделе вы поместили его в подкаталог `Scoring`, переносится именно этот файл. В приложении не должно остаться второго объявления функции.
@@ -141,26 +216,282 @@ GameRules/bin/Debug/x86_64-pc-windows-msvc/GameRules.cvlib
 
 Представим, что в дальнейшем в рабочей области появится второй потребитель `GameTools`. И приложение, и инструменты используют `GameRules`:
 
-```text
-GameDemo ─────┐
-              ├──> GameRules
-GameTools ────┘
+```diagram
+{
+  "title": "Общая зависимость проектов",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "tabs",
+      "id": "consumer",
+      "label": "Потребитель",
+      "options": [
+        {
+          "label": "GameDemo",
+          "value": 0
+        },
+        {
+          "label": "GameTools",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Оба проекта ссылаются на один GameRules, а не на независимые копии.",
+  "body": {
+    "kind": "column",
+    "gap": 65,
+    "children": [
+      {
+        "kind": "row",
+        "gap": 72,
+        "children": [
+          {
+            "kind": "node",
+            "id": "demo",
+            "title": "GameDemo",
+            "width": 180,
+            "tone": {
+              "$switch": "consumer",
+              "cases": {
+                "0": "owner",
+                "1": "neutral"
+              }
+            }
+          },
+          {
+            "kind": "node",
+            "id": "tools",
+            "title": "GameTools",
+            "width": 180,
+            "tone": {
+              "$switch": "consumer",
+              "cases": {
+                "0": "neutral",
+                "1": "owner"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "node",
+        "id": "rules",
+        "title": "GameRules",
+        "width": 280,
+        "tone": "read"
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "demo",
+      "to": "rules",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "tools",
+      "to": "rules",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Стрелки направлены от потребителя к его зависимости. Библиотека при этом не зависит от того, какое приложение вызывает её функции.
 
 Библиотеки также могут зависеть от других библиотек. Если `GameRules` использует `GameMath`, приложение получает цепочку зависимостей:
 
-```text
-GameDemo -> GameRules -> GameMath
+```diagram
+{
+  "title": "Граф зависимостей",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "GameMath",
+          "value": 0
+        },
+        {
+          "label": "GameRules",
+          "value": 1
+        },
+        {
+          "label": "GameDemo",
+          "value": 2
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": "Зависимости обрабатываются раньше потребителей.",
+  "body": {
+    "kind": "column",
+    "gap": 70,
+    "children": [
+      {
+        "kind": "node",
+        "id": "n0",
+        "title": "GameDemo",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "owner"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n1",
+        "title": "GameRules",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "neutral"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n2",
+        "title": "GameMath",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "neutral",
+            "2": "neutral"
+          }
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 При построении графа `GameMath` обрабатывается раньше `GameRules`, а `GameRules` - раньше `GameDemo`. Если несколько путей графа приводят к одному и тому же файлу проекта, загрузчик учитывает его как один узел.
 
 Прямая или косвенная циклическая зависимость не допускается:
 
-```text
-GameDemo -> GameRules -> GameDemo
+```diagram
+{
+  "title": "Циклическая зависимость",
+  "width": 650,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "step",
+      "label": "Шаг",
+      "options": [
+        {
+          "label": "Прямая ссылка",
+          "value": 0
+        },
+        {
+          "label": "Обратная ссылка",
+          "value": 1
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "step",
+    "cases": {
+      "0": "GameDemo ссылается на GameRules.",
+      "1": "GameRules снова ссылается на GameDemo: цикл недопустим."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 70,
+    "children": [
+      {
+        "kind": "node",
+        "id": "n0",
+        "title": "GameDemo",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "owner",
+            "1": "error"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "n1",
+        "title": "GameRules",
+        "width": 280,
+        "tone": {
+          "$switch": "step",
+          "cases": {
+            "0": "read",
+            "1": "error"
+          }
+        }
+      }
+    ]
+  },
+  "edges": {
+    "$switch": "step",
+    "cases": {
+      "0": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "fromSide": "bottom",
+          "toSide": "top"
+        }
+      ],
+      "1": [
+        {
+          "from": "n0",
+          "to": "n1",
+          "fromSide": "right",
+          "toSide": "right"
+        },
+        {
+          "from": "n1",
+          "to": "n0",
+          "fromSide": "left",
+          "toSide": "left",
+          "label": "Цикл",
+          "tone": "error"
+        }
+      ]
+    }
+  }
+}
 ```
 
 Загрузчик отклонит такой граф. Обычно это означает, что библиотека содержит логику, которую необходимо отделить от конкретного приложения. Если правила зависят от данных приложения, рассмотрите возможность передать необходимые данные в параметры функций вместо добавления обратной проектной ссылки.

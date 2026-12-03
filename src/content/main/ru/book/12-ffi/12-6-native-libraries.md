@@ -21,10 +21,57 @@
 
 Создадим два файла в одном каталоге:
 
-```text
-native-demo/
-├── game.c
-└── Main.cvl
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "native-demo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "game.c",
+          "width": 180,
+          "tone": "read",
+          "description": "native-demo/game.c"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "native-demo/Main.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "native-demo/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 В `game.c` реализуем расчёт очков за игровые события из [раздела 12.1 «Внешние функции»](12-1-extern-functions.md):

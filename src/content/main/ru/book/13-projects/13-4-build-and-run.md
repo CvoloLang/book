@@ -38,37 +38,277 @@ cvolo build GameDemo
 
 При обычной сборке компилятор загружает проект, проверяет программу, формирует промежуточное представление и с помощью нативной инструментальной цепочки создаёт исполняемый файл.
 
-```text
-Main.cvl + Score.cvl + зависимости
-                 |
-                 v
-       Разбор и семантический анализ
-                 |
-                 v
-       LLVM IR и генерация кода
-                 |
-                 v
-        Нативная линковка
-                 |
-                 v
-          GameDemo(.exe)
+```diagram
+{
+  "title": "Этапы сборки",
+  "width": 680,
+  "controls": [
+    {
+      "kind": "steps",
+      "id": "stage",
+      "label": "Этап",
+      "options": [
+        {
+          "label": "Main.cvl + Score.cvl",
+          "value": 0
+        },
+        {
+          "label": "Разбор и семантический анализ",
+          "value": 1
+        },
+        {
+          "label": "LLVM IR и генерация кода",
+          "value": 2
+        },
+        {
+          "label": "Нативная линковка",
+          "value": 3
+        },
+        {
+          "label": "GameDemo(.exe)",
+          "value": 4
+        }
+      ],
+      "default": 0
+    }
+  ],
+  "caption": {
+    "$switch": "stage",
+    "cases": {
+      "0": "Исходники и зависимости загружаются.",
+      "1": "Проверяются синтаксис, типы и правила безопасности.",
+      "2": "Программа преобразуется в LLVM IR и машинный код.",
+      "3": "Линкер объединяет необходимые машинные модули.",
+      "4": "Получен исполняемый файл."
+    }
+  },
+  "body": {
+    "kind": "column",
+    "gap": 52,
+    "children": [
+      {
+        "kind": "node",
+        "id": "stage0",
+        "title": "Main.cvl + Score.cvl",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "owner",
+            "1": "success",
+            "2": "success",
+            "3": "success",
+            "4": "success"
+          }
+        },
+        "text": "и зависимости"
+      },
+      {
+        "kind": "node",
+        "id": "stage1",
+        "title": "Разбор и семантический анализ",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "owner",
+            "2": "success",
+            "3": "success",
+            "4": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "stage2",
+        "title": "LLVM IR и генерация кода",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "owner",
+            "3": "success",
+            "4": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "stage3",
+        "title": "Нативная линковка",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "neutral",
+            "3": "owner",
+            "4": "success"
+          }
+        }
+      },
+      {
+        "kind": "node",
+        "id": "stage4",
+        "title": "GameDemo(.exe)",
+        "width": 380,
+        "tone": {
+          "$switch": "stage",
+          "cases": {
+            "0": "neutral",
+            "1": "neutral",
+            "2": "neutral",
+            "3": "neutral",
+            "4": "owner"
+          }
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "stage0",
+      "to": "stage1",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "stage1",
+      "to": "stage2",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "stage2",
+      "to": "stage3",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "stage3",
+      "to": "stage4",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}
 ```
 
 Схема показывает этапы преобразования программы. Это не процессы, которые приложение должно выполнять при каждом запуске: после успешной сборки уже существует готовый исполняемый файл.
 
 Для обычного проекта структура результатов на Windows выглядит следующим образом (показаны основные артефакты):
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Main.cvl
-├── Score.cvl
-├── bin/
-│   └── Debug/
-│       └── GameDemo.exe
-└── obj/
-    └── Debug/
-        └── GameDemo.ll
+```diagram
+{
+  "title": "Структура файлов",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Показать содержимое",
+      "default": true
+    }
+  ],
+  "caption": "Каталоги и файлы из примера. Нажмите на имя файла, чтобы увидеть его путь.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "Score.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Score.cvl"
+        },
+        {
+          "kind": "group",
+          "id": "entry4",
+          "title": "bin/",
+          "children": [
+            {
+              "kind": "group",
+              "id": "entry5",
+              "title": "Debug/",
+              "children": [
+                {
+                  "kind": "node",
+                  "id": "entry6",
+                  "title": "GameDemo.exe",
+                  "width": 180,
+                  "tone": "read",
+                  "description": "GameDemo/bin/Debug/GameDemo.exe"
+                }
+              ],
+              "gap": 10
+            }
+          ],
+          "gap": 10
+        },
+        {
+          "kind": "group",
+          "id": "entry7",
+          "title": "obj/",
+          "children": [
+            {
+              "kind": "group",
+              "id": "entry8",
+              "title": "Debug/",
+              "children": [
+                {
+                  "kind": "node",
+                  "id": "entry9",
+                  "title": "GameDemo.ll",
+                  "width": 180,
+                  "tone": "read",
+                  "description": "GameDemo/obj/Debug/GameDemo.ll"
+                }
+              ],
+              "gap": 10
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Содержимое скрыто",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 В `bin` находятся конечные результаты, в `obj` - промежуточные файлы и служебное состояние сборки. Точный набор промежуточных артефактов зависит от режима и этапов компиляции; дерево выше не является исчерпывающим перечнем.

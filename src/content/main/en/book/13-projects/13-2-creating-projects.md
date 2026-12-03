@@ -16,11 +16,65 @@ The command creates a new directory. If a directory with that name already exist
 
 In version 0.0.21, the template has the following structure:
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Geometry.cvl
-└── Main.cvl
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Geometry.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Geometry.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 `Geometry.cvl` contains an example `Point` structure in `GameDemo.Geometry`. `Main.cvl` demonstrates its use and output through the external function `printf`. We will not examine C interoperability in detail here: the familiar `System.Console` is sufficient for this application.
@@ -61,11 +115,65 @@ Our application counts points for completed game actions: defeating enemies gran
 
 The directory becomes:
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Main.cvl
-└── Score.cvl
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "node",
+          "id": "entry3",
+          "title": "Score.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Score.cvl"
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 ### Scoring rules
@@ -137,12 +245,73 @@ Files in the root project's generated directories `bin`, `obj`, and `.cvolo` are
 
 There is no need to enumerate every new source in the manifest. For example, `Score.cvl` can be moved into a `Scoring` subdirectory:
 
-```text
-GameDemo/
-├── GameDemo.cvlproj
-├── Main.cvl
-└── Scoring/
-    └── Score.cvl
+```diagram
+{
+  "title": "File structure",
+  "width": 700,
+  "controls": [
+    {
+      "kind": "toggle",
+      "id": "expanded",
+      "label": "Show contents",
+      "default": true
+    }
+  ],
+  "caption": "Directories and files from the example. Select a filename to inspect its path.",
+  "body": {
+    "$if": {
+      "$var": "expanded"
+    },
+    "then": {
+      "kind": "group",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "children": [
+        {
+          "kind": "node",
+          "id": "entry1",
+          "title": "GameDemo.cvlproj",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/GameDemo.cvlproj"
+        },
+        {
+          "kind": "node",
+          "id": "entry2",
+          "title": "Main.cvl",
+          "width": 180,
+          "tone": "read",
+          "description": "GameDemo/Main.cvl"
+        },
+        {
+          "kind": "group",
+          "id": "entry3",
+          "title": "Scoring/",
+          "children": [
+            {
+              "kind": "node",
+              "id": "entry4",
+              "title": "Score.cvl",
+              "width": 180,
+              "tone": "read",
+              "description": "GameDemo/Scoring/Score.cvl"
+            }
+          ],
+          "gap": 10
+        }
+      ],
+      "gap": 10
+    },
+    "else": {
+      "kind": "node",
+      "id": "entry0",
+      "title": "GameDemo/",
+      "width": 340,
+      "code": "Contents collapsed",
+      "tone": "owner"
+    }
+  }
+}
 ```
 
 Neither its contents nor its declared namespace change as a result. A directory name does not create a namespace automatically.
