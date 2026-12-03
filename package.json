@@ -13,14 +13,17 @@
     "docs:verify": "node scripts/verify-content.mjs",
     "diagrams:test": "node --experimental-strip-types --test \"scripts/tests/diagrams/*.test.mjs\"",
     "diagrams:export": "node --experimental-strip-types scripts/export-diagrams.mjs",
-    "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs"
+    "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs",
+    "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.1",
     "@sveltejs/adapter-static": "^3.0.10",
     "@sveltejs/kit": "^2.70.3",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.18.0",
+    "ajv": "8.17.1",
     "svelte": "^5.57.1",
     "svelte-check": "^4.3.3",
     "tailwindcss": "^4.3.3",
