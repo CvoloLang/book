@@ -10,5 +10,5 @@ await writeFile(here('./dist/styles.css'), css.replaceAll('.dark .book-diagram',
   '.cvolo-visuals { min-width: 0; max-width: 100%; }\n' +
   '.cvolo-visuals .book-diagram { margin-block: 0.6em; }\n' +
   '.cvolo-visuals .book-diagram button { height: auto; }\n' +
-  '.cvolo-visuals-linked-code .cvolo-visuals-code-line { display: inline-block; min-width: 100%; white-space: pre; }\\n' +
+  '.cvolo-visuals-linked-code .cvolo-visuals-code-line { display: inline-block; min-width: 100%; white-space: pre; }\n' +
   '.cvolo-visuals-error { color: var(--text-error); white-space: pre-wrap; }\n');
