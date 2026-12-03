@@ -17,13 +17,13 @@
     "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1",
+    "@playwright/test": "1.65.2",
     "@sveltejs/adapter-static": "^3.0.10",
     "@sveltejs/kit": "^2.70.3",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.18.0",
-    "ajv": "8.17.1",
+    "ajv": "8.20.0",
     "svelte": "^5.57.1",
     "svelte-check": "^4.3.3",
     "tailwindcss": "^4.3.3",
