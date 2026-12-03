@@ -1,0 +1,13 @@
+import { build } from 'vite';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const here = (path) => new URL(path, import.meta.url);
+await build({ configFile: fileURLToPath(here('./vite.config.ts')) });
+await copyFile(here('./manifest.json'), here('./dist/manifest.json'));
+const css = await readFile(here('../visuals/src/diagram.css'), 'utf8');
+await writeFile(here('./dist/styles.css'), css.replaceAll('.dark .book-diagram', '.theme-dark .book-diagram') + '\n' +
+  '.cvolo-visuals { min-width: 0; max-width: 100%; }\n' +
+  '.cvolo-visuals .book-diagram { margin-block: 0.6em; }\n' +
+  '.cvolo-visuals .book-diagram button { height: auto; }\n' +
+  '.cvolo-visuals-error { color: var(--text-error); white-space: pre-wrap; }\n');
