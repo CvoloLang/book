@@ -12,6 +12,10 @@ on:
       - '.github/workflows/obsidian-release.yml'
   workflow_dispatch:
 
+concurrency:
+  group: obsidian-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -28,6 +32,8 @@ jobs:
       - run: npm run diagrams:test
       - run: node --experimental-strip-types --test packages/obsidian-plugin/tests/*.test.mjs
       - run: node packages/obsidian-plugin/build.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config packages/obsidian-plugin/playwright.config.mjs
       - name: Validate release files
         run: |
           cd packages/obsidian-plugin/dist
