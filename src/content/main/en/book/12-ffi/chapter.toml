@@ -1,2 +1,0 @@
-order = 12
-pages = ["12-1-extern-functions", "12-2-calling-conventions-and-abi", "12-3-native-data", "12-4-native-callbacks", "12-5-export-functions", "12-6-native-libraries"]

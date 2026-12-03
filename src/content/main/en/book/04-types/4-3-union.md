@@ -76,22 +76,6 @@ CellValue cell = CellValue
 
 > **Recommendation:** Both forms are valid, but we prefer `=` inside curly braces for consistency.
 
-### Contextual Initialization
-
-When the union type is already known from the variable declaration, its name need not be repeated:
-
-```cvolo tab="Short form"
-CellValue cell = (Number: 42);
-```
-
-```cvolo tab="Full form"
-CellValue cell = CellValue { Number = 42 };
-```
-
-The short form uses parentheses and `:` to select exactly one variant. For a variant without data, use a form such as `(Empty: void)`. Without a known expected type, `val cell = (Number: 42);` is invalid: a variant name alone does not identify a union type.
-
-Contextual initialization can also be used for fields of composite types, covered in the next article.
-
 ## Checking the Active Variant
 
 To process a cell's contents, we first need to determine which variant is active. The `switch` construct is particularly well suited to this:
@@ -155,7 +139,7 @@ For more about `switch`, see [Section 3.4, "The `switch` Statement"](../03-contr
 
 ## Accessing Variant Data Directly
 
-Cvolo lets you access the active variant's data using a dot, as with a structure field. Unlike a structure field, however, a variant can be read only when the compiler can establish that it is active.
+In Cvolo, you can also access a variant's contents using a dot, as you would access a structure field:
 
 ```cvolo
 CellValue cell = CellValue
@@ -166,9 +150,9 @@ CellValue cell = CellValue
 int number = cell.Number;
 ```
 
-Initialization selects `Number`, so the compiler permits reading `cell.Number`.
+Here we know that `Number` is active because that is the variant used to create the instance.
 
-Reading a different variant is rejected:
+However, **direct access using a dot does not check the active variant**. The compiler only checks whether `Number` is declared in `CellValue`. As a result, even the following code may pass type checking:
 
 ```cvolo
 CellValue cell = CellValue
@@ -176,37 +160,12 @@ CellValue cell = CellValue
     Text = "Hello"
 };
 
-int number = cell.Number; // CVL1607: Number is not the active variant.
+int number = cell.Number; // Do not expect a valid number.
 ```
 
-The same error occurs when the compiler cannot establish which variant is active, for example when receiving a union as a function parameter. Use `is` or `switch` to establish the variant:
+This instance has the active variant `Text`, not `Number`. Reading `cell.Number` does not switch variants: the program attempts to interpret the current variant's data as an `int`. The result may be meaningless, and reading an inactive variant of a more complex type may even cause the program to fail.
 
-```cvolo
-if (cell is Number)
-{
-    Console.WriteLine(cell.Number);
-}
-```
-
-The `is` check establishes that `Number` is active inside this branch. The binding form `if (cell is Number number)` from the previous section remains valid as well.
-
-### Changing the Active Variant
-
-A plain assignment directly to a variant of a mutable union can select a new active variant:
-
-```cvolo
-var cell = CellValue
-{
-    Number = 42
-};
-
-cell.Text = "Hello";
-Console.WriteLine(cell.Text);
-```
-
-After the assignment, `Text` is active instead of `Number`. Unlike reading an inactive variant, this assignment installs new data and the corresponding tag. A compound assignment such as `cell.Number += 1` reads the previous value first, so it requires proof that `Number` is already active.
-
-> **Important:** Active-variant information applies to a particular point in the program. If different branches select different variants, or a function receives the union by mutable reference, the previous proof may be lost. Check the variant again before reading it. This rule also applies when taking a reference to variant data.
+> **Important:** Access variant data directly only when you **know for certain** which variant is active. If a value might contain different variants, first check it using `is` or handle it with `switch`. That way, the data is extracted from the matching variant, and other cases cannot enter that branch.
 
 ## Differences Between Structures, Enumerations, and Unions
 

@@ -1,2 +1,0 @@
-order = 11
-pages = ["11-1-unsafe", "11-2-pointers", "11-3-pointer-arithmetic", "11-4-unsafe-unions", "11-5-unbound", "11-6-inline-assembly"]
