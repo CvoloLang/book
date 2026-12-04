@@ -12,7 +12,7 @@
 
   function globalShortcut(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
-    const typing = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable;
+    const typing = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable || Boolean(target?.closest('.monaco-editor'));
     if (!typing && (event.key === '/' || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'))) {
       event.preventDefault();
       searchOpen = true;

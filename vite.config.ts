@@ -33,5 +33,5 @@ export default defineConfig({
   plugins: [markdownDocs(), tailwindcss(), sveltekit()],
   // The source viewer imports Shiki lazily. Pre-bundle it before the first
   // click so late dependency discovery cannot reload the development page.
-  optimizeDeps: { include: ['shiki'] }
+  optimizeDeps: { include: ['shiki', 'monaco-editor', '@shikijs/monaco'] }
 });
