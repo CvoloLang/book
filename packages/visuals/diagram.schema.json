@@ -721,13 +721,37 @@
             },
             "value": {
               "$ref": "#/$defs/value"
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
             }
           },
           "required": [
             "$format",
             "value"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "$format": {
+                    "const": "number"
+                  }
+                },
+                "required": [
+                  "$format"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "digits": false
+                }
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -5349,6 +5373,19 @@
                   "$ref": "#/$defs/expression"
                 }
               ]
+            },
+            "interpolation": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "linear",
+                    "smooth"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/expression"
+                }
+              ]
             }
           },
           "required": [
@@ -5387,7 +5424,8 @@
                       }
                     ]
                   },
-                  "showPoints": false
+                  "showPoints": false,
+                  "interpolation": false
                 }
               }
             },
