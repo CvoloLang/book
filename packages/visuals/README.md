@@ -67,7 +67,7 @@ Inspector metadata supports nested properties, safe links and article-local sour
 
 ## Semantic motion
 
-The optional root `motion` array declares up to eight effects for entering a materialized state: `move`, `copy`, `swap`, `reveal`, and `flow`, each with `from` and `to` element IDs. Effects run on activation, never on initial load or an unchanged entry. They do not update state, and portable SVGs contain no motion metadata. See sections 3.9 and 3.12 for bilingual ownership, sorting, tree, data-flow and FIFO examples.
+The optional root `motion` array declares up to eight effects for entering a materialized state: `move`, `copy`, `swap`, `reveal`, and `flow`, each with `from` and `to` element IDs. Effects run on activation, never on initial load or an unchanged entry. A flow can specify an integer `delay` of 0–400 ms (default 400); choose 0 for a stationary sequence route. They do not update state, and portable SVGs contain no motion metadata. See sections 3.9 and 3.12 for bilingual ownership, sorting, tree, data-flow and FIFO examples.
 
 ## Authoring styles
 
@@ -114,7 +114,7 @@ Positions, dimensions and styles can use existing expressions. Stable IDs retain
 
 `arc` takes `width` (diameter), `startAngle` (0–360 degrees) and nonzero `sweepAngle` (−360 to 360). Zero degrees is rightward; positive sweeps run clockwise. A full sweep is rendered as two arcs. Arcs reserve their full diameter square and are unfilled.
 
-All use the existing style and expression system and can be inspected or invoke declared actions when keyed. Stable-key position/size and color transitions use the existing motion engine; arbitrary path morphing is not supported. The SVG path is generated exclusively from validated numeric values and fixed commands.
+All use the existing style and expression system and can be inspected or invoke declared actions when keyed. Stable-key position/size and color transitions use the existing motion engine. Compatible multi-vertex M/L/Z contours interpolate their corresponding coordinates; incompatible contours use final geometry. Arbitrary path morphing is not supported. The SVG path is generated exclusively from validated numeric values and fixed commands.
 
 ## Connection geometry
 
@@ -124,9 +124,11 @@ All modes support existing arrow, gap, color, stroke, dashed and label options. 
 
 ## Cartesian charts
 
-A `chart` is a composable recipe lowered into a coordinate canvas. Choose `chartType` from `line`, `area`, `bar` or `scatter`. Give the chart a stable `id` (up to 32 characters), `xValues`, and one to four `series`, each with its own stable ID (up to 16 characters), label and equally sized numeric values. All series share the scales. Numeric x values use a linear scale; string categories are evenly spaced. Bar charts require categories and scatter charts require numeric x values. Numeric line/area x values strictly increase. Up to 24 x values; bar/scatter permit at most 24 total marks. The global document limits still apply.
+A `chart` is a composable recipe lowered into a coordinate canvas. Choose `chartType` from `line`, `area`, `bar` or `scatter`. Give the chart a stable `id` (up to 32 characters), `xValues`, and one to four `series`, each with its own stable ID (up to 16 characters), label and equally sized numeric values. All series share the scales. Numeric x values use a linear scale; string categories are evenly spaced. Bar charts require categories and scatter charts require numeric x values. Numeric line/area x values strictly increase. Up to 64 numeric samples for line/area; categorical, bar and scatter x values remain limited to 24. Bar/scatter permit at most 24 total marks. The global document limits still apply.
 
-Y bounds are inferred, including zero for area and bar. Optional `yDomain: [min, max]` must contain all values (and zero for bar/area). Constant data has a nondegenerate scale. Negative values retain their sign. Axis labels are thinned when they would overlap. Width and height default to 600 × 320; allowed sizes are 360–1000 × 260–600. Series may use the existing color/stroke/fill style properties or named styles. Data may come from existing expressions. Click a keyed mark or series for its values; export uses the same geometry and no browser code. Generated IDs use the chart and series IDs, plus the point index for bars/scatter; do not reuse them elsewhere.
+Y bounds are inferred, including zero for area and bar. Optional `yDomain: [min, max]` must contain all values (and zero for bar/area). Constant data has a nondegenerate scale. Negative values retain their sign. Axis labels are thinned when they would overlap. Width and height default to 600 × 320; allowed sizes are 360–1000 × 260–600. Series may use the existing color/stroke/fill style properties or named styles. Data may come from existing expressions. Click a keyed mark or series for its values; export uses the same geometry and no browser code. For line/area, `showPoints` defaults to true when there are at most 24 points in total; each point is independently inspectable. Set it to false to hide markers. Explicit true requires at most 24 points. Generated IDs use the chart and series IDs, plus the point index for all visible point/bar marks; do not reuse them elsewhere.
+
+For numerical functions, use `{ "$op": "linspace", "args": [min, max, count] }` (2–64 samples) as named data, and `$map` over the same samples for each series' values. The bounded expression engine supports `pow`, `sin`, `cos`, `sqrt` and `abs`; trigonometric arguments are radians and all results must be finite. Controls and actions can change parameters directly. See the bilingual function plot in section 3.17.
 
 ```json
 {
@@ -146,7 +148,7 @@ Y bounds are inferred, including zero for area and bar. Optional `yDomain: [min,
 
 Use `chartType: "pie"` or `"donut"` with `slices` instead of Cartesian data. Each slice has a stable ID, label, nonnegative value and optional style or styleRef. One to eight slices, positive total; zero slices appear only in the legend. The donut hole ratio defaults to .55 (allowed .2–.85). Curved sectors use bounded cubic commands, without raw SVG input. The legend shows values and percentages rounded to one decimal; rounding need not sum to exactly 100%. Donuts show the total when it fits. Each visible sector is inspectable.
 
-Use `chartType: "timeline"` or `"gantt"` with `intervals`: one to twelve entries containing ID, label, numeric start and optional end, and style or styleRef. Each entry occupies its own lane. Timeline entries with omitted or equal end are milestones; Gantt entries require end > start. An optional increasing `xDomain: [min, max]` contains every endpoint. Units are chosen by the author (days, years, seconds, etc.); no date parsing, scheduling engine or dependency calculation is implied. All rows share the same linear scale. The usual dimension and document limits apply; interval height grows to fit lanes by default. IDs are generated from chart and entry IDs, so avoid collisions with other elements. Changes use existing stable-key transitions, not arbitrary sector morphing.
+Use `chartType: "timeline"` or `"gantt"` with `intervals`: one to twelve entries containing ID, label, numeric start and optional end, and style or styleRef. Each entry occupies its own lane. Timeline entries with omitted or equal end are milestones; Gantt entries require end > start. An optional increasing `xDomain: [min, max]` contains every endpoint. Units are chosen by the author (days, years, seconds, etc.); no date parsing, scheduling engine or dependency calculation is implied. All rows share the same linear scale. The usual dimension and document limits apply; interval height grows to fit lanes by default. IDs are generated from chart and entry IDs, so avoid collisions with other elements. Changes use existing stable-key transitions; changed curved contours render directly at their final geometry rather than undergoing an invalid bounding-box stretch. Filled curved marks entering/leaving do not leave overlapping ghosts. Arbitrary sector morphing is not supported.
 
 ```json
 {
@@ -176,4 +178,4 @@ node -e "console.log('data:image/png;base64,' + require('node:fs').readFileSync(
 
 ## Examples and integration
 
-The bilingual Book authoring chapter includes a combined gallery in section 3.20: a finite state machine, sequence diagram, synchronized chart dashboard, illustrated palette and UML-like relationships. The earlier sections cover collection simulations, architecture, coordinate geometry, connection modes, all eight chart types and embedded images. These use the same JSON schema and renderer as an installed package; Book-specific source linking is optional.
+The bilingual Book authoring chapter includes a combined gallery in section 3.20: a finite state machine, sequence diagram, synchronized chart dashboard, illustrated palette, UML-like relationships, a focusable relationship network, a circle-node network with color categories, independent subgraphs, family trees with shared junctions, opposing dependency arrows, and continuity layouts. The earlier sections cover collection simulations, architecture, coordinate geometry, connection modes, all eight chart types and embedded images. These use the same JSON schema and renderer as an installed package; Book-specific source linking is optional.

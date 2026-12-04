@@ -357,7 +357,7 @@
 
 ## Диаграмма последовательностей
 
-Три вертикальные линии обозначают участников, четыре направленных сообщения — порядок обмена. Выбирайте шаг или включите воспроизведение. Прозрачные прямоугольники задают порты сообщений; явная координатная компоновка гарантирует горизонтальные связи. Шаги показывают заранее определённую последовательность, не исполняя запросы.
+Три вертикальные линии обозначают участников, четыре направленных сообщения — порядок обмена. Выбирайте шаг или включите воспроизведение. Прозрачные прямоугольники задают порты сообщений; явная координатная компоновка гарантирует горизонтальные связи. Шаги показывают заранее определённую последовательность, не исполняя запросы. При смене шага импульс проходит вдоль выбранного сообщения от отправителя к получателю; неподвижные порты позволяют начать анимацию сразу.
 
 ```diagram
 {
@@ -816,6 +816,30 @@
         "dashed": true
       }
     }
+  ],
+  "motion": [
+    {
+      "kind": "flow",
+      "from": {
+        "$concat": [
+          "msg-",
+          {
+            "$var": "step"
+          },
+          "-a"
+        ]
+      },
+      "to": {
+        "$concat": [
+          "msg-",
+          {
+            "$var": "step"
+          },
+          "-b"
+        ]
+      },
+      "delay": 0
+    }
   ]
 }
 ```
@@ -1133,6 +1157,3198 @@
       "fromSide": "bottom",
       "toSide": "left",
       "tone": "read"
+    }
+  ]
+}
+```
+
+## Сеть пересекающихся интересов
+
+Свободная раскладка карточек сохраняет топологию референса. Выберите участника, чтобы выделить только его связи; нажмите карточку для просмотра соседей. Координаты, порты и направления заданы явно.
+
+```diagram
+{
+  "title": "Сеть пересекающихся интересов",
+  "caption": "Направления стрелок условны: они показывают способ представления связей, а не утверждают причинность.",
+  "controls": [
+    {
+      "kind": "select",
+      "id": "focus",
+      "label": "Подсветить связи",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "Все участники"
+        },
+        {
+          "value": "victor",
+          "label": "Виктор"
+        },
+        {
+          "value": "dorian",
+          "label": "Дориан"
+        },
+        {
+          "value": "miriam",
+          "label": "Мириам"
+        },
+        {
+          "value": "clara",
+          "label": "Клара"
+        },
+        {
+          "value": "elias",
+          "label": "Элиас"
+        },
+        {
+          "value": "leoni",
+          "label": "Леони"
+        },
+        {
+          "value": "camille",
+          "label": "Камий"
+        },
+        {
+          "value": "noa",
+          "label": "Ноа"
+        },
+        {
+          "value": "celine",
+          "label": "Селин"
+        },
+        {
+          "value": "roman",
+          "label": "Роман"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "canvas",
+    "width": 552,
+    "height": 424,
+    "children": [
+      {
+        "kind": "node",
+        "id": "victor",
+        "title": "Виктор",
+        "description": "Связи: Дориан, Мириам, Клара",
+        "x": 82,
+        "y": 12,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#5893B0",
+          "fill": "#5893B0",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "victor"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "victor"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "dorian",
+        "title": "Дориан",
+        "description": "Связи: Виктор, Элиас",
+        "x": 342,
+        "y": 12,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#BA945B",
+          "fill": "#BA945B",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "dorian"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "dorian"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "miriam",
+        "title": "Мириам",
+        "description": "Связи: Виктор, Леони",
+        "x": 8,
+        "y": 98,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "miriam"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "miriam"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "clara",
+        "title": "Клара",
+        "description": "Связи: Виктор",
+        "x": 180,
+        "y": 98,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "clara"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "clara"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "elias",
+        "title": "Элиас",
+        "description": "Связи: Дориан, Камий",
+        "x": 424,
+        "y": 98,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "elias"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "elias"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "leoni",
+        "title": "Леони",
+        "description": "Связи: Мириам, Ноа, Селин",
+        "x": 8,
+        "y": 188,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#5893B0",
+          "fill": "#5893B0",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "leoni"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "leoni"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "camille",
+        "title": "Камий",
+        "description": "Связи: Элиас, Селин",
+        "x": 424,
+        "y": 188,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "camille"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "camille"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "noa",
+        "title": "Ноа",
+        "description": "Связи: Леони, Роман",
+        "x": 8,
+        "y": 278,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#9587B7",
+          "fill": "#9587B7",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "noa"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "noa"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "celine",
+        "title": "Селин",
+        "description": "Связи: Леони, Камий",
+        "x": 216,
+        "y": 278,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#9587B7",
+          "fill": "#9587B7",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "celine"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "celine"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "roman",
+        "title": "Роман",
+        "description": "Связи: Ноа",
+        "x": 8,
+        "y": 368,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#9587B7",
+          "fill": "#9587B7",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "roman"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "roman"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "victor",
+      "to": "dorian",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "victor"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "dorian"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "victor"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "dorian"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "victor",
+      "to": "miriam",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "victor"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "miriam"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "victor"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "miriam"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "victor",
+      "to": "clara",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "victor"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "clara"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "victor"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "clara"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "dorian",
+      "to": "elias",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "dorian"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "elias"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "dorian"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "elias"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "miriam",
+      "to": "leoni",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "miriam"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "leoni"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "miriam"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "leoni"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "elias",
+      "to": "camille",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "elias"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "camille"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "elias"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "camille"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "noa",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "leoni"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "noa"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "leoni"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "noa"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "noa",
+      "to": "roman",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "noa"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "roman"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "noa"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "roman"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "celine",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "leoni"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "celine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "leoni"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "celine"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "camille",
+      "to": "celine",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "camille"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "celine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "camille"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "celine"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    }
+  ]
+}
+```
+
+## Научная и культурная среда
+
+Круги и отдельные текстовые подписи размещены на общей координатной плоскости. Цвет показывает категорию, а внешняя дуга использует `bezier`. Выберите круг для просмотра его связей.
+
+```diagram
+{
+  "title": "Научная и культурная среда",
+  "caption": "Ручное расположение узлов, цветовые категории и криволинейная внешняя связь.",
+  "body": {
+    "kind": "canvas",
+    "width": 560,
+    "height": 510,
+    "children": [
+      {
+        "kind": "circle",
+        "id": "victor",
+        "title": "Виктор",
+        "description": "Связи: Дориан, Клара, Мириам",
+        "x": 156,
+        "y": 18,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Виктор",
+        "x": 110,
+        "y": 0,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "dorian",
+        "title": "Дориан",
+        "description": "Связи: Виктор, Элиас",
+        "x": 380,
+        "y": 18,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Дориан",
+        "x": 334,
+        "y": 0,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "clara",
+        "title": "Клара",
+        "description": "Связи: Виктор, Аделаида",
+        "x": 44,
+        "y": 95,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Клара",
+        "x": 70,
+        "y": 91,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "miriam",
+        "title": "Мириам",
+        "description": "Связи: Виктор, Леони",
+        "x": 268,
+        "y": 95,
+        "width": 20,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Мириам",
+        "x": 294,
+        "y": 91,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "elias",
+        "title": "Элиас",
+        "description": "Связи: Дориан, Селин, Камий",
+        "x": 490,
+        "y": 95,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Элиас",
+        "x": 448,
+        "y": 73,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "noa",
+        "title": "Ноа",
+        "description": "Связи: Леони, Роман",
+        "x": 104,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Ноа",
+        "x": 56,
+        "y": 204,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "leoni",
+        "title": "Леони",
+        "description": "Связи: Мириам, Ноа, Селин",
+        "x": 276,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Леони",
+        "x": 230,
+        "y": 204,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "celine",
+        "title": "Селин",
+        "description": "Связи: Леони, Элиас, Камий",
+        "x": 460,
+        "y": 235,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Селин",
+        "x": 350,
+        "y": 255,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "roman",
+        "title": "Роман",
+        "description": "Связи: Ноа",
+        "x": 96,
+        "y": 344,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Роман",
+        "x": 50,
+        "y": 370,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "camille",
+        "title": "Камий",
+        "description": "Связи: Селин, Элиас",
+        "x": 480,
+        "y": 344,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Камий",
+        "x": 434,
+        "y": 370,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "adelaide",
+        "title": "Аделаида",
+        "description": "Связи: Клара",
+        "x": 44,
+        "y": 420,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Аделаида",
+        "x": 0,
+        "y": 446,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 12,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Наука",
+        "x": 26,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 148,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Управление",
+        "x": 162,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 284,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Наследие",
+        "x": 298,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 420,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Творчество",
+        "x": 434,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "victor",
+      "to": "dorian",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "victor",
+      "to": "clara",
+      "fromSide": "left",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "victor",
+      "to": "miriam",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "clara",
+      "to": "adelaide",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "miriam",
+      "to": "leoni",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "noa",
+      "fromSide": "left",
+      "toSide": "right",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "noa",
+      "to": "roman",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "celine",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "dorian",
+      "to": "elias",
+      "fromSide": "right",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "elias",
+      "to": "celine",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "celine",
+      "to": "camille",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "elias",
+      "to": "camille",
+      "fromSide": "right",
+      "toSide": "right",
+      "mode": "bezier",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    }
+  ]
+}
+```
+
+## Независимые круги общения
+
+На одном холсте расположены независимые подсети без искусственных рёбер между группами. Разделитель и заголовки — обычные векторные и текстовые элементы.
+
+```diagram
+{
+  "title": "Независимые круги общения",
+  "caption": "Три показанные на референсе группы; связи между ними не добавлены.",
+  "body": {
+    "kind": "canvas",
+    "width": 560,
+    "height": 468,
+    "children": [
+      {
+        "kind": "text",
+        "text": "Творчество и ремесло",
+        "x": 8,
+        "y": 4,
+        "width": 270,
+        "style": {
+          "fontSize": 15,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "esme",
+        "title": "Эсме",
+        "description": "Связи: Оуэн, Изабель",
+        "x": 66,
+        "y": 60,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Эсме",
+        "x": 20,
+        "y": 40,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "owen",
+        "title": "Оуэн",
+        "description": "Связи: Эсме",
+        "x": 66,
+        "y": 190,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Оуэн",
+        "x": 20,
+        "y": 216,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "isabel",
+        "title": "Изабель",
+        "description": "Связи: Эсме, Джулия, Мартин",
+        "x": 230,
+        "y": 120,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Изабель",
+        "x": 122,
+        "y": 151,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "julia",
+        "title": "Джулия",
+        "description": "Связи: Изабель",
+        "x": 238,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Джулия",
+        "x": 192,
+        "y": 248,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "martin",
+        "title": "Мартин",
+        "description": "Связи: Изабель, Маргарет",
+        "x": 398,
+        "y": 60,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Мартин",
+        "x": 352,
+        "y": 40,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "margaret",
+        "title": "Маргарет",
+        "description": "Связи: Мартин, Джаспер",
+        "x": 480,
+        "y": 135,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Маргарет",
+        "x": 364,
+        "y": 149,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "jasper",
+        "title": "Джаспер",
+        "description": "Связи: Маргарет",
+        "x": 480,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Джаспер",
+        "x": 434,
+        "y": 248,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "anton",
+        "title": "Антон",
+        "description": "Связи: Ирина, Дмитрий",
+        "x": 130,
+        "y": 330,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Антон",
+        "x": 84,
+        "y": 310,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "irina",
+        "title": "Ирина",
+        "description": "Связи: Антон",
+        "x": 34,
+        "y": 410,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Ирина",
+        "x": 0,
+        "y": 436,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "dmitry",
+        "title": "Дмитрий",
+        "description": "Связи: Антон",
+        "x": 226,
+        "y": 410,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Дмитрий",
+        "x": 180,
+        "y": 436,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "kira",
+        "title": "Кира",
+        "description": "Связи: Нина",
+        "x": 354,
+        "y": 370,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Кира",
+        "x": 308,
+        "y": 396,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "nina",
+        "title": "Нина",
+        "description": "Связи: Кира",
+        "x": 486,
+        "y": 370,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Нина",
+        "x": 440,
+        "y": 396,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "line",
+        "x": 8,
+        "y": 282,
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 544,
+            "y": 0
+          }
+        ],
+        "style": {
+          "strokeOpacity": 0.35,
+          "strokeWidth": 1
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Екатеринбург",
+        "x": 8,
+        "y": 286,
+        "width": 245,
+        "style": {
+          "fontSize": 14,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Рига",
+        "x": 308,
+        "y": 286,
+        "width": 244,
+        "style": {
+          "fontSize": 14,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "esme",
+      "to": "owen",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "esme",
+      "to": "isabel",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "isabel",
+      "to": "julia",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "isabel",
+      "to": "martin",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "martin",
+      "to": "margaret",
+      "fromSide": "right",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "margaret",
+      "to": "jasper",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "anton",
+      "to": "irina",
+      "fromSide": "left",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "anton",
+      "to": "dmitry",
+      "fromSide": "right",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "kira",
+      "to": "nina",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    }
+  ]
+}
+```
+
+## Семейство Фрост
+
+Родословная с общими развилками строится на `canvas` из карточек и структурированных `path`. Линии проходят между рамками, а не через имена. Отдельные карточки доступны в инспекторе.
+
+```diagram
+{
+  "title": "Семейство Фрост",
+  "caption": "Условная родословная из референса. T0 — условное настоящее; линии обозначают семейные отношения, а не направление влияния.",
+  "body": {
+    "kind": "canvas",
+    "width": 620,
+    "height": 344,
+    "children": [
+      {
+        "kind": "path",
+        "id": "founders-branch",
+        "x": 0,
+        "y": 0,
+        "commands": [
+          {
+            "op": "M",
+            "x": 236,
+            "y": 40
+          },
+          {
+            "op": "L",
+            "x": 380,
+            "y": 40
+          },
+          {
+            "op": "M",
+            "x": 308,
+            "y": 40
+          },
+          {
+            "op": "L",
+            "x": 308,
+            "y": 102
+          },
+          {
+            "op": "M",
+            "x": 118,
+            "y": 132
+          },
+          {
+            "op": "L",
+            "x": 118,
+            "y": 102
+          },
+          {
+            "op": "L",
+            "x": 502,
+            "y": 102
+          },
+          {
+            "op": "L",
+            "x": 502,
+            "y": 132
+          }
+        ],
+        "style": {
+          "stroke": "#8191A3",
+          "strokeWidth": 1.8,
+          "strokeOpacity": 0.85
+        }
+      },
+      {
+        "kind": "path",
+        "id": "henry-branch",
+        "x": 0,
+        "y": 0,
+        "commands": [
+          {
+            "op": "M",
+            "x": 186,
+            "y": 164
+          },
+          {
+            "op": "L",
+            "x": 242,
+            "y": 164
+          },
+          {
+            "op": "M",
+            "x": 214,
+            "y": 164
+          },
+          {
+            "op": "L",
+            "x": 214,
+            "y": 232
+          },
+          {
+            "op": "M",
+            "x": 128,
+            "y": 264
+          },
+          {
+            "op": "L",
+            "x": 128,
+            "y": 232
+          },
+          {
+            "op": "L",
+            "x": 372,
+            "y": 232
+          },
+          {
+            "op": "L",
+            "x": 372,
+            "y": 264
+          }
+        ],
+        "style": {
+          "stroke": "#8191A3",
+          "strokeWidth": 1.8,
+          "strokeOpacity": 0.85
+        }
+      },
+      {
+        "kind": "node",
+        "id": "edmund",
+        "title": "Эдмунд",
+        "text": "T−99",
+        "description": "Первое поколение",
+        "x": 100,
+        "y": 8,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "beatrice",
+        "title": "Беатрис",
+        "text": "T−96",
+        "description": "Первое поколение",
+        "x": 380,
+        "y": 8,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "henry",
+        "title": "Генри",
+        "text": "64 года",
+        "description": "Второе поколение",
+        "x": 50,
+        "y": 132,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "eleanor",
+        "title": "Элеонора",
+        "text": "62 года",
+        "description": "Второе поколение",
+        "x": 242,
+        "y": 132,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "julian",
+        "title": "Джулиан",
+        "text": "60 лет",
+        "description": "Второе поколение",
+        "x": 434,
+        "y": 132,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "nicholas",
+        "title": "Николас",
+        "text": "35 лет",
+        "description": "Третье поколение",
+        "x": 60,
+        "y": 264,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "adelaide",
+        "title": "Аделаида",
+        "text": "31 год",
+        "description": "Третье поколение",
+        "x": 304,
+        "y": 264,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#BA945B",
+          "fill": "#BA945B",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      }
+    ]
+  }
+}
+```
+
+## Взаимная зависимость
+
+Противоположные стрелки идут по разным вертикальным маршрутам благодаря прозрачным портам (`rect`). Подпись остаётся между ними, третья связь выходит из нижней стороны лаборатории.
+
+```diagram
+{
+  "title": "Взаимная зависимость",
+  "caption": "Иллюстративная схема условий из референса: взаимные требования фонда и лаборатории, отдельное ограничение аренды.",
+  "body": {
+    "kind": "canvas",
+    "width": 580,
+    "height": 378,
+    "children": [
+      {
+        "kind": "node",
+        "id": "fund",
+        "title": "Финансирующий фонд",
+        "text": "Требует договор с лабораторией",
+        "x": 90,
+        "y": 10,
+        "width": 400,
+        "height": 76,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "laboratory",
+        "title": "Лаборатория",
+        "text": "Требует финансирование",
+        "x": 90,
+        "y": 158,
+        "width": 400,
+        "height": 76,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "landlord",
+        "title": "Владелец помещения",
+        "text": "Не продлевает аренду на нужный срок",
+        "x": 34,
+        "y": 300,
+        "width": 512,
+        "height": 68,
+        "style": {
+          "stroke": "#BA945B",
+          "fill": "#BA945B",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "fund-out",
+        "x": 138,
+        "y": 78,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "lab-in",
+        "x": 138,
+        "y": 158,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "lab-out",
+        "x": 434,
+        "y": 158,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "fund-in",
+        "x": 434,
+        "y": 78,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Взаимная зависимость",
+        "x": 180,
+        "y": 108,
+        "width": 220,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "fund-out",
+      "to": "lab-in",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "lab-out",
+      "to": "fund-in",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "laboratory",
+      "to": "landlord",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    }
+  ]
+}
+```
+
+## Визуальная идентичность на протяжении серии
+
+Несколько независимых карточек связаны с общей широкой панелью через фиксированные порты. Пунктирные линии отделяют стадии от изменяемых характеристик; автоматическая разводка не требуется.
+
+```diagram
+{
+  "title": "Визуальная идентичность на протяжении серии",
+  "caption": "Условная модель преемственности, не утверждённая последовательность будущих событий.",
+  "body": {
+    "kind": "canvas",
+    "width": 654,
+    "height": 354,
+    "children": [
+      {
+        "kind": "node",
+        "id": "phase-0",
+        "title": "Стабильность",
+        "text": "Привычная среда",
+        "x": 12,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "phase-1",
+        "title": "Переход",
+        "text": "Новые места",
+        "x": 172,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "phase-2",
+        "title": "Ограничения",
+        "text": "Иные ресурсы",
+        "x": 332,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "phase-3",
+        "title": "Новая жизнь",
+        "text": "Новые условия",
+        "x": 492,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "continuity",
+        "title": "Преемственность личности",
+        "text": "Вкус · знания · интересы · отношения",
+        "x": 12,
+        "y": 142,
+        "width": 630,
+        "height": 72,
+        "style": {
+          "stroke": "#409D8F",
+          "fill": "#409D8F",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-0",
+        "title": "Имущество",
+        "x": 12,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-1",
+        "title": "Привычки",
+        "x": 172,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-2",
+        "title": "Окружение",
+        "x": 332,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-3",
+        "title": "Внешность",
+        "x": 492,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-0",
+        "x": 83,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-0",
+        "x": 83,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-1",
+        "x": 243,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-1",
+        "x": 243,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-2",
+        "x": 403,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-2",
+        "x": 403,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-3",
+        "x": 563,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-3",
+        "x": 563,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Изменяемые характеристики",
+        "x": 12,
+        "y": 330,
+        "width": 630,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "phase-0",
+      "to": "continuity-in-0",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-0",
+      "to": "change-0",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "phase-1",
+      "to": "continuity-in-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-1",
+      "to": "change-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "phase-2",
+      "to": "continuity-in-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-2",
+      "to": "change-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "phase-3",
+      "to": "continuity-in-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-3",
+      "to": "change-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
     }
   ]
 }

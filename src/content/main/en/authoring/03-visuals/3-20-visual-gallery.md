@@ -357,7 +357,7 @@ Activate the next enabled state: idle → running → done → idle. A hidden `t
 
 ## Sequence diagram
 
-Three lifelines represent participants and four directed messages represent exchange order. Select a step or start playback. Transparent rectangles define message ports; explicit coordinate layout keeps connections horizontal. Steps illustrate an authored sequence rather than executing requests.
+Three lifelines represent participants and four directed messages represent exchange order. Select a step or start playback. Transparent rectangles define message ports; explicit coordinate layout keeps connections horizontal. Steps illustrate an authored sequence rather than executing requests. A pulse follows the currently selected directed message on each step change; it starts immediately because the ports do not move.
 
 ```diagram
 {
@@ -816,6 +816,30 @@ Three lifelines represent participants and four directed messages represent exch
         "dashed": true
       }
     }
+  ],
+  "motion": [
+    {
+      "kind": "flow",
+      "from": {
+        "$concat": [
+          "msg-",
+          {
+            "$var": "step"
+          },
+          "-a"
+        ]
+      },
+      "to": {
+        "$concat": [
+          "msg-",
+          {
+            "$var": "step"
+          },
+          "-b"
+        ]
+      },
+      "delay": 0
+    }
   ]
 }
 ```
@@ -1133,6 +1157,3198 @@ Contracts and dependencies can be expressed with nodes, code labels and directed
       "fromSide": "bottom",
       "toSide": "left",
       "tone": "read"
+    }
+  ]
+}
+```
+
+## Network of overlapping interests
+
+Free placement of cards retains the reference topology. Select a participant to emphasize their connections, or click a card to inspect its neighbors. Coordinates, ports and directions are explicit.
+
+```diagram
+{
+  "title": "Network of overlapping interests",
+  "caption": "Arrow directions are illustrative; they demonstrate connection geometry rather than asserting causality.",
+  "controls": [
+    {
+      "kind": "select",
+      "id": "focus",
+      "label": "Highlight connections",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "All participants"
+        },
+        {
+          "value": "victor",
+          "label": "Victor"
+        },
+        {
+          "value": "dorian",
+          "label": "Dorian"
+        },
+        {
+          "value": "miriam",
+          "label": "Miriam"
+        },
+        {
+          "value": "clara",
+          "label": "Clara"
+        },
+        {
+          "value": "elias",
+          "label": "Elias"
+        },
+        {
+          "value": "leoni",
+          "label": "Leoni"
+        },
+        {
+          "value": "camille",
+          "label": "Camille"
+        },
+        {
+          "value": "noa",
+          "label": "Noa"
+        },
+        {
+          "value": "celine",
+          "label": "Celine"
+        },
+        {
+          "value": "roman",
+          "label": "Roman"
+        }
+      ]
+    }
+  ],
+  "body": {
+    "kind": "canvas",
+    "width": 552,
+    "height": 424,
+    "children": [
+      {
+        "kind": "node",
+        "id": "victor",
+        "title": "Victor",
+        "description": "Connected to: Dorian, Miriam, Clara",
+        "x": 82,
+        "y": 12,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#5893B0",
+          "fill": "#5893B0",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "victor"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "victor"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "dorian",
+        "title": "Dorian",
+        "description": "Connected to: Victor, Elias",
+        "x": 342,
+        "y": 12,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#BA945B",
+          "fill": "#BA945B",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "dorian"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "dorian"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "miriam",
+        "title": "Miriam",
+        "description": "Connected to: Victor, Leoni",
+        "x": 8,
+        "y": 98,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "miriam"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "miriam"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "clara",
+        "title": "Clara",
+        "description": "Connected to: Victor",
+        "x": 180,
+        "y": 98,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "clara"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "clara"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "elias",
+        "title": "Elias",
+        "description": "Connected to: Dorian, Camille",
+        "x": 424,
+        "y": 98,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "elias"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "elias"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "leoni",
+        "title": "Leoni",
+        "description": "Connected to: Miriam, Noa, Celine",
+        "x": 8,
+        "y": 188,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#5893B0",
+          "fill": "#5893B0",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "leoni"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "leoni"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "camille",
+        "title": "Camille",
+        "description": "Connected to: Elias, Celine",
+        "x": 424,
+        "y": 188,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#6A9D89",
+          "fill": "#6A9D89",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "camille"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "camille"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "noa",
+        "title": "Noa",
+        "description": "Connected to: Leoni, Roman",
+        "x": 8,
+        "y": 278,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#9587B7",
+          "fill": "#9587B7",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "noa"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "noa"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "celine",
+        "title": "Celine",
+        "description": "Connected to: Leoni, Camille",
+        "x": 216,
+        "y": 278,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#9587B7",
+          "fill": "#9587B7",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "celine"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "celine"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      },
+      {
+        "kind": "node",
+        "id": "roman",
+        "title": "Roman",
+        "description": "Connected to: Noa",
+        "x": 8,
+        "y": 368,
+        "width": 120,
+        "height": 44,
+        "style": {
+          "stroke": "#9587B7",
+          "fill": "#9587B7",
+          "fillOpacity": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "roman"
+              ]
+            },
+            "then": 0.3,
+            "else": 0.12
+          },
+          "strokeWidth": {
+            "$if": {
+              "$op": "eq",
+              "args": [
+                {
+                  "$var": "focus"
+                },
+                "roman"
+              ]
+            },
+            "then": 2.8,
+            "else": 1.5
+          },
+          "radius": 9
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "victor",
+      "to": "dorian",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "victor"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "dorian"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "victor"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "dorian"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "victor",
+      "to": "miriam",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "victor"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "miriam"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "victor"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "miriam"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "victor",
+      "to": "clara",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "victor"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "clara"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "victor"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "clara"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "dorian",
+      "to": "elias",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "dorian"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "elias"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "dorian"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "elias"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "miriam",
+      "to": "leoni",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "miriam"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "leoni"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "miriam"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "leoni"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "elias",
+      "to": "camille",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "elias"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "camille"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "elias"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "camille"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "noa",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "leoni"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "noa"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "leoni"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "noa"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "noa",
+      "to": "roman",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "noa"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "roman"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "noa"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "roman"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "celine",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "leoni"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "celine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "leoni"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "celine"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    },
+    {
+      "from": "camille",
+      "to": "celine",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "all"
+                ]
+              },
+              {
+                "$op": "or",
+                "args": [
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "camille"
+                    ]
+                  },
+                  {
+                    "$op": "eq",
+                    "args": [
+                      {
+                        "$var": "focus"
+                      },
+                      "celine"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": 0.92,
+          "else": 0.15
+        },
+        "strokeWidth": {
+          "$if": {
+            "$op": "or",
+            "args": [
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "camille"
+                ]
+              },
+              {
+                "$op": "eq",
+                "args": [
+                  {
+                    "$var": "focus"
+                  },
+                  "celine"
+                ]
+              }
+            ]
+          },
+          "then": 2.8,
+          "else": 1.6
+        }
+      }
+    }
+  ]
+}
+```
+
+## Scientific and cultural community
+
+Circles and separate text labels share a coordinate canvas. Color denotes category and the outer curved connection uses `bezier`. Select a circle to inspect its neighbors.
+
+```diagram
+{
+  "title": "Scientific and cultural community",
+  "caption": "Manual node placement, color categories and a curved outer connection.",
+  "body": {
+    "kind": "canvas",
+    "width": 560,
+    "height": 510,
+    "children": [
+      {
+        "kind": "circle",
+        "id": "victor",
+        "title": "Victor",
+        "description": "Connected to: Dorian, Clara, Miriam",
+        "x": 156,
+        "y": 18,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Victor",
+        "x": 110,
+        "y": 0,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "dorian",
+        "title": "Dorian",
+        "description": "Connected to: Victor, Elias",
+        "x": 380,
+        "y": 18,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Dorian",
+        "x": 334,
+        "y": 0,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "clara",
+        "title": "Clara",
+        "description": "Connected to: Victor, Adelaide",
+        "x": 44,
+        "y": 95,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Clara",
+        "x": 70,
+        "y": 91,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "miriam",
+        "title": "Miriam",
+        "description": "Connected to: Victor, Leoni",
+        "x": 268,
+        "y": 95,
+        "width": 20,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Miriam",
+        "x": 294,
+        "y": 91,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "elias",
+        "title": "Elias",
+        "description": "Connected to: Dorian, Celine, Camille",
+        "x": 490,
+        "y": 95,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Elias",
+        "x": 448,
+        "y": 73,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "noa",
+        "title": "Noa",
+        "description": "Connected to: Leoni, Roman",
+        "x": 104,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Noa",
+        "x": 56,
+        "y": 204,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "leoni",
+        "title": "Leoni",
+        "description": "Connected to: Miriam, Noa, Celine",
+        "x": 276,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Leoni",
+        "x": 230,
+        "y": 204,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "celine",
+        "title": "Celine",
+        "description": "Connected to: Leoni, Elias, Camille",
+        "x": 460,
+        "y": 235,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Celine",
+        "x": 350,
+        "y": 255,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "roman",
+        "title": "Roman",
+        "description": "Connected to: Noa",
+        "x": 96,
+        "y": 344,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Roman",
+        "x": 50,
+        "y": 370,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "camille",
+        "title": "Camille",
+        "description": "Connected to: Celine, Elias",
+        "x": 480,
+        "y": 344,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Camille",
+        "x": 434,
+        "y": 370,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "adelaide",
+        "title": "Adelaide",
+        "description": "Connected to: Clara",
+        "x": 44,
+        "y": 420,
+        "width": 20,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Adelaide",
+        "x": 0,
+        "y": 446,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 12,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#5893B0",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Science",
+        "x": 26,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 148,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#9587B7",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Management",
+        "x": 162,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 284,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Heritage",
+        "x": 298,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "x": 420,
+        "y": 485,
+        "width": 10,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Creative",
+        "x": 434,
+        "y": 480,
+        "width": 108,
+        "style": {
+          "fontSize": 12,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "victor",
+      "to": "dorian",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "victor",
+      "to": "clara",
+      "fromSide": "left",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "victor",
+      "to": "miriam",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "clara",
+      "to": "adelaide",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "miriam",
+      "to": "leoni",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "noa",
+      "fromSide": "left",
+      "toSide": "right",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "noa",
+      "to": "roman",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "leoni",
+      "to": "celine",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "dorian",
+      "to": "elias",
+      "fromSide": "right",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "elias",
+      "to": "celine",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "celine",
+      "to": "camille",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "elias",
+      "to": "camille",
+      "fromSide": "right",
+      "toSide": "right",
+      "mode": "bezier",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    }
+  ]
+}
+```
+
+## Independent social circles
+
+Independent subgraphs share a canvas without artificial intergroup edges. The separator and headings are ordinary vector and text elements.
+
+```diagram
+{
+  "title": "Independent social circles",
+  "caption": "Three groups visible in the reference; no links are added between them.",
+  "body": {
+    "kind": "canvas",
+    "width": 560,
+    "height": 468,
+    "children": [
+      {
+        "kind": "text",
+        "text": "Arts and crafts",
+        "x": 8,
+        "y": 4,
+        "width": 270,
+        "style": {
+          "fontSize": 15,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "esme",
+        "title": "Esme",
+        "description": "Connected to: Owen, Isabel",
+        "x": 66,
+        "y": 60,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Esme",
+        "x": 20,
+        "y": 40,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "owen",
+        "title": "Owen",
+        "description": "Connected to: Esme",
+        "x": 66,
+        "y": 190,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Owen",
+        "x": 20,
+        "y": 216,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "isabel",
+        "title": "Isabel",
+        "description": "Connected to: Esme, Julia, Martin",
+        "x": 230,
+        "y": 120,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Isabel",
+        "x": 122,
+        "y": 151,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "julia",
+        "title": "Julia",
+        "description": "Connected to: Isabel",
+        "x": 238,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Julia",
+        "x": 192,
+        "y": 248,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "martin",
+        "title": "Martin",
+        "description": "Connected to: Isabel, Margaret",
+        "x": 398,
+        "y": 60,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Martin",
+        "x": 352,
+        "y": 40,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "margaret",
+        "title": "Margaret",
+        "description": "Connected to: Martin, Jasper",
+        "x": 480,
+        "y": 135,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Margaret",
+        "x": 364,
+        "y": 149,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "jasper",
+        "title": "Jasper",
+        "description": "Connected to: Margaret",
+        "x": 480,
+        "y": 222,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Jasper",
+        "x": 434,
+        "y": 248,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "anton",
+        "title": "Anton",
+        "description": "Connected to: Irina, Dmitry",
+        "x": 130,
+        "y": 330,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Anton",
+        "x": 84,
+        "y": 310,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "irina",
+        "title": "Irina",
+        "description": "Connected to: Anton",
+        "x": 34,
+        "y": 410,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Irina",
+        "x": 0,
+        "y": 436,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "dmitry",
+        "title": "Dmitry",
+        "description": "Connected to: Anton",
+        "x": 226,
+        "y": 410,
+        "width": 20,
+        "style": {
+          "fill": "#BA945B",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Dmitry",
+        "x": 180,
+        "y": 436,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "kira",
+        "title": "Kira",
+        "description": "Connected to: Nina",
+        "x": 354,
+        "y": 370,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Kira",
+        "x": 308,
+        "y": 396,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "circle",
+        "id": "nina",
+        "title": "Nina",
+        "description": "Connected to: Kira",
+        "x": 486,
+        "y": 370,
+        "width": 20,
+        "style": {
+          "fill": "#6A9D89",
+          "fillOpacity": 1,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Nina",
+        "x": 440,
+        "y": 396,
+        "width": 112,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      },
+      {
+        "kind": "line",
+        "x": 8,
+        "y": 282,
+        "points": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 544,
+            "y": 0
+          }
+        ],
+        "style": {
+          "strokeOpacity": 0.35,
+          "strokeWidth": 1
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Yekaterinburg",
+        "x": 8,
+        "y": 286,
+        "width": 245,
+        "style": {
+          "fontSize": 14,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Riga",
+        "x": 308,
+        "y": 286,
+        "width": 244,
+        "style": {
+          "fontSize": 14,
+          "padding": 0,
+          "textAlign": "start"
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "esme",
+      "to": "owen",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "esme",
+      "to": "isabel",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "isabel",
+      "to": "julia",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "isabel",
+      "to": "martin",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "martin",
+      "to": "margaret",
+      "fromSide": "right",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "margaret",
+      "to": "jasper",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "anton",
+      "to": "irina",
+      "fromSide": "left",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "anton",
+      "to": "dmitry",
+      "fromSide": "right",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    },
+    {
+      "from": "kira",
+      "to": "nina",
+      "fromSide": "right",
+      "toSide": "left",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeOpacity": 0.8,
+        "strokeWidth": 1.8
+      }
+    }
+  ]
+}
+```
+
+## Frost family
+
+A family tree with shared junctions uses a `canvas`, cards and structured `path` elements. Lines run between frames instead of crossing names. Individual cards support inspection.
+
+```diagram
+{
+  "title": "Frost family",
+  "caption": "Illustrative family tree from the reference. T0 is the notional present; lines represent family relationships, not direction of influence.",
+  "body": {
+    "kind": "canvas",
+    "width": 620,
+    "height": 344,
+    "children": [
+      {
+        "kind": "path",
+        "id": "founders-branch",
+        "x": 0,
+        "y": 0,
+        "commands": [
+          {
+            "op": "M",
+            "x": 236,
+            "y": 40
+          },
+          {
+            "op": "L",
+            "x": 380,
+            "y": 40
+          },
+          {
+            "op": "M",
+            "x": 308,
+            "y": 40
+          },
+          {
+            "op": "L",
+            "x": 308,
+            "y": 102
+          },
+          {
+            "op": "M",
+            "x": 118,
+            "y": 132
+          },
+          {
+            "op": "L",
+            "x": 118,
+            "y": 102
+          },
+          {
+            "op": "L",
+            "x": 502,
+            "y": 102
+          },
+          {
+            "op": "L",
+            "x": 502,
+            "y": 132
+          }
+        ],
+        "style": {
+          "stroke": "#8191A3",
+          "strokeWidth": 1.8,
+          "strokeOpacity": 0.85
+        }
+      },
+      {
+        "kind": "path",
+        "id": "henry-branch",
+        "x": 0,
+        "y": 0,
+        "commands": [
+          {
+            "op": "M",
+            "x": 186,
+            "y": 164
+          },
+          {
+            "op": "L",
+            "x": 242,
+            "y": 164
+          },
+          {
+            "op": "M",
+            "x": 214,
+            "y": 164
+          },
+          {
+            "op": "L",
+            "x": 214,
+            "y": 232
+          },
+          {
+            "op": "M",
+            "x": 128,
+            "y": 264
+          },
+          {
+            "op": "L",
+            "x": 128,
+            "y": 232
+          },
+          {
+            "op": "L",
+            "x": 372,
+            "y": 232
+          },
+          {
+            "op": "L",
+            "x": 372,
+            "y": 264
+          }
+        ],
+        "style": {
+          "stroke": "#8191A3",
+          "strokeWidth": 1.8,
+          "strokeOpacity": 0.85
+        }
+      },
+      {
+        "kind": "node",
+        "id": "edmund",
+        "title": "Edmund",
+        "text": "T−99",
+        "description": "First generation",
+        "x": 100,
+        "y": 8,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "beatrice",
+        "title": "Beatrice",
+        "text": "T−96",
+        "description": "First generation",
+        "x": 380,
+        "y": 8,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "henry",
+        "title": "Henry",
+        "text": "64 years",
+        "description": "Second generation",
+        "x": 50,
+        "y": 132,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "eleanor",
+        "title": "Eleanor",
+        "text": "62 years",
+        "description": "Second generation",
+        "x": 242,
+        "y": 132,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "julian",
+        "title": "Julian",
+        "text": "60 years",
+        "description": "Second generation",
+        "x": 434,
+        "y": 132,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "nicholas",
+        "title": "Nicholas",
+        "text": "35 years",
+        "description": "Third generation",
+        "x": 60,
+        "y": 264,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "adelaide",
+        "title": "Adelaide",
+        "text": "31 years",
+        "description": "Third generation",
+        "x": 304,
+        "y": 264,
+        "width": 136,
+        "height": 64,
+        "style": {
+          "stroke": "#BA945B",
+          "fill": "#BA945B",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      }
+    ]
+  }
+}
+```
+
+## Mutual dependency
+
+Opposing arrows follow separate vertical routes using transparent ports (`rect`). Their label remains between the arrows, and the third connection leaves the laboratory at the bottom.
+
+```diagram
+{
+  "title": "Mutual dependency",
+  "caption": "Illustrative conditions from the reference: mutual requirements of the fund and laboratory, with a separate lease constraint.",
+  "body": {
+    "kind": "canvas",
+    "width": 580,
+    "height": 378,
+    "children": [
+      {
+        "kind": "node",
+        "id": "fund",
+        "title": "Funding organization",
+        "text": "Requires a laboratory agreement",
+        "x": 90,
+        "y": 10,
+        "width": 400,
+        "height": 76,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "laboratory",
+        "title": "Laboratory",
+        "text": "Requires funding",
+        "x": 90,
+        "y": 158,
+        "width": 400,
+        "height": 76,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "landlord",
+        "title": "Property owner",
+        "text": "Will not extend the lease for the required term",
+        "x": 34,
+        "y": 300,
+        "width": 512,
+        "height": 68,
+        "style": {
+          "stroke": "#BA945B",
+          "fill": "#BA945B",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "fund-out",
+        "x": 138,
+        "y": 78,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "lab-in",
+        "x": 138,
+        "y": 158,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "lab-out",
+        "x": 434,
+        "y": 158,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "fund-in",
+        "x": 434,
+        "y": 78,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Mutual dependency",
+        "x": 180,
+        "y": 108,
+        "width": 220,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "fund-out",
+      "to": "lab-in",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "lab-out",
+      "to": "fund-in",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "laboratory",
+      "to": "landlord",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": true,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    }
+  ]
+}
+```
+
+## Visual identity across a series
+
+Independent cards connect to a wide central panel through fixed ports. Dashed lines distinguish stages from changeable characteristics; no automatic routing is required.
+
+```diagram
+{
+  "title": "Visual identity across a series",
+  "caption": "Conceptual model of continuity, not a confirmed sequence of future events.",
+  "body": {
+    "kind": "canvas",
+    "width": 654,
+    "height": 354,
+    "children": [
+      {
+        "kind": "node",
+        "id": "phase-0",
+        "title": "Stability",
+        "text": "Familiar setting",
+        "x": 12,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "phase-1",
+        "title": "Transition",
+        "text": "New places",
+        "x": 172,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "phase-2",
+        "title": "Constraints",
+        "text": "Different resources",
+        "x": 332,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "phase-3",
+        "title": "New life",
+        "text": "New conditions",
+        "x": 492,
+        "y": 10,
+        "width": 150,
+        "height": 72,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "continuity",
+        "title": "Personal continuity",
+        "text": "Taste · knowledge · interests · relationships",
+        "x": 12,
+        "y": 142,
+        "width": 630,
+        "height": 72,
+        "style": {
+          "stroke": "#409D8F",
+          "fill": "#409D8F",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-0",
+        "title": "Property",
+        "x": 12,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-1",
+        "title": "Habits",
+        "x": 172,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-2",
+        "title": "Environment",
+        "x": 332,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "node",
+        "id": "change-3",
+        "title": "Appearance",
+        "x": 492,
+        "y": 270,
+        "width": 150,
+        "height": 52,
+        "style": {
+          "stroke": "#8191A3",
+          "fill": "#8191A3",
+          "fillOpacity": 0.1,
+          "strokeWidth": 1.5,
+          "radius": 9,
+          "padding": 8,
+          "fontSize": 15
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-0",
+        "x": 83,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-0",
+        "x": 83,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-1",
+        "x": 243,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-1",
+        "x": 243,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-2",
+        "x": 403,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-2",
+        "x": 403,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-in-3",
+        "x": 563,
+        "y": 142,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "rect",
+        "id": "continuity-out-3",
+        "x": 563,
+        "y": 206,
+        "width": 8,
+        "height": 8,
+        "style": {
+          "fillOpacity": 0,
+          "strokeWidth": 0
+        }
+      },
+      {
+        "kind": "text",
+        "text": "Changeable characteristics",
+        "x": 12,
+        "y": 330,
+        "width": 630,
+        "style": {
+          "fontSize": 13,
+          "padding": 0
+        }
+      }
+    ]
+  },
+  "edges": [
+    {
+      "from": "phase-0",
+      "to": "continuity-in-0",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-0",
+      "to": "change-0",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "phase-1",
+      "to": "continuity-in-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-1",
+      "to": "change-1",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "phase-2",
+      "to": "continuity-in-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-2",
+      "to": "change-2",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
+    },
+    {
+      "from": "phase-3",
+      "to": "continuity-in-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#409D8F",
+        "strokeWidth": 1.6,
+        "strokeOpacity": 0.9,
+        "dashed": true
+      }
+    },
+    {
+      "from": "continuity-out-3",
+      "to": "change-3",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "mode": "straight",
+      "arrow": false,
+      "gap": 2,
+      "style": {
+        "stroke": "#8191A3",
+        "strokeWidth": 1.8,
+        "strokeOpacity": 0.85
+      }
     }
   ]
 }

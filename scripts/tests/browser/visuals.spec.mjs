@@ -414,8 +414,12 @@ test('List: click and keyboard select a cell for editing, and toggle selection o
 test('Cartesian charts render all four types and retain signed interactive values in export', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openBook(page, '3-17-cartesian-charts');
-  await expect(page.locator('.book-diagram')).toHaveCount(4);
+  await expect(page.locator('.book-diagram')).toHaveCount(5);
   await expect(svg(figure(page,0)).locator('[data-visual-key="element:timing-baseline"] path')).toHaveCount(1);
+  const sample = figure(page,0).locator('[data-visual-key="element:timing-baseline-2"]');
+  await expect(sample.locator('ellipse')).toHaveCount(1);
+  await sample.click();
+  await expect(sample).toHaveAttribute('data-visual-description', '4: 8');
   await expect(svg(figure(page,1)).locator('[data-visual-key="element:memory-allocated"] path')).toHaveCount(1);
   await expect(svg(figure(page,3)).locator('[data-visual-key^="element:latency-sample-"] ellipse')).toHaveCount(7);
   const bars = figure(page,2);
@@ -524,7 +528,7 @@ test('embedded images fit, inspect and decode in both portable formats offline',
 test('gallery combines actions, sequences, shared chart state and portable images', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openBook(page, '3-20-visual-gallery');
-  await expect(page.locator('.book-diagram')).toHaveCount(6);
+  await expect(page.locator('.book-diagram')).toHaveCount(12);
   const machine = figure(page,0);
   const state = id => machine.locator('[data-visual-key="element:' + id + '"]');
   await expect(state('idle')).toHaveAttribute('aria-pressed','true');
@@ -555,5 +559,112 @@ test('gallery combines actions, sequences, shared chart state and portable image
   expect(exported).not.toContain('data-visual-key');
   await expect(figure(page,4).locator('svg image')).toHaveCount(1);
   await expect(figure(page,5).locator('[data-visual-edge]')).toHaveCount(2);
+  await expect(page.locator('.book-diagram [data-diagram-error]:not([hidden])')).toHaveCount(0);
+});
+
+test('function plot recomputes samples from sliders and reset', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(page, '3-17-cartesian-charts');
+  const plot = figure(page,4);
+  const path = plot.locator('[data-visual-key="element:function-plot-wave"] path');
+  const initial = await path.getAttribute('d');
+  await plot.locator('input[data-diagram-control="amplitude"]').fill('2');
+  await expect(path).not.toHaveAttribute('d', initial);
+  const amplitude = await path.getAttribute('d');
+  await plot.locator('input[data-diagram-control="frequency"]').fill('3');
+  await expect(path).not.toHaveAttribute('d', amplitude);
+  await action(plot, 'reset').click();
+  await expect(path).toHaveAttribute('d', initial);
+  await expect(plot.locator('[data-diagram-error]')).toBeHidden();
+});
+
+test('opening the first Book diagram source keeps the viewer open through highlighting', async ({ page }) => {
+  await openBook(page, '3-17-cartesian-charts');
+  const first = figure(page,0);
+  await first.locator('.book-diagram-menu > summary').click();
+  await first.locator('[data-diagram-open-source]').click();
+  const modal = page.locator('.source-modal[role="dialog"]');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('.source-modal-highlight code')).toContainText('"chartType"', { timeout: 30000 });
+  await expect(modal.locator('.source-modal-highlight code')).toContainText('"line"');
+  await expect(modal).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+});
+
+test('relationship gallery preserves directed topology, focus and independent groups', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(page, '3-20-visual-gallery');
+  const network = figure(page,6);
+  const node = id => network.locator('[data-visual-key="element:' + id + '"]');
+  const edge = (from, to) => network.locator('[data-visual-edge="' + from + ':' + to + ':0"]');
+  await expect(network.locator('[data-visual-key^="element:"]')).toHaveCount(10);
+  await expect(network.locator('[data-visual-edge]')).toHaveCount(10);
+  const incident = edge('leoni','celine');
+  const unrelated = edge('victor','dorian');
+  const path = incident.locator('path');
+  const initial = await path.getAttribute('d');
+  await network.locator('select[data-diagram-control="focus"]').selectOption({ label: 'Leoni' });
+  await expect(path).toHaveAttribute('stroke-opacity','0.92');
+  await expect(unrelated.locator('path')).toHaveAttribute('stroke-opacity','0.15');
+  await expect(path).toHaveAttribute('d',initial);
+  await node('leoni').focus();
+  await node('leoni').press('Enter');
+  await expect(node('leoni')).toHaveAttribute('aria-pressed','true');
+  await expect(node('leoni')).toHaveAttribute('data-visual-description', /Miriam.*Noa.*Celine/);
+  const exported = decodeURIComponent((await network.locator('[data-diagram-export="light"]').getAttribute('href')).split(',')[1]);
+  expect(exported).toContain('stroke-opacity="0.15"');
+  expect(exported).not.toContain('data-visual-key');
+  const science = figure(page,7);
+  await expect(science.locator('[data-visual-key^="element:"] ellipse')).toHaveCount(11);
+  await expect(science.locator('[data-visual-edge]')).toHaveCount(12);
+  await expect(science.locator('[data-visual-edge="elias:camille:0"] path')).toHaveAttribute('d', / C /);
+  const groups = figure(page,8);
+  await expect(groups.locator('[data-visual-key^="element:"] ellipse')).toHaveCount(12);
+  await expect(groups.locator('[data-visual-edge]')).toHaveCount(9);
+  await expect(groups.locator('[data-visual-edge="kira:nina:0"]')).toHaveCount(1);
+  await expect(page.locator('.book-diagram [data-diagram-error]:not([hidden])')).toHaveCount(0);
+});
+
+test('genealogy, opposing arrows and continuity layouts keep distinct junctions and ports', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(page, '3-20-visual-gallery');
+  const family = figure(page,9);
+  const branch = id => family.locator('[data-visual-key="element:' + id + '"] path');
+  await expect(branch('founders-branch')).toHaveAttribute('d', /^M .* M .* M /);
+  await expect(branch('henry-branch')).toHaveAttribute('d', /^M .* M .* M /);
+  const adelaide = family.locator('[data-visual-key="element:adelaide"]');
+  await expect(adelaide).toContainText('31 years');
+  await adelaide.focus();
+  await adelaide.press('Enter');
+  await expect(adelaide).toHaveAttribute('aria-pressed','true');
+  await expect(adelaide).toHaveAttribute('data-visual-description','Third generation');
+  const dependency = figure(page,10);
+  await expect(dependency.locator('[data-visual-edge]')).toHaveCount(3);
+  const down = dependency.locator('[data-visual-edge="fund-out:lab-in:0"]');
+  const up = dependency.locator('[data-visual-edge="lab-out:fund-in:0"]');
+  await expect(down.locator('polygon')).toHaveCount(1);
+  await expect(up.locator('polygon')).toHaveCount(1);
+  const endpoints = async edge => {
+    const d = await edge.locator('path').getAttribute('d');
+    return d.replace(/[ML]/g,' ').trim().split(/\s+/).map(Number);
+  };
+  const a = await endpoints(down), b = await endpoints(up);
+  expect(a).toHaveLength(4);
+  expect(b).toHaveLength(4);
+  expect(a[0]).toBeCloseTo(a[2], 3);
+  expect(b[0]).toBeCloseTo(b[2], 3);
+  expect(a[0]).toBeLessThan(b[0]);
+  expect(a[1]).toBeLessThan(a[3]);
+  expect(b[1]).toBeGreaterThan(b[3]);
+  const identity = figure(page,11);
+  await expect(identity.locator('[data-visual-edge]')).toHaveCount(8);
+  await expect(identity.locator('[data-visual-edge] path[stroke-dasharray]')).toHaveCount(4);
+  await expect(identity.locator('[data-visual-edge] polygon')).toHaveCount(0);
+  const main = identity.locator('[data-visual-key="element:continuity"]');
+  await expect(main).toContainText('Personal continuity');
+  const exported = decodeURIComponent((await family.locator('[data-diagram-export="light"]').getAttribute('href')).split(',')[1]);
+  expect(exported).toContain('Adelaide');
+  expect(exported).not.toContain('data-visual-key');
   await expect(page.locator('.book-diagram [data-diagram-error]:not([hidden])')).toHaveCount(0);
 });

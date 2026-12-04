@@ -722,3 +722,132 @@ test('cubic flow samples its curve and exports the final state', async ({ page }
   await finish(figure);
   await expect(pulse).toHaveCount(0);
 });
+
+test('changing donut shares never stretches sectors or retains zero-share ghosts', async ({ page }) => {
+  await open(page, '3-18-radial-interval-charts');
+  const figure = diagram(page, 1);
+  const control = figure.locator('input[data-diagram-control="used"]');
+  const used = key(figure, 'element:buffer-used');
+  const free = key(figure, 'element:buffer-free');
+  const transform = locator => locator.evaluate(node => getComputedStyle(node).transform);
+  await control.fill('42');
+  await expect(used).toHaveAttribute('data-visual-description', 'Used · 42 (42%)');
+  for (const time of [0, 200, 399]) {
+    await seek(figure, time);
+    expect(await transform(used)).toBe('none');
+    expect(await transform(free)).toBe('none');
+  }
+  await control.fill('100');
+  await expect(used).toHaveAttribute('data-visual-description', 'Used · 100 (100%)');
+  await expect(free).toHaveCount(0);
+  await expect(figure.locator('[data-motion-ghost] path[data-vector-shape]')).toHaveCount(0);
+  expect(await transform(used)).toBe('none');
+  await control.fill('10');
+  await expect(free).toHaveAttribute('data-visual-description', 'Free · 90 (90%)');
+  expect(await numericStyle(free, 'opacity')).toBe(1);
+  expect(await transform(free)).toBe('none');
+  await finish(figure);
+  await expect(figure.locator('[data-motion-ghost]')).toHaveCount(0);
+});
+
+test('proportional arc movement retains its circular shape and stable transition', async ({ page }) => {
+  await open(page, '3-15-coordinate-geometry');
+  await page.evaluate(async () => {
+    const { replaceVisualSvg } = await import('/packages/visuals/src/motion.ts');
+    const host = document.createElement('div');
+    host.id = 'arc-motion-fixture';
+    host.className = 'book-diagram-scroll';
+    document.body.append(host);
+    const svg = (x, radius) => '<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
+      '<g data-visual-key="element:arc"><path data-vector-shape="" d="M ' + x + ' 20 A ' + radius + ' ' + radius +
+      ' 0 0 1 ' + (x + radius) + ' ' + (20 + radius) + '" fill="none" stroke="red"/></g></svg>';
+    host.innerHTML = svg(20, 40);
+    replaceVisualSvg(host, svg(100, 60));
+  });
+  const host = page.locator('#arc-motion-fixture');
+  const arc = key(host, 'element:arc');
+  const scale = () => arc.evaluate(node => {
+    const value = getComputedStyle(node).transform;
+    const matrix = new DOMMatrix(value === 'none' ? undefined : value);
+    return [matrix.a, matrix.d];
+  });
+  await seek(host, 0);
+  const initial = await scale();
+  expect(initial[0]).toBeCloseTo(2 / 3, 2);
+  expect(initial[1]).toBeCloseTo(initial[0], 2);
+  await seek(host, 200);
+  const middle = await scale();
+  expect(middle[0]).toBeGreaterThan(initial[0]);
+  expect(middle[0]).toBeLessThan(1);
+  expect(middle[1]).toBeCloseTo(middle[0], 2);
+  await finish(host);
+  expect(await scale()).toEqual([1, 1]);
+});
+
+test('function plot interpolates actual samples and continues from an interrupted curve', async ({ page }) => {
+  await open(page, '3-17-cartesian-charts');
+  await page.clock.install();
+  const figure = diagram(page, 4);
+  const series = key(figure, 'element:function-plot-wave');
+  const path = series.locator('path');
+  const control = figure.locator('input[data-diagram-control="amplitude"]');
+  const coords = async () => (await path.getAttribute('d')).replace(/[MLZ]/g, ' ').trim().split(/\s+/).map(Number);
+  const original = await coords();
+  await control.fill('2');
+  await page.clock.runFor(160);
+  const middle = await coords();
+  expect(middle).toHaveLength(original.length);
+  expect(await series.evaluate(node => getComputedStyle(node).transform)).toBe('none');
+  // All samples, not just the bounds or endpoints, must interpolate.
+  const delta = middle[3] - original[3];
+  expect(Math.abs(delta)).toBeGreaterThan(.1);
+  await page.clock.runFor(450);
+  const final = await coords();
+  expect(Math.abs(final[3] - original[3])).toBeGreaterThan(Math.abs(delta));
+  expect(final[2]).toBeCloseTo(original[2], 4);
+  await control.fill('1');
+  await page.clock.runFor(160);
+  const returning = await coords();
+  expect(returning[3]).toBeGreaterThan(Math.min(final[3], original[3]));
+  expect(returning[3]).toBeLessThan(Math.max(final[3], original[3]));
+  await control.fill('2');
+  await page.clock.runFor(32);
+  const interrupted = await coords();
+  expect(Math.abs(interrupted[3] - returning[3])).toBeLessThan(Math.abs(final[3] - returning[3]));
+  await page.clock.runFor(450);
+  expect(await coords()).toEqual(final);
+  await figure.locator('[data-diagram-action="reset"]').click();
+  await page.clock.runFor(450);
+  expect(await coords()).toEqual(original);
+});
+
+test('sequence pulses follow both directions and restart on manual step changes', async ({ page }) => {
+  await open(page, '3-20-visual-gallery');
+  const figure = diagram(page, 1);
+  const pulse = figure.locator('[data-motion-flow]');
+  await expect(pulse).toHaveCount(0);
+  for (const [step, direction] of [[1, 1], [2, 1], [1, -1]]) {
+    await figure.locator('[data-diagram-step="' + direction + '"]').click();
+    const edge = figure.locator('[data-visual-edge="msg-' + step + '-a:msg-' + step + '-b:0"]');
+    await expect(edge).toHaveAttribute('data-visual-flow-path', /\d/);
+    await expect(pulse).toHaveCount(1);
+    expect(await pulse.evaluate(node => node.getAnimations()[0].effect.getTiming().delay)).toBe(0);
+    const route = (await edge.getAttribute('data-visual-flow-path')).split(' ').map(value => value.split(',').map(Number));
+    const position = () => pulse.evaluate(node => {
+      const matrix = new DOMMatrix(getComputedStyle(node).transform);
+      return [matrix.e, matrix.f];
+    });
+    await seek(figure, 0);
+    expect((await position())[0]).toBeCloseTo(route[0][0], 0);
+    await seek(figure, 210);
+    const middle = await position();
+    expect(middle[0]).toBeCloseTo((route[0][0] + route.at(-1)[0]) / 2, 0);
+    expect(middle[1]).toBeCloseTo(route[0][1], 0);
+  }
+  await finish(figure);
+  await expect(pulse).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await figure.locator('[data-diagram-step="1"]').click();
+  await expect(figure.locator('[data-visual-edge="msg-2-a:msg-2-b:0"]')).toHaveAttribute('data-visual-flow-path', /\d/);
+  await expect(pulse).toHaveCount(0);
+});
