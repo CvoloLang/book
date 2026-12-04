@@ -36,7 +36,7 @@ jobs:
       - name: Dependency audit
         run: |
           npm audit --json > audit.json || test -s audit.json
-          node --input-type=module -e 'import fs from "node:fs"; const report = JSON.parse(fs.readFileSync("audit.json", "utf8")); if (!report.metadata) throw Error("Audit report unavailable"); console.log(JSON.stringify({ counts: report.metadata.vulnerabilities, vulnerabilities: Object.entries(report.vulnerabilities ?? {}).map(([name, value]) => ({name, severity: value.severity, range: value.range, fixAvailable: value.fixAvailable})) }, null, 2));'
+          node --input-type=module -e 'import fs from "node:fs"; const report = JSON.parse(fs.readFileSync("audit.json", "utf8")); if (!report.metadata) throw Error("Audit report unavailable"); console.log(JSON.stringify({ counts: report.metadata.vulnerabilities, vulnerabilities: Object.entries(report.vulnerabilities ?? {}).map(([name, value]) => ({name, severity: value.severity, range: value.range, fixAvailable: value.fixAvailable, isDirect: value.isDirect, nodes: value.nodes, effects: value.effects, via: value.via})) }, null, 2));'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
