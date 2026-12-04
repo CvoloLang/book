@@ -142,7 +142,7 @@ This includes named source variants, not their payload fields. Repeated canonica
 }
 ```
 
-The proposal orders effective alternatives by written source order, then local variants. Canonical-origin dedup differs from generated-type dedup. Named and generated alternatives do not merge solely by payload type. Independent same-name merges require compatible type, visibility, attributes and lifecycle (policy open). Option/Result/Error/NPO representation, methods and nominal evidence do not transfer automatically. Raw unsafe unions are out of scope. Tag rules concern tagged unions; inactive variants are not simultaneously live fields.
+The proposal orders effective alternatives by written source order, then local variants. Canonical-origin dedup differs from generated-type dedup. Named and generated alternatives do not merge solely by payload type. Independent same-name merges require compatible type, visibility, attributes and lifecycle (policy open). Special Option/Result/Error semantics, NPO representation, methods and nominal evidence do not transfer automatically. Semantic authorization and layout eligibility for NPO are distinct: whether the final composed union independently qualifies for NPO remains open, as do supported variant counts and discriminator encoding. Raw unsafe unions are out of scope. Tag rules concern tagged unions; inactive variants are not simultaneously live fields.
 
 ## Enums
 
