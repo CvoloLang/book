@@ -23,7 +23,7 @@ Pair<T> Duplicate<T>(T value) where T : CopyType
 }
 ```
 
-CopyType is a candidate compiler-recognized constraint, with IsCopyType<T>() as an alternative. It expresses the existing Copy/Resource Move classification. If T cannot be copied the algorithm is ineligible. Copy does not mean safe bitwise copying, raw serialization or thread safety. sizeof<T>() <= 64 is a layout fact, not proof of native ABI correctness. GPU/FFI also requires field formats, offsets, stride, endian and matching ABI.
+CopyType is a candidate compiler-recognized constraint, with IsCopyType<T>() as an alternative. It expresses the existing Copy/Resource Move classification. Positive compiler-proven Copy evidence is required, not merely the absence of known Resource Move classification. If T cannot be copied the algorithm is ineligible. Copy does not mean safe bitwise copying, raw serialization or thread safety. sizeof<T>() <= 64 is a layout fact, not proof of native ABI correctness. GPU/FFI also requires field formats, offsets, stride, endian and matching ABI.
 
 ## Logical combinations
 
@@ -33,7 +33,7 @@ where T : IHealth || IEnergy
 where T : (IHealth || IEnergy) && IIdentity
 ```
 
-AND combines evidence. OR accepts either branch but the body can use only guarantees shared by every valid branch. If only IHealth has Health, IHealth || IEnergy does not permit Health access without additional proof. Exact grammar and requirement intersection remain open.
+AND combines evidence. OR accepts either branch but the body can use only guarantees shared by every valid branch. If only IHealth has Health, IHealth || IEnergy does not permit Health access without additional proof. Matching member names across branches are insufficient: compatible guarantees and unambiguous access evidence are required. Exact grammar and requirement intersection remain open.
 
 ```diagram
 {
