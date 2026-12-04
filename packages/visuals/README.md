@@ -1,6 +1,6 @@
 # Cvolo Visuals
 
-Framework-independent TypeScript engine for declarative technical diagrams.
+Framework-independent TypeScript engine for declarative, interactive 2D diagrams and data visualization.
 
 - `src/index.ts`: server-safe public API.
 - `src/model/`: authored controls, state validation, template expansion and memory layout.
@@ -9,7 +9,7 @@ Framework-independent TypeScript engine for declarative technical diagrams.
 - `src/diagram.css`: responsive styles and theme tokens.
 - `src/standalone.ts`: entry for the portable HTML bundle.
 
-The original `model.ts` and `render.ts` entry points re-export the existing APIs. Start with [ARCHITECTURE.md](ARCHITECTURE.md) when changing the engine; it describes the render pipeline, dependencies, invariants and test suites.
+The original `model.ts` and `render.ts` entry points re-export the existing APIs. See [API.md](API.md) for the supported package surface. Start with [ARCHITECTURE.md](ARCHITECTURE.md) when changing the engine; it describes the render pipeline, dependencies, invariants and test suites.
 
 The package does not depend on Svelte, Book or a Markdown parser. Book owns Markdown extraction and the CLI integration.
 
@@ -121,3 +121,59 @@ All use the existing style and expression system and can be inspected or invoke 
 Edges accept optional `mode`: `orthogonal` (default), `rounded`, `straight`, or `bezier`. Orthogonal routing remains unchanged. Rounded edges follow the same obstacle-aware route, with bounded quadratic corners; they retain the original clipped shaft if a text annotation intersects the route. Straight and cubic edges connect the selected ports directly, without obstacle avoidance or annotation clipping. Set `fromSide` and `toSide` when exact attachment is required. These modes can intentionally cross other content; use orthogonal routing when clearance matters.
 
 All modes support existing arrow, gap, color, stroke, dashed and label options. Compatible unlabelled routes interpolate their geometry; changes of command topology or labelled routes use the existing cross-fade. Flow effects sample the curve rather than following its control polygon. Exports remain static.
+
+## Cartesian charts
+
+A `chart` is a composable recipe lowered into a coordinate canvas. Choose `chartType` from `line`, `area`, `bar` or `scatter`. Give the chart a stable `id` (up to 32 characters), `xValues`, and one to four `series`, each with its own stable ID (up to 16 characters), label and equally sized numeric values. All series share the scales. Numeric x values use a linear scale; string categories are evenly spaced. Bar charts require categories and scatter charts require numeric x values. Numeric line/area x values strictly increase. Up to 24 x values; bar/scatter permit at most 24 total marks. The global document limits still apply.
+
+Y bounds are inferred, including zero for area and bar. Optional `yDomain: [min, max]` must contain all values (and zero for bar/area). Constant data has a nondegenerate scale. Negative values retain their sign. Axis labels are thinned when they would overlap. Width and height default to 600 × 320; allowed sizes are 360–1000 × 260–600. Series may use the existing color/stroke/fill style properties or named styles. Data may come from existing expressions. Click a keyed mark or series for its values; export uses the same geometry and no browser code. Generated IDs use the chart and series IDs, plus the point index for bars/scatter; do not reuse them elsewhere.
+
+```json
+{
+  "body": {
+    "kind": "chart", "id": "timing", "chartType": "line",
+    "xValues": [1, 2, 4, 8],
+    "series": [
+      { "id": "baseline", "label": "Baseline", "values": [2, 4, 8, 16] },
+      { "id": "optimized", "label": "Optimized", "values": [1, 2, 3, 5] }
+    ],
+    "yDomain": [0, 20]
+  }
+}
+```
+
+## Radial and interval charts
+
+Use `chartType: "pie"` or `"donut"` with `slices` instead of Cartesian data. Each slice has a stable ID, label, nonnegative value and optional style or styleRef. One to eight slices, positive total; zero slices appear only in the legend. The donut hole ratio defaults to .55 (allowed .2–.85). Curved sectors use bounded cubic commands, without raw SVG input. The legend shows values and percentages rounded to one decimal; rounding need not sum to exactly 100%. Donuts show the total when it fits. Each visible sector is inspectable.
+
+Use `chartType: "timeline"` or `"gantt"` with `intervals`: one to twelve entries containing ID, label, numeric start and optional end, and style or styleRef. Each entry occupies its own lane. Timeline entries with omitted or equal end are milestones; Gantt entries require end > start. An optional increasing `xDomain: [min, max]` contains every endpoint. Units are chosen by the author (days, years, seconds, etc.); no date parsing, scheduling engine or dependency calculation is implied. All rows share the same linear scale. The usual dimension and document limits apply; interval height grows to fit lanes by default. IDs are generated from chart and entry IDs, so avoid collisions with other elements. Changes use existing stable-key transitions, not arbitrary sector morphing.
+
+```json
+{
+  "body": {
+    "kind": "chart", "id": "plan", "chartType": "gantt",
+    "xDomain": [0, 10],
+    "intervals": [
+      { "id": "design", "label": "Design", "start": 0, "end": 3 },
+      { "id": "build", "label": "Build", "start": 2, "end": 8 }
+    ]
+  }
+}
+```
+
+## Embedded raster images
+
+An `image` element requires `src` (canonical base64 `data:image/png;base64,...` or `data:image/jpeg;base64,...`), nonempty `alt`, width and height. The viewport is fixed, and `fit` is `contain` (default), `cover`, or `stretch`. Images compose with ordinary containers, including canvas. Optional styles are border color, stroke, stroke width, stroke opacity and dashed. Keyed images can be inspected or invoke declared actions, using the same runtime as other shapes.
+
+The renderer does not fetch URLs or read files. It accepts static PNG (standard critical chunks and common uncompressed ancillary chunks) and baseline/progressive JPEG, up to 12,000 encoded binary bytes and 1024 × 1024 source pixels per image. Container checks reject unsupported types, malformed framing, out-of-range dimensions and noncanonical base64; browser decoders still validate compressed pixels. Strip unsupported PNG metadata when preparing thumbnails. Existing total source/materialization limits (64,000/32,000 characters) remain in force, including repeated image data. No SVG images, remote resources, file URLs or external image loaders. Use small optimized thumbnails; this is not a photo asset manager.
+
+Both SVG themes and portable HTML embed the same bytes. Alternative text is included in the SVG. Image source changes replace the pixels; stable-key movement and resize use the existing group transition. No pixel morphing is promised.
+
+For an existing thumbnail, generate its source string locally with Node:
+```sh
+node -e "console.log('data:image/png;base64,' + require('node:fs').readFileSync('thumbnail.png').toString('base64'))"
+```
+
+## Examples and integration
+
+The bilingual Book authoring chapter includes a combined gallery in section 3.20: a finite state machine, sequence diagram, synchronized chart dashboard, illustrated palette and UML-like relationships. The earlier sections cover collection simulations, architecture, coordinate geometry, connection modes, all eight chart types and embedded images. These use the same JSON schema and renderer as an installed package; Book-specific source linking is optional.
