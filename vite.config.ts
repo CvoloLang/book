@@ -1,7 +1,8 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, searchForWorkspaceRoot, type Plugin } from 'vite';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildContent } from './scripts/build-content.mjs';
 
 function markdownDocs(): Plugin {
@@ -29,9 +30,26 @@ function markdownDocs(): Plugin {
   };
 }
 
+const root = fileURLToPath(new URL('.', import.meta.url));
+
 export default defineConfig({
   plugins: [markdownDocs(), tailwindcss(), sveltekit()],
   // The source viewer imports Shiki lazily. Pre-bundle it before the first
   // click so late dependency discovery cannot reload the development page.
-  optimizeDeps: { include: ['shiki', 'monaco-editor', '@shikijs/monaco'] }
+  optimizeDeps: {
+    include: ['shiki', 'monaco-editor', '@shikijs/monaco', '@lucide/svelte', 'bits-ui', 'i18next', 'smol-toml']
+  },
+  // SvelteKit restricts dev-server access to its application directories.
+  // Preserve strict serving and explicitly allow the local renderer and
+  // generated worker assets that the Playground imports outside src/.
+  server: {
+    fs: {
+      strict: true,
+      allow: [
+        searchForWorkspaceRoot(root),
+        path.resolve(root, 'packages/visuals/src'),
+        path.resolve(root, 'experiments/visuals-language/browser')
+      ]
+    }
+  }
 });
