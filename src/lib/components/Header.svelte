@@ -65,6 +65,7 @@
       {#each sections as section}
         <a href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-md px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white">{section.title}</a>
       {/each}
+      <a href={`${base}/visuals/?lang=${lang}`} class="rounded-md px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900">{lang === 'ru' ? 'Редактор схем' : 'Playground'}</a>
     </nav>
 
     <div class="ml-auto flex items-center gap-1.5">
@@ -114,6 +115,7 @@
       {#each sections as section}
         <a onclick={closeMenu} href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-md py-2 text-sm font-medium text-zinc-700 hover:text-violet-600 dark:text-zinc-200 dark:hover:text-violet-400">{section.title}</a>
       {/each}
+      <a onclick={closeMenu} href={`${base}/visuals/?lang=${lang}`} class="rounded-md py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200">{lang === 'ru' ? 'Редактор схем' : 'Playground'}</a>
     </nav>
     {#if githubLinks.length}
       <div class="mt-auto pt-12">
