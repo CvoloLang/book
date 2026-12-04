@@ -35,9 +35,11 @@
   },
   "dependencies": {
     "@lucide/svelte": "^0.575.0",
+    "@shikijs/monaco": "4.5.0",
     "bits-ui": "^2.16.1",
     "i18next": "^26.4.2",
     "marked": "^18.0.14",
+    "monaco-editor": "0.52.2",
     "shiki": "^4.5.0",
     "smol-toml": "1.9.1"
   },
