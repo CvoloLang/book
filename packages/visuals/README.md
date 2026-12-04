@@ -23,9 +23,21 @@ const html = renderDiagramFigure(source, 'en', 'example');
 
 For interactive figures, include `src/diagram.css` and call `enhanceDiagrams(container)` from `src/client.ts` after mounting. The returned function removes event listeners. Figure IDs must be unique within the document. Use a `.dark` ancestor for dark theme or override the CSS variables.
 
-This is a private source package consumed through local paths, not a published npm distribution. A compiled ESM/declaration build and release workflow can be added when the API stabilizes. No workspace installation or lockfile changes are required.
+## Standalone package
 
-From the Book root, run `npm run diagrams:test` (includes schema parity) or `npx tsc -p packages/visuals/tsconfig.json`. For browser tests, run `npx playwright install chromium` once and then `npm run diagrams:browser`. The committed visual baselines target the Ubuntu 24.04 Chromium CI environment. See [ARCHITECTURE.md](ARCHITECTURE.md) for the test contract and explicit baseline updates.
+The package remains in this repository while the API stabilizes. It builds native ESM and TypeScript declarations, with zero runtime npm dependencies. Book continues to consume the same source files.
+
+From the repository root, run `npm ci`, then `npm run visuals:build` and `npm pack ./packages/visuals`. The resulting archive can be installed in another project using `npm install ./cvolo-visuals-0.1.0.tgz`. The package is private until publication is explicitly approved.
+
+```ts
+import { renderDiagramSvg, renderDiagramFigure } from '@cvolo/visuals';
+import { enhanceDiagrams } from '@cvolo/visuals/client';
+import '@cvolo/visuals/styles.css';
+```
+
+The package also exports `@cvolo/visuals/schema.json` for editor validation. Server code imports only the root API; browser code mounts interactive markup with the client entry. In an application without a bundler, serve the compiled ESM files and link the CSS separately. `npm run visuals:package:test` packs and installs the actual archive in a temporary, independent project and verifies runtime and declaration resolution.
+
+From the Book root, run `npm run diagrams:test` (includes schema parity) or `npx tsc -p packages/visuals/tsconfig.json`. For browser tests, run `npx playwright install chromium firefox webkit` once and then `npm run diagrams:browser`, or select an installed browser using `-- --project=chromium`. The committed visual baselines target the Ubuntu 24.04 Chromium CI environment. See [ARCHITECTURE.md](ARCHITECTURE.md) for the test contract and explicit baseline updates.
 
 `enhanceDiagrams(container, { openSource: (markdown, title) => { /* host viewer */ } })` optionally delegates source viewing to the host application. Without this callback, the package opens its own native dialog. The callback receives the original Markdown fence, independent of the current parameter state.
 
@@ -72,3 +84,40 @@ Use `diagram json` (or `diagram`) and `diagram toml` fences. CLI accepts Markdow
 ## Action nodes
 
 A keyed `node` may reference a declared state action through `action`. Optional `pressed` exposes the current toggle state; use an authored tone to visualize selection. Click, Enter and Space invoke the same validated state transaction as a toolbar button. Set `toolbar: false` on an action to omit its button. Action nodes cannot also be inspection targets. Portable SVG exports contain no action metadata. The List example in section 3.12 uses this for selecting and deselecting a cell and loading its value for replacement.
+
+## Coordinate composition
+
+`canvas` places direct children at local nonnegative `x` and `y` coordinates (top-left). Children retain normal intrinsic sizes and may overlap; later children paint over earlier ones. The canvas is unframed and expands to fit its contents; optional width and height are minimums. It can be nested in ordinary layouts, or contain them. Use ordinary `group` around a canvas for a frame. Coordinates are not accepted outside a canvas.
+
+`rect` has explicit width and height (8–1200 by 8–800); `circle` has width as its diameter (8–800). Both accept normal colors and strokes, stable IDs, inspection or actions, and optional title as an accessible label. For visible text, place a `text` or `node` beside or over the shape. Existing `ellipse` container behavior is unchanged.
+
+```json
+{
+  "body": {
+    "kind": "canvas", "width": 360, "height": 160,
+    "children": [
+      { "kind": "rect", "x": 20, "y": 20, "width": 160, "height": 100, "tone": "read" },
+      { "kind": "circle", "id": "marker", "x": 145, "y": 50, "width": 36, "tone": "owner" },
+      { "kind": "node", "x": 220, "y": 50, "title": "Result" }
+    ]
+  }
+}
+```
+
+Positions, dimensions and styles can use existing expressions. Stable IDs retain the existing move/resize and color transition behavior. Circle size changes use the existing ellipse geometry transition. No arbitrary markup or new execution engine is introduced.
+
+## Vector primitives
+
+`line` takes exactly two `points`, `polyline` takes 2–128, and `polygon` takes 3–128. Points are objects `{ "x": 0, "y": 0 }`, in local units, within 0–1200 horizontally and 0–800 vertically. Lines and polylines are open; polygons close automatically. Their layout reserves the point extent, including leading space.
+
+`path` takes 2–128 structured `commands`. Each subpath begins with `M`, then uses `L`, quadratic `Q`, or cubic `C` and optionally `Z` to close. Endpoints use x/y, Q and C use x1/y1, C also uses x2/y2. All coordinates obey the same bounds. The layout reserves the control-point hull. Raw SVG strings are not accepted. Paths are unfilled by default; specify `style.fill` when a filled contour is needed.
+
+`arc` takes `width` (diameter), `startAngle` (0–360 degrees) and nonzero `sweepAngle` (−360 to 360). Zero degrees is rightward; positive sweeps run clockwise. A full sweep is rendered as two arcs. Arcs reserve their full diameter square and are unfilled.
+
+All use the existing style and expression system and can be inspected or invoke declared actions when keyed. Stable-key position/size and color transitions use the existing motion engine; arbitrary path morphing is not supported. The SVG path is generated exclusively from validated numeric values and fixed commands.
+
+## Connection geometry
+
+Edges accept optional `mode`: `orthogonal` (default), `rounded`, `straight`, or `bezier`. Orthogonal routing remains unchanged. Rounded edges follow the same obstacle-aware route, with bounded quadratic corners; they retain the original clipped shaft if a text annotation intersects the route. Straight and cubic edges connect the selected ports directly, without obstacle avoidance or annotation clipping. Set `fromSide` and `toSide` when exact attachment is required. These modes can intentionally cross other content; use orthogonal routing when clearance matters.
+
+All modes support existing arrow, gap, color, stroke, dashed and label options. Compatible unlabelled routes interpolate their geometry; changes of command topology or labelled routes use the existing cross-fade. Flow effects sample the curve rather than following its control polygon. Exports remain static.

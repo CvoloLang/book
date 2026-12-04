@@ -14,7 +14,9 @@
     "diagrams:test": "node --experimental-strip-types --test \"scripts/tests/diagrams/*.test.mjs\"",
     "diagrams:export": "node --experimental-strip-types scripts/export-diagrams.mjs",
     "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs",
-    "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs"
+    "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs",
+    "visuals:build": "npm --prefix packages/visuals run build",
+    "visuals:package:test": "node scripts/tests/package/visuals-package.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

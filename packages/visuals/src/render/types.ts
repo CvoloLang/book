@@ -1,9 +1,10 @@
 import type { InspectorDetails } from '../inspector-model.ts';
 import type { parseCodeBlock } from '../code-block.ts';
 import type { VisualIcon } from '../icons.ts';
+import type { VectorGeometry } from './vectors.ts';
 
 /** Validated render tree and its measured geometry. No authored expressions remain here. */
-export type Kind = 'row' | 'column' | 'group' | 'node' | 'cells' | 'text' | 'space' | 'memory-layout' | 'bar' | 'divider' | 'metric' | 'ellipse' | 'icon' | 'code' | 'grid';
+export type Kind = 'row' | 'column' | 'group' | 'node' | 'cells' | 'text' | 'space' | 'memory-layout' | 'bar' | 'divider' | 'metric' | 'ellipse' | 'icon' | 'code' | 'grid' | 'canvas' | 'rect' | 'circle' | 'line' | 'polyline' | 'polygon' | 'path' | 'arc';
 export type Tone = 'neutral' | 'owner' | 'read' | 'write' | 'success' | 'error';
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 export type Align = 'start' | 'center' | 'end';
@@ -44,9 +45,13 @@ export type Element = {
   align: Align;
   stretch: boolean;
   columns?: number;
+  /** Local placement is defined only by a direct canvas parent. */
+  position?: Point;
+  vector?: VectorGeometry;
   children: Element[];
 };
-export type Edge = { from: string; to: string; tone: Tone; style: Style; label?: string; arrow: boolean; gap: number; fromSide?: Side; toSide?: Side };
+export type EdgeMode = 'orthogonal' | 'straight' | 'rounded' | 'bezier';
+export type Edge = { mode?: EdgeMode; from: string; to: string; tone: Tone; style: Style; label?: string; arrow: boolean; gap: number; fromSide?: Side; toSide?: Side };
 export type MotionEffect = { kind: 'move' | 'copy' | 'swap' | 'reveal' | 'flow'; from: string; to: string };
 export type Diagram = { title: string; caption: string; align?: 'left' | 'center' | 'right'; width?: number; style: Style; body: Element; edges: Edge[]; motion: MotionEffect[] };
 export type Point = { x: number; y: number };

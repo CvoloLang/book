@@ -1,4 +1,5 @@
 import { codeBlockSize } from '../code-block.ts';
+import { vectorSize } from './vectors.ts';
 import type { Element, Layout, TextLine } from './types.ts';
 
 // Deterministic text metrics with deliberately generous glyph widths. This
@@ -126,7 +127,27 @@ export function verticalMemoryGeometry(element: Element) {
     height: Math.max(total * scale + 12, previousLabel + 12) };
 }
 
+/** Canvas placements are top-left local coordinates. Children retain their
+ * normal intrinsic size; the canvas grows rather than clipping them. */
+function measureCanvas(element: Element, minimumWidth: number): Layout {
+  const children = element.children.map(child => {
+    const layout = measure(child);
+    shift(layout, child.position!.x, child.position!.y);
+    return layout;
+  });
+  const w = Math.ceil(Math.max(minimumWidth, element.width ?? 0, ...children.map(child => child.bounds.x + child.bounds.w)));
+  const h = Math.ceil(Math.max(element.height ?? 0, ...children.map(child => child.bounds.y + child.bounds.h)));
+  return { element, bounds: { x: 0, y: 0, w, h }, children, lines: [] };
+}
+
 export function measure(element: Element, minimumWidth = 0): Layout {
+  if (element.kind === 'canvas') return measureCanvas(element, minimumWidth);
+  if (element.vector) return { element, bounds: { x: 0, y: 0, ...vectorSize(element.vector) }, children: [], lines: [] };
+  if (element.kind === 'rect' || element.kind === 'circle') {
+    const w = element.width!;
+    const h = element.kind === 'circle' ? w : element.height!;
+    return { element, bounds: { x: 0, y: 0, w, h }, children: [], lines: [] };
+  }
   if (element.kind === 'grid') return measureGrid(element, minimumWidth);
   const { kind } = element;
   if (element.codeBlock) {
