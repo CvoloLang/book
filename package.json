@@ -20,7 +20,7 @@
     "visuals:benchmark": "node --experimental-strip-types scripts/benchmark-visuals.mjs",
     "predev": "node scripts/check-editor-dependencies.mjs",
     "language:setup": "npm --prefix experiments/visuals-language install --ignore-scripts --no-audit --no-fund && npm run language:generate",
-    "language:generate": "npm --prefix experiments/visuals-language run generate"
+    "language:generate": "npm --prefix experiments/visuals-language run generate && npm --prefix experiments/visuals-language run bundle:browser"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
