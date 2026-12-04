@@ -1,6 +1,6 @@
 import { EmptyFileSystem, inject } from 'langium';
 import { createDefaultCoreModule, createDefaultSharedCoreModule } from 'langium';
-import { VisualsGeneratedModule, VisualsGeneratedSharedModule } from './generated/module.js';
+import { VisualsGeneratedModule, VisualsGeneratedSharedModule } from './generated/module.ts';
 import { renderDiagramFigure } from '../../packages/visuals/src/index.ts';
 
 const shared = inject(createDefaultSharedCoreModule(EmptyFileSystem), VisualsGeneratedSharedModule);
@@ -47,6 +47,14 @@ export function compileVisuals(source: string): Model {
         switch (node.$type) {
             case 'NumberLiteral': case 'StringLiteral': return node.value;
             case 'BooleanLiteral': return node.value === 'true';
+            case 'ObjectLiteral': {
+                const value: Model = {};
+                for (const property of node.properties as Ast[]) {
+                    if (Object.hasOwn(value,property.name) || ['__proto__','constructor','prototype'].includes(property.name)) fail(property,'Duplicate or reserved property ' + property.name);
+                    value[property.name] = next(property.value);
+                }
+                return value;
+            }
             case 'ArrayLiteral': return node.items.map(next);
             case 'Binary':
                 if (node.operator === '&&') return { $if:next(node.left), then:op('and',true,next(node.right)), else:false };
