@@ -240,7 +240,7 @@
   function editDiagramSource() {
     try {
       sessionStorage.setItem('cvolo-visuals-import', sourceCode);
-      window.location.assign(base + '/visuals/?lang=' + encodeURIComponent(lang));
+      window.location.assign(base + '/visuals/?lang=' + encodeURIComponent(lang ?? 'en'));
     } catch {
       sourceError = lang === 'ru' ? 'Не удалось передать исходник. Скопируйте его вручную.' : 'Could not transfer source. Copy it manually.';
     }
