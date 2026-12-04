@@ -13,3 +13,8 @@ static/search-index.json
 # Playwright artifacts
 /test-results/
 /playwright-report/
+
+# Compiled standalone Visuals package
+/packages/visuals/dist/
+/cvolo-visuals-*.tgz
+/packages/visuals/*.tgz

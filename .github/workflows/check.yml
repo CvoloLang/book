@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx --no-install tsc -p packages/visuals/tsconfig.json
+      - run: npm run visuals:package:test
       - run: npm run build
       - name: Dependency audit
         run: |
