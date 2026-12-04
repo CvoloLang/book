@@ -237,6 +237,15 @@
     }
   }
 
+  function editDiagramSource() {
+    try {
+      sessionStorage.setItem('cvolo-visuals-import', sourceCode);
+      window.location.assign(base + '/visuals/?lang=' + encodeURIComponent(lang));
+    } catch {
+      sourceError = lang === 'ru' ? 'Не удалось передать исходник. Скопируйте его вручную.' : 'Could not transfer source. Copy it manually.';
+    }
+  }
+
   async function copySource() {
     if (!sourceCode) return;
     await navigator.clipboard.writeText(sourceCode);
@@ -473,6 +482,9 @@
         <div class="source-modal-actions">
           {#if sourceGithubUrl}
             <a class="source-modal-action" href={sourceGithubUrl} target="_blank" rel="noreferrer"><ExternalLink class="size-3.5" /><span>{t(lang, 'source.viewOnGithub')}</span></a>
+          {/if}
+          {#if diagramSource}
+            <button class="source-modal-action" type="button" onclick={editDiagramSource} disabled={!sourceCode}><span>{lang === 'ru' ? 'Открыть в редакторе' : 'Open in playground'}</span></button>
           {/if}
           <button class="source-modal-action" type="button" onclick={copySource} disabled={!sourceCode}><Copy class="size-3.5" /><span>{t(lang, 'common.copy')}</span></button>
           <button class="source-modal-close" type="button" onclick={closeSource} aria-label={t(lang, 'source.closeViewer')}><X class="size-4" /></button>
