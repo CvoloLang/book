@@ -32,3 +32,91 @@ test('playground renders both formats, keeps interactive controls and reports in
   await source.fill(original);
   await expect(wave).toHaveCount(1);
 });
+
+test('playground converts formats explicitly and rejects lossy conversions', async ({ page }) => {
+  await page.goto('/visuals/');
+  const source = page.locator('#visual-source');
+  const format = page.locator('#visual-format');
+  const status = page.locator('[data-playground-status]');
+  const convert = page.locator('[data-playground-convert]');
+  await expect(status).toContainText('Valid diagram');
+  await source.fill("[body]\nkind = 'math'\nlatex = '\\frac{1}{2}'");
+  await expect(status).toContainText('Valid diagram');
+  await convert.click();
+  await expect(format).toHaveValue('json');
+  expect(JSON.parse(await source.inputValue()).body.latex).toBe('\\frac{1}{2}');
+  await expect(status).toContainText('Valid diagram');
+  await convert.click();
+  await expect(format).toHaveValue('toml');
+  await expect(status).toContainText('Valid diagram');
+  await format.selectOption('json');
+  await source.fill('{"body":{"kind":"node"},"data":{"x":null}}');
+  await convert.click();
+  await expect(format).toHaveValue('json');
+  await expect(page.locator('[data-playground-conversion-error]')).toContainText('cannot represent null');
+});
+
+test('documentation source viewer opens the original TOML in playground', async ({ page }) => {
+  await page.goto('/en/main/docs/authoring/03-visuals/3-20-visual-gallery/');
+  await expect(page.locator('article[data-visuals-ready]')).toBeVisible();
+  const pendulum = page.locator('.book-diagram').nth(19);
+  await pendulum.locator('.book-diagram-menu summary').click();
+  await pendulum.locator('[data-diagram-open-source]').click();
+  await page.getByRole('button', { name: 'Open in playground' }).click();
+  await expect(page).toHaveURL(/\/visuals\/\?lang=en/);
+  await expect(page.locator('#visual-format')).toHaveValue('toml');
+  await expect(page.locator('#visual-source')).toHaveValue(/playbackRate = 1/);
+  await expect(page.locator('[data-playground-status]')).toContainText('Valid diagram');
+  await expect(page.locator('[data-playground-preview] [data-range-playback="time"]')).toBeVisible();
+});
+
+test('builder synchronizes source, inspector and preview with reversible edits', async ({ page }) => {
+  await page.goto('/visuals/');
+  const source = page.locator('#visual-source');
+  const status = page.locator('[data-playground-status]');
+  await expect(status).toContainText('Valid diagram');
+  await page.locator('#visual-format').selectOption('json');
+  await expect(status).toContainText('Valid diagram');
+  const before = await source.inputValue();
+  await page.locator('[data-playground-builder]').click();
+  await page.locator('[data-builder-kind]').selectOption('node');
+  await page.locator('[data-builder-add]').click();
+  const title = page.locator('[data-builder-property="title"]');
+  await expect(title).toHaveValue('Node');
+  await title.fill('New card');
+  await title.blur();
+  expect(JSON.parse(await source.inputValue()).body.children[2].title).toBe('New card');
+  await expect(page.locator('[data-playground-preview]')).toContainText('New card');
+  await page.locator('[data-playground-undo]').click();
+  expect(JSON.parse(await source.inputValue()).body.children[2].title).toBe('Node');
+  await page.locator('[data-playground-undo]').click();
+  await expect(source).toHaveValue(before);
+  await page.locator('[data-playground-redo]').click();
+  await page.locator('[data-playground-redo]').click();
+  await expect(page.locator('[data-playground-preview]')).toContainText('New card');
+  await page.locator('[data-builder-path="2"]').click();
+  await page.locator('[data-builder-remove]').click();
+  await expect(page.locator('[data-playground-preview]')).not.toContainText('New card');
+});
+
+test('builder rejects edits that invalidate geometry and keeps the original draft', async ({ page }) => {
+  await page.goto('/visuals/');
+  await page.locator('#visual-format').selectOption('json');
+  const source = page.locator('#visual-source');
+  const draft = JSON.stringify({body:{kind:'canvas',width:300,height:200,children:[{kind:'rect',x:20,y:20,width:80,height:40}]}});
+  await source.fill(draft);
+  await expect(page.locator('[data-playground-status]')).toContainText('Valid diagram');
+  await page.locator('[data-playground-builder]').click();
+  await page.locator('[data-builder-path="0"]').click();
+  const width = page.locator('[data-builder-property="width"]');
+  await width.fill('0');
+  await width.blur();
+  await expect(page.locator('[data-builder-error]')).toBeVisible();
+  await expect(source).toHaveValue(draft);
+  await expect(width).toHaveValue('80');
+  const x = page.locator('[data-builder-property="x"]');
+  await x.fill('110');
+  await x.blur();
+  expect(JSON.parse(await source.inputValue()).body.children[0].x).toBe(110);
+  await expect(page.locator('[data-builder-error]')).toHaveCount(0);
+});
