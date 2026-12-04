@@ -3954,7 +3954,7 @@
   "caption": "Условная модель преемственности, не утверждённая последовательность будущих событий.",
   "body": {
     "kind": "canvas",
-    "width": 654,
+    "width": 906,
     "height": 354,
     "children": [
       {
@@ -3964,7 +3964,7 @@
         "text": "Привычная среда",
         "x": 12,
         "y": 10,
-        "width": 150,
+        "width": 210,
         "height": 72,
         "style": {
           "stroke": "#8191A3",
@@ -3981,9 +3981,9 @@
         "id": "phase-1",
         "title": "Переход",
         "text": "Новые места",
-        "x": 172,
+        "x": 236,
         "y": 10,
-        "width": 150,
+        "width": 210,
         "height": 72,
         "style": {
           "stroke": "#8191A3",
@@ -4000,9 +4000,9 @@
         "id": "phase-2",
         "title": "Ограничения",
         "text": "Иные ресурсы",
-        "x": 332,
+        "x": 460,
         "y": 10,
-        "width": 150,
+        "width": 210,
         "height": 72,
         "style": {
           "stroke": "#8191A3",
@@ -4019,9 +4019,9 @@
         "id": "phase-3",
         "title": "Новая жизнь",
         "text": "Новые условия",
-        "x": 492,
+        "x": 684,
         "y": 10,
-        "width": 150,
+        "width": 210,
         "height": 72,
         "style": {
           "stroke": "#8191A3",
@@ -4040,7 +4040,7 @@
         "text": "Вкус · знания · интересы · отношения",
         "x": 12,
         "y": 142,
-        "width": 630,
+        "width": 882,
         "height": 72,
         "style": {
           "stroke": "#409D8F",
@@ -4058,7 +4058,7 @@
         "title": "Имущество",
         "x": 12,
         "y": 270,
-        "width": 150,
+        "width": 210,
         "height": 52,
         "style": {
           "stroke": "#8191A3",
@@ -4074,9 +4074,9 @@
         "kind": "node",
         "id": "change-1",
         "title": "Привычки",
-        "x": 172,
+        "x": 236,
         "y": 270,
-        "width": 150,
+        "width": 210,
         "height": 52,
         "style": {
           "stroke": "#8191A3",
@@ -4092,9 +4092,9 @@
         "kind": "node",
         "id": "change-2",
         "title": "Окружение",
-        "x": 332,
+        "x": 460,
         "y": 270,
-        "width": 150,
+        "width": 210,
         "height": 52,
         "style": {
           "stroke": "#8191A3",
@@ -4110,9 +4110,9 @@
         "kind": "node",
         "id": "change-3",
         "title": "Внешность",
-        "x": 492,
+        "x": 684,
         "y": 270,
-        "width": 150,
+        "width": 210,
         "height": 52,
         "style": {
           "stroke": "#8191A3",
@@ -4127,7 +4127,7 @@
       {
         "kind": "rect",
         "id": "continuity-in-0",
-        "x": 83,
+        "x": 113,
         "y": 142,
         "width": 8,
         "height": 8,
@@ -4139,7 +4139,7 @@
       {
         "kind": "rect",
         "id": "continuity-out-0",
-        "x": 83,
+        "x": 113,
         "y": 206,
         "width": 8,
         "height": 8,
@@ -4151,7 +4151,7 @@
       {
         "kind": "rect",
         "id": "continuity-in-1",
-        "x": 243,
+        "x": 337,
         "y": 142,
         "width": 8,
         "height": 8,
@@ -4163,7 +4163,7 @@
       {
         "kind": "rect",
         "id": "continuity-out-1",
-        "x": 243,
+        "x": 337,
         "y": 206,
         "width": 8,
         "height": 8,
@@ -4175,7 +4175,7 @@
       {
         "kind": "rect",
         "id": "continuity-in-2",
-        "x": 403,
+        "x": 561,
         "y": 142,
         "width": 8,
         "height": 8,
@@ -4187,7 +4187,7 @@
       {
         "kind": "rect",
         "id": "continuity-out-2",
-        "x": 403,
+        "x": 561,
         "y": 206,
         "width": 8,
         "height": 8,
@@ -4199,7 +4199,7 @@
       {
         "kind": "rect",
         "id": "continuity-in-3",
-        "x": 563,
+        "x": 785,
         "y": 142,
         "width": 8,
         "height": 8,
@@ -4211,7 +4211,7 @@
       {
         "kind": "rect",
         "id": "continuity-out-3",
-        "x": 563,
+        "x": 785,
         "y": 206,
         "width": 8,
         "height": 8,
@@ -4225,7 +4225,7 @@
         "text": "Изменяемые характеристики",
         "x": 12,
         "y": 330,
-        "width": 630,
+        "width": 882,
         "style": {
           "fontSize": 13,
           "padding": 0
@@ -6053,7 +6053,7 @@
 
 ## Сравнение независимых измерений
 
-Вычисляются абсолютная разность, объединённая неопределённость, нормированное расхождение и порог k = 2. `digits` сохраняет заданное число десятичных знаков. Формула представлена обычным текстом, а не LaTeX.
+Вычисляются абсолютная разность, объединённая неопределённость, нормированное расхождение и порог k = 2. `digits` сохраняет заданное число десятичных знаков. Формула отображается элементом `math` с синтаксисом LaTeX.
 
 ```diagram
 {
@@ -6181,13 +6181,13 @@
     "gap": 8,
     "children": [
       {
-        "kind": "text",
-        "title": "u_d = √(u_A² + u_B²)",
+        "kind": "math",
         "width": 520,
         "style": {
           "fontSize": 18,
           "padding": 8
-        }
+        },
+        "latex": "u_d = \\sqrt{u_A^2+u_B^2}"
       },
       {
         "kind": "row",
@@ -6584,7 +6584,7 @@ dyB = { "$op" = "mul", args = [{ "$ref" = "rodB" }, { "$op" = "cos", args = [{ "
 [body]
 kind = "canvas"
 width = 575
-height = 445
+height = 465
 
 [[body.children]]
 kind = "line"
@@ -6699,10 +6699,10 @@ width = 240
 style = { fontSize = 14, padding = 0 }
 
 [[body.children]]
-kind = "text"
-text = "T ≈ 2π √(L/g)"
+kind = "math"
+latex = 'T \approx 2\pi\sqrt{\frac{L}{g}}'
 x = 0
-y = 350
+y = 345
 width = 575
 style = { fontSize = 18, padding = 0 }
 
@@ -6712,7 +6712,7 @@ id = "ratio"
 title = "Отношение периодов B/A"
 code = { "$format" = "number", value = { "$op" = "div", args = [{ "$ref" = "periodB" }, { "$ref" = "periodA" }] }, digits = 2 }
 x = 125
-y = 389
+y = 407
 width = 325
 style = { fontSize = 14, valueSize = 22, padding = 0 }
 ```
