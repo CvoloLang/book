@@ -249,7 +249,7 @@ IHealth Restore(IHealth value)
 }
 ```
 
-For a Player input the result is Player, including Id. This is the short form of the idea T Restore<T>(T value) where T : IHealth, not an abstract runtime object. Returning a different matching owner is invalid. Value passing uses Copy/Move for the entire owner; ref and refvar retain ordinary read-only and mutable borrow rules. The contract does not create field-limited borrowing or thread safety. Ambiguous input bindings and reference returns need further design.
+For a Player input the result is Player, including Id. This is the short form of the idea T Restore<T>(T value) where T : IHealth, not an abstract runtime object. Returning a different matching owner is invalid. Value passing uses Copy/Move for the entire owner; ref and refvar retain ordinary read-only and mutable borrow rules. The contract does not create field-limited borrowing or thread safety. Repeated input annotations of the same canonical closed contract must bind to one concrete owner, including equivalent alias spellings. Distinct closed specializations must not be conflated. Use independent generic parameters for independent owners. There is no result-only inference; reference returns need further design.
 
 ## A complete dependent method constraint example
 
@@ -381,7 +381,7 @@ int main()
 ```
 
 
-Expected output is 42 and 7. Counter has no generic parameters but satisfies IValue<int>; Box<bool> does not. This is specific to data-only protocols. The earlier INC separately preserves the existing context-dependent ordinary-protocol policy (width-lock for direct dispatch, existing exception for constructed generic where checks). Do not extend new arity independence to interfaces or ordinary protocols implicitly.
+Expected output is 42 and 7. Counter has no generic parameters but satisfies IValue<int>; Box<bool> does not. This is specific to data-only protocols. The earlier INC separately preserves the existing context-dependent ordinary-protocol policy (width-lock for direct dispatch, existing exception for constructed generic where checks). A nominal interface does not require equal owner and contract arity: it needs explicit conformance to the exact closed specialization. Ordinary (including mixed) protocols retain their existing context-dependent policy; an inherited data-only contract adds field requirements without its own width-lock.
 
 Data-only inheritance permits only data-only bases, even if an ordinary protocol currently has only fields. A for prerequisite restricts owners without importing members. Repeated local requirements remain duplicates; compatible inherited requirements merge. In the first design a field and method with the same simple name conflict. These details are retained from the historical revision for review before freezing.
 
