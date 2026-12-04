@@ -45,7 +45,7 @@ struct C embed A, B
 }
 ```
 
-With compatible public Y fields, C has one Y slot, not two. Type, accessibility, mutability and lifecycle must be compatible. Independent hidden state does not merge by name. Resource fields with incompatible or unproven initialization/destruction cannot merge. One slot means one object, one move state and one destruction obligation.
+With compatible public Y fields, C has one Y slot, not two. Type, accessibility, mutability and lifecycle must be compatible. Independent hidden state does not merge by name. Resource fields with incompatible or unproven initialization/destruction cannot merge. One slot means one object, one move state and one destruction obligation. The order of individual embedded origins' constructor and destructor actions remains open: it cannot override the approved physical-field cleanup order or permit dropping a shared slot twice.
 
 ```diagram
 {
@@ -223,7 +223,7 @@ extension Player
 }
 ```
 
-This example assumes Health and Energy are reachable origins. base<T> selects an original declaration in a receiver-backed implementation. It is not a value, cast or access bypass. Qualifiers selecting a merged slot write the same slot. A destination's own method takes precedence; unrelated competing methods are not selected by embed order. A method requiring the old concrete receiver layout cannot simply be transplanted.
+This example assumes Health and Energy are reachable origins. `base<T>` explicitly selects a field or method of a reachable embedded origin (direct or transitive) in a receiver-backed implementation, even without a name conflict. It is not a value, cast or access bypass. Qualifiers selecting a merged slot write the same slot. A destination's own method takes precedence; unrelated competing methods are not selected by embed order. A method requiring the old concrete receiver layout cannot simply be transplanted.
 
 An original method preserves its declaration's lexical authority when specialized for the composed owner. An arbitrary external extension cannot gain private access by naming the receiver. Declaring-file, explicit implementation association and module authorization are candidate boundaries. Internal remains module-based; merging internal fields requires equivalent access domains. Protected does not grant access to arbitrary ancestor or sibling receivers.
 
@@ -249,7 +249,7 @@ var projected = Position2D(position);
 
 The candidate Position2D(position) form creates a new value by satisfying every destination field by accessible name and exact type; Z is unnecessary. Missing target fields are errors even with defaults. No implicit numeric conversion, private bypass or ref cast. Copyable fields are copied; resources move only when ordinary partial-move rules permit. Projection syntax and whole-source consuming conversion remain open.
 
-Evaluate the source once. Source reads and destination initialization must be legal. Merely having a constructor does not prohibit projection if direct construction is legal. Candidate Target(source) must not ambiguously capture an existing constructor overload; an arbitrary constructor is not a fallback for field mismatch. Ordinary cleanup rules apply to partial initialization. Methods and nominal evidence are not transferred.
+Evaluate the source once. Source reads and destination initialization must be legal. Merely having a constructor does not prohibit projection if direct construction is legal. Candidate Target(source) must not ambiguously capture an existing constructor overload; an arbitrary constructor is not a fallback for field mismatch. Ordinary cleanup rules apply to partial initialization. Resource extraction is not allowed if it leaves any enclosing aggregate with a user destructor partially live; embedding and merged slots do not bypass this restriction. Methods and nominal evidence are not transferred.
 
 ## Controlled construction
 
