@@ -40,7 +40,9 @@ function sourceEditor(page) {
       await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
+      await page.evaluate(() => { delete window.__copiedDiagram; });
       await page.locator('[data-playground-copy]').click();
+      await expect.poll(() => page.evaluate(() => window.__copiedDiagram)).toBeDefined();
       return page.evaluate(() => window.__copiedDiagram.split('\n').slice(1, -1).join('\n'));
     }
   };
