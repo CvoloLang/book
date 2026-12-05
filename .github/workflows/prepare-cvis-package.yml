@@ -1,0 +1,52 @@
+name: Prepare CVIS package dependency
+
+on:
+  push:
+    branches: [feature/visuals-package-integration]
+    paths: [.github/workflows/prepare-cvis-package.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve released packages
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact \
+            https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-cvis-0.1.1.tgz \
+            https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-visuals-0.1.1.tgz
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls @cvolo/cvis @cvolo/visuals
+      - name: Verify published compiler and browser entry points
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { compileVisuals } from '@cvolo/cvis';
+          import { renderDiagramSvg } from '@cvolo/visuals';
+          const compiled = compileVisuals('diagram "Package" { node "Hello"; }');
+          assert.match(renderDiagramSvg(JSON.stringify(compiled)), /Hello/);
+          for (const entry of ['@cvolo/cvis/browser/compiler', '@cvolo/cvis/browser/language']) {
+            assert.ok(readFileSync(new URL(import.meta.resolve(entry))).length > 0, entry);
+          }
+          const grammar = JSON.parse(readFileSync(new URL(import.meta.resolve('@cvolo/cvis/grammar.json')), 'utf8'));
+          assert.ok(grammar.patterns.length > 0);
+          JS
+      - name: Commit verified dependency and lockfile
+        run: |
+          git fetch origin feature/visuals-package-integration
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          git diff --cached --stat
+          git commit -m 'chore: add released CVIS dependency'
+          git push origin HEAD:feature/visuals-package-integration
