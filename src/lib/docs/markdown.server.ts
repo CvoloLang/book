@@ -1092,8 +1092,8 @@ function decorateAdmonitions(html: string, lang: string) {
     const remainder = inner.slice(match[0].length);
     const content = match[0].endsWith('</p>') ? remainder : '<p>' + remainder;
     const className = 'admonition admonition-' + header.kind;
-    if (header.folded) {
-      return '<details class="' + className + '"><summary class="admonition-title">' + title + '</summary><div class="admonition-body">' + content + '</div></details>';
+    if (header.collapsible) {
+      return '<details class="' + className + '"' + (header.folded ? '' : ' open') + '><summary class="admonition-title">' + title + '</summary><div class="admonition-body">' + content + '</div></details>';
     }
     return '<aside class="' + className + '"><div class="admonition-title">' + title + '</div><div class="admonition-body">' + content + '</div></aside>';
   });

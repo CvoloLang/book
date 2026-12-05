@@ -38,5 +38,5 @@ export function parseCalloutHeader(line: string) {
   if (!match) return null;
   const kind = match[1].toLowerCase();
   if (!Object.hasOwn(calloutKinds, kind)) return null;
-  return { kind: calloutKinds[kind], title: match[3]?.trim() ?? '', folded: match[2] === '-' };
+  return { kind: calloutKinds[kind], title: match[3]?.trim() ?? '', folded: match[2] === '-', collapsible: match[2] !== '' };
 }

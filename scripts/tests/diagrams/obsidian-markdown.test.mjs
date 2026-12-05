@@ -15,9 +15,9 @@ test('unsupported embeds, block references and literal code remain unchanged', (
 });
 
 test('Obsidian callouts support aliases, custom titles and collapsed state', () => {
-  assert.deepEqual(parseCalloutHeader('[!NOTE]'), { kind: 'note', title: '', folded: false });
-  assert.deepEqual(parseCalloutHeader('[!danger]- Details'), { kind: 'caution', title: 'Details', folded: true });
-  assert.deepEqual(parseCalloutHeader('[!hint]+ Read this'), { kind: 'tip', title: 'Read this', folded: false });
+  assert.deepEqual(parseCalloutHeader('[!NOTE]'), { kind: 'note', title: '', folded: false, collapsible: false });
+  assert.deepEqual(parseCalloutHeader('[!danger]- Details'), { kind: 'caution', title: 'Details', folded: true, collapsible: true });
+  assert.deepEqual(parseCalloutHeader('[!hint]+ Read this'), { kind: 'tip', title: 'Read this', folded: false, collapsible: true });
   assert.equal(parseCalloutHeader('[!unknown]'), null);
   assert.equal(parseCalloutHeader('Ordinary quote'), null);
 });
