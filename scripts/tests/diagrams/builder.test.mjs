@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appendElement, editDocument, elementAt, elementTree, removeElement, setElementProperty } from '../../../src/lib/visuals/builder.ts';
 import { parseDiagramDocument } from '../../lib/diagram-formats.ts';
-import { renderDiagramSvg } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg } from '@cvolo/visuals';
 
 test('builder edits literal elements without expanding authored expressions', () => {
   const document = { controls: [{ kind: 'slider', id: 'a', label: 'a', min: 1, max: 3, default: 1 }],

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { route, paintEdge, edgeFlowPoints } from '../../../packages/visuals/src/render/edges.ts';
-import { renderDiagramSvg } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg } from '@cvolo/visuals';
 import { crosses, routeConflicts } from '../../../packages/visuals/src/render/routing.ts';
 
 const canvas = { x: 0, y: 0, w: 400, h: 240 };

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderDiagramSvg, renderDiagramFigure, renderDiagramView } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure, renderDiagramView } from '@cvolo/visuals';
 import { extractDiagrams } from '../../export-diagrams.mjs';
 
 test('field editors validate state, recompute padding, and export current fields', async () => {
-  const {getControls,getState,getVariants,orderFields,materializeDiagram} = await import('../../../packages/visuals/src/index.ts');
+  const {getControls,getState,getVariants,orderFields,materializeDiagram} = await import('@cvolo/visuals');
   const fields = {kind:'fields',id:'fields',label:'Fields',maxFields:6,types:[
     {name:'byte',size:1,alignment:1},{name:'int',size:4,alignment:4}],
     default:[{name:'Kind',type:'byte'},{name:'Value',type:'int'},{name:'Flags',type:'byte'}]};
@@ -36,7 +36,7 @@ test('field editors support the full declared field limit with long names', () =
 
 for (const lang of ['ru','en']) {
   test('field editor authoring example renders default and reordered states ('+lang+')', async () => {
-    const {getControls,orderFields} = await import('../../../packages/visuals/src/index.ts');
+    const {getControls,orderFields} = await import('@cvolo/visuals');
     const url=new URL('../../../src/content/main/'+lang+'/authoring/03-visuals/3-4-interactive-editors.md',import.meta.url);
     const [block]=extractDiagrams(await readFile(url,'utf8'));
     const [control]=getControls(block.source);
@@ -58,7 +58,7 @@ test('field reorder supports arbitrary positions and does not mutate input', asy
 });
 
 test('array and matrix state validates dimensions and values and exports live values', async () => {
-  const { getControls,resizeNumberGrid,transposeNumberGrid,materializeDiagram }=await import('../../../packages/visuals/src/index.ts');
+  const { getControls,resizeNumberGrid,transposeNumberGrid,materializeDiagram }=await import('@cvolo/visuals');
   const input=JSON.stringify({controls:[{kind:'matrix',id:'m',label:'Matrix',default:[[1,2],[3,4]]}],
     title:{$format:'number',value:{$numbers:'m',pick:'sum'}},body:{$numbers:'m',pick:'grid'}});
   const [control]=getControls(input);
@@ -73,7 +73,7 @@ test('array and matrix state validates dimensions and values and exports live va
 });
 
 test('code editor parses only declarations from the author type catalog',async()=>{
-  const {getControls,parseFieldDeclarations}=await import('../../../packages/visuals/src/index.ts');
+  const {getControls,parseFieldDeclarations}=await import('@cvolo/visuals');
   const input=JSON.stringify({controls:[{kind:'fields',id:'fields',label:'Code',editor:'code',types:[{name:'Point',size:8,alignment:4},{name:'byte',size:1,alignment:1}],default:[{name:'P',type:'Point'}]}],body:{kind:'node',code:{$fieldCode:'fields'}}});
   const [control]=getControls(input);
   assert.deepEqual(parseFieldDeclarations(control,'Point Position;\nbyte Flags;'),[{name:'Position',type:'Point'},{name:'Flags',type:'byte'}]);
@@ -85,7 +85,7 @@ test('code editor parses only declarations from the author type catalog',async()
 
 for (const lang of ['ru','en']) {
   test('all editor examples render in both themes ('+lang+')',async()=>{
-    const {getVariants,getControls,resizeNumberGrid}=await import('../../../packages/visuals/src/index.ts');
+    const {getVariants,getControls,resizeNumberGrid}=await import('@cvolo/visuals');
     const url=new URL('../../../src/content/main/'+lang+'/authoring/03-visuals/3-4-interactive-editors.md',import.meta.url);
     const blocks=extractDiagrams(await readFile(url,'utf8'));
     assert.equal(blocks.length,6);
@@ -116,7 +116,7 @@ test('stable keys and linked inspection are embedded-only, with safe description
 });
 
 test('bit and block controls expose bounded state and deterministic actions',async()=>{
-  const {getControls,changeMask,maskProjection}=await import('../../../packages/visuals/src/index.ts');
+  const {getControls,changeMask,maskProjection}=await import('@cvolo/visuals');
   const src=JSON.stringify({controls:[{kind:'bits',id:'b',label:'Bits',count:8,default:45}],body:{$mask:'b',pick:'layout'}});
   const [bits]=getControls(src);
   const signed=changeMask(bits,45,'toggle',7);
@@ -133,7 +133,7 @@ test('bit and block controls expose bounded state and deterministic actions',asy
 });
 
 test('large arrays keep all values while bounding the rendered window',async()=>{
-  const {getControls,resizeNumberGrid,materializeDiagram}=await import('../../../packages/visuals/src/index.ts');
+  const {getControls,resizeNumberGrid,materializeDiagram}=await import('@cvolo/visuals');
   const source=JSON.stringify({controls:[{kind:'array',id:'a',label:'Array',default:[[1,2]]}],title:{$format:'number',value:{$numbers:'a',pick:'length'}},body:{$numbers:'a',pick:'grid',columnOffset:1000}});
   const [control]=getControls(source);
   const grid=resizeNumberGrid(control,control.default,1,1024);
@@ -148,7 +148,7 @@ test('large arrays keep all values while bounding the rendered window',async()=>
 });
 
 test('field identities survive layout reordering',async()=>{
-  const {getControls,orderFields,materializeDiagram}=await import('../../../packages/visuals/src/index.ts');
+  const {getControls,orderFields,materializeDiagram}=await import('@cvolo/visuals');
   const source=JSON.stringify({controls:[{kind:'fields',id:'f',label:'Fields',types:[{name:'byte',size:1,alignment:1},{name:'int',size:4,alignment:4}],default:[{name:'Kind',type:'byte'},{name:'Value',type:'int'},{name:'Flags',type:'byte'}]}],
     body:{kind:'memory-layout',id:'memory',segments:{$layout:{$fields:'f'},pick:'segments'}}});
   const [control]=getControls(source);
@@ -159,7 +159,7 @@ test('field identities survive layout reordering',async()=>{
 
 for(const lang of ['ru','en']) {
   test('animation and memory examples render every finite state ('+lang+')',async()=>{
-    const {getControls,getVariants}=await import('../../../packages/visuals/src/index.ts');
+    const {getControls,getVariants}=await import('@cvolo/visuals');
     for(const name of ['3-5-animated-diagrams','3-6-memory-visualizations']) {
       const url=new URL('../../../src/content/main/'+lang+'/authoring/03-visuals/'+name+'.md',import.meta.url);
       const blocks=extractDiagrams(await readFile(url,'utf8'));

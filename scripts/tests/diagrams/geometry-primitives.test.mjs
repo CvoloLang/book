@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { renderDiagramSvg, renderDiagramView, renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramView, renderDiagramFigure } from '@cvolo/visuals';
 import { parse } from '../../../packages/visuals/src/render/parse.ts';
 import { measure } from '../../../packages/visuals/src/render/layout.ts';
 
-const schema = JSON.parse(await readFile(new URL('../../../packages/visuals/diagram.schema.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(await readFile(new URL(import.meta.resolve('@cvolo/visuals/schema.json')), 'utf8'));
 const validate = new Ajv2020({ strict: false }).compile(schema);
 const rect = { kind: 'rect', id: 'box', x: 10, y: 12, width: 80, height: 40 };
 const circle = { kind: 'circle', id: 'dot', x: 70, y: 25, width: 30 };

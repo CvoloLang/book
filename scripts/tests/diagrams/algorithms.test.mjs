@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extractVisualBlocks } from '../../lib/visual-fences.ts';
-import { applyAction, evaluateExpression, getActions, getControls, getState, getVariants, isActionEnabled, renderDiagramSvg, renderDiagramView } from '../../../packages/visuals/src/index.ts';
+import { applyAction, evaluateExpression, getActions, getControls, getState, getVariants, isActionEnabled, renderDiagramSvg, renderDiagramView } from '@cvolo/visuals';
 
 async function examples(locale) {
   const url = new URL('../../../src/content/main/' + locale + '/authoring/03-visuals/3-14-algorithm-traces.md', import.meta.url);

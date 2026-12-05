@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { extractVisualBlocks } from '../../lib/visual-fences.ts';
 import { layoutMath } from '../../../packages/visuals/src/render/math.ts';
-import { renderDiagramSvg, renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure } from '@cvolo/visuals';
 import { normalizeDiagramDocument } from '../../lib/diagram-formats.ts';
 
 const document = latex => JSON.stringify({ body: { kind: 'math', latex, title: 'Formula' } });

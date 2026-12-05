@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderDiagramSvg, renderDiagramFigure, renderDiagramView } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure, renderDiagramView } from '@cvolo/visuals';
 import { extractDiagrams } from '../../export-diagrams.mjs';
 
 const example = {
@@ -137,7 +137,7 @@ test('interactive controls resolve safe numeric expressions and export selected 
 });
 
 test('natural alignment inserts internal and trailing padding', async () => {
-  const { computeMemoryLayout } = await import('../../../packages/visuals/src/index.ts');
+  const { computeMemoryLayout } = await import('@cvolo/visuals');
   const fields = [{name:'Kind',size:1,alignment:1},{name:'Value',size:4,alignment:4},{name:'Flags',size:1,alignment:1}];
   const before = computeMemoryLayout(fields);
   const after = computeMemoryLayout([fields[1],fields[0],fields[2]]);
@@ -148,7 +148,7 @@ test('natural alignment inserts internal and trailing padding', async () => {
 });
 
 test('named data expressions can be reused and cycles are rejected', async () => {
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   const source = JSON.stringify({data:{n:4,total:{$op:'mul',args:[{$ref:'n'},2]}},body:{kind:'node',code:{$format:'bytes',value:{$ref:'total'}}}});
   assert.equal(JSON.parse(materializeDiagram(source)).body.code,'8 B');
   assert.throws(()=>materializeDiagram(JSON.stringify({data:{a:{$ref:'b'},b:{$ref:'a'}},body:{$ref:'a'}})),/cyclic/);
@@ -156,7 +156,7 @@ test('named data expressions can be reused and cycles are rejected', async () =>
 
 for (const lang of ['ru','en']) {
   test('visual gallery renders finite states and slider endpoints (' + lang + ')', async () => {
-    const { getVariants, getControls } = await import('../../../packages/visuals/src/index.ts');
+    const { getVariants, getControls } = await import('@cvolo/visuals');
     const filename = new URL('../../../src/content/main/' + lang + '/authoring/03-visuals/3-2-interactive-diagrams.md',import.meta.url);
     const blocks = extractDiagrams(await readFile(filename,'utf8'));
     assert.equal(blocks.length,9);
@@ -299,7 +299,7 @@ test('framed nodes remain hard routing obstacles', () => {
 });
 
 test('step controls preserve order and export each selected state', async () => {
-  const { getVariants } = await import('../../../packages/visuals/src/index.ts');
+  const { getVariants } = await import('@cvolo/visuals');
   const input = JSON.stringify({controls:[{kind:'steps',id:'step',label:'Transfer',options:[
     {label:'Before',value:'before'},{label:'After',value:'after'}],default:'before'}],
     body:{kind:'node',title:{$switch:'step',cases:{before:'First owner',after:'Second owner'}}}});
@@ -326,7 +326,7 @@ test('elbow routing reserves space for the arrowhead before the target', () => {
 
 for (const lang of ['ru','en']) {
   test('step-by-step authoring example renders all states (' + lang + ')', async () => {
-    const { getVariants } = await import('../../../packages/visuals/src/index.ts');
+    const { getVariants } = await import('@cvolo/visuals');
     const url = new URL('../../../src/content/main/' + lang + '/authoring/03-visuals/3-3-step-diagrams.md',import.meta.url);
     const [block] = extractDiagrams(await readFile(url,'utf8'));
     assert.equal(getVariants(block.source).length,3);
@@ -339,7 +339,7 @@ for (const lang of ['ru','en']) {
 
 test('combined views and exports preserve independent SVG output for each state and window', async () => {
   const { buildDiagramViews } = await import('../../../packages/visuals/src/render/document.ts');
-  const { renderDiagramExports, renderDiagramView } = await import('../../../packages/visuals/src/index.ts');
+  const { renderDiagramExports, renderDiagramView } = await import('@cvolo/visuals');
   const source = JSON.stringify({
     title: { $concat: ['Window ', { $var: 'step' }] },
     caption: 'An edge and an independently paged array.',
@@ -371,7 +371,7 @@ test('combined views and exports preserve independent SVG output for each state 
 });
 
 test('semantic motion metadata is embedded-only and the flow route uses routed geometry', async () => {
-  const { renderDiagramView, renderDiagramSvg } = await import('../../../packages/visuals/src/index.ts');
+  const { renderDiagramView, renderDiagramSvg } = await import('@cvolo/visuals');
   const body = { kind: 'row', gap: 80, children: [
     { kind: 'node', id: 'a', title: 'Source' },
     { kind: 'node', id: 'b', title: 'Target' }
@@ -389,7 +389,7 @@ test('semantic motion metadata is embedded-only and the flow route uses routed g
 });
 
 test('vertical memory preserves byte proportions, offsets, segment IDs and label clearance', async () => {
-  const { renderDiagramView } = await import('../../../packages/visuals/src/index.ts');
+  const { renderDiagramView } = await import('@cvolo/visuals');
   const body = { kind: 'memory-layout', id: 'memory', orientation: 'vertical', scale: 20,
     segments: [{ id: 'tag', name: 'Tag', bytes: 1 }, { id: 'pad', name: 'Padding', bytes: 3, padding: true },
       { id: 'value', name: 'Value', bytes: 4 }] };
@@ -426,7 +426,7 @@ test('vertical bar fills from the bottom including an empty state', () => {
 test('authored grid aligns columns and retains the final incomplete row', async () => {
   const { parse } = await import('../../../packages/visuals/src/render/parse.ts');
   const { measure } = await import('../../../packages/visuals/src/render/layout.ts');
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   const source = JSON.stringify({ body: { kind: 'grid', columns: 2, gap: 12, title: 'Grid', children: [
     { kind: 'node', title: 'A', width: 90, height: 50 },
     { kind: 'node', title: 'B', width: 160, height: 80 },
@@ -451,7 +451,7 @@ test('authored grid aligns columns and retains the final incomplete row', async 
 test('grid supports mixed intrinsic cells and twelve tracks without clipping', async () => {
   const { parse } = await import('../../../packages/visuals/src/render/parse.ts');
   const { measure } = await import('../../../packages/visuals/src/render/layout.ts');
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   const source = JSON.stringify({ body: { kind: 'grid', columns: 12, children: [
     { kind: 'icon', icon: 'check', width: 24, height: 24 },
     ...Array.from({ length: 11 }, (_, i) => ({ kind: 'node', title: String(i), width: 52 }))
@@ -479,7 +479,7 @@ test('viewport controls are opt-in HTML and never enter the portable SVG', () =>
 });
 
 test('adjacent memory outlines do not cover a selected segment border', async () => {
-  const { renderDiagramView } = await import('../../../packages/visuals/src/index.ts');
+  const { renderDiagramView } = await import('@cvolo/visuals');
   for (const orientation of ['horizontal', 'vertical']) {
     const source = JSON.stringify({ body: { kind: 'memory-layout', id: 'memory', orientation, scale: 40,
       segments: [

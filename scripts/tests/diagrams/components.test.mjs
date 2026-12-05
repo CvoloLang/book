@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderDiagramSvg, renderDiagramFigure, renderDiagramView } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure, renderDiagramView } from '@cvolo/visuals';
 import { extractDiagrams } from '../../export-diagrams.mjs';
 
 test('legend and tree components use the ordinary layout and edge renderer', async () => {
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   const leaf = (id, title) => ({ node: { kind: 'node', id, title } });
   const source = JSON.stringify({
     body: { kind: 'column', children: [
@@ -24,7 +24,7 @@ test('legend and tree components use the ordinary layout and edge renderer', asy
 });
 
 test('code blocks preserve whitespace and safely render prepared dual-theme tokens', async () => {
-  const { prepareCodeHighlights } = await import('../../../packages/visuals/src/index.ts');
+  const { prepareCodeHighlights } = await import('@cvolo/visuals');
   const source = JSON.stringify({ body: { kind: 'code', language: 'cvolo', code: 'int X;\n    X;', highlightLines: [2] } });
   const prepared = await prepareCodeHighlights(source, async code => code.split('\n').map(line => [
     { text: line, light: '#112233', dark: '#AABBCC' }
@@ -42,7 +42,7 @@ test('code blocks preserve whitespace and safely render prepared dual-theme toke
 
 for (const locale of ['ru', 'en']) {
   test('component examples render in both themes (' + locale + ')', async () => {
-    const { getVariants, getControls, getState, applyAction, prepareCodeHighlights } = await import('../../../packages/visuals/src/index.ts');
+    const { getVariants, getControls, getState, applyAction, prepareCodeHighlights } = await import('@cvolo/visuals');
     const url = new URL('../../../src/content/main/' + locale + '/authoring/03-visuals/3-8-visual-components.md', import.meta.url);
     const diagrams = extractDiagrams(await readFile(url, 'utf8'));
     assert.equal(diagrams.length, 3);
@@ -62,7 +62,7 @@ for (const locale of ['ru', 'en']) {
 }
 
 test('step playback is optional and validates interval bounds', async () => {
-  const { getControls, getVariants } = await import('../../../packages/visuals/src/index.ts');
+  const { getControls, getVariants } = await import('@cvolo/visuals');
   const document = { controls: [{ kind: 'steps', id: 'step', label: 'Step', options: [{ label: 'First', value: 0 }, { label: 'Last', value: 1 }], default: 0, playback: { interval: 800 } }], body: { kind: 'node', title: 'Step' } };
   const source = JSON.stringify(document);
   assert.equal(getControls(source)[0].playback.interval, 800);
@@ -85,7 +85,7 @@ test('inspector metadata validates nested properties, source ranges and safe lin
 });
 
 test('embedded edges have stable keys while exported edges remain plain SVG', async () => {
-  const { renderDiagramView } = await import('../../../packages/visuals/src/index.ts');
+  const { renderDiagramView } = await import('@cvolo/visuals');
   const source = JSON.stringify({ body: { kind: 'column', children: [
     { kind: 'node', id: 'a', title: 'A' }, { kind: 'node', id: 'b', title: 'B' }
   ] }, edges: [{ from: 'a', to: 'b' }] });
@@ -95,7 +95,7 @@ test('embedded edges have stable keys while exported edges remain plain SVG', as
 
 for (const locale of ['ru', 'en']) {
   test('interaction examples render all finite states (' + locale + ')', async () => {
-    const { getVariants } = await import('../../../packages/visuals/src/index.ts');
+    const { getVariants } = await import('@cvolo/visuals');
     const url = new URL('../../../src/content/main/' + locale + '/authoring/03-visuals/3-9-visual-interactions.md', import.meta.url);
     const diagrams = extractDiagrams(await readFile(url, 'utf8'));
     assert.equal(diagrams.length, 6);
@@ -109,7 +109,7 @@ for (const locale of ['ru', 'en']) {
 }
 
 test('architecture recipes lower to equal-size cells and routed sections', async () => {
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   const source = JSON.stringify({
     styles: { card: { radius: 7 }, selected: { strokeWidth: 2 } },
     body: { kind: 'stackFlow', children: [
