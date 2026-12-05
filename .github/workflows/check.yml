@@ -2,7 +2,7 @@ name: Check documentation
 
 on:
   push:
-    branches: [master, dev, feature/markdown-diagrams]
+    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration]
   pull_request:
 
 permissions:

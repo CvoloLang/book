@@ -5,7 +5,7 @@ import { renderLinkedCode } from './lib/linked-code.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { renderDiagramFigure } from '../packages/visuals/src/index.ts';
+import { renderDiagramFigure } from '@cvolo/visuals';
 
 /** Compose a standalone page from trusted renderer output and bundled runtime. */
 export function composeStandaloneHtml(figures, css, script, lang = 'en') {
