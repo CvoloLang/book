@@ -4,6 +4,7 @@ default_language = "en"
 default_version = "main"
 logo = "brand/cvolo-logo.png"
 start_section = "book"
+visuals_reference = "authoring/03-visuals/3-21-syntax-reference"
 
 [highlighting]
 grammars = ["cvolo", "cvolo-layout", "cvolo-project", "cvis"]

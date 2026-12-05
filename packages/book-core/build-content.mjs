@@ -51,6 +51,7 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
         defaultLanguage,
         defaultVersion,
         logo: String(book.logo ?? ''),
+        visualsReference: String(book.visuals_reference ?? ''),
         startSection: String(book.start_section ?? [...(book.sections ?? [])].sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))[0]?.id ?? '')
       },
       highlighting: {

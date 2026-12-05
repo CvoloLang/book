@@ -6,6 +6,7 @@
   import type { ManifestGroup } from '$lib/docs/types';
   import manifestData from '$lib/generated/manifest.json';
   import siteConfig from '$lib/generated/site-config.json';
+  import type { GitHubLink } from '$lib/docs/types';
   import { page } from '$app/stores';
   import LocaleSelect from './LocaleSelect.svelte';
   import VersionSelect from './VersionSelect.svelte';
@@ -20,7 +21,7 @@
   let dark = $state(false);
   let mobileMenu = $state<HTMLDialogElement>();
   let mobileOpen = $state(false);
-  let githubLinks = $derived((siteConfig.githubLinks ?? []).map((link) => {
+  let githubLinks = $derived((siteConfig.githubLinks as GitHubLink[]).map((link) => {
     const labels = link.labels as Record<string, string>;
     return { ...link, label: labels[lang] ?? labels[siteConfig.site.defaultLanguage] ?? link.id };
   }));

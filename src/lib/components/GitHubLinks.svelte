@@ -3,11 +3,12 @@
   import { ChevronDown, ExternalLink, Github } from '@lucide/svelte';
   import { page } from '$app/stores';
   import siteConfig from '$lib/generated/site-config.json';
+  import type { GitHubLink } from '$lib/docs/types';
   import { t } from '$lib/i18n';
 
   let open = $state(false);
   let lang = $derived($page.params.lang ?? siteConfig.site.defaultLanguage);
-  let links = $derived((siteConfig.githubLinks ?? []).map((link) => {
+  let links = $derived((siteConfig.githubLinks as GitHubLink[]).map((link) => {
     const labels = link.labels as Record<string, string>;
     return {
       ...link,

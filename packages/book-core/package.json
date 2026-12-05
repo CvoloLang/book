@@ -1,0 +1,26 @@
+{
+  "name": "@cvolo/book-core",
+  "version": "0.1.0",
+  "description": "Project-independent Markdown documentation content generator",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./build-content.mjs"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "build-content.mjs",
+    "toml.mjs",
+    "index.d.ts",
+    "README.md",
+    "cli.mjs"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "book-core": "./cli.mjs"
+  }
+}

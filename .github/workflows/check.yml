@@ -43,6 +43,36 @@ jobs:
           name: dependency-audit
           path: audit.json
           if-no-files-found: ignore
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/create-book-template.mjs "$RUNNER_TEMP/book-template"
+      - name: Build standalone site
+        run: |
+          cd "$RUNNER_TEMP/book-template"
+          npm ci
+          npm run check
+          npm run build
+          test -s build/index.html
+          test -s build/en/main/docs/guide/welcome/index.html
+          grep -q 'My Book' build/index.html
+          grep -q 'book-diagram' build/en/main/docs/guide/welcome/index.html
+      - name: Package clean starter and Book Core
+        run: |
+          node scripts/create-book-template.mjs "$RUNNER_TEMP/book-starter"
+          mkdir -p "$RUNNER_TEMP/book-release"
+          (cd "$RUNNER_TEMP/book-starter" && zip -qr "$RUNNER_TEMP/book-release/book-starter.zip" .)
+          npm pack ./packages/book-core --pack-destination "$RUNNER_TEMP/book-release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book-template
+          path: ${{ runner.temp }}/book-release/
+          if-no-files-found: error
   browser:
     strategy:
       fail-fast: false

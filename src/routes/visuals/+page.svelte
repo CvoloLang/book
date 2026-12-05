@@ -5,6 +5,8 @@
   import { Braces, Copy, FileCode, PanelLeft, Redo2, Undo2, ArrowLeftRight, BookOpen, RotateCcw } from '@lucide/svelte';
   import { base } from '$app/paths';
   import { convertDiagramDocument, readDiagramFence, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
+  import siteConfig from '$lib/generated/site-config.json';
+  import routes from '$lib/generated/routes.json';
   import { normalizePlaygroundSource, type PlaygroundFormat } from '$lib/visuals/playground-language';
   import wave from '$lib/visuals/examples/wave.cvis?raw';
   import network from '$lib/visuals/examples/network.cvis?raw';
@@ -181,7 +183,9 @@
       <button type="button" class="tool" onclick={resetExample}><RotateCcw class="size-4" /><span>{ru ? 'Пример' : 'Example'}</span></button>
     </div>
     <div class="toolbar-group ml-auto">
-      <a class="tool" href={base + '/' + locale + '/main/docs/authoring/03-visuals/3-21-syntax-reference/'}><BookOpen class="size-4" /><span>{ru ? 'Справочник' : 'Reference'}</span></a>
+      {#if routes.some(route => route.lang === locale && route.version === siteConfig.site.defaultVersion && route.slug === siteConfig.site.visualsReference)}
+        <a class="tool" href={base + '/' + locale + '/' + siteConfig.site.defaultVersion + '/docs/' + siteConfig.site.visualsReference + '/'}><BookOpen class="size-4" /><span>{ru ? 'Справочник' : 'Reference'}</span></a>
+      {/if}
       <select aria-label="Language" bind:value={locale} class="workspace-select"><option value="en">EN</option><option value="ru">RU</option></select>
     </div>
   </div>
