@@ -26,12 +26,12 @@
 
   function goBack() {
     if (history.length > 1) history.back();
-    else location.href = `${base}/${lang}/${version}/docs/book/`;
+    else location.href = `${base}/${lang}/${version}/docs/`;
   }
 </script>
 
 <svelte:head>
-  <title>{t(lang, isNotFound ? 'error.pageNotFoundTitle' : 'error.genericTitle')} · Cvolo</title>
+  <title>{t(lang, isNotFound ? 'error.pageNotFoundTitle' : 'error.genericTitle')} · {siteConfig.site.name}</title>
   <meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -61,7 +61,7 @@
 
         <div class="mt-7 flex flex-wrap gap-3">
           <a
-            href={`${base}/${lang}/${version}/docs/book/`}
+            href={`${base}/${lang}/${version}/docs/`}
             class="inline-flex h-10 items-center gap-2 rounded-lg bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
           >
             <BookOpen class="size-4" />
@@ -139,7 +139,7 @@
     </div>
 
     <div class="mt-14 border-t border-zinc-200 pt-6 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
-      {t(lang, 'error.footer')}
+      {t(lang, 'error.footer', { name: siteConfig.site.name })}
     </div>
   </div>
 </main>
