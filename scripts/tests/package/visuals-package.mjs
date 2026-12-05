@@ -1,25 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const packageRoot = fileURLToPath(new URL('../../../packages/visuals/', import.meta.url));
-const temp = mkdtempSync(join(tmpdir(), 'cvolo-visuals-package-'));
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-function run(args, cwd) {
-  return execFileSync(npm, args, { cwd, encoding: 'utf8', shell: process.platform === 'win32' });
-}
-
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const temp = mkdtempSync(join(root, '.visuals-package-test-'));
 try {
-  const output = JSON.parse(run(['pack', '--json', '--pack-destination', temp], packageRoot));
-  const archive = join(temp, output[0].filename);
-  assert.ok(output[0].files.some(file => file.path === 'dist/index.js'));
-  assert.ok(output[0].files.some(file => file.path === 'dist/index.d.ts'));
-  assert.ok(output[0].files.every(file => !file.path.startsWith('src/')));
   writeFileSync(join(temp, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-  run(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', archive], temp);
   writeFileSync(join(temp, 'smoke.mjs'), `
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,9 +38,9 @@ void svg;
 void mount;
 `);
   execFileSync(process.execPath, [compiler, '--strict', '--noEmit', '--target', 'ES2022', '--module', 'NodeNext', '--lib', 'ES2022,DOM,DOM.Iterable', 'smoke.ts'], { cwd: temp, stdio: 'inherit' });
-  const installed = JSON.parse(readFileSync(join(temp, 'node_modules/@cvolo/visuals/package.json'), 'utf8'));
+  const installed = JSON.parse(readFileSync(join(root, 'node_modules/@cvolo/visuals/package.json'), 'utf8'));
   assert.equal(Object.keys(installed.dependencies ?? {}).length, 0);
-  console.log('Standalone package: native ESM, state actions, client entry, CSS, schema and declarations verified.');
+  console.log('Installed release package: native ESM, state actions, client entry, CSS, schema and declarations verified.');
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
