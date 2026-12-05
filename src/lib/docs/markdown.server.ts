@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import { normalizeWikiLinks } from './obsidian-markdown.ts';
 import { normalizeCodeBlock } from '../../../scripts/lib/visual-fences.ts';
 import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
 import { diagramFenceFormat, type DiagramSourceFormat } from '../../../scripts/lib/diagram-formats.ts';
@@ -1108,7 +1109,7 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
     directives.disableProjectRules ? [] : projectGoToDefinitions,
     directives.documentRules
   );
-  const rewritten = rewriteMarkdownLinks(directives.markdown, currentSlug, sourcePath, contextKey);
+  const rewritten = rewriteMarkdownLinks(normalizeWikiLinks(directives.markdown), currentSlug, sourcePath, contextKey);
   const extracted = { markdown: rewritten, blocks: initiallyExtracted.blocks };
   let localDirectiveIndex = 0;
   for (const block of extracted.blocks) {
