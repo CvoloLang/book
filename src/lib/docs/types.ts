@@ -46,3 +46,10 @@ export type TopicPage = {
   next: TopicLink | null;
   excerpt: string;
 };
+
+export type GitHubLink = {
+  id: string;
+  url: string;
+  description: string;
+  labels: Record<string, string>;
+};
