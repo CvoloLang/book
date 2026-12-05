@@ -32,7 +32,7 @@ export function composeStandaloneHtml(figures, css, script, lang = 'en') {
 async function bundleClient() {
   // Vite is already a dev dependency of Book; no new runtime dependencies.
   const { build } = await import('vite');
-  const entry = fileURLToPath(new URL('../packages/visuals/src/standalone.ts', import.meta.url));
+  const entry = fileURLToPath(new URL('./standalone-diagram.ts', import.meta.url));
   const result = await build({
     configFile: false,
     logLevel: 'error',
@@ -68,7 +68,7 @@ async function main() {
       throw new Error(sourceFile + ':' + block.line + ': ' + error.message, { cause: error });
     }
   }
-  const css = await readFile(new URL('../packages/visuals/src/diagram.css',import.meta.url),'utf8');
+  const css = await readFile(fileURLToPath(import.meta.resolve('@cvolo/visuals/styles.css')),'utf8');
   const script = await bundleClient();
   const page = composeStandaloneHtml(figures,css,script,lang);
   await mkdir(path.dirname(outputFile),{recursive:true});
