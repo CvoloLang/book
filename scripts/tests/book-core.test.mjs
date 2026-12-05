@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildContent } from '../../packages/book-core/build-content.mjs';
@@ -51,4 +53,19 @@ test('independent projects build concurrently without leaking configuration', as
     const index = JSON.parse(await readFile(path.join(project.staticDir, 'search-index.json'), 'utf8'));
     assert.equal(index.length, 2);
   }
+});
+
+test('packed core installs and builds outside the repository', async t => {
+  const options = await project(t, 'External', 'en', 'stable', 'manual');
+  const packageDir = fileURLToPath(new URL('../../packages/book-core/', import.meta.url));
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const run = (args) => execFileSync(npm, args, { cwd: options.root, encoding: 'utf8', shell: process.platform === 'win32' });
+  const packed = JSON.parse(run(['pack', packageDir, '--json']));
+  await writeFile(path.join(options.root, 'package.json'), '{"private":true,"type":"module"}');
+  run(['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', './' + packed[0].filename]);
+  const script = "import { buildContent } from '@cvolo/book-core'; console.log(JSON.stringify(await buildContent(" + JSON.stringify(options) + ")));";
+  await writeFile(path.join(options.root, 'build.mjs'), script);
+  const stats = JSON.parse(execFileSync(process.execPath, ['build.mjs'], { cwd: options.root, encoding: 'utf8' }));
+  assert.equal(stats.topics, 2);
+  assert.equal(JSON.parse(await readFile(path.join(options.generatedDir, 'site-config.json'), 'utf8')).site.title, 'External');
 });
