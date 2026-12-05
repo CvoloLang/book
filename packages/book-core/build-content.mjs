@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile, copyFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { readToml } from './toml.mjs';
 
@@ -300,6 +300,37 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
   const siteConfig=await loadSiteConfig();
   await mkdir(generatedDir,{recursive:true});
   await mkdir(staticDir,{recursive:true});
+  // Publish only supported raster images from configured locale/version trees.
+  const assetRoot = path.join(staticDir, 'book-assets');
+  await rm(assetRoot, { recursive: true, force: true });
+  const assets = {};
+  async function publishImages(directory, context, relative = '') {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const source = path.join(directory, entry.name);
+      const name = relative ? relative + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) await publishImages(source, context, name);
+      else if (entry.isFile() && /\.(png|jpe?g|gif|webp|avif)$/i.test(entry.name)) {
+        const destination = path.join(assetRoot, context, name);
+        await mkdir(path.dirname(destination), { recursive: true });
+        await copyFile(source, destination);
+        assets[context] ??= {};
+        assets[context][name] = 'book-assets/' + [ ...context.split('/'), ...name.split('/') ].map(encodeURIComponent).join('/');
+      }
+    }
+  }
+  for (const version of configuredVersions) {
+    for (const language of configuredLanguages) {
+      const context = String(version.id) + '/' + String(language.id);
+      const directory = path.join(contentDir, context);
+      try { await readdir(directory); } catch (error) {
+        if (error?.code === 'ENOENT') continue;
+        throw error;
+      }
+      await publishImages(directory, context);
+    }
+  }
+  await writeFile(path.join(generatedDir, 'assets.json'), JSON.stringify(assets, null, 2) + '\n');
   const files=await walk(contentDir);
   const chapterConfigFiles=await walkChapterConfigs(contentDir);
   const contexts=new Map();

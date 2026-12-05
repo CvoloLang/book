@@ -1,9 +1,12 @@
 import { marked } from 'marked';
+import { normalizeWikiLinks, parseCalloutHeader, normalizeImageEmbeds, resolveImageAttachment } from './obsidian-markdown.ts';
 import { normalizeCodeBlock } from '../../../scripts/lib/visual-fences.ts';
 import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
 import { diagramFenceFormat, type DiagramSourceFormat } from '../../../scripts/lib/diagram-formats.ts';
 import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
+import assetData from '$lib/generated/assets.json';
+import { base } from '$app/paths';
 import anchorsData from '$lib/generated/anchors.json';
 import siteConfigData from '$lib/generated/site-config.json';
 import { escapeHtml, highlightCode } from './highlighter.server';
@@ -1075,27 +1078,26 @@ function decorateTables(html: string) {
     .replaceAll('</table>', '</table></div>');
 }
 
-const admonitionLabels: Record<string, string> = {
-  NOTE: 'Примечание',
-  TIP: 'Совет',
-  IMPORTANT: 'Важно',
-  WARNING: 'Предупреждение',
-  CAUTION: 'Осторожно'
+const admonitionLabels: Record<string, Record<string, string>> = {
+  en: { note: 'Note', tip: 'Tip', important: 'Important', warning: 'Warning', caution: 'Caution' },
+  ru: { note: 'Примечание', tip: 'Совет', important: 'Важно', warning: 'Предупреждение', caution: 'Осторожно' }
 };
 
-function decorateAdmonitions(html: string) {
+function decorateAdmonitions(html: string, lang: string) {
   return html.replace(/<blockquote>([\s\S]*?)<\/blockquote>/g, (whole, inner: string) => {
-    const match = inner.match(/^\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i);
+    const match = inner.match(/^\s*<p>([^\n]*?)(?:\n|<\/p>)/);
     if (!match) return whole;
+    const header = parseCalloutHeader(match[1]);
+    if (!header) return whole;
 
-    const kind = match[1].toUpperCase();
-    const content = inner.replace(/^\s*<p>\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i, '<p>');
-    return [
-      `<aside class="admonition admonition-${kind.toLowerCase()}">`,
-      `<div class="admonition-title">${admonitionLabels[kind]}</div>`,
-      `<div class="admonition-body">${content}</div>`,
-      '</aside>'
-    ].join('');
+    const title = header.title || (admonitionLabels[lang] ?? admonitionLabels.en)[header.kind];
+    const remainder = inner.slice(match[0].length);
+    const content = match[0].endsWith('</p>') ? remainder : '<p>' + remainder;
+    const className = 'admonition admonition-' + header.kind;
+    if (header.collapsible) {
+      return '<details class="' + className + '"' + (header.folded ? '' : ' open') + '><summary class="admonition-title">' + title + '</summary><div class="admonition-body">' + content + '</div></details>';
+    }
+    return '<aside class="' + className + '"><div class="admonition-title">' + title + '</div><div class="admonition-body">' + content + '</div></aside>';
   });
 }
 
@@ -1108,7 +1110,12 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
     directives.disableProjectRules ? [] : projectGoToDefinitions,
     directives.documentRules
   );
-  const rewritten = rewriteMarkdownLinks(directives.markdown, currentSlug, sourcePath, contextKey);
+  const assets = (assetData as Record<string, Record<string, string>>)[contextKey] ?? {};
+  const withImages = normalizeImageEmbeds(directives.markdown, target => {
+    const asset = resolveImageAttachment(target, sourcePath, assets);
+    return asset ? base + '/' + asset : undefined;
+  });
+  const rewritten = rewriteMarkdownLinks(normalizeWikiLinks(withImages), currentSlug, sourcePath, contextKey);
   const extracted = { markdown: rewritten, blocks: initiallyExtracted.blocks };
   let localDirectiveIndex = 0;
   for (const block of extracted.blocks) {
@@ -1219,7 +1226,7 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
     html = html.replace(codePlaceholder(block.id), () => replacement);
   }
 
-  html = decorateAdmonitions(html);
+  html = decorateAdmonitions(html, contextKey.split('/').at(-1) ?? 'en');
   html = decorateSourceReferences(html);
   return decorateTables(html);
 }

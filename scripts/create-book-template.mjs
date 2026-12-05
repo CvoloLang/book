@@ -14,7 +14,7 @@ export async function createTemplate(destination) {
   if ((await readdir(target)).length) throw new Error('Template destination must be empty.');
 
   const excluded = new Set([
-    'src/content', 'src/lib/generated', 'static/search-index.json', 'static/brand',
+    'src/content', 'src/lib/generated', 'static/search-index.json', 'static/book-assets', 'static/brand',
     'scripts/tests', 'scripts/create-book-template.mjs', 'config/go-to-definition.html', 'config/book.toml', 'config/versions.toml'
   ]);
   const copy = async (name) => {
@@ -53,6 +53,17 @@ export async function createTemplate(destination) {
   const content = path.join(target, 'src/content/main/en/guide');
   await mkdir(content, { recursive: true });
   await writeFile(path.join(content, 'welcome.md'), '# Welcome\n\nEdit this Markdown file to start your documentation.\n\n## Interactive diagrams\n\n```diagram cvis\ndiagram "Example"\n{\n    node\n    {\n        title = "Hello";\n    }\n}\n```\n');
+  await writeFile(path.join(content, 'compatibility.md'), [
+    '# Markdown compatibility', '',
+    '[[welcome|Return to the welcome page]]', '',
+    '> [!tip]+ Shared notes',
+    '> This callout is initially expanded in Book and Obsidian.', '',
+    '![[sample.png|Sample image]]', '',
+    '```diagram json',
+    '{"body":{"kind":"node","title":"Shared diagram"}}',
+    '```', ''
+  ].join('\n'));
+  await writeFile(path.join(content, 'sample.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6WQAAAAASUVORK5CYII=', 'base64'));
   await writeFile(path.join(target, 'README.md'), '# My Book\n\nRequires Node.js 22.12+. Run npm ci, then npm run dev. Build with npm run build; deploy the build directory. Edit config/book.toml and src/content to customize your documentation.\n');
 }
 
