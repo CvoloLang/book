@@ -254,3 +254,15 @@ test('collection tutorial demonstrates slice bounds, representation, accumulatio
     }
   }
 });
+
+test('portable fences preserve explicit format aliases and ignore nested Markdown examples', async () => {
+  const { extractVisualBlocks } = await import('../../lib/visual-fences.ts');
+  const tick = String.fromCharCode(96).repeat(3);
+  const source = 'diagram "Counter" { metric { title = "Value"; } }';
+  const blocks = extractVisualBlocks([
+    tick + '`markdown', tick + 'diagram cvis', source, tick, tick + '`',
+    '~~~diagram format=CVIS', source, '~~~'
+  ].join('\r\n'));
+  assert.deepEqual(blocks, [{ kind: 'diagram', line: 6, source, format: 'cvis' }]);
+  assert.throws(() => extractVisualBlocks(tick + 'diagram yaml\n' + tick), /expected diagram/);
+});
