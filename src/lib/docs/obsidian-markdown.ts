@@ -23,3 +23,20 @@ export function normalizeWikiLinks(markdown: string): string {
     return '[' + safeLabel + '](' + href + ')';
   });
 }
+
+const calloutKinds: Record<string, string> = {
+  note: 'note', info: 'note', todo: 'note', abstract: 'note', summary: 'note', tldr: 'note',
+  tip: 'tip', hint: 'tip', important: 'important', success: 'tip', check: 'tip', done: 'tip',
+  question: 'note', help: 'note', faq: 'note', warning: 'warning', attention: 'warning',
+  caution: 'caution', failure: 'caution', fail: 'caution', missing: 'caution',
+  danger: 'caution', error: 'caution', bug: 'caution', example: 'note', quote: 'note', cite: 'note'
+};
+
+/** Parse the first line of a rendered Markdown callout. Unknown types remain ordinary quotes. */
+export function parseCalloutHeader(line: string) {
+  const match = /^\[!([a-z]+)\]([+-]?)(?:[ \t]+(.*))?$/i.exec(line.trim());
+  if (!match) return null;
+  const kind = match[1].toLowerCase();
+  if (!Object.hasOwn(calloutKinds, kind)) return null;
+  return { kind: calloutKinds[kind], title: match[3]?.trim() ?? '', folded: match[2] === '-' };
+}
