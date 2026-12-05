@@ -175,3 +175,28 @@ test('stack and heap tutorial CVIS examples render both localized variants', asy
     }
   }
 });
+
+test('ownership tutorial illustrates copying, moving and partial moves in both locales', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { materializeDiagram, applyAction } = await import('@cvolo/visuals');
+  for (const locale of ['en', 'ru']) {
+    const url = new URL('../../../src/content/main/' + locale + '/book/04-types/4-10-ownership.md', import.meta.url);
+    const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+    assert.equal(blocks.length,3);
+    const [copy,move,partial] = await Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    const before = JSON.parse(materializeDiagram(copy,{offsetX:0,offsetY:0}));
+    const after = JSON.parse(materializeDiagram(copy,{offsetX:5,offsetY:10}));
+    assert.deepEqual(before.body.children[0].children[0],after.body.children[0].children[0]);
+    assert.notEqual(before.body.children[0].children[1].code,after.body.children[0].children[1].code);
+    for (const stage of [0,1,2]) {
+      const view = JSON.parse(materializeDiagram(move,{stage}));
+      assert.equal(view.body.children[1].code,stage === 2 ? '1' : '0');
+    }
+    const moved = applyAction(partial,{moved:false},'finish');
+    assert.equal(moved.moved,true);
+    assert.equal(applyAction(partial,moved,'resetFrame').moved,false);
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(partial,theme,{moved:false}),renderDiagramSvg(partial,theme,moved));
+    }
+  }
+});

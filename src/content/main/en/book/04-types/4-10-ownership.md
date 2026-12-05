@@ -57,6 +57,47 @@ val predicted = PredictPosition(current, 5, 10);
 
 The function calculates a new position, and the original value remains accessible to the caller. Simple numeric values such as `int` and `double`, as well as `bool`, are also copyable.
 
+
+```diagram cvis
+diagram "Independent copies"
+{
+    control offsetX "X offset": slider
+    {
+        min = 0;
+        max = 20;
+        default = 5;
+    }
+
+    control offsetY "Y offset": slider
+    {
+        min = 0;
+        max = 20;
+        default = 10;
+    }
+
+    column
+    {
+        row
+        {
+            node original "current"
+            {
+                code = "Point(10, 20)";
+            }
+
+            node predicted "predicted"
+            {
+                code = concat("Point(", 10 + offsetX, ", ", 20 + offsetY, ")");
+            }
+        }
+
+        text
+        {
+            text = "Only the predicted copy changes.";
+        }
+    }
+}
+```
+
 ## Why is moving necessary?
 
 Copying is not suitable for every type. If an instance is responsible for releasing a resource, duplicating its fields does not necessarily create a new, independent resource. For example, copying the identifier of an open resource does not open a second resource. If both instances consider themselves owners, each might attempt to release the same resource.
@@ -120,6 +161,49 @@ Console.WriteLine(pass.Id); // Error: value has already been moved.
 ```
 
 The compiler rejects access to `pass.Id` on line 3. The error occurs at compile time, rather than when the program attempts to access released data at runtime.
+
+
+```diagram cvis
+diagram "Ownership transfer"
+{
+    control stage "Step": steps
+    {
+        options =
+        [
+            { label = "Create"; value = 0; },
+            { label = "Move"; value = 1; },
+            { label = "Destroy"; value = 2; }
+        ];
+        default = 0;
+    }
+
+    column
+    {
+        row
+        {
+            node caller "main: pass"
+            {
+                code = stage == 0 ? "RenderPass(1)" : "Moved";
+            }
+
+            node callee "FinishPass: pass"
+            {
+                code = stage == 0 ? "No instance" : stage == 1 ? "RenderPass(1)" : "Destroyed";
+            }
+        }
+
+        metric "Destructor calls"
+        {
+            code = formatNumber(stage == 2 ? 1 : 0);
+        }
+
+        text
+        {
+            text = stage == 0 ? "main owns the value." : stage == 1 ? "The parameter owns the value." : "The resource is released once.";
+        }
+    }
+}
+```
 
 ## Moving between variables
 
@@ -191,6 +275,51 @@ In this fragment, only `frame.Geometry` is moved. `frame.Lighting` remains acces
 A partial move does not permit arbitrary use of the instance as a whole. For example, reading a moved field or passing the entire partially moved structure as a fully available value is prohibited. Structures with their own destructors impose additional restrictions on moving fields, because the destructor may require the complete instance.
 
 For unions, the need to move resource-owning values may depend on the variant types. If a variant contains a resource-owning value, do not assume the union is an ordinary copyable type simply because a different variant is currently active.
+
+
+```diagram cvis
+diagram "Partial move"
+{
+    control moved "Geometry moved": toggle
+    {
+        default = false;
+    }
+
+    action finish "Finish Geometry" when !moved
+    {
+        moved = true;
+    }
+
+    action resetFrame "Restart"
+    {
+        reset moved;
+    }
+
+    column
+    {
+        group "frame"
+        {
+            row
+            {
+                node geometry "Geometry"
+                {
+                    code = moved ? "Moved" : "RenderPass(1)";
+                }
+
+                node lighting "Lighting"
+                {
+                    code = "RenderPass(2)";
+                }
+            }
+        }
+
+        text
+        {
+            text = moved ? "Lighting remains accessible, but the whole frame does not." : "Both fields are accessible.";
+        }
+    }
+}
+```
 
 ## Copying large structures
 
