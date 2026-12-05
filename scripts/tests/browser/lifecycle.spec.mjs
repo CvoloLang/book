@@ -16,10 +16,10 @@ test('replacing article markup cancels motion, playback and selection; remount a
   // Render the fixture on Node, as Book does; only the client runtime is
   // imported into the browser.
   const markup = execFileSync(process.execPath, ['--experimental-strip-types', '--input-type=module', '-e',
-    "import { renderDiagramFigure } from './packages/visuals/src/render/figure.ts'; process.stdout.write(renderDiagramFigure(process.argv[1], 'en', 'lifecycle'));",
+    "import { renderDiagramFigure } from '@cvolo/visuals'; process.stdout.write(renderDiagramFigure(process.argv[1], 'en', 'lifecycle'));",
     source], { cwd: fileURLToPath(new URL('../../../', import.meta.url)), encoding: 'utf8' });
   await page.evaluate(async markup => {
-    const { enhanceDiagrams } = await import('/packages/visuals/src/client.ts');
+    const { enhanceDiagrams } = await import('/scripts/tests/browser/fixtures/visuals-client.ts');
     const article = document.createElement('article');
     article.id = 'lifecycle-fixture';
     const line = '<div data-visual-code-block="life"><span data-visual-code-line="1">source</span></div>';

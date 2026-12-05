@@ -6,11 +6,11 @@
   import { base } from '$app/paths';
   import { convertDiagramDocument, readDiagramFence, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
   import { normalizePlaygroundSource, type PlaygroundFormat } from '$lib/visuals/playground-language';
-  import wave from '../../../experiments/visuals-language/examples/wave.cvis?raw';
-  import network from '../../../experiments/visuals-language/examples/network.cvis?raw';
-  import pendulum from '../../../experiments/visuals-language/examples/pendulum.cvis?raw';
-  import counter from '../../../experiments/visuals-language/examples/counter.cvis?raw';
-  import components from '../../../experiments/visuals-language/examples/components.cvis?raw';
+  import wave from '$lib/visuals/examples/wave.cvis?raw';
+  import network from '$lib/visuals/examples/network.cvis?raw';
+  import pendulum from '$lib/visuals/examples/pendulum.cvis?raw';
+  import counter from '$lib/visuals/examples/counter.cvis?raw';
+  import components from '$lib/visuals/examples/components.cvis?raw';
   import { renderDiagramFigure } from '@cvolo/visuals';
   import { enhanceDiagrams } from '@cvolo/visuals/client';
 

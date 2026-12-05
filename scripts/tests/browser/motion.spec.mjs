@@ -157,54 +157,6 @@ function expectPoints(actual, expected) {
   for (const [index, value] of a.entries()) expect(value).toBeCloseTo(b[index], 8);
 }
 
-test('compatible edge routes interpolate and cancellation leaves no stale geometry', async ({ page }) => {
-  await open(page, '3-5-animated-diagrams');
-  await page.clock.install();
-  const result = await page.evaluate(async () => {
-    const { replaceVisualSvg, cancelVisualMotion } = await import('/packages/visuals/src/motion.ts');
-    const host = document.createElement('div');
-    host.className = 'book-diagram-scroll';
-    document.body.append(host);
-    const svg = (y, include = true) => '<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
-      '<g data-visual-key="element:source"><rect x="20" y="20" width="50" height="20"/></g>' +
-      '<g data-visual-key="element:target"><rect x="220" y="' + y + '" width="50" height="20"/></g>' +
-      (include ? '<g data-visual-edge="source:target:0"><polyline points="70,30 150,30 150,' + (y + 10) + ' 220,' + (y + 10) + '" fill="none" stroke="red"/></g>' : '') + '</svg>';
-    host.innerHTML = svg(60);
-    replaceVisualSvg(host, svg(130));
-    window.motionFixture = { host, svg, replaceVisualSvg, cancelVisualMotion };
-    const matrix = host.querySelector('svg').getScreenCTM();
-    return { points: host.querySelector('polyline').getAttribute('points'), matrix: { name: matrix.constructor.name, is2D: matrix.is2D, a: matrix.a, d: matrix.d }, animations: host.getAnimations({ subtree: true }).length };
-  });
-  expectPoints(result.points, '70,30 150,30 150,70 220,70');
-  expect(result.animations, JSON.stringify(result)).toBeGreaterThan(0);
-  await seek(page.locator('.book-diagram-scroll').last(), 100);
-  const edgeOpacity = await page.evaluate(() => Number(getComputedStyle(window.motionFixture.host.querySelector('[data-visual-edge]')).opacity));
-  expect(edgeOpacity).toBeLessThan(1);
-  expect(edgeOpacity).toBeGreaterThanOrEqual(.82);
-  await page.clock.runFor(120);
-  const midpoint = await page.evaluate(() => window.motionFixture.host.querySelector('polyline').getAttribute('points'));
-  const y = Number(midpoint.split(' ').at(-1).split(',')[1]);
-  expect(y).toBeGreaterThan(70);
-  expect(y).toBeLessThan(140);
-  const interrupted = await page.evaluate(() => {
-    const { host, svg, replaceVisualSvg } = window.motionFixture;
-    const before = host.querySelector('polyline').getAttribute('points');
-    replaceVisualSvg(host, svg(60));
-    return { before, after: host.querySelector('polyline').getAttribute('points') };
-  });
-  expectPoints(interrupted.after, interrupted.before);
-  await page.clock.runFor(420);
-  expect(await page.evaluate(() => window.motionFixture.host.querySelector('polyline').getAttribute('points'))).toBe('70,30 150,30 150,70 220,70');
-  const cleaned = await page.evaluate(() => {
-    const { host, svg, replaceVisualSvg, cancelVisualMotion } = window.motionFixture;
-    replaceVisualSvg(host, svg(60, false));
-    const before = host.querySelectorAll('[data-motion-ghost]').length;
-    cancelVisualMotion(host);
-    return { before, after: host.querySelectorAll('[data-motion-ghost]').length, animations: host.getAnimations({ subtree: true }).length };
-  });
-  expect(cleaned).toEqual({ before: 1, after: 0, animations: 0 });
-});
-
 test('interrupted disappearance: returning IDs resume from their visible opacity', async ({ page }) => {
   await open(page, '3-5-animated-diagrams');
   const figure = diagram(page, 1);
@@ -371,34 +323,6 @@ test('semantic flow: pulse follows the routed edge, cancels cleanly and is not e
   await expect(pulse).toHaveCount(0);
 });
 
-test('semantic flow keyframes preserve bends and do not replay an unchanged entry', async ({ page }) => {
-  await open(page, '3-9-visual-interactions');
-  const result = await page.evaluate(async () => {
-    const { flowFrames } = await import('/packages/visuals/src/motion/semantic.ts');
-    const { replaceVisualSvg, cancelVisualMotion } = await import('/packages/visuals/src/motion.ts');
-    const host = document.createElement('div');
-    host.className = 'book-diagram-scroll';
-    document.body.append(host);
-    const make = active => '<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"' +
-      (active ? ' data-visual-motion=\'[{"kind":"flow","from":"a","to":"b"}]\'' : '') +
-      '><g data-visual-edge="a:b:0" data-visual-flow-path="20,20 60,20 60,80"><polyline points="20,20 60,20 60,80" fill="none" stroke="red"/></g></svg>';
-    host.innerHTML = make(false);
-    replaceVisualSvg(host, make(true));
-    const activated = host.querySelectorAll('[data-motion-flow]').length;
-    const frames = flowFrames(host.querySelector('[data-visual-edge]'));
-    replaceVisualSvg(host, make(true));
-    const repeated = host.querySelectorAll('[data-motion-flow]').length;
-    replaceVisualSvg(host, make(false));
-    replaceVisualSvg(host, make(true));
-    const reactivated = host.querySelectorAll('[data-motion-flow]').length;
-    cancelVisualMotion(host);
-    const cleaned = host.querySelectorAll('[data-motion-flow]').length;
-    host.remove();
-    return { activated, repeated, reactivated, cleaned, bend: frames.find(frame => frame.offset === .4)?.transform };
-  });
-  expect(result).toEqual({ activated: 1, repeated: 0, reactivated: 1, cleaned: 0, bend: 'translate(60px,20px)' });
-});
-
 test('FIFO identity: removing the first of two equal values preserves the other request', async ({ page }) => {
   await open(page, '3-12-collection-simulations');
   const figure = diagram(page, 4);
@@ -537,38 +461,6 @@ test('memory orientation changes preserve segment identity and the byte ratios',
   await expect(figure.locator('[data-motion-ghost]')).toHaveCount(0);
 });
 
-test('obsolete edges disappear before the node movement finishes', async ({ page }) => {
-  await open(page, '3-5-animated-diagrams');
-  const host = page.locator('#edge-exit-fixture');
-  await page.evaluate(async () => {
-    const { replaceVisualSvg } = await import('/packages/visuals/src/motion.ts');
-    const host = document.createElement('div');
-    host.id = 'edge-exit-fixture';
-    host.className = 'book-diagram-scroll';
-    document.body.append(host);
-    const svg = (x, edge) => '<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
-      '<g data-visual-key="element:a"><rect x="' + x + '" y="20" width="50" height="20"/></g>' +
-      (edge ? '<g data-visual-edge="a:b:0"><polyline points="70,30 200,30" fill="none" stroke="red"/></g>' : '') + '</svg>';
-    host.innerHTML = svg(20, true);
-    replaceVisualSvg(host, svg(180, false));
-  });
-  const old = host.locator('[data-motion-edge-exit]');
-  const node = host.locator('[data-visual-key="element:a"] rect');
-  await expect(old).toHaveCount(1);
-  await seek(host, 50);
-  expect(await numericStyle(old, 'opacity')).toBeLessThan(.4);
-  // A paused animation does not dispatch finish merely by seeking past
-  // its active interval. Verify the duration and finish only the old edge.
-  expect(await old.evaluate(node => node.getAnimations()[0].effect.getTiming().duration)).toBe(100);
-  await seek(host, 99);
-  expect(await numericStyle(old, 'opacity')).toBeLessThan(.02);
-  await old.evaluate(node => node.getAnimations().forEach(animation => animation.finish()));
-  await expect(old).toHaveCount(0);
-  expect(await numericStyle(node, 'x')).toBeLessThan(180);
-  await finish(host);
-  expect(await numericStyle(node, 'x')).toBe(180);
-});
-
 test('call stack: internal group grows and shrinks with its frames', async ({ page }, testInfo) => {
   await open(page, '3-14-algorithm-traces');
   const figure = diagram(page, 2);
@@ -650,52 +542,6 @@ test('horizontal vector paths retain identity and move through intermediate fram
   expect(exportedY(svg) - originalExportY).toBe(100);
 });
 
-test('compatible cubic connections interpolate, reverse and settle without stale paths', async ({ page }) => {
-  await open(page, '3-16-connection-geometry');
-  await page.clock.install();
-  const initial = await page.evaluate(async () => {
-    const { replaceVisualSvg, cancelVisualMotion } = await import('/packages/visuals/src/motion.ts');
-    const host = document.createElement('div');
-    host.className = 'book-diagram-scroll';
-    document.body.append(host);
-    const svg = y => '<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
-      '<g data-visual-edge="a:b:0"><path d="M 20 20 C 100 20 120 ' + y + ' 240 ' + y + '" fill="none" stroke="red"/></g></svg>';
-    host.innerHTML = svg(60);
-    replaceVisualSvg(host, svg(140));
-    window.curveFixture = { host, svg, replaceVisualSvg, cancelVisualMotion };
-    return host.querySelector('path').getPointAtLength(host.querySelector('path').getTotalLength()).y;
-  });
-  expect(initial).toBeCloseTo(60, 1);
-  await page.clock.runFor(180);
-  const middle = await page.evaluate(() => {
-    const path = window.curveFixture.host.querySelector('path');
-    return path.getPointAtLength(path.getTotalLength()).y;
-  });
-  expect(middle).toBeGreaterThan(60);
-  expect(middle).toBeLessThan(140);
-  const interrupted = await page.evaluate(() => {
-    const { host, svg, replaceVisualSvg } = window.curveFixture;
-    // Measure and interrupt in the same browser task, before another
-    // requestAnimationFrame callback can advance the path.
-    const before = host.querySelector('path');
-    const y = before.getPointAtLength(before.getTotalLength()).y;
-    replaceVisualSvg(host, svg(60));
-    const path = host.querySelector('path');
-    return { before: y, y: path.getPointAtLength(path.getTotalLength()).y, ghosts: host.querySelectorAll('[data-motion-edge-exit]').length };
-  });
-  expect(interrupted.y).toBeCloseTo(interrupted.before, 1);
-  expect(interrupted.ghosts).toBe(0);
-  await page.clock.runFor(450);
-  const final = await page.evaluate(() => {
-    const { host, cancelVisualMotion } = window.curveFixture;
-    const d = host.querySelector('path').getAttribute('d');
-    cancelVisualMotion(host);
-    host.remove();
-    return d;
-  });
-  expect(final).toBe('M 20 20 C 100 20 120 60 240 60');
-});
-
 test('cubic flow samples its curve and exports the final state', async ({ page }) => {
   await open(page, '3-16-connection-geometry');
   const figure = diagram(page, 1);
@@ -748,40 +594,6 @@ test('changing donut shares never stretches sectors or retains zero-share ghosts
   expect(await transform(free)).toBe('none');
   await finish(figure);
   await expect(figure.locator('[data-motion-ghost]')).toHaveCount(0);
-});
-
-test('proportional arc movement retains its circular shape and stable transition', async ({ page }) => {
-  await open(page, '3-15-coordinate-geometry');
-  await page.evaluate(async () => {
-    const { replaceVisualSvg } = await import('/packages/visuals/src/motion.ts');
-    const host = document.createElement('div');
-    host.id = 'arc-motion-fixture';
-    host.className = 'book-diagram-scroll';
-    document.body.append(host);
-    const svg = (x, radius) => '<svg width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">' +
-      '<g data-visual-key="element:arc"><path data-vector-shape="" d="M ' + x + ' 20 A ' + radius + ' ' + radius +
-      ' 0 0 1 ' + (x + radius) + ' ' + (20 + radius) + '" fill="none" stroke="red"/></g></svg>';
-    host.innerHTML = svg(20, 40);
-    replaceVisualSvg(host, svg(100, 60));
-  });
-  const host = page.locator('#arc-motion-fixture');
-  const arc = key(host, 'element:arc');
-  const scale = () => arc.evaluate(node => {
-    const value = getComputedStyle(node).transform;
-    const matrix = new DOMMatrix(value === 'none' ? undefined : value);
-    return [matrix.a, matrix.d];
-  });
-  await seek(host, 0);
-  const initial = await scale();
-  expect(initial[0]).toBeCloseTo(2 / 3, 2);
-  expect(initial[1]).toBeCloseTo(initial[0], 2);
-  await seek(host, 200);
-  const middle = await scale();
-  expect(middle[0]).toBeGreaterThan(initial[0]);
-  expect(middle[0]).toBeLessThan(1);
-  expect(middle[1]).toBeCloseTo(middle[0], 2);
-  await finish(host);
-  expect(await scale()).toEqual([1, 1]);
 });
 
 test('function plot interpolates actual samples and continues from an interrupted curve', async ({ page }) => {

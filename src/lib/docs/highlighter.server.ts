@@ -1,5 +1,5 @@
 import { createHighlighter, type HighlighterCore } from 'shiki';
-import type { CodeTokens } from '../../../packages/visuals/src/index.ts';
+import type { CodeTokens } from '@cvolo/visuals';
 import cvoloGrammar from '../grammars/cvolo.tmLanguage.json' with { type: 'json' };
 import layoutGrammar from '../grammars/cvolo-layout.tmLanguage.json' with { type: 'json' };
 import projectGrammar from '../grammars/cvolo-project.tmLanguage.json' with { type: 'json' };
