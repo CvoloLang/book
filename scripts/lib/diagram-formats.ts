@@ -1,18 +1,20 @@
 import { parse, stringify } from 'smol-toml';
 
 export type DiagramFormat = 'json' | 'toml';
+export type DiagramSourceFormat = DiagramFormat | 'cvis';
 
 /** Select a format explicitly. The original diagram fence is JSON by default. */
-export function diagramFenceFormat(info: string): DiagramFormat | undefined {
+export function diagramFenceFormat(info: string): DiagramSourceFormat | undefined {
   const parts = info.trim().split(/\s+/);
   if (parts[0].toLowerCase() !== 'diagram') return undefined;
   if (parts.length === 1) return 'json';
-  const match = /^(?:format=)?(json|toml)$/i.exec(parts[1]);
-  if (parts.length !== 2 || !match) throw new Error('Diagram: expected diagram, diagram json or diagram toml');
-  return match[1].toLowerCase() as DiagramFormat;
+  const match = /^(?:format=)?(json|toml|cvis)$/i.exec(parts[1]);
+  if (parts.length !== 2 || !match) throw new Error('Diagram: expected diagram, diagram json, diagram toml or diagram cvis');
+  return match[1].toLowerCase() as DiagramSourceFormat;
 }
 
-export function diagramFileFormat(filename: string): DiagramFormat | undefined {
+export function diagramFileFormat(filename: string): DiagramSourceFormat | undefined {
+  if (/\.cvis$/i.test(filename)) return 'cvis';
   if (/\.json$/i.test(filename)) return 'json';
   if (/\.toml$/i.test(filename)) return 'toml';
   return undefined;
@@ -83,7 +85,7 @@ export function convertDiagramDocument(source: string, from: DiagramFormat, to: 
 }
 
 /** Accept the original Markdown fence emitted by the figure source viewer. */
-export function readDiagramFence(markdown: string): { source: string; format: DiagramFormat } {
+export function readDiagramFence(markdown: string): { source: string; format: DiagramSourceFormat } {
   const lines = markdown.replace(/\r\n/g, '\n').trimEnd().split('\n');
   const opening = /^\x60{3}(.*)$/.exec(lines[0] ?? '');
   const format = opening && diagramFenceFormat(opening[1]);

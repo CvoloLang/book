@@ -144,3 +144,20 @@ test('format conversion retains nested templates, expressions and formula escape
   assert.deepEqual(readDiagramFence(fence + 'diagram toml\r\n' + toml.trimEnd() + '\r\n' + fence), { source: toml.trimEnd(), format: 'toml' });
   assert.throws(() => readDiagramFence(fence + 'javascript\nalert(1)\n' + fence), /expected a complete diagram fence/);
 });
+
+test('CVIS fences and standalone files use the shared preparation pipeline', async () => {
+  const { diagramFileFormat, readDiagramFence } = await import('../../lib/diagram-formats.ts');
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { applyAction } = await import('@cvolo/visuals');
+  const source = 'diagram "Counter" { slider count = 1 in 0..5; action next "Next" when count < 5 { count += 1; } metric { code = formatNumber(count); } }';
+  const tick = String.fromCharCode(96).repeat(3);
+  const fence = tick + 'diagram cvis\n' + source + '\n' + tick;
+  assert.equal(diagramFileFormat('example.cvis'), 'cvis');
+  assert.deepEqual(readDiagramFence(fence), {source,format:'cvis'});
+  const [block] = extractDiagrams(fence);
+  assert.equal(block.format,'cvis');
+  const prepared = await prepareDiagram(block.source,block.format);
+  assert.equal(applyAction(prepared,{count:1},'next').count,2);
+  assert.match(renderDiagramSvg(prepared,'light',{count:3}),/>3<\/text>/);
+  await assert.rejects(prepareDiagram('diagram {','cvis'));
+});

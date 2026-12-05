@@ -1,7 +1,7 @@
 import { marked } from 'marked';
 import { normalizeCodeBlock } from '../../../scripts/lib/visual-fences.ts';
 import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
-import { diagramFenceFormat, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
+import { diagramFenceFormat, type DiagramSourceFormat } from '../../../scripts/lib/diagram-formats.ts';
 import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
 import anchorsData from '$lib/generated/anchors.json';
@@ -302,7 +302,7 @@ type CodeBlock = {
   id: string;
   sourceLine: number;
   visualId?: string;
-  diagramFormat?: DiagramFormat;
+  diagramFormat?: DiagramSourceFormat;
   language: string;
   code: string;
   tab?: string;
@@ -1132,7 +1132,7 @@ export async function renderMarkdown(markdown: string, currentSlug: string, sour
     if (block.kind === 'diagram') {
       try {
         const prepared = await prepareDiagram(block.code, block.diagramFormat);
-        rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.code, block.diagramFormat), language: 'diagram' });
+        rendered.set(block.id, { html: renderDiagramFigure(prepared, contextKey.split('/').at(-1) === 'ru' ? 'ru' : 'en', block.id, block.diagramFormat === 'cvis' ? prepared : block.code, block.diagramFormat === 'cvis' ? 'json' : block.diagramFormat), language: 'diagram' });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         throw new Error(`${sourcePath}:${block.sourceLine + 1}: ${message}`);
