@@ -149,7 +149,6 @@
     const fence = '\x60\x60\x60';
     try {
       const source = drafts[format], syntax = format;
-      // Book Markdown currently accepts JSON/TOML only.
       if (syntax === 'cvis') await normalizePlaygroundSource(source, syntax);
       await navigator.clipboard.writeText(fence + 'diagram ' + syntax + '\n' + source + '\n' + fence);
       copyStatus = ru ? 'Скопировано' : 'Copied';
@@ -206,7 +205,7 @@
           <span class="font-mono text-xs">diagram.{format}</span>
         </div>
         <div class="toolbar-group ml-auto">
-          <select id="visual-format" aria-label={ru ? 'Формат' : 'Format'} bind:value={format} class="workspace-select"><option value="toml">TOML</option><option value="json">JSON</option><option value="cvis">CVIS</option></select>
+          <select id="visual-format" aria-label={ru ? 'Формат' : 'Format'} bind:value={format} class="workspace-select"><option value="cvis">CVIS</option><option value="json">JSON</option><option value="toml">TOML</option></select>
           {#if format === 'cvis'}
             <select class="workspace-select" aria-label={ru ? 'Пример DSL' : 'DSL example'} bind:value={dslExample} onchange={resetExample}>
               <option value="wave">Wave</option><option value="network">Network</option><option value="pendulum">Pendulum</option><option value="counter">Counter</option><option value="components">Components</option>

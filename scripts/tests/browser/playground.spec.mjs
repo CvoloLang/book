@@ -48,7 +48,9 @@ function sourceEditor(page) {
 
 test('playground renders both formats, keeps interactive controls and reports invalid source', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
   await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   const source = sourceEditor(page);
   const format = page.locator('#visual-format');
   const status = page.locator('[data-playground-status]');
@@ -82,7 +84,9 @@ test('playground renders both formats, keeps interactive controls and reports in
 
 test('keyboard edits in Monaco update the rendered diagram', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
   await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   const source = sourceEditor(page);
   const draft = 'title = "Keyboard"\n[body]\nkind = "node"\ntitle = "Hello"';
   await source.fill(draft);
@@ -95,7 +99,9 @@ test('keyboard edits in Monaco update the rendered diagram', async ({ page }) =>
 
 test('playground converts formats explicitly and rejects lossy conversions', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
   await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   const source = sourceEditor(page);
   const format = page.locator('#visual-format');
   const status = page.locator('[data-playground-status]');
@@ -186,7 +192,9 @@ test('builder rejects edits that invalidate geometry and keeps the original draf
 test('desktop workspace fills the viewport and resizes independent panes', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
   await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
