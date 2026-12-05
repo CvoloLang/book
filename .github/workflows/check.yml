@@ -43,6 +43,34 @@ jobs:
           name: dependency-audit
           path: audit.json
           if-no-files-found: ignore
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/create-book-template.mjs "$RUNNER_TEMP/book-template"
+      - name: Build standalone site
+        run: |
+          cd "$RUNNER_TEMP/book-template"
+          npm ci
+          npm run check
+          npm run build
+          test -s build/index.html
+          test -s build/en/main/docs/guide/welcome/index.html
+          grep -q 'My Book' build/index.html
+          grep -q 'book-diagram' build/en/main/docs/guide/welcome/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book-template
+          path: |
+            ${{ runner.temp }}/book-template
+            !${{ runner.temp }}/book-template/node_modules/**
+            !${{ runner.temp }}/book-template/.svelte-kit/**
+            !${{ runner.temp }}/book-template/build/**
+          include-hidden-files: true
   browser:
     strategy:
       fail-fast: false
