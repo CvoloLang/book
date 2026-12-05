@@ -280,8 +280,12 @@ test('CVIS LSP offers chart properties and expression symbols', async ({ page })
 
 test('CVIS workers load without blocked files or a page reload', async ({ page }) => {
   const failed = [];
+  const legacyWorkers = [];
+  page.on('request', request => {
+    if (/\/experiments\/visuals-language\/browser\//.test(request.url())) legacyWorkers.push(request.url());
+  });
   page.on('response', response => {
-    if (response.status() >= 400 && /\/(packages\/visuals\/src|experiments\/visuals-language\/browser)\//.test(response.url())) failed.push(response.url());
+    if (response.status() >= 400 && /(?:cvis|visuals-language|compiler\.worker|language\.worker)/.test(response.url())) failed.push(response.url());
   });
   await page.goto('/visuals/');
   await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
@@ -293,4 +297,5 @@ test('CVIS workers load without blocked files or a page reload', async ({ page }
   await expect(page.locator('[data-playground-preview]')).toContainText('Reusable metrics');
   expect(await page.evaluate(() => window.__visualsReloadGuard)).toBe(true);
   expect(failed).toEqual([]);
+  expect(legacyWorkers).toEqual([]);
 });
