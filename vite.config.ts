@@ -42,17 +42,11 @@ export default defineConfig({
     // them on first use: that can reload the page during a format switch.
     exclude: ['@cvolo/cvis/browser/compiler', '@cvolo/cvis/browser/language']
   },
-  // SvelteKit restricts dev-server access to its application directories.
-  // Preserve strict serving and explicitly allow the local renderer and
-  // generated worker assets that the Playground imports outside src/.
+  // Restrict development-server access to the Book workspace.
   server: {
     fs: {
       strict: true,
-      allow: [
-        searchForWorkspaceRoot(root),
-        path.resolve(root, 'packages/visuals/src'),
-        path.resolve(root, 'experiments/visuals-language/browser')
-      ]
+      allow: [searchForWorkspaceRoot(root)]
     }
   }
 });

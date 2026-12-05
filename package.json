@@ -15,12 +15,9 @@
     "diagrams:export": "node --experimental-strip-types scripts/export-diagrams.mjs",
     "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs",
     "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs",
-    "visuals:build": "npm --prefix packages/visuals run build",
     "visuals:package:test": "node scripts/tests/package/visuals-package.mjs",
     "visuals:benchmark": "node --experimental-strip-types scripts/benchmark-visuals.mjs",
-    "predev": "node scripts/check-editor-dependencies.mjs",
-    "language:setup": "npm --prefix experiments/visuals-language install --ignore-scripts --no-audit --no-fund && npm run language:generate",
-    "language:generate": "npm --prefix experiments/visuals-language run generate && npm --prefix experiments/visuals-language run bundle:browser"
+    "predev": "node scripts/check-editor-dependencies.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
