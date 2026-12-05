@@ -40,7 +40,9 @@ function sourceEditor(page) {
       await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
+      await page.evaluate(() => { delete window.__copiedDiagram; });
       await page.locator('[data-playground-copy]').click();
+      await expect.poll(() => page.evaluate(() => window.__copiedDiagram)).toBeDefined();
       return page.evaluate(() => window.__copiedDiagram.split('\n').slice(1, -1).join('\n'));
     }
   };
@@ -48,6 +50,9 @@ function sourceEditor(page) {
 
 test('playground renders both formats, keeps interactive controls and reports invalid source', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
+  await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   const source = sourceEditor(page);
   const format = page.locator('#visual-format');
   const status = page.locator('[data-playground-status]');
@@ -81,6 +86,9 @@ test('playground renders both formats, keeps interactive controls and reports in
 
 test('keyboard edits in Monaco update the rendered diagram', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
+  await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   const source = sourceEditor(page);
   const draft = 'title = "Keyboard"\n[body]\nkind = "node"\ntitle = "Hello"';
   await source.fill(draft);
@@ -93,6 +101,9 @@ test('keyboard edits in Monaco update the rendered diagram', async ({ page }) =>
 
 test('playground converts formats explicitly and rejects lossy conversions', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
+  await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   const source = sourceEditor(page);
   const format = page.locator('#visual-format');
   const status = page.locator('[data-playground-status]');
@@ -183,6 +194,9 @@ test('builder rejects edits that invalidate geometry and keeps the original draf
 test('desktop workspace fills the viewport and resizes independent panes', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
+  await page.locator('#visual-format').selectOption('toml');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'toml');
   await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
@@ -298,4 +312,33 @@ test('CVIS workers load without blocked files or a page reload', async ({ page }
   expect(await page.evaluate(() => window.__visualsReloadGuard)).toBe(true);
   expect(failed).toEqual([]);
   expect(legacyWorkers).toEqual([]);
+});
+
+test('CVIS is the initial Playground format and Markdown copy preserves its source', async ({ page }) => {
+  await page.goto('/visuals/');
+  await expect(page.locator('#visual-format')).toHaveValue('cvis');
+  await expect(page.locator('[data-playground-status]')).toContainText('Valid diagram', { timeout: 30000 });
+  const draft = 'diagram "Round trip" { node "Original source"; }';
+  await sourceEditor(page).fill(draft);
+  await expect(page.locator('[data-playground-preview]')).toContainText('Original source');
+  await page.locator('[data-playground-copy]').click();
+  const tick = String.fromCharCode(96).repeat(3);
+  await expect.poll(() => page.evaluate(() => window.__copiedDiagram)).toBe(tick + 'diagram cvis\n' + draft + '\n' + tick);
+});
+
+test('documentation opens the authored CVIS in Playground', async ({ page }) => {
+  await page.goto('/en/main/docs/book/04-types/4-10-ownership/');
+  await expect(page.locator('article[data-visuals-ready]')).toBeVisible();
+  const figure = page.locator('.book-diagram').first();
+  await figure.locator('.book-diagram-menu summary').click();
+  await figure.locator('[data-diagram-open-source]').click();
+  const markdown = figure.locator('[data-diagram-markdown]');
+  await expect(markdown).toContainText('diagram cvis');
+  const original = (await markdown.textContent()).split('\n').slice(1,-1).join('\n');
+  await page.getByRole('button',{name:'Open in playground'}).click();
+  await expect(page).toHaveURL(/\/visuals\/\?lang=en/);
+  await expect(page.locator('#visual-format')).toHaveValue('cvis');
+  await expect(page.locator('[data-playground-status]')).toContainText('Valid diagram',{timeout:30000});
+  await expect.poll(() => sourceEditor(page).inputValue()).toBe(original);
+  await expect(page.locator('[data-playground-preview]')).toContainText('Independent copies');
 });

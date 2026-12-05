@@ -144,3 +144,125 @@ test('format conversion retains nested templates, expressions and formula escape
   assert.deepEqual(readDiagramFence(fence + 'diagram toml\r\n' + toml.trimEnd() + '\r\n' + fence), { source: toml.trimEnd(), format: 'toml' });
   assert.throws(() => readDiagramFence(fence + 'javascript\nalert(1)\n' + fence), /expected a complete diagram fence/);
 });
+
+test('CVIS fences and standalone files use the shared preparation pipeline', async () => {
+  const { diagramFileFormat, readDiagramFence } = await import('../../lib/diagram-formats.ts');
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { applyAction } = await import('@cvolo/visuals');
+  const source = 'diagram "Counter" { slider count = 1 in 0..5; action next "Next" when count < 5 { count += 1; } metric { code = formatNumber(count); } }';
+  const tick = String.fromCharCode(96).repeat(3);
+  const fence = tick + 'diagram cvis\n' + source + '\n' + tick;
+  assert.equal(diagramFileFormat('example.cvis'), 'cvis');
+  assert.deepEqual(readDiagramFence(fence), {source,format:'cvis'});
+  const [block] = extractDiagrams(fence);
+  assert.equal(block.format,'cvis');
+  const prepared = await prepareDiagram(block.source,block.format);
+  assert.equal(applyAction(prepared,{count:1},'next').count,2);
+  assert.match(renderDiagramSvg(prepared,'light',{count:3}),/>3<\/text>/);
+  await assert.rejects(prepareDiagram('diagram {','cvis'));
+});
+
+test('stack and heap tutorial CVIS examples render both localized variants', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  for (const locale of ['en','ru']) {
+    const url = new URL('../../../src/content/main/' + locale + '/book/04-types/4-9-stack-and-heap.md', import.meta.url);
+    const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+    assert.equal(blocks.length,2);
+    const [arrays,points] = await Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(arrays,theme,{visibleCount:1}),renderDiagramSvg(arrays,theme,{visibleCount:5}));
+      assert.notEqual(renderDiagramSvg(points,theme,{coordinate:0}),renderDiagramSvg(points,theme,{coordinate:30}));
+    }
+  }
+});
+
+test('ownership tutorial illustrates copying, moving and partial moves in both locales', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { materializeDiagram, applyAction } = await import('@cvolo/visuals');
+  for (const locale of ['en', 'ru']) {
+    const url = new URL('../../../src/content/main/' + locale + '/book/04-types/4-10-ownership.md', import.meta.url);
+    const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+    assert.equal(blocks.length,3);
+    const [copy,move,partial] = await Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    const before = JSON.parse(materializeDiagram(copy,{offsetX:0,offsetY:0}));
+    const after = JSON.parse(materializeDiagram(copy,{offsetX:5,offsetY:10}));
+    assert.deepEqual(before.body.children[0].children[0],after.body.children[0].children[0]);
+    assert.notEqual(before.body.children[0].children[1].code,after.body.children[0].children[1].code);
+    for (const stage of [0,1,2]) {
+      const view = JSON.parse(materializeDiagram(move,{stage}));
+      assert.equal(view.body.children[1].code,stage === 2 ? '1' : '0');
+    }
+    const moved = applyAction(partial,{moved:false},'finish');
+    assert.equal(moved.moved,true);
+    assert.equal(applyAction(partial,moved,'resetFrame').moved,false);
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(partial,theme,{moved:false}),renderDiagramSvg(partial,theme,moved));
+    }
+  }
+});
+
+test('borrowing tutorial distinguishes shared access, last use and owner moves', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
+  for (const locale of ['en', 'ru']) {
+    const url = new URL('../../../src/content/main/' + locale + '/book/04-types/4-11-borrowing.md', import.meta.url);
+    const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+    assert.equal(blocks.length,3);
+    const [shared,lastUse,owner] = await Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    for (const firstMutable of [false,true]) {
+      for (const secondMutable of [false,true]) {
+        const view = JSON.parse(materializeDiagram(shared,{firstMutable,secondMutable}));
+        const conflict = firstMutable || secondMutable;
+        assert.equal(view.body.children[2].title,locale === 'ru' ? (conflict ? 'Конфликт' : 'Допустимо') : (conflict ? 'Conflict' : 'Allowed'));
+      }
+    }
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(lastUse,theme,{laterUse:false}),renderDiagramSvg(lastUse,theme,{laterUse:true}));
+      assert.notEqual(renderDiagramSvg(owner,theme,{activeBorrow:false}),renderDiagramSvg(owner,theme,{activeBorrow:true}));
+    }
+  }
+});
+
+test('collection tutorial demonstrates slice bounds, representation, accumulation and ownership', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { materializeDiagram, applyAction } = await import('@cvolo/visuals');
+  for (const locale of ['en','ru']) {
+    const read = async name => {
+      const url = new URL('../../../src/content/main/' + locale + '/book/06-collections/' + name + '.md', import.meta.url);
+      const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+      assert.equal(blocks.length,2);
+      return Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    };
+    const [bounds,repr] = await read('6-1-slices');
+    const [work,owner] = await read('6-2-dynamic-arrays');
+    for (const selectedIndex of [0,1,2,3,4,5]) {
+      const view = JSON.parse(materializeDiagram(bounds,{selectedIndex}));
+      assert.equal(view.body.children[1].title,locale === 'ru' ? (selectedIndex < 3 ? 'Допустимый доступ' : 'Выход за границы') : (selectedIndex < 3 ? 'Valid access' : 'Out of bounds'));
+    }
+    for (const secondArray of [false,true]) {
+      const view = JSON.parse(materializeDiagram(repr,{secondArray}));
+      assert.equal(view.body.children[2].code,secondArray ? '75' : '45');
+    }
+    let state = {processed:0};
+    for (let processed = 0; processed <= 5; processed++) {
+      assert.equal(JSON.parse(materializeDiagram(work,state)).body.children[1].code,String(processed*(processed+1)));
+      if (processed < 5) state = applyAction(work,state,'advance');
+    }
+    assert.equal(applyAction(work,state,'restart').processed,0);
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(owner,theme,{phase:0}),renderDiagramSvg(owner,theme,{phase:2}));
+    }
+  }
+});
+
+test('portable fences preserve explicit format aliases and ignore nested Markdown examples', async () => {
+  const { extractVisualBlocks } = await import('../../lib/visual-fences.ts');
+  const tick = String.fromCharCode(96).repeat(3);
+  const source = 'diagram "Counter" { metric { title = "Value"; } }';
+  const blocks = extractVisualBlocks([
+    tick + '`markdown', tick + 'diagram cvis', source, tick, tick + '`',
+    '~~~diagram format=CVIS', source, '~~~'
+  ].join('\r\n'));
+  assert.deepEqual(blocks, [{ kind: 'diagram', line: 6, source, format: 'cvis' }]);
+  assert.throws(() => extractVisualBlocks(tick + 'diagram yaml\n' + tick), /expected diagram/);
+});

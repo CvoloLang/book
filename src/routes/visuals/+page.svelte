@@ -37,7 +37,7 @@
     '[[body.children.series]]', 'id = "value"', 'label = "y"',
     'values = { "$map" = { "$ref" = "samples" }, as = "x", template = { "$op" = "mul", args = [{ "$var" = "a" }, { "$op" = "sin", args = [{ "$var" = "x" }] }] } }'
   ].join('\n');
-  let format = $state<PlaygroundFormat>('toml');
+  let format = $state<PlaygroundFormat>('cvis');
   let drafts = $state<Record<PlaygroundFormat, string>>({ toml, json: JSON.stringify(example, null, 2), cvis: wave });
   let sourceEditor: ReturnType<typeof SourceEditor> | undefined = $state();
   let split = $state(50);
@@ -90,7 +90,7 @@
         if (cancelled) return;
         // The figure renderer validates defaults, finite choices, styles,
         // expressions, geometry and actions before returning safe markup.
-        const html = renderDiagramFigure(normalized, language, 'playground', syntax === 'cvis' ? normalized : source, syntax === 'cvis' ? 'json' : syntax);
+        const html = renderDiagramFigure(normalized, language, 'playground', source, syntax);
         host.innerHTML = html;
         error = '';
         valid = true;
@@ -149,9 +149,8 @@
     const fence = '\x60\x60\x60';
     try {
       const source = drafts[format], syntax = format;
-      // Book Markdown currently accepts JSON/TOML only.
-      const text = syntax === 'cvis' ? await normalizePlaygroundSource(source, syntax) : source;
-      await navigator.clipboard.writeText(fence + 'diagram ' + (syntax === 'cvis' ? 'json' : syntax) + '\n' + text + '\n' + fence);
+      if (syntax === 'cvis') await normalizePlaygroundSource(source, syntax);
+      await navigator.clipboard.writeText(fence + 'diagram ' + syntax + '\n' + source + '\n' + fence);
       copyStatus = ru ? 'Скопировано' : 'Copied';
     } catch {
       copyStatus = ru ? 'Не удалось скопировать. Выделите исходник вручную.' : 'Copy failed. Select the source manually.';
@@ -206,7 +205,7 @@
           <span class="font-mono text-xs">diagram.{format}</span>
         </div>
         <div class="toolbar-group ml-auto">
-          <select id="visual-format" aria-label={ru ? 'Формат' : 'Format'} bind:value={format} class="workspace-select"><option value="toml">TOML</option><option value="json">JSON</option><option value="cvis">CVIS</option></select>
+          <select id="visual-format" aria-label={ru ? 'Формат' : 'Format'} bind:value={format} class="workspace-select"><option value="cvis">CVIS</option><option value="json">JSON</option><option value="toml">TOML</option></select>
           {#if format === 'cvis'}
             <select class="workspace-select" aria-label={ru ? 'Пример DSL' : 'DSL example'} bind:value={dslExample} onchange={resetExample}>
               <option value="wave">Wave</option><option value="network">Network</option><option value="pendulum">Pendulum</option><option value="counter">Counter</option><option value="components">Components</option>

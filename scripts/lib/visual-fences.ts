@@ -1,6 +1,6 @@
-import { diagramFenceFormat, type DiagramFormat } from './diagram-formats.ts';
+import { diagramFenceFormat, type DiagramSourceFormat } from './diagram-formats.ts';
 
-export type DiagramBlock = { kind: 'diagram'; source: string; line: number; format: DiagramFormat };
+export type DiagramBlock = { kind: 'diagram'; source: string; line: number; format: DiagramSourceFormat };
 export type LinkedCodeBlock = { kind: 'code'; source: string; line: number; id: string; language: string };
 export type VisualBlock = DiagramBlock | LinkedCodeBlock;
 
@@ -34,7 +34,7 @@ export function normalizeCodeBlock(code: string): string {
 export function extractVisualBlocks(markdown: string): VisualBlock[] {
   const blocks: VisualBlock[] = [];
   const linkedIds = new Set<string>();
-  let fence: { marker: string; line: number; format?: DiagramFormat; id?: string; language: string; body: string[] } | undefined;
+  let fence: { marker: string; line: number; format?: DiagramSourceFormat; id?: string; language: string; body: string[] } | undefined;
   for (const [index, line] of markdown.replace(/\r\n/g, '\n').split('\n').entries()) {
     if (fence) {
       const close = line.match(/^\s*(\x60{3,}|~{3,})\s*$/);

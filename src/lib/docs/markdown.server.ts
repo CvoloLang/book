@@ -1,7 +1,7 @@
 import { marked } from 'marked';
 import { normalizeCodeBlock } from '../../../scripts/lib/visual-fences.ts';
 import { prepareDiagram } from '../../../scripts/lib/prepare-diagram.ts';
-import { diagramFenceFormat, type DiagramFormat } from '../../../scripts/lib/diagram-formats.ts';
+import { diagramFenceFormat, type DiagramSourceFormat } from '../../../scripts/lib/diagram-formats.ts';
 import path from 'node:path';
 import sourceLinksData from '$lib/generated/source-links.json';
 import anchorsData from '$lib/generated/anchors.json';
@@ -302,7 +302,7 @@ type CodeBlock = {
   id: string;
   sourceLine: number;
   visualId?: string;
-  diagramFormat?: DiagramFormat;
+  diagramFormat?: DiagramSourceFormat;
   language: string;
   code: string;
   tab?: string;

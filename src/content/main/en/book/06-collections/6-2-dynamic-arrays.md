@@ -112,6 +112,43 @@ int CalculateWork(int count)
 
 When `CalculateWork(3)` is called, the buffer contains `2`, `4`, and `6`, and the function returns `12`. In a real system, the values might come from visibility calculations or object processing; here, a simple calculation avoids depending on a game API.
 
+```diagram cvis
+diagram "Accumulate work"
+{
+    control processed "Processed elements": slider
+    {
+        min = 0;
+        max = 5;
+        default = 0;
+    }
+
+    val workValues = [2, 4, 6, 8, 10];
+
+    action advance "Next element" when processed < 5
+    {
+        processed += 1;
+    }
+
+    action restart "Restart"
+    {
+        reset processed;
+    }
+
+    column
+    {
+        cells
+        {
+            children = workValues.map((item, idx) => { kind = "node"; title = formatNumber(item); style = { fill = idx < processed ? "#0D9488" : "#71717A"; fillOpacity = idx < processed ? 0.22 : 0.06; }; });
+        }
+
+        metric "total"
+        {
+            code = formatNumber(sum(slice(workValues, 0, processed)));
+        }
+    }
+}
+```
+
 ## Ownership of allocated memory
 
 A dynamically allocated buffer requires deallocation. In safe Cvolo code this is handled automatically according to ownership rules. In the previous example, the memory belongs to the local value `work` and is released when its lifetime ends.
@@ -136,6 +173,42 @@ Console.WriteLine(buffer[0]); // Error: ownership has been transferred.
 After ownership has been transferred, the previous variable can no longer be used to access the buffer. This is not the same as passing a fixed-size array to a slice parameter in the previous article.
 
 [Section 4.10, "Ownership, Copying, and Moving"](../04-types/4-10-ownership.md) explains move semantics in more detail.
+
+```diagram cvis
+diagram "Owning buffer lifetime"
+{
+    control phase "Stage": steps
+    {
+        options = [
+            { label = "Allocate"; value = 0; },
+            { label = "Transfer"; value = 1; },
+            { label = "Return"; value = 2; }
+        ];
+        default = 0;
+    }
+
+    column
+    {
+        row
+        {
+            node "buffer"
+            {
+                code = phase == 0 ? "int[]" : "Moved";
+            }
+
+            node "data"
+            {
+                code = phase == 0 ? "Not created" : phase == 1 ? "int[]" : "Lifetime ended";
+            }
+        }
+
+        node "heap"
+        {
+            text = phase == 2 ? "Released" : "Allocated: 3 integers";
+        }
+    }
+}
+```
 
 ## Choosing an allocation mechanism
 

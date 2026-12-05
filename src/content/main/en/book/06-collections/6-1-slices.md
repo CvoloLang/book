@@ -95,16 +95,80 @@ This assumes that damage values are nonnegative. If there are no events, the fun
 
 The compiler provides bounds checking for array and slice element access. An index must be between `0` and `Length - 1`. Access outside the sequence causes an error at runtime rather than reading arbitrary memory.
 
+```diagram cvis
+diagram "Slice bounds"
+{
+    control selectedIndex "Index": slider
+    {
+        min = 0;
+        max = 5;
+        default = 1;
+    }
+
+    val values = [10, 15, 20];
+    val validIndex = selectedIndex < length(values);
+
+    column
+    {
+        cells
+        {
+            children = values.map((item, idx) => { kind = "node"; title = formatNumber(item); code = concat("[", idx, "]"); style = { strokeWidth = idx == selectedIndex ? 3 : 1; }; });
+        }
+
+        node result
+        {
+            title = validIndex ? "Valid access" : "Out of bounds";
+            code = validIndex ? concat("events[", selectedIndex, "] = ", values[selectedIndex]) : concat("events[", selectedIndex, "]");
+        }
+    }
+}
+```
+
 ## Slice representation in memory
 
 A slice can be represented as two related values: the address of the first element and the element count. The elements themselves are stored separately and contiguously in memory.
 
-```text
-Slice                     Data
-┌───────────────┐         ┌────┬────┬────┐
-│ Address       ├────────►│ 10 │ 15 │ 20 │
-│ Length: 3     │         └────┴────┴────┘
-└───────────────┘
+```diagram cvis
+diagram "Slice representation"
+{
+    control secondArray "Use the five-element array": toggle
+    {
+        default = false;
+    }
+
+    val values = secondArray ? [5, 10, 15, 20, 25] : [10, 15, 20];
+
+    column
+    {
+        group "events: int[]"
+        {
+            row
+            {
+                node addressValue "Address";
+                metric "Length" { code = formatNumber(length(values)); }
+            }
+        }
+
+        group
+        {
+            node arrayStorage
+            {
+                title = secondArray ? "second: int[5]" : "first: int[3]";
+            }
+            cells
+            {
+                children = values.map(item => { kind = "node"; title = formatNumber(item); });
+            }
+        }
+
+        addressValue.bottom -> arrayStorage.top;
+
+        metric "CalculateDamage"
+        {
+            code = formatNumber(sum(values));
+        }
+    }
+}
 ```
 
 This diagram shows a logical representation, not exact field sizes or alignment on a particular platform. Addresses are covered in the chapter on low-level programming.
