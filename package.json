@@ -45,7 +45,7 @@
     "monaco-editor": "0.52.2",
     "shiki": "^4.5.0",
     "smol-toml": "1.9.1",
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.1.0/cvolo-visuals-0.1.0.tgz"
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-visuals-0.1.1.tgz"
   },
   "engines": {
     "node": ">=22.12"
