@@ -24,7 +24,7 @@ const extensions = config.extensions as Record<string, string>;
 
 function resolve(name: string) {
   const language = Object.hasOwn(aliases, name) ? aliases[name] : name;
-  return enabled.some(grammar => grammar.name === language || grammar.aliases.includes(language)) || config.languages.includes(language) && Object.hasOwn(bundledLanguages, language) ? language : 'text';
+  return enabled.some(grammar => grammar.name === language || grammar.aliases.some(alias => alias === language)) || config.languages.includes(language) && Object.hasOwn(bundledLanguages, language) ? language : 'text';
 }
 
 export function inferLanguage(code: string, requested?: string) {
