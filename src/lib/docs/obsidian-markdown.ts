@@ -40,3 +40,32 @@ export function parseCalloutHeader(line: string) {
   if (!Object.hasOwn(calloutKinds, kind)) return null;
   return { kind: calloutKinds[kind], title: match[3]?.trim() ?? '', folded: match[2] === '-', collapsible: match[2] !== '' };
 }
+
+/** Resolve a note-relative or locale-root image; ambiguous basenames are not guessed. */
+export function resolveImageAttachment(target: string, sourcePath: string, assets: Record<string, string>): string | undefined {
+  if (!/\.(png|jpe?g|gif|webp|avif)$/i.test(target) || /[:\\]/.test(target) || target.startsWith('/')) return undefined;
+  const parts = sourcePath.split('/').slice(0, -1);
+  for (const part of target.split('/')) {
+    if (part === '..') {
+      if (!parts.length) return undefined;
+      parts.pop();
+    } else if (part && part !== '.') parts.push(part);
+  }
+  const relative = parts.join('/');
+  if (Object.hasOwn(assets, relative)) return assets[relative];
+  if (Object.hasOwn(assets, target)) return assets[target];
+  if (target.includes('/')) return undefined;
+  const matches = Object.keys(assets).filter(name => name.split('/').at(-1) === target);
+  return matches.length === 1 ? assets[matches[0]] : undefined;
+}
+
+export function normalizeImageEmbeds(markdown: string, resolve: (target: string) => string | undefined): string {
+  return markdown.replace(/(`+)[^\n]*?\1|\\!|!\[\[([^\]\n]+)\]\]/g, (whole, code, body) => {
+    if (code || !body) return whole;
+    const [target, alias] = body.split('|', 2);
+    const url = resolve(target.trim());
+    if (!url) return whole;
+    const label = (alias && !/^\d+(?:x\d+)?$/.test(alias) ? alias : target).replace(/[\\[\]]/g, '\\$&');
+    return '![' + label + '](' + url.replace(/[()]/g, char => char === '(' ? '%28' : '%29') + ')';
+  });
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeWikiLinks, parseCalloutHeader } from '../../../src/lib/docs/obsidian-markdown.ts';
+import { normalizeWikiLinks, parseCalloutHeader, normalizeImageEmbeds, resolveImageAttachment } from '../../../src/lib/docs/obsidian-markdown.ts';
 
 test('Obsidian note links become portable Markdown links', () => {
   assert.equal(normalizeWikiLinks('[[Setup]]'), '[Setup](Setup.md)');
@@ -20,4 +20,13 @@ test('Obsidian callouts support aliases, custom titles and collapsed state', () 
   assert.deepEqual(parseCalloutHeader('[!hint]+ Read this'), { kind: 'tip', title: 'Read this', folded: false, collapsible: true });
   assert.equal(parseCalloutHeader('[!unknown]'), null);
   assert.equal(parseCalloutHeader('Ordinary quote'), null);
+});
+
+test('image embeds resolve locally without guessing ambiguous filenames', () => {
+  const assets = { 'guide/a.png': 'book-assets/en/a.png', 'other/a.png': 'book-assets/en/other/a.png' };
+  const resolve = target => resolveImageAttachment(target, 'guide/page.md', assets);
+  assert.equal(normalizeImageEmbeds('![[a.png|Picture]]', resolve), '![Picture](book-assets/en/a.png)');
+  assert.equal(normalizeImageEmbeds('`![[a.png]]`', resolve), '`![[a.png]]`');
+  assert.equal(resolveImageAttachment('a.png', 'third/page.md', assets), undefined);
+  assert.equal(resolve('../../a.png'), undefined);
 });
