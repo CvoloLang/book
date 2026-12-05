@@ -222,3 +222,35 @@ test('borrowing tutorial distinguishes shared access, last use and owner moves',
     }
   }
 });
+
+test('collection tutorial demonstrates slice bounds, representation, accumulation and ownership', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { materializeDiagram, applyAction } = await import('@cvolo/visuals');
+  for (const locale of ['en','ru']) {
+    const read = async name => {
+      const url = new URL('../../../src/content/main/' + locale + '/book/06-collections/' + name + '.md', import.meta.url);
+      const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+      assert.equal(blocks.length,2);
+      return Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    };
+    const [bounds,repr] = await read('6-1-slices');
+    const [work,owner] = await read('6-2-dynamic-arrays');
+    for (const selectedIndex of [0,1,2,3,4,5]) {
+      const view = JSON.parse(materializeDiagram(bounds,{selectedIndex}));
+      assert.equal(view.body.children[1].title,locale === 'ru' ? (selectedIndex < 3 ? 'Допустимый доступ' : 'Выход за границы') : (selectedIndex < 3 ? 'Valid access' : 'Out of bounds'));
+    }
+    for (const secondArray of [false,true]) {
+      const view = JSON.parse(materializeDiagram(repr,{secondArray}));
+      assert.equal(view.body.children[2].code,secondArray ? '75' : '45');
+    }
+    let state = {processed:0};
+    for (let processed = 0; processed <= 5; processed++) {
+      assert.equal(JSON.parse(materializeDiagram(work,state)).body.children[1].code,String(processed*(processed+1)));
+      if (processed < 5) state = applyAction(work,state,'advance');
+    }
+    assert.equal(applyAction(work,state,'restart').processed,0);
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(owner,theme,{phase:0}),renderDiagramSvg(owner,theme,{phase:2}));
+    }
+  }
+});

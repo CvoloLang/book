@@ -95,16 +95,80 @@ int FindMaximumDamage(int[] events)
 
 Компилятор обеспечивает проверку границ при доступе к элементам массива и среза. Индекс должен находиться в диапазоне от `0` до `Length - 1`. Обращение за пределами последовательности приводит к ошибке во время выполнения, а не к чтению произвольной области памяти.
 
+```diagram cvis
+diagram "Границы среза"
+{
+    control selectedIndex "Индекс": slider
+    {
+        min = 0;
+        max = 5;
+        default = 1;
+    }
+
+    val values = [10, 15, 20];
+    val validIndex = selectedIndex < length(values);
+
+    column
+    {
+        cells
+        {
+            children = values.map((item, idx) => { kind = "node"; title = formatNumber(item); code = concat("[", idx, "]"); style = { strokeWidth = idx == selectedIndex ? 3 : 1; }; });
+        }
+
+        node result
+        {
+            title = validIndex ? "Допустимый доступ" : "Выход за границы";
+            code = validIndex ? concat("events[", selectedIndex, "] = ", values[selectedIndex]) : concat("events[", selectedIndex, "]");
+        }
+    }
+}
+```
+
 ## Представление среза в памяти
 
 Срез можно представить как два связанных значения: адрес первого элемента и количество элементов. Сами элементы расположены отдельно, последовательно в памяти.
 
-```text
-Срез                      Данные
-┌───────────────┐         ┌────┬────┬────┐
-│ Адрес         ├────────►│ 10 │ 15 │ 20 │
-│ Количество: 3 │         └────┴────┴────┘
-└───────────────┘
+```diagram cvis
+diagram "Представление среза"
+{
+    control secondArray "Использовать массив из пяти элементов": toggle
+    {
+        default = false;
+    }
+
+    val values = secondArray ? [5, 10, 15, 20, 25] : [10, 15, 20];
+
+    column
+    {
+        group "events: int[]"
+        {
+            row
+            {
+                node addressValue "Адрес";
+                metric "Length" { code = formatNumber(length(values)); }
+            }
+        }
+
+        group
+        {
+            node arrayStorage
+            {
+                title = secondArray ? "second: int[5]" : "first: int[3]";
+            }
+            cells
+            {
+                children = values.map(item => { kind = "node"; title = formatNumber(item); });
+            }
+        }
+
+        addressValue.bottom -> arrayStorage.top;
+
+        metric "CalculateDamage"
+        {
+            code = formatNumber(sum(values));
+        }
+    }
+}
 ```
 
 Эта схема показывает логическое представление, а не точный размер полей или выравнивание на конкретной платформе. Подробности работы с адресами будут рассмотрены в главе о низкоуровневом программировании.
