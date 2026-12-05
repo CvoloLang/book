@@ -61,6 +61,50 @@ Console.WriteLine(displayState.Health);
 
 Это правило относится именно к одновременному заимствованию. Последовательно получать доступ для чтения и изменения можно.
 
+```diagram cvis
+diagram "Независимые активные заимствования"
+{
+    control firstMutable "Первая ссылка изменяемая": toggle
+    {
+        default = false;
+    }
+
+    control secondMutable "Вторая ссылка изменяемая": toggle
+    {
+        default = false;
+    }
+
+    column
+    {
+        row
+        {
+            node firstRef "combatState"
+            {
+                code = firstMutable ? "refvar" : "ref";
+            }
+            node secondRef "displayState"
+            {
+                code = secondMutable ? "refvar" : "ref";
+            }
+        }
+
+        node playerValue "player"
+        {
+            code = "PlayerState";
+        }
+
+        firstRef.bottom -> playerValue.top;
+        secondRef.bottom -> playerValue.top;
+
+        node verdict
+        {
+            title = firstMutable || secondMutable ? "Конфликт" : "Допустимо";
+            text = firstMutable || secondMutable ? "Изменяемый доступ должен быть исключительным." : "Обе активные ссылки предназначены для чтения.";
+        }
+    }
+}
+```
+
 ## Когда заканчивается заимствование?
 
 Область видимости имени ссылки и период активного заимствования не обязательно совпадают. Компилятор анализирует дальнейшие использования ссылки. Если ссылка больше не нужна, ограничение может быть снято ещё до конца блока.
@@ -82,6 +126,45 @@ Console.WriteLine(displayState.Health);
 Такой анализ позволяет последовательно выполнять разные операции с одним экземпляром без обязательного создания отдельного блока для каждой ссылки.
 
 При наличии ветвлений и циклов компилятор учитывает возможные последующие использования. В частности, обращение к ссылке на следующей итерации может удерживать заимствование активным. Нельзя считать ссылку завершённой только потому, что до конца текущей итерации в тексте нет ещё одного обращения к ней.
+
+```diagram cvis
+diagram "Последнее использование ссылки"
+{
+    control laterUse "Повторное обращение к combatState после displayState": toggle
+    {
+        default = false;
+    }
+
+    column
+    {
+        node "1"
+        {
+            code = "refvar combatState = refvar player;";
+        }
+
+        node "2"
+        {
+            code = "combatState.Health -= 30;";
+        }
+
+        node "3"
+        {
+            code = "ref displayState = ref player;";
+            text = laterUse ? "Конфликт: первое заимствование ещё активно." : "Первое заимствование завершилось.";
+        }
+
+        node "4"
+        {
+            code = "Console.WriteLine(displayState.Health);";
+        }
+
+        node "5"
+        {
+            code = laterUse ? "Console.WriteLine(combatState.Health);" : "Нет дальнейших обращений";
+        }
+    }
+}
+```
 
 ## Заимствование полей и элементов массива
 
@@ -166,6 +249,43 @@ Console.WriteLine(id);
 ```
 
 Ограничение действует не из-за неизменяемости `pass`: переменная объявлена через `var`. Причина заключается в том, что замена старого экземпляра недопустима, пока его поле остаётся заимствованным.
+
+```diagram cvis
+diagram "Заимствование ограничивает передачу владения"
+{
+    control activeBorrow "Ссылка используется после FinishPass": toggle
+    {
+        default = true;
+    }
+
+    column
+    {
+        row
+        {
+            node resource "pass"
+            {
+                code = "RenderPass(1)";
+            }
+            node borrowed "id"
+            {
+                code = "ref pass.Id";
+            }
+        }
+
+        borrowed.left -> resource.right;
+
+        node operation "FinishPass(pass)"
+        {
+            text = activeBorrow ? "Отклонено: активное заимствование" : "Допустимо: последнее обращение завершено";
+        }
+
+        text
+        {
+            text = activeBorrow ? "Недопустимая программа отклоняется при компиляции." : "После завершения заимствования владение можно передать.";
+        }
+    }
+}
+```
 
 ## Возвращение ссылок из функций
 

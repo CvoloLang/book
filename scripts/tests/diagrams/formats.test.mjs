@@ -200,3 +200,25 @@ test('ownership tutorial illustrates copying, moving and partial moves in both l
     }
   }
 });
+
+test('borrowing tutorial distinguishes shared access, last use and owner moves', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
+  for (const locale of ['en', 'ru']) {
+    const url = new URL('../../../src/content/main/' + locale + '/book/04-types/4-11-borrowing.md', import.meta.url);
+    const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+    assert.equal(blocks.length,3);
+    const [shared,lastUse,owner] = await Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    for (const firstMutable of [false,true]) {
+      for (const secondMutable of [false,true]) {
+        const view = JSON.parse(materializeDiagram(shared,{firstMutable,secondMutable}));
+        const conflict = firstMutable || secondMutable;
+        assert.equal(view.body.children[2].title,locale === 'ru' ? (conflict ? 'Конфликт' : 'Допустимо') : (conflict ? 'Conflict' : 'Allowed'));
+      }
+    }
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(lastUse,theme,{laterUse:false}),renderDiagramSvg(lastUse,theme,{laterUse:true}));
+      assert.notEqual(renderDiagramSvg(owner,theme,{activeBorrow:false}),renderDiagramSvg(owner,theme,{activeBorrow:true}));
+    }
+  }
+});

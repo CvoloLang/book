@@ -61,6 +61,50 @@ Line 2 creates a read-only reference even though the mutable reference will be u
 
 This rule concerns simultaneous borrowing. Obtaining read-only and mutable access sequentially is allowed.
 
+```diagram cvis
+diagram "Independent active borrows"
+{
+    control firstMutable "First reference is mutable": toggle
+    {
+        default = false;
+    }
+
+    control secondMutable "Second reference is mutable": toggle
+    {
+        default = false;
+    }
+
+    column
+    {
+        row
+        {
+            node firstRef "combatState"
+            {
+                code = firstMutable ? "refvar" : "ref";
+            }
+            node secondRef "displayState"
+            {
+                code = secondMutable ? "refvar" : "ref";
+            }
+        }
+
+        node playerValue "player"
+        {
+            code = "PlayerState";
+        }
+
+        firstRef.bottom -> playerValue.top;
+        secondRef.bottom -> playerValue.top;
+
+        node verdict
+        {
+            title = firstMutable || secondMutable ? "Conflict" : "Allowed";
+            text = firstMutable || secondMutable ? "Mutable access must be exclusive." : "Both active references are read-only.";
+        }
+    }
+}
+```
+
 ## When does a borrow end?
 
 The scope of a reference's name and the period during which its borrow remains active are not necessarily identical. The compiler analyzes subsequent uses of the reference. If it is no longer needed, the restriction may be lifted before the end of the block.
@@ -82,6 +126,45 @@ Here the last use of `combatState` is the reduction of health. When `displayStat
 This analysis enables different operations to be performed sequentially on one instance without requiring a separate block for every reference.
 
 With branches and loops, the compiler considers possible subsequent uses. In particular, access to a reference on the next iteration can keep a borrow active. Do not assume a borrow has ended just because there are no further textual uses before the end of the current iteration.
+
+```diagram cvis
+diagram "Last use of a reference"
+{
+    control laterUse "Use combatState again after displayState": toggle
+    {
+        default = false;
+    }
+
+    column
+    {
+        node "1"
+        {
+            code = "refvar combatState = refvar player;";
+        }
+
+        node "2"
+        {
+            code = "combatState.Health -= 30;";
+        }
+
+        node "3"
+        {
+            code = "ref displayState = ref player;";
+            text = laterUse ? "Conflict: first borrow is still active." : "First borrow has ended.";
+        }
+
+        node "4"
+        {
+            code = "Console.WriteLine(displayState.Health);";
+        }
+
+        node "5"
+        {
+            code = laterUse ? "Console.WriteLine(combatState.Health);" : "No further use";
+        }
+    }
+}
+```
 
 ## Borrowing fields and array elements
 
@@ -166,6 +249,43 @@ Console.WriteLine(id);
 ```
 
 The restriction is not caused by `pass` being immutable: it was declared with `var`. The reason is that replacing the old instance is not permitted while its field remains borrowed.
+
+```diagram cvis
+diagram "Borrowing blocks ownership transfer"
+{
+    control activeBorrow "Reference used after FinishPass": toggle
+    {
+        default = true;
+    }
+
+    column
+    {
+        row
+        {
+            node resource "pass"
+            {
+                code = "RenderPass(1)";
+            }
+            node borrowed "id"
+            {
+                code = "ref pass.Id";
+            }
+        }
+
+        borrowed.left -> resource.right;
+
+        node operation "FinishPass(pass)"
+        {
+            text = activeBorrow ? "Rejected: active borrow" : "Allowed: last use has passed";
+        }
+
+        text
+        {
+            text = activeBorrow ? "The invalid program is rejected at compile time." : "Ownership may be transferred after the borrow ends.";
+        }
+    }
+}
+```
 
 ## Returning references from functions
 
