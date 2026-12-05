@@ -52,6 +52,21 @@ npm run build
 
 ---
 
+## Standalone documentation projects
+
+On the `feature/book-core` branch, create a clean site for another project:
+
+```bash
+node scripts/create-book-template.mjs ../my-docs
+cd ../my-docs
+npm ci
+npm run dev
+```
+
+The destination must be an empty directory outside the Book repository. The template includes the web host, locked dependencies, Book Core and a sample CVIS diagram, but not the Cvolo articles. Edit `config/book.toml`, `config/versions.toml` and Markdown under `src/content/`. Run `npm run build` to generate the deployable site in `build/`.
+
+The standalone template is also packaged by the branch's CI after its independent build succeeds. Book Core can be used separately as a content generator; see [its API and CLI](packages/book-core/README.md).
+
 ## 🗂 Documentation Structure
 
 Documentation content is maintained in Markdown, organized by version, language, and section:

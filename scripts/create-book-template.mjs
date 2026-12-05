@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 /** Copy the complete web host, but not the Cvolo documentation or its tests. */
 export async function createTemplate(destination) {
   const target = path.resolve(destination);
-  if (target === path.resolve(root) || target.startsWith(path.resolve(root, 'src') + path.sep)) {
+  if (target === path.resolve(root) || target.startsWith(path.resolve(root) + path.sep)) {
     throw new Error('Choose a destination outside the Book source tree.');
   }
   await mkdir(target, { recursive: true });
@@ -15,7 +15,7 @@ export async function createTemplate(destination) {
 
   const excluded = new Set([
     'src/content', 'src/lib/generated', 'static/search-index.json', 'static/brand',
-    'scripts/tests', 'config/go-to-definition.html', 'config/book.toml', 'config/versions.toml'
+    'scripts/tests', 'scripts/create-book-template.mjs', 'config/go-to-definition.html', 'config/book.toml', 'config/versions.toml'
   ]);
   const copy = async (name) => {
     await cp(path.join(root, name), path.join(target, name), {

@@ -62,15 +62,17 @@ jobs:
           test -s build/en/main/docs/guide/welcome/index.html
           grep -q 'My Book' build/index.html
           grep -q 'book-diagram' build/en/main/docs/guide/welcome/index.html
+      - name: Package clean starter and Book Core
+        run: |
+          node scripts/create-book-template.mjs "$RUNNER_TEMP/book-starter"
+          mkdir -p "$RUNNER_TEMP/book-release"
+          (cd "$RUNNER_TEMP/book-starter" && zip -qr "$RUNNER_TEMP/book-release/book-starter.zip" .)
+          npm pack ./packages/book-core --pack-destination "$RUNNER_TEMP/book-release"
       - uses: actions/upload-artifact@v4
         with:
           name: book-template
-          path: |
-            ${{ runner.temp }}/book-template
-            !${{ runner.temp }}/book-template/node_modules/**
-            !${{ runner.temp }}/book-template/.svelte-kit/**
-            !${{ runner.temp }}/book-template/build/**
-          include-hidden-files: true
+          path: ${{ runner.temp }}/book-release/
+          if-no-files-found: error
   browser:
     strategy:
       fail-fast: false
