@@ -37,7 +37,7 @@
     '[[body.children.series]]', 'id = "value"', 'label = "y"',
     'values = { "$map" = { "$ref" = "samples" }, as = "x", template = { "$op" = "mul", args = [{ "$var" = "a" }, { "$op" = "sin", args = [{ "$var" = "x" }] }] } }'
   ].join('\n');
-  let format = $state<PlaygroundFormat>('toml');
+  let format = $state<PlaygroundFormat>('cvis');
   let drafts = $state<Record<PlaygroundFormat, string>>({ toml, json: JSON.stringify(example, null, 2), cvis: wave });
   let sourceEditor: ReturnType<typeof SourceEditor> | undefined = $state();
   let split = $state(50);
@@ -150,8 +150,8 @@
     try {
       const source = drafts[format], syntax = format;
       // Book Markdown currently accepts JSON/TOML only.
-      const text = syntax === 'cvis' ? await normalizePlaygroundSource(source, syntax) : source;
-      await navigator.clipboard.writeText(fence + 'diagram ' + (syntax === 'cvis' ? 'json' : syntax) + '\n' + text + '\n' + fence);
+      if (syntax === 'cvis') await normalizePlaygroundSource(source, syntax);
+      await navigator.clipboard.writeText(fence + 'diagram ' + syntax + '\n' + source + '\n' + fence);
       copyStatus = ru ? 'Скопировано' : 'Copied';
     } catch {
       copyStatus = ru ? 'Не удалось скопировать. Выделите исходник вручную.' : 'Copy failed. Select the source manually.';

@@ -161,3 +161,17 @@ test('CVIS fences and standalone files use the shared preparation pipeline', asy
   assert.match(renderDiagramSvg(prepared,'light',{count:3}),/>3<\/text>/);
   await assert.rejects(prepareDiagram('diagram {','cvis'));
 });
+
+test('stack and heap tutorial CVIS examples render both localized variants', async () => {
+  const { prepareDiagram } = await import('../../lib/prepare-diagram.ts');
+  for (const locale of ['en','ru']) {
+    const url = new URL('../../../src/content/main/' + locale + '/book/04-types/4-9-stack-and-heap.md', import.meta.url);
+    const blocks = extractDiagrams(await readFile(url,'utf8')).filter(block => block.format === 'cvis');
+    assert.equal(blocks.length,2);
+    const [arrays,points] = await Promise.all(blocks.map(block => prepareDiagram(block.source,block.format)));
+    for (const theme of ['light','dark']) {
+      assert.notEqual(renderDiagramSvg(arrays,theme,{visibleCount:1}),renderDiagramSvg(arrays,theme,{visibleCount:5}));
+      assert.notEqual(renderDiagramSvg(points,theme,{coordinate:0}),renderDiagramSvg(points,theme,{coordinate:30}));
+    }
+  }
+});
