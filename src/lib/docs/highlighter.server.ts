@@ -1,6 +1,6 @@
 import { createHighlighter, type HighlighterCore } from 'shiki';
 import type { CodeTokens } from '@cvolo/visuals';
-import { languages, inferLanguage } from './highlighting';
+import { languages, inferLanguage } from './highlighting.ts';
 
 let highlighterPromise: Promise<HighlighterCore> | undefined;
 

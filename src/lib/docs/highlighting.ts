@@ -1,9 +1,9 @@
 import { bundledLanguages } from 'shiki';
-import siteConfig from '$lib/generated/site-config.json';
-import cvoloGrammar from '$lib/grammars/cvolo.tmLanguage.json';
-import layoutGrammar from '$lib/grammars/cvolo-layout.tmLanguage.json';
-import projectGrammar from '$lib/grammars/cvolo-project.tmLanguage.json';
-import cvisGrammar from '@cvolo/cvis/grammar.json';
+import siteConfig from '../generated/site-config.json' with { type: 'json' };
+import cvoloGrammar from '../grammars/cvolo.tmLanguage.json' with { type: 'json' };
+import layoutGrammar from '../grammars/cvolo-layout.tmLanguage.json' with { type: 'json' };
+import projectGrammar from '../grammars/cvolo-project.tmLanguage.json' with { type: 'json' };
+import cvisGrammar from '@cvolo/cvis/grammar.json' with { type: 'json' };
 
 const config = siteConfig.highlighting;
 const custom = [
@@ -17,13 +17,13 @@ const enabled = custom.filter(grammar => config.grammars.includes(grammar.name))
 export const languages = [
   ...enabled,
   ...config.languages.filter(name => Object.hasOwn(bundledLanguages, name))
-] as Parameters<typeof import('shiki').createHighlighter>[0]['langs'];
+] as unknown as Parameters<typeof import('shiki').createHighlighter>[0]['langs'];
 
 const aliases = config.aliases as Record<string, string>;
 const extensions = config.extensions as Record<string, string>;
 
 function resolve(name: string) {
-  const language = aliases[name] ?? name;
+  const language = Object.hasOwn(aliases, name) ? aliases[name] : name;
   return enabled.some(grammar => grammar.name === language || grammar.aliases.includes(language)) || config.languages.includes(language) && Object.hasOwn(bundledLanguages, language) ? language : 'text';
 }
 
@@ -38,5 +38,5 @@ export function inferLanguage(code: string, requested?: string) {
 
 export function languageForPath(path: string) {
   const extension = /\.([^./]+)$/.exec(path.toLowerCase())?.[1] ?? '';
-  return resolve(extensions[extension] ?? config.defaultLanguage);
+  return resolve(Object.hasOwn(extensions, extension) ? extensions[extension] : config.defaultLanguage);
 }

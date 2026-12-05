@@ -1,5 +1,5 @@
 import { createHighlighter, type Highlighter } from 'shiki';
-import { languages, languageForPath } from './highlighting';
+import { languages, languageForPath } from './highlighting.ts';
 
 let highlighterPromise: Promise<Highlighter> | undefined;
 
