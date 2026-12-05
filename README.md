@@ -131,3 +131,7 @@ For a custom domain, set the repository variable `DOCS_CUSTOM_DOMAIN` to the des
 - **[Cvolo Compiler](https://github.com/IgorShaposhnikov/Cvolo)** - source code and development of the programming language.
 - **[Visuals and CVIS](https://github.com/CvoloLang/Visuals)** - the released diagram renderer, compiler and language server used by Book.
 - **[Obsidian Visual](https://github.com/CvoloLang/obsidian-visual)** - the standalone Obsidian plugin.
+
+## Standalone release acceptance
+
+See [supported shared Markdown, release checks and dependency audit](docs/release-acceptance.md).
