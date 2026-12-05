@@ -1,7 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { parseDiagramDocument } from './diagram-formats.ts';
-import { mergeStyleLibrary, styleName } from '../../packages/visuals/src/styles.ts';
+import { mergeStyleLibrary, styleName } from '@cvolo/visuals';
 
 /** Resolve one named JSON or TOML style library. Explicit extensions disambiguate
  * two libraries of the same name; extensionless references prefer TOML for compatibility. 
