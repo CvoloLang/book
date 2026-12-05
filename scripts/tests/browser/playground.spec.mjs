@@ -17,10 +17,13 @@ function sourceEditor(page) {
       await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
-      await page.locator('#visual-source .monaco-editor .view-lines').click();
-      // Insert through the browser's native text-input path. Synthetic paste
-      // events do not consistently populate Monaco's clipboard across engines.
-      await page.keyboard.press('ControlOrMeta+a');
+      // Wait for Monaco's input to own focus, then explicitly select the
+      // full document. Clicking rendered lines can leave focus elsewhere.
+      const input = page.locator('#visual-source textarea.inputarea');
+      await input.focus();
+      await expect(input).toBeFocused();
+      await page.keyboard.press('Control+Home');
+      await page.keyboard.press('Control+Shift+End');
       await page.keyboard.insertText(value);
     },
     async inputValue() {
@@ -239,7 +242,9 @@ test('CVIS compiles in Monaco and preserves its draft across exports', async ({ 
 
 test('CVIS LSP offers chart properties and expression symbols', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
   await page.locator('#visual-format').selectOption('cvis');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'cvis');
   await expect(page.locator('[data-cvis-lsp-status="ready"]')).toBeVisible({ timeout: 30000 });
   const editor = sourceEditor(page);
   await editor.fill('diagram "Completion" { slider amplitude = 1 in 0..3; chart line wave { wi');
