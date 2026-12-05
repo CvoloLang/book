@@ -35,7 +35,7 @@ const contextual: LanguageRegistration['patterns'] = [
 
 // The generated JSON is a TextMate grammar. TypeScript infers heterogeneous
 // capture maps as unions with optional undefined keys, unlike Shiki's map type.
-const grammar = generated as LanguageRegistration;
+const grammar = generated as unknown as LanguageRegistration;
 
 export const cvisGrammar: LanguageRegistration = {
   ...grammar,
