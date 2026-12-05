@@ -1,0 +1,14 @@
+using System;
+
+[UnsafeBody]
+int ReadChannel(int channel)
+{
+    int* address = &channel;
+    return *address;
+}
+
+int main()
+{
+    Console.WriteLine(ReadChannel(120));
+    return 0;
+}
