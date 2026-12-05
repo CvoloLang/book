@@ -49,8 +49,15 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
         title: String(book.title ?? 'Documentation'),
         name: String(book.site_name ?? 'Documentation'),
         defaultLanguage,
-        defaultVersion
+        defaultVersion,
+        logo: String(book.logo ?? ''),
+        startSection: String(book.start_section ?? [...(book.sections ?? [])].sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))[0]?.id ?? '')
       },
+      home: Object.fromEntries(configuredLanguages.map(language => {
+        const lang = String(language.id);
+        const field = (name, fallback) => String(book.home?.[`${name}_${lang}`] ?? book.home?.[`${name}_en`] ?? fallback);
+        return [lang, { kicker: field('kicker', book.site_name ?? ''), title: field('title', book.title ?? 'Documentation'), description: field('description', ''), metaDescription: field('meta_description', book.title ?? 'Documentation'), layoutDescription: String(book.metadata?.[`description_${lang}`] ?? book.metadata?.description_en ?? book.title ?? 'Documentation') }];
+      })),
       languages: configuredLanguages.map((language) => ({
         id: String(language.id),
         label: String(language.label ?? language.id),

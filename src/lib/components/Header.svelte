@@ -56,8 +56,10 @@
 <header class="sticky top-0 z-40 h-[var(--header-h)] border-b border-zinc-200/80 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
   <div class={`mx-auto flex h-full items-center gap-2 px-4 sm:px-5 2xl:gap-3 2xl:px-6 ${$page.route.id === '/visuals' ? '' : 'max-w-[1600px]'}`}>
     <a href={`${base}/`} class="flex shrink-0 items-center gap-2.5 font-semibold tracking-tight text-zinc-950 dark:text-white">
-      <img src={`${base}/brand/cvolo-logo.png`} alt="Cvolo" class="size-8 rounded-lg object-cover" />
-      <span class="hidden sm:inline">Cvolo</span>
+      {#if siteConfig.site.logo}
+        <img src={`${base}/${siteConfig.site.logo}`} alt={siteConfig.site.name} class="size-8 rounded-lg object-cover" />
+      {/if}
+      <span class={siteConfig.site.logo ? 'hidden sm:inline' : ''}>{siteConfig.site.name}</span>
       <span class="hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500 md:inline dark:border-zinc-700 dark:text-zinc-400">Docs</span>
     </a>
 

@@ -40,6 +40,9 @@ test('independent projects build concurrently without leaking configuration', as
     const read = async name => JSON.parse(await readFile(path.join(project.generatedDir, name + '.json'), 'utf8'));
     const config = await read('site-config');
     assert.equal(config.site.title, title);
+    assert.equal(config.site.logo, '');
+    assert.equal(config.site.startSection, key.split('/').at(-1));
+    assert.equal(config.home[key.split('/')[1]].title, title);
     const topics = await read('topics');
     assert.deepEqual(Object.keys(topics).sort(), [key + '/intro', key + '/intro/usage']);
     assert.equal(topics[key + '/intro'].next.slug, key.split('/').at(-1) + '/intro/usage');

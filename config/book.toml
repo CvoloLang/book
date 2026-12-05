@@ -2,6 +2,22 @@ title = "Cvolo Docs"
 site_name = "Cvolo"
 default_language = "en"
 default_version = "main"
+logo = "brand/cvolo-logo.png"
+start_section = "book"
+
+[home]
+kicker_en = "Cvolo Programming Language"
+kicker_ru = "Язык программирования Cvolo"
+title_en = "Systems programming with explicit semantics and predictable native code."
+title_ru = "Системное программирование с явной семантикой и предсказуемым нативным кодом."
+description_en = "Cvolo combines C#-style syntax ergonomics with explicit memory semantics, compile-time safety, and native LLVM code generation."
+description_ru = "Cvolo сочетает удобный синтаксис в стиле C# с явной семантикой памяти, проверками на этапе компиляции и генерацией нативного кода через LLVM."
+meta_description_en = "Cvolo documentation: start with the first Hello World program."
+meta_description_ru = "Документация Cvolo: начните с первой программы Hello World."
+
+[metadata]
+description_en = "Cvolo: tutorial, language documentation and formal specification"
+description_ru = "Cvolo: учебник, документация языка и формальная спецификация"
 
 [[github_links]]
 id = "compiler"
