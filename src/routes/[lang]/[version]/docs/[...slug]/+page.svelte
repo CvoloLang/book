@@ -228,7 +228,7 @@
       // Highlight the original authoring format, not the prepared JSON.
       const fence = markdown.slice(0, markdown.indexOf('\n'));
       const code = markdown.slice(markdown.indexOf('\n') + 1, markdown.lastIndexOf('\n'));
-      const html = await highlightSource(code, fence.endsWith(' toml') ? 'diagram.toml' : 'diagram.json');
+      const html = await highlightSource(code, fence.endsWith(' cvis') ? 'diagram.cvis' : fence.endsWith(' toml') ? 'diagram.toml' : 'diagram.json');
       if (request === sourceRequest) sourceHtml = html;
     } catch {
       if (request === sourceRequest) sourceHtml = '';

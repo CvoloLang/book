@@ -5,6 +5,24 @@ default_version = "main"
 logo = "brand/cvolo-logo.png"
 start_section = "book"
 
+[highlighting]
+grammars = ["cvolo", "cvolo-layout", "cvolo-project", "cvis"]
+default_language = "cvolo"
+detect_layout = true
+
+[highlighting.aliases]
+csharp = "cvolo"
+cs = "cvolo"
+cvo = "cvolo"
+layout = "cvolo-layout"
+cvproj = "cvolo-project"
+
+[highlighting.extensions]
+cvl = "cvolo"
+cvolo = "cvolo"
+layout = "cvolo-layout"
+cvproj = "cvolo-project"
+
 [home]
 kicker_en = "Cvolo Programming Language"
 kicker_ru = "Язык программирования Cvolo"

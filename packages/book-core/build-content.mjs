@@ -53,6 +53,14 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
         logo: String(book.logo ?? ''),
         startSection: String(book.start_section ?? [...(book.sections ?? [])].sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))[0]?.id ?? '')
       },
+      highlighting: {
+        grammars: Array.isArray(book.highlighting?.grammars) ? book.highlighting.grammars.map(String) : ['cvis'],
+        languages: Array.isArray(book.highlighting?.languages) ? book.highlighting.languages.map(String) : ['json', 'toml', 'xml', 'c', 'cpp', 'csharp', 'llvm', 'markdown', 'bash', 'javascript', 'typescript', 'diff', 'python', 'rust', 'go', 'java', 'sql', 'yaml'],
+        defaultLanguage: String(book.highlighting?.default_language ?? 'text'),
+        detectLayout: book.highlighting?.detect_layout === true,
+        aliases: { md: 'markdown', sh: 'bash', js: 'javascript', ts: 'typescript', patch: 'diff', cs: 'csharp', ...book['highlighting.aliases'] },
+        extensions: { json: 'json', xml: 'xml', c: 'c', cc: 'cpp', cpp: 'cpp', cxx: 'cpp', hpp: 'cpp', ll: 'llvm', md: 'markdown', mdx: 'markdown', sh: 'bash', bash: 'bash', js: 'javascript', mjs: 'javascript', cjs: 'javascript', ts: 'typescript', mts: 'typescript', cts: 'typescript', toml: 'toml', cs: 'csharp', cvis: 'cvis', py: 'python', rs: 'rust', go: 'go', java: 'java', sql: 'sql', yaml: 'yaml', yml: 'yaml', ...book['highlighting.extensions'] }
+      },
       home: Object.fromEntries(configuredLanguages.map(language => {
         const lang = String(language.id);
         const field = (name, fallback) => String(book.home?.[`${name}_${lang}`] ?? book.home?.[`${name}_en`] ?? fallback);
