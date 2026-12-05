@@ -323,3 +323,20 @@ test('CVIS is the initial Playground format and Markdown copy preserves its sour
   const tick = String.fromCharCode(96).repeat(3);
   await expect.poll(() => page.evaluate(() => window.__copiedDiagram)).toBe(tick + 'diagram cvis\n' + draft + '\n' + tick);
 });
+
+test('documentation opens the authored CVIS in Playground', async ({ page }) => {
+  await page.goto('/en/main/docs/book/04-types/4-10-ownership/');
+  await expect(page.locator('article[data-visuals-ready]')).toBeVisible();
+  const figure = page.locator('.book-diagram').first();
+  await figure.locator('.book-diagram-menu summary').click();
+  await figure.locator('[data-diagram-open-source]').click();
+  const markdown = figure.locator('[data-diagram-markdown]');
+  await expect(markdown).toContainText('diagram cvis');
+  const original = (await markdown.textContent()).split('\n').slice(1,-1).join('\n');
+  await page.getByRole('button',{name:'Open in playground'}).click();
+  await expect(page).toHaveURL(/\/visuals\/\?lang=en/);
+  await expect(page.locator('#visual-format')).toHaveValue('cvis');
+  await expect(page.locator('[data-playground-status]')).toContainText('Valid diagram',{timeout:30000});
+  await expect.poll(() => sourceEditor(page).inputValue()).toBe(original);
+  await expect(page.locator('[data-playground-preview]')).toContainText('Independent copies');
+});

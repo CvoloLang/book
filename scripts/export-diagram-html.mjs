@@ -63,7 +63,7 @@ async function main() {
         continue;
       }
       const prepared = await prepareDiagram(block.source, block.format);
-      figures.push(renderDiagramFigure(prepared, lang, String(index + 1), block.format === 'cvis' ? prepared : block.source, block.format === 'cvis' ? 'json' : block.format));
+      figures.push(renderDiagramFigure(prepared, lang, String(index + 1), block.source, block.format));
     } catch (error) {
       throw new Error(sourceFile + ':' + block.line + ': ' + error.message, { cause: error });
     }

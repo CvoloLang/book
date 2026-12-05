@@ -90,7 +90,7 @@
         if (cancelled) return;
         // The figure renderer validates defaults, finite choices, styles,
         // expressions, geometry and actions before returning safe markup.
-        const html = renderDiagramFigure(normalized, language, 'playground', syntax === 'cvis' ? normalized : source, syntax === 'cvis' ? 'json' : syntax);
+        const html = renderDiagramFigure(normalized, language, 'playground', source, syntax);
         host.innerHTML = html;
         error = '';
         valid = true;
