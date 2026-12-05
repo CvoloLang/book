@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { extractVisualBlocks } from '../../lib/visual-fences.ts';
+import { compileVisuals } from '@cvolo/cvis';
 import { parseDiagramDocument } from '../../lib/diagram-formats.ts';
 import { prepareDiagram } from '../../lib/prepare-diagram.ts';
 import { renderDiagramFigure, renderDiagramSvg } from '@cvolo/visuals';
@@ -33,7 +34,7 @@ test('all authored diagram fences match the schema and runtime in both locales',
       if (block.kind !== 'diagram') continue;
       const location = file.pathname + ':' + block.line;
       try {
-        const document = parseDiagramDocument(block.source, block.format);
+        const document = block.format === 'cvis' ? compileVisuals(block.source) : parseDiagramDocument(block.source, block.format);
         assertSchema(document, true, location);
         const source = await prepareDiagram(block.source, block.format);
         renderDiagramFigure(source, file.pathname.includes('/ru/') ? 'ru' : 'en', 'schema-' + count);
