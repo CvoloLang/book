@@ -10,14 +10,15 @@
     "preview": "vite preview",
     "check": "npm run diagrams:test && npm run docs:build && npm run docs:verify && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "prepare": "npm run docs:build && svelte-kit sync",
-    "docs:verify": "node scripts/verify-content.mjs",
+    "docs:verify": "node scripts/verify-content.mjs --strict-translations",
     "diagrams:test": "node --experimental-strip-types --test \"scripts/tests/diagrams/*.test.mjs\"",
     "diagrams:export": "node --experimental-strip-types scripts/export-diagrams.mjs",
     "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs",
     "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs",
     "visuals:package:test": "node scripts/tests/package/visuals-package.mjs",
     "visuals:benchmark": "node --experimental-strip-types scripts/benchmark-visuals.mjs",
-    "predev": "node scripts/check-editor-dependencies.mjs"
+    "predev": "node scripts/check-editor-dependencies.mjs",
+    "docs:audit": "npm run docs:build && npm run docs:verify"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
@@ -34,8 +35,8 @@
     "vite": "^7.3.6"
   },
   "dependencies": {
-    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-cvis-0.1.1.tgz",
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-visuals-0.1.1.tgz",
+    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.0/cvolo-cvis-0.2.0.tgz",
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.0/cvolo-visuals-0.2.0.tgz",
     "@lucide/svelte": "^0.575.0",
     "@shikijs/monaco": "4.5.0",
     "bits-ui": "^2.16.1",

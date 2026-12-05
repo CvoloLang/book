@@ -1,0 +1,19 @@
+using Game.World;
+using Game.Combat;
+using Game.Debugging;
+
+namespace Game;
+
+int main()
+{
+    var player = PlayerState(10, 20, 100);
+    PrintStatus(ref player);
+
+    player.Move(5, -2);
+    ResolveHit(refvar player, 30);
+    PrintStatus(ref player);
+
+    ResolveHit(refvar player, 80);
+    PrintStatus(ref player);
+    return 0;
+}

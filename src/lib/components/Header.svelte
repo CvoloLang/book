@@ -40,7 +40,7 @@
     const saved = localStorage.getItem('cvolo-docs-theme');
     dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.classList.toggle('dark', dark);
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const desktop = window.matchMedia('(min-width: 1280px)');
     const onResize = () => { if (desktop.matches) closeMenu(); };
     desktop.addEventListener('change', onResize);
     return () => desktop.removeEventListener('change', onResize);
@@ -54,35 +54,34 @@
 </script>
 
 <header class="sticky top-0 z-40 h-[var(--header-h)] border-b border-zinc-200/80 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
-  <div class={`mx-auto flex h-full items-center gap-3 px-4 sm:px-6 ${$page.route.id === '/visuals' ? '' : 'max-w-[1600px]'}`}>
+  <div class={`mx-auto flex h-full items-center gap-2 px-4 sm:px-5 2xl:gap-3 2xl:px-6 ${$page.route.id === '/visuals' ? '' : 'max-w-[1600px]'}`}>
     <a href={`${base}/`} class="flex shrink-0 items-center gap-2.5 font-semibold tracking-tight text-zinc-950 dark:text-white">
       <img src={`${base}/brand/cvolo-logo.png`} alt="Cvolo" class="size-8 rounded-lg object-cover" />
       <span class="hidden sm:inline">Cvolo</span>
       <span class="hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500 md:inline dark:border-zinc-700 dark:text-zinc-400">Docs</span>
     </a>
 
-    <nav class="ml-2 hidden items-center gap-1 text-sm lg:flex">
+    <nav class="ml-1 hidden min-w-0 flex-1 items-center gap-0 whitespace-nowrap text-[12px] xl:flex 2xl:ml-2 2xl:gap-1 2xl:text-sm">
       {#each sections as section}
-        <a href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-md px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white">{section.title}</a>
+        <a href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-md px-1.5 py-1.5 text-zinc-600 2xl:px-2 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white">{section.title}</a>
       {/each}
-      <a href={`${base}/visuals/?lang=${lang}`} class="rounded-md px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900">{lang === 'ru' ? 'Редактор схем' : 'Playground'}</a>
     </nav>
 
-    <div class="ml-auto flex items-center gap-1.5">
-      <div class="hidden items-center gap-1.5 lg:flex"><VersionSelect /><LocaleSelect /></div>
+    <div class="ml-auto flex shrink-0 items-center gap-1.5">
+      <div class="hidden items-center gap-1.5 xl:flex"><div class="w-28 2xl:w-auto"><VersionSelect /></div><LocaleSelect /></div>
       <button
         type="button"
         onclick={onSearch}
-        class="flex h-9 min-w-9 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-sm text-zinc-500 hover:border-zinc-300 hover:text-zinc-800 xl:min-w-52 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
+        class="flex h-9 min-w-9 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-sm text-zinc-500 hover:border-zinc-300 hover:text-zinc-800 whitespace-nowrap min-[1700px]:min-w-52 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-100"
         aria-label={t(lang, 'common.searchDocs')}
         data-open-search="true"
       >
-        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span class="hidden xl:inline">{t(lang, 'common.searchDocs')}</span>
-        <kbd class="ml-auto hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] text-zinc-400 xl:inline dark:border-zinc-700 dark:bg-zinc-950">/</kbd>
+        <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="hidden min-[1700px]:inline">{t(lang, 'common.searchDocs')}</span>
+        <kbd class="ml-auto hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] text-zinc-400 min-[1700px]:inline dark:border-zinc-700 dark:bg-zinc-950">/</kbd>
       </button>
 
-      <button type="button" onclick={toggleTheme} class="hidden size-9 place-items-center rounded-lg text-zinc-500 lg:grid hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white" aria-label={t(lang, 'common.toggleTheme')}>
+      <button type="button" onclick={toggleTheme} class="hidden size-9 place-items-center rounded-lg text-zinc-500 xl:grid hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white" aria-label={t(lang, 'common.toggleTheme')}>
         {#if dark}
           <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
         {:else}
@@ -90,8 +89,8 @@
         {/if}
       </button>
 
-      <div class="hidden lg:block"><GitHubLinks /></div>
-      <button type="button" onclick={openMenu} aria-label={lang === 'ru' ? 'Открыть меню' : 'Open menu'} aria-expanded={mobileOpen} aria-controls="mobile-site-menu" class="grid size-10 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900 lg:hidden"><Menu class="size-5" /></button>
+      <div class="hidden xl:block"><GitHubLinks /></div>
+      <button type="button" onclick={openMenu} aria-label={lang === 'ru' ? 'Открыть меню' : 'Open menu'} aria-expanded={mobileOpen} aria-controls="mobile-site-menu" class="grid size-10 place-items-center rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900 xl:hidden"><Menu class="size-5" /></button>
     </div>
   </div>
 </header>
@@ -115,7 +114,6 @@
       {#each sections as section}
         <a onclick={closeMenu} href={`${base}/${lang}/${version}/docs/${section.id}/`} class="rounded-md py-2 text-sm font-medium text-zinc-700 hover:text-violet-600 dark:text-zinc-200 dark:hover:text-violet-400">{section.title}</a>
       {/each}
-      <a onclick={closeMenu} href={`${base}/visuals/?lang=${lang}`} class="rounded-md py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200">{lang === 'ru' ? 'Редактор схем' : 'Playground'}</a>
     </nav>
     {#if githubLinks.length}
       <div class="mt-auto pt-12">
