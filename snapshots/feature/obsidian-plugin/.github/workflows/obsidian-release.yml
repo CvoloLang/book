@@ -1,0 +1,60 @@
+name: Obsidian plugin
+
+on:
+  push:
+    branches: [feature/obsidian-plugin]
+    paths:
+      - 'packages/obsidian-plugin/**'
+      - 'packages/visuals/**'
+      - 'scripts/lib/diagram-formats.ts'
+      - 'config/visuals/**'
+      - 'src/lib/docs/highlight-tokens.ts'
+      - 'src/lib/grammars/**'
+      - 'package*.json'
+      - '.github/workflows/obsidian-release.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: obsidian-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run diagrams:test
+      - run: node --experimental-strip-types --test packages/obsidian-plugin/tests/*.test.mjs
+      - run: node packages/obsidian-plugin/build.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config packages/obsidian-plugin/playwright.config.mjs
+      - name: Validate release files
+        run: |
+          cd packages/obsidian-plugin/dist
+          node --check main.js
+          test -s styles.css
+          test -s manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cvolo-visuals
+          path: packages/obsidian-plugin/dist/
+      - name: Publish experimental plugin release
+        if: github.ref == 'refs/heads/feature/obsidian-plugin'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/obsidian-plugin/manifest.json').version")
+          tag="obsidian-$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; bump the manifest version to publish a new release."
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Cvolo Visuals for Obsidian $version" --prerelease --latest=false --notes-file packages/obsidian-plugin/README.md packages/obsidian-plugin/dist/main.js packages/obsidian-plugin/dist/manifest.json packages/obsidian-plugin/dist/styles.css

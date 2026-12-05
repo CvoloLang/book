@@ -1,0 +1,412 @@
+import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const guide = '/en/main/docs/authoring/03-visuals/';
+const figure = (page, index) => page.locator('.book-diagram').nth(index);
+const svg = diagram => diagram.locator('.book-diagram-scroll > svg');
+const action = (diagram, id) => diagram.locator('[data-diagram-action="' + id + '"]');
+async function openBook(page, article) {
+  await page.goto(guide + article);
+  await expect(page.locator('article[data-visuals-ready]')).toBeVisible({ timeout: 15000 });
+}
+
+const variable = id => ({ $var: id });
+const op = (operator, ...args) => ({ $op: operator, args });
+const label = (prefix, value) => ({ $concat: [prefix, value] });
+
+let directory;
+let fixtureUrl;
+
+test.beforeEach(async ({ page }, testInfo) => {
+  page.on('pageerror', error => {
+    void testInfo.attach('page-error', { body: error.stack ?? error.message, contentType: 'text/plain' });
+    console.error('Browser error:', error.message);
+  });
+});
+
+test.beforeAll(async () => {
+  directory = await mkdtemp(join(tmpdir(), 'cvolo-visuals-'));
+  const documents = [
+    {
+      title: 'Controls',
+      controls: [
+        { kind: 'toggle', id: 'enabled', label: 'Enabled', default: false },
+        { kind: 'number', id: 'count', label: 'Count', min: 1, max: 3, default: 1, visibleWhen: variable('enabled'), enabledWhen: variable('enabled') }
+      ],
+      body: { kind: 'node', id: 'counter', title: label('Count: ', variable('count')), description: 'Current count' }
+    },
+    {
+      title: 'Steps',
+      controls: [{ kind: 'steps', id: 'step', label: 'Step', default: 0, playback: { interval: 400 },
+        options: [0, 1, 2].map(value => ({ label: String(value), value })) }],
+      body: { kind: 'node', id: 'stepNode', title: label('Step: ', variable('step')),
+        width: op('add', 100, op('mul', variable('step'), 40)), description: 'Stable node',
+        inspector: { source: { block: 'sample', from: 1, to: 1 } } }
+    },
+    {
+      title: 'Fields',
+      controls: [{ kind: 'fields', id: 'fields', label: 'Fields', types: [
+        { name: 'byte', size: 1, alignment: 1 }, { name: 'int', size: 4, alignment: 4 }
+      ], default: [{ name: 'a', type: 'byte' }, { name: 'b', type: 'int' }] }],
+      body: { kind: 'memory-layout', segments: { $layout: { $fields: 'fields' }, pick: 'segments' } }
+    },
+    {
+      title: 'Array',
+      controls: [{ kind: 'array', id: 'array', label: 'Array', default: [Array.from({ length: 15 }, (_, i) => i)] }],
+      body: { $numbers: 'array', pick: 'grid' }
+    },
+    {
+      title: 'Bits',
+      controls: [{ kind: 'bits', id: 'mask', label: 'Mask', count: 4 }],
+      body: { kind: 'node', title: { $mask: 'mask', pick: 'binary' } }
+    }
+  ];
+  const fence = String.fromCharCode(96).repeat(3);
+  const markdown = [fence + 'text visual-id=sample', 'sample source', fence,
+    ...documents.flatMap(document => [fence + 'diagram', JSON.stringify(document), fence])].join('\n');
+  const source = join(directory, 'fixture.md');
+  const output = join(directory, 'fixture.html');
+  await writeFile(source, markdown);
+  execFileSync(process.execPath, ['--experimental-strip-types', 'scripts/export-diagram-html.mjs', source, output, 'en'], { cwd: root, stdio: 'pipe' });
+  fixtureUrl = pathToFileURL(output).href;
+});
+
+test.afterAll(async () => {
+  if (directory) await rm(directory, { recursive: true, force: true });
+});
+
+test('Book: shared actions update both diagrams and respect collection boundaries', async ({ page }) => {
+  await openBook(page, '3-7-state-and-actions');
+  const stack = figure(page, 0);
+  const summary = figure(page, 1);
+  await expect(svg(stack)).toBeVisible();
+  await expect(stack.locator('.book-diagram-controls')).not.toHaveAttribute('inert', '');
+  await action(stack, 'push').click();
+  await expect(svg(summary)).toContainText('100');
+  await action(stack, 'pop').click();
+  await expect(svg(summary)).toContainText('60');
+  for (let i = 0; i < 3; i++) await action(stack, 'pop').click();
+  await expect(action(stack, 'pop')).toBeDisabled();
+});
+
+test('Book: mobile navigation and diagram viewport stay within the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openBook(page, '3-13-layout-recipes');
+  await expect(svg(figure(page, 0))).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await page.getByRole('button', { name: 'Contents', exact: true }).click();
+  const navigation = page.getByRole('dialog', { name: 'Contents' });
+  await expect(navigation).toBeVisible();
+  await navigation.locator('a[href*="3-12-collection-simulations"]').click();
+  await expect(page).toHaveURL(/3-12-collection-simulations/);
+  await expect(navigation).toBeHidden();
+  await expect(page.locator('article[data-visuals-ready]')).toBeVisible();
+  await expect(action(figure(page, 0), 'add')).toBeVisible();
+  await action(figure(page, 0), 'add').click();
+  await expect(svg(figure(page, 0))).toContainText('40');
+  await expect(svg(figure(page, 0))).toContainText('Count4');
+});
+
+test('standalone: native controls, focus, source dialog and current SVG export work offline', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(fixtureUrl);
+  await context.setOffline(true);
+  const diagram = figure(page, 0);
+  const slot = diagram.locator('[data-diagram-control-slot="count"]');
+  await expect(slot).toBeHidden();
+  await diagram.locator('[data-diagram-control="enabled"]').check();
+  await expect(slot).toBeVisible();
+  const increment = slot.locator('[data-diagram-number-step="1"]');
+  await increment.click();
+  await increment.click();
+  await expect(increment).toBeDisabled();
+  await expect(svg(diagram)).toContainText('Count: 3');
+  await expect(slot.locator('input')).toBeFocused();
+  await diagram.locator('summary').click();
+  const download = diagram.locator('[data-diagram-export="light"]');
+  const href = await download.getAttribute('href');
+  expect(decodeURIComponent(href)).toContain('Count: 3');
+  await diagram.locator('[data-diagram-open-source]').click();
+  await expect(diagram.locator('dialog')).toBeVisible();
+  await expect(diagram.locator('[data-diagram-markdown]')).toContainText('"default":1');
+  await page.keyboard.press('Escape');
+  await expect(diagram.locator('dialog')).toBeHidden();
+  await page.locator('[data-visual-theme]').click();
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+  expect(errors).toEqual([]);
+});
+
+test('standalone: playback, stable selection and linked code survive redraw', async ({ page }) => {
+  await page.goto(fixtureUrl);
+  const diagram = figure(page, 1);
+  const select = diagram.locator('select[data-diagram-control="step"]');
+  const play = diagram.locator('[data-playback-action="play"]');
+  const element = diagram.locator('[data-visual-key="element:stepNode"]');
+  await element.focus();
+  await page.keyboard.press('Enter');
+  await expect(diagram.locator('[data-visual-inspector]')).toBeVisible();
+  await expect(page.locator('[data-visual-code-line="1"]')).toHaveAttribute('data-visual-code-selected', '');
+  await diagram.locator('[data-playback-action="last"]').click();
+  await expect(select).toHaveValue('2');
+  await expect(svg(diagram)).toContainText('Step: 2');
+  await expect(element).toHaveAttribute('aria-pressed', 'true');
+  await diagram.locator('[data-playback-action="first"]').click();
+  await play.click();
+  await expect(select).toHaveValue('2', { timeout: 5000 });
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('[data-visual-code-line="1"]').click();
+  await expect(element).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('standalone: field reorder, array paging and mask editor keep validated state', async ({ page }) => {
+  await page.goto(fixtureUrl);
+  const fields = figure(page, 2);
+  const handle = fields.locator('[data-field-row="0"] [data-field-drag]');
+  await handle.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(fields.locator('[data-field-name]').first()).toHaveValue('b');
+  await expect(fields.locator('[data-field-row="1"] [data-field-drag]')).toBeFocused();
+  await fields.locator('[data-field-action="reset"]').click();
+  await expect(fields.locator('[data-field-name]').first()).toHaveValue('a');
+  const target = fields.locator('[data-field-row="1"]');
+  await handle.scrollIntoViewIfNeeded();
+  await target.scrollIntoViewIfNeeded();
+  const from = await handle.boundingBox();
+  const to = await target.boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(fields.locator('[data-field-name]').first()).toHaveValue('b');
+
+  const array = figure(page, 3);
+  await array.locator('[data-number-page="columns"][data-number-delta="1"]').click();
+  await expect(svg(array)).toContainText('[12]');
+  const cell = array.locator('[data-number-cell="0,12"]');
+  await cell.fill('99');
+  await cell.press('Tab');
+  await expect(svg(array)).toContainText('99');
+  const state = JSON.parse(await array.locator('[data-number-state]').inputValue());
+  expect(state[0]).toHaveLength(15);
+  expect(state[0][12]).toBe(99);
+
+  const bits = figure(page, 4);
+  await bits.locator('[data-mask-index="3"]').click();
+  await expect(svg(bits)).toContainText('0b1000');
+  await expect(bits.locator('[data-mask-index="3"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('server-rendered diagrams remain readable but their controls are inert without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(fixtureUrl);
+    const diagram = figure(page, 0);
+    await expect(svg(diagram)).toBeVisible();
+    await expect(svg(diagram)).toContainText('Count: 1');
+    await expect(diagram.locator('.book-diagram-controls')).toHaveAttribute('inert', '');
+    await expect(diagram.locator('.book-diagram-controls')).toHaveAttribute('data-diagram-pending', '');
+  } finally {
+    await context.close();
+  }
+});
+
+test('standalone: reduced motion and rapid changes keep the latest geometry and focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(fixtureUrl);
+  const diagram = figure(page, 1);
+  const select = diagram.locator('select[data-diagram-control="step"]');
+  const element = diagram.locator('[data-visual-key="element:stepNode"]');
+  await element.focus();
+  await select.evaluate(input => {
+    // Programmatic updates model rapid playback or shared control changes.
+    for (const index of [1, 0, 2]) {
+      input.selectedIndex = index;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  await expect(svg(diagram)).toContainText('Step: 2');
+  await expect(element).toBeFocused();
+  await expect(element.locator('rect')).toHaveAttribute('width', '180');
+  expect(await svg(diagram).evaluate(node => node.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+async function openViewport(diagram) {
+  await diagram.locator('.book-diagram-menu > summary').click();
+  await diagram.locator('[data-diagram-viewport-action="open"]').click();
+  await expect(diagram.locator('.book-diagram-view-controls')).toBeVisible();
+}
+
+const viewAction = (diagram, action) => diagram.locator('[data-diagram-viewport-action="' + action + '"]');
+
+test('Book: zoom and drag pan a static architecture diagram without modifying the export', async ({ page }) => {
+  await openBook(page, '3-13-layout-recipes');
+  const diagram = figure(page, 0);
+  const host = diagram.locator('.book-diagram-scroll');
+  const exportLink = diagram.locator('[data-diagram-export="light"]');
+  const original = await exportLink.getAttribute('href');
+  await openViewport(diagram);
+  const before = await svg(diagram).evaluate(node => node.getBoundingClientRect().width);
+  await viewAction(diagram, 'in').click();
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('125%');
+  expect(await svg(diagram).evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(before);
+  for (let i = 0; i < 3; i++) await viewAction(diagram, 'in').click();
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('250%');
+  await host.scrollIntoViewIfNeeded();
+  await host.evaluate(node => { node.scrollLeft = 0; node.scrollTop = 0; });
+  const box = await host.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + Math.min(box.height / 2, 150);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 100, y - 70, { steps: 8 });
+  await page.mouse.up();
+  const offsets = await host.evaluate(node => [node.scrollLeft, node.scrollTop]);
+  expect(offsets[0]).toBeGreaterThan(50);
+  expect(offsets[1]).toBeGreaterThan(30);
+  await expect(host).not.toHaveAttribute('data-diagram-dragging', '');
+  await host.focus();
+  await host.press('ArrowRight');
+  expect(await host.evaluate(node => node.scrollLeft)).toBeGreaterThan(offsets[0]);
+  await host.press('0');
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('100%');
+  expect(await host.evaluate(node => node.scrollLeft)).toBe(0);
+  await expect(exportLink).toHaveAttribute('href', original);
+  await viewAction(diagram, 'close').click();
+  await expect(diagram.locator('.book-diagram-view-controls')).toBeHidden();
+  await expect(diagram).not.toHaveAttribute('data-diagram-explore', '');
+  await expect(diagram.locator('.book-diagram-menu > summary')).toBeFocused();
+});
+
+test('standalone: zoom survives redraw, fullscreen retains interactive state and restores focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(fixtureUrl);
+  const diagram = figure(page, 1);
+  const host = diagram.locator('.book-diagram-scroll');
+  const element = diagram.locator('[data-visual-key="element:stepNode"]');
+  await openViewport(diagram);
+  await viewAction(diagram, 'in').click();
+  await viewAction(diagram, 'in').click();
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('150%');
+  await diagram.locator('[data-diagram-step="1"]').click();
+  await expect(svg(diagram)).toContainText('Step: 1');
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('150%');
+  await expect.poll(() => host.evaluate(node => node.style.getPropertyValue('--diagram-zoom'))).toBe('1.5');
+  const full = viewAction(diagram, 'fullscreen');
+  await expect(full).toBeEnabled();
+  await full.click();
+  await expect.poll(() => diagram.evaluate(node => node.ownerDocument.fullscreenElement === node)).toBe(true);
+  await expect(full).toHaveAttribute('aria-pressed', 'true');
+  await diagram.locator('[data-diagram-step="1"]').click();
+  await expect(svg(diagram)).toContainText('Step: 2');
+  await element.focus();
+  await element.press('Enter');
+  await expect(element).toHaveAttribute('aria-pressed', 'true');
+  await full.click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+  await expect(full).toHaveAttribute('aria-pressed', 'false');
+  await expect(full).toBeFocused();
+  await expect(svg(diagram)).toContainText('Step: 2');
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('150%');
+  await expect(element).toHaveAttribute('aria-pressed', 'true');
+  const exported = decodeURIComponent(await diagram.locator('[data-diagram-export="light"]').getAttribute('href'));
+  expect(exported).toContain('Step: 2');
+  expect(exported).not.toContain('diagram-zoom');
+});
+
+test('Book: mobile viewer is bounded and closing restores the original responsive size mode', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openBook(page, '3-13-layout-recipes');
+  const diagram = figure(page, 0);
+  const host = diagram.locator('.book-diagram-scroll');
+  const before = await svg(diagram).evaluate(node => node.getBoundingClientRect().width);
+  await openViewport(diagram);
+  for (let i = 0; i < 6; i++) await viewAction(diagram, 'in').click();
+  await expect(diagram.locator('[data-diagram-zoom]')).toHaveText('400%');
+  await expect(viewAction(diagram, 'in')).toBeDisabled();
+  expect(await host.evaluate(node => node.scrollWidth)).toBeGreaterThan(await host.evaluate(node => node.clientWidth));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await viewAction(diagram, 'close').click();
+  expect(await svg(diagram).evaluate(node => node.getBoundingClientRect().width)).toBeCloseTo(before, 0);
+  await expect(diagram.locator('.book-diagram-view-controls')).toBeHidden();
+});
+
+test('Book: ring buffer wraps physical slots and hash probing prevents duplicates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(page, '3-14-algorithm-traces');
+  const ring = figure(page, 0);
+  const key = (diagram, id) => diagram.locator('[data-visual-key="element:' + id + '"]');
+  for (let i = 0; i < 3; i++) await action(ring, 'enqueue').click();
+  await expect(action(ring, 'enqueue')).toBeDisabled();
+  await expect(key(ring, 'count-value')).toContainText('6');
+  await expect(key(ring, 'tail-value')).toContainText('0');
+  await action(ring, 'dequeue').click();
+  await action(ring, 'enqueue').click();
+  await expect(key(ring, 'ring-0')).toContainText('40');
+  await expect(key(ring, 'head-value')).toContainText('1');
+  await expect(key(ring, 'tail-value')).toContainText('1');
+  const hash = figure(page, 1);
+  await expect(key(hash, 'probe-count')).toContainText('3');
+  await action(hash, 'insert').click();
+  await expect(key(hash, 'bucket-2')).toContainText('10');
+  await expect(key(hash, 'lookup-status')).toContainText('Key found');
+  await expect(action(hash, 'insert')).toBeDisabled();
+});
+
+test('Book: call stack and BFS steps retain frames and visit the shared destination once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(page, '3-14-algorithm-traces');
+  const stack = figure(page, 2);
+  const next = diagram => diagram.locator('[data-diagram-step="1"]');
+  const key = (diagram, id) => diagram.locator('[data-visual-key="element:' + id + '"]');
+  await next(stack).click();
+  await next(stack).click();
+  await expect(key(stack, 'read')).toBeVisible();
+  await expect(key(stack, 'main')).toBeVisible();
+  await next(stack).click();
+  await expect(key(stack, 'read')).toHaveCount(0);
+  await expect(key(stack, 'process')).toBeVisible();
+  const graph = figure(page, 3);
+  for (let i = 0; i < 6; i++) await next(graph).click();
+  await expect(key(graph, 'visited')).toContainText('A B C D E F');
+  await expect(key(graph, 'frontier')).toContainText('—');
+  await expect(next(graph)).toBeDisabled();
+});
+
+test('List: click and keyboard select a cell for editing, and toggle selection off', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBook(page, '3-12-collection-simulations');
+  const list = figure(page, 0);
+  const cell = index => list.locator('[data-visual-key="element:slot-' + index + '"]');
+  const value = list.locator('input[data-diagram-control="value"]');
+  const index = list.locator('input[data-diagram-control="index"]');
+  await cell(0).click();
+  await expect(index).toHaveValue('0');
+  await expect(value).toHaveValue('10');
+  await expect(cell(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(cell(1)).toHaveAttribute('aria-pressed', 'false');
+  await value.fill('77');
+  await action(list, 'replace').click();
+  await expect(cell(0)).toContainText('77');
+  await expect(cell(1)).toContainText('20');
+  await cell(0).click();
+  await expect(index).toHaveValue('-1');
+  await expect(cell(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect(action(list, 'replace')).toBeDisabled();
+  await expect(action(list, 'remove')).toBeDisabled();
+  await expect(action(list, 'insert')).toBeDisabled();
+  await cell(2).focus();
+  await cell(2).press('Enter');
+  await expect(value).toHaveValue('30');
+  await expect(cell(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(cell(2)).toBeFocused();
+  await cell(2).press('Space');
+  await expect(cell(2)).toHaveAttribute('aria-pressed', 'false');
+  await expect(list.locator('[data-diagram-error]')).toBeHidden();
+});

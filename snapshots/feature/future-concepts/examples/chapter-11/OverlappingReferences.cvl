@@ -1,0 +1,22 @@
+using System;
+
+unbound void UpdateValue(refvar int target)
+{
+    var int value = 0;
+
+    refvar first = refvar value;
+    refvar second = refvar value;
+
+    first = 10;
+    second = first + 32;
+    target = value;
+}
+
+int main()
+{
+    var result = 0;
+    UpdateValue(refvar result);
+
+    Console.WriteLine(result);
+    return 0;
+}

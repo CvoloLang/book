@@ -1,0 +1,20 @@
+node_modules
+.svelte-kit
+build
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Generated documentation data. Recreated by npm run docs:build.
+src/lib/generated/*.json
+static/search-index.json
+
+# Playwright artifacts
+/test-results/
+/playwright-report/
+
+# Compiled standalone Visuals package
+/packages/visuals/dist/
+/cvolo-visuals-*.tgz
+/packages/visuals/*.tgz

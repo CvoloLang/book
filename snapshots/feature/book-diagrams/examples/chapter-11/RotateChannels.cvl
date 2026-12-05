@@ -1,0 +1,29 @@
+using System;
+
+unsafe int RotateChannels(int packed)
+{
+    var int result = 0;
+    result = asm<int>("roll $$8, $0", "=r" : result, "0" : packed, "cc");
+    return result;
+}
+
+int main()
+{
+    var result = 0;
+
+    unsafe
+    {
+        result = RotateChannels(0x11223344);
+    }
+
+    if (result == 0x22334411)
+    {
+        Console.WriteLine("Channels rotated");
+    }
+    else
+    {
+        return 1;
+    }
+
+    return 0;
+}
