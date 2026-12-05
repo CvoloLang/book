@@ -18,16 +18,10 @@ function sourceEditor(page) {
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
       await page.locator('#visual-source .monaco-editor .view-lines').click();
-      // Paste replaces the selected document as one editor operation.
-      // insertText goes through Monaco's typing/auto-closing logic.
+      // Insert through the browser's native text-input path. Synthetic paste
+      // events do not consistently populate Monaco's clipboard across engines.
       await page.keyboard.press('ControlOrMeta+a');
-      await page.locator('#visual-source .monaco-editor').evaluate((element, text) => {
-        const target = element.querySelector('textarea.inputarea');
-        if (!target) throw new Error('Monaco input is missing');
-        const data = new DataTransfer();
-        data.setData('text/plain', text);
-        target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-      }, value);
+      await page.keyboard.insertText(value);
     },
     async inputValue() {
       await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
