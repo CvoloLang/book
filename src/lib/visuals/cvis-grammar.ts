@@ -1,10 +1,11 @@
+import type { LanguageRegistration } from 'shiki';
 import generated from '../../../experiments/visuals-language/syntaxes/visuals.tmLanguage.json';
 
 // Keep the generated lexical grammar for strings, comments, numbers and
 // keywords. Contextual patterns take precedence only at identifier boundaries.
 const identifier = '[A-Za-z_][A-Za-z_0-9]*';
 const capture = (name: string) => ({name});
-const contextual = [
+const contextual: LanguageRegistration['patterns'] = [
   {
     match: '\\b(component)(\\s+)(' + identifier + ')(\\s*)(\\()',
     captures: {1:capture('keyword.declaration.cvis'),3:capture('entity.name.type.cvis'),5:capture('punctuation.definition.parameters.begin.cvis')}
@@ -32,8 +33,12 @@ const contextual = [
   {match:'\\b(?:true|false)\\b',name:'constant.language.cvis'}
 ];
 
-export const cvisGrammar = {
-  ...generated,
+// The generated JSON is a TextMate grammar. TypeScript infers heterogeneous
+// capture maps as unions with optional undefined keys, unlike Shiki's map type.
+const grammar = generated as LanguageRegistration;
+
+export const cvisGrammar: LanguageRegistration = {
+  ...grammar,
   name: 'cvis',
-  patterns: [...contextual, ...generated.patterns]
+  patterns: [...contextual, ...grammar.patterns]
 };
