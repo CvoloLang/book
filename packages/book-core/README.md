@@ -16,3 +16,7 @@ The root contains config/book.toml and config/versions.toml. Markdown is organiz
 The generated directory receives site-config.json, manifest.json, topics.json, anchors.json, source-links.json, stats.json and routes.json. The static directory receives search-index.json. Separate projects may build concurrently when their output directories are distinct.
 
 This package generates the content model, not the HTML website. The SvelteKit frontend remains in Book. Package archives can be built locally with npm pack ./packages/book-core from the repository root.
+
+## Command line
+
+After installing the package, run `npx book-core build` from the project root. Use `--root` to select another project and `--content`, `--generated`, or `--static` to override paths relative to that root. Run `npx book-core --help` for usage.

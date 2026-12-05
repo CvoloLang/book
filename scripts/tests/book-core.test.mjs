@@ -67,5 +67,10 @@ test('packed core installs and builds outside the repository', async t => {
   await writeFile(path.join(options.root, 'build.mjs'), script);
   const stats = JSON.parse(execFileSync(process.execPath, ['build.mjs'], { cwd: options.root, encoding: 'utf8' }));
   assert.equal(stats.topics, 2);
+  const cli = path.join(options.root, 'node_modules', '@cvolo', 'book-core', 'cli.mjs');
+  const output = execFileSync(process.execPath, [cli, 'build', '--content', 'notes', '--generated', 'cli-output', '--static', 'cli-public'], { cwd: options.root, encoding: 'utf8' });
+  assert.match(output, /Generated 2 topics/);
+  assert.equal(JSON.parse(await readFile(path.join(options.root, 'cli-output', 'stats.json'), 'utf8')).topics, 2);
+  assert.throws(() => execFileSync(process.execPath, [cli, 'invalid'], { cwd: options.root, stdio: 'pipe' }), error => error.status === 1);
   assert.equal(JSON.parse(await readFile(path.join(options.generatedDir, 'site-config.json'), 'utf8')).site.title, 'External');
 });
