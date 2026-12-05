@@ -11,8 +11,8 @@
   import pendulum from '../../../experiments/visuals-language/examples/pendulum.cvis?raw';
   import counter from '../../../experiments/visuals-language/examples/counter.cvis?raw';
   import components from '../../../experiments/visuals-language/examples/components.cvis?raw';
-  import { renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
-  import { enhanceDiagrams } from '../../../packages/visuals/src/client.ts';
+  import { renderDiagramFigure } from '@cvolo/visuals';
+  import { enhanceDiagrams } from '@cvolo/visuals/client';
 
   const example = {
     title: 'Interactive formula',

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-// Exercise the actual Monaco editor through its keyboard and the public
-// Markdown copy action. Capture clipboard writes without browser permissions.
+// Exercise the actual Monaco model and the public Markdown copy action.
+// Capture clipboard writes without browser permissions.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
@@ -17,17 +17,24 @@ function sourceEditor(page) {
       await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
       const format = await page.locator('#visual-format').inputValue();
       await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', format);
-      await page.locator('#visual-source .monaco-editor .view-lines').click();
-      // Paste replaces the selected document as one editor operation.
-      // insertText goes through Monaco's typing/auto-closing logic.
-      await page.keyboard.press('ControlOrMeta+a');
-      await page.locator('#visual-source .monaco-editor').evaluate((element, text) => {
-        const target = element.querySelector('textarea.inputarea');
-        if (!target) throw new Error('Monaco input is missing');
-        const data = new DataTransfer();
-        data.setData('text/plain', text);
-        target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+      // Use the actual Monaco instance served by Vite. Replace the full
+      // model as one undoable edit, independently of clipboard/key bindings.
+      const actual = await page.evaluate(async text => {
+        const { monaco } = await import('/src/lib/visuals/monaco.client.ts');
+        const editor = monaco.editor.getEditors().find(item =>
+          document.getElementById('visual-source')?.contains(item.getDomNode()));
+        const model = editor?.getModel();
+        if (!editor || !model) throw new Error('Playground Monaco model is missing');
+        editor.pushUndoStop();
+        if (!editor.executeEdits('browser-test', [{ range: model.getFullModelRange(), text }])) {
+          throw new Error('Monaco rejected document replacement');
+        }
+        editor.pushUndoStop();
+        editor.setPosition(model.getPositionAt(model.getValueLength()));
+        editor.focus();
+        return model.getValue();
       }, value);
+      expect(actual).toBe(value);
     },
     async inputValue() {
       await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 20000 });
@@ -70,6 +77,18 @@ test('playground renders both formats, keeps interactive controls and reports in
   await expect(status).toContainText('Valid diagram');
   await source.fill(original);
   await expect(wave).toHaveCount(1);
+});
+
+test('keyboard edits in Monaco update the rendered diagram', async ({ page }) => {
+  await page.goto('/visuals/');
+  const source = sourceEditor(page);
+  const draft = 'title = "Keyboard"\n[body]\nkind = "node"\ntitle = "Hello"';
+  await source.fill(draft);
+  await expect(page.locator('[data-playground-preview] .book-diagram-scroll svg')).toContainText('Hello');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.type('!');
+  await expect.poll(() => source.inputValue()).toEqual(draft.slice(0, -1) + '!"');
+  await expect(page.locator('[data-playground-preview] .book-diagram-scroll svg')).toContainText('Hello!');
 });
 
 test('playground converts formats explicitly and rejects lossy conversions', async ({ page }) => {
@@ -245,16 +264,16 @@ test('CVIS compiles in Monaco and preserves its draft across exports', async ({ 
 
 test('CVIS LSP offers chart properties and expression symbols', async ({ page }) => {
   await page.goto('/visuals/');
+  await expect(page.locator('[data-editor-ready="true"]')).toBeVisible({ timeout: 30000 });
   await page.locator('#visual-format').selectOption('cvis');
+  await expect(page.locator('[data-editor-ready="true"]')).toHaveAttribute('data-editor-format', 'cvis');
   await expect(page.locator('[data-cvis-lsp-status="ready"]')).toBeVisible({ timeout: 30000 });
   const editor = sourceEditor(page);
   await editor.fill('diagram "Completion" { slider amplitude = 1 in 0..3; chart line wave { wi');
-  await page.keyboard.press('Control+End');
   await page.keyboard.press('Control+Space');
   await expect(page.locator('.suggest-widget.visible')).toContainText('width');
   await page.keyboard.press('Escape');
   await editor.fill('diagram "Completion" { slider amplitude = 1 in 0..3; metric { code = formatNumber(am');
-  await page.keyboard.press('Control+End');
   await page.keyboard.press('Control+Space');
   await expect(page.locator('.suggest-widget.visible')).toContainText('amplitude');
 });

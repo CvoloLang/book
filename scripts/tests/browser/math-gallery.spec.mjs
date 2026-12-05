@@ -20,7 +20,7 @@ for (const locale of ['en', 'ru']) {
     await size.fill('32');
     await expect(formula).toHaveAttribute('font-size', '32');
     const x = Number(await formula.getAttribute('x'));
-    await sizes.locator('select[data-diagram-control="alignment"]').selectOption('start');
+    await sizes.locator('select[data-diagram-control="alignment"]').selectOption({ index: 0 });
     await expect.poll(async () => Number(await formula.getAttribute('x'))).toBeLessThan(x);
     await size.fill('10');
     await expect(formula).toHaveAttribute('font-size', '10');

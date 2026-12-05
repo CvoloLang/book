@@ -3,7 +3,7 @@ import { diagramFileFormat } from './lib/diagram-formats.ts';
 import { extractVisualBlocks } from './lib/visual-fences.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { getVariants, renderDiagramExports, renderDiagramSvg } from '../packages/visuals/src/index.ts';
+import { getVariants, renderDiagramExports, renderDiagramSvg } from '@cvolo/visuals';
 
 /** Retained public helper used by gallery generation and tests. */
 export function extractDiagrams(markdown) {

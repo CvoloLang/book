@@ -7,8 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { extractVisualBlocks } from './lib/visual-fences.ts';
 import { prepareDiagram } from './lib/prepare-diagram.ts';
-import { getControls, getState, getVariants } from '../packages/visuals/src/index.ts';
-import { buildDiagramViews } from '../packages/visuals/src/render/document.ts';
+import { getControls, getState, getVariants, buildDiagramViews } from '@cvolo/visuals';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const guide = new URL('../src/content/main/en/authoring/03-visuals/', import.meta.url);
