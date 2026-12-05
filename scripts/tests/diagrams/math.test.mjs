@@ -2,17 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { extractVisualBlocks } from '../../lib/visual-fences.ts';
-import { layoutMath } from '../../../packages/visuals/src/render/math.ts';
-import { renderDiagramSvg, renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure } from '@cvolo/visuals';
 import { normalizeDiagramDocument } from '../../lib/diagram-formats.ts';
 
 const document = latex => JSON.stringify({ body: { kind: 'math', latex, title: 'Formula' } });
 
 test('bounded TeX formulas measure nested fractions, roots and scripts and render in both themes', () => {
   const latex = '\\frac{a_i^2}{\\sqrt{b^2+c^2}} + \\pi';
-  const box = layoutMath(latex, 22);
-  assert.ok(box.width > 50 && box.ascent > 20 && box.descent > 5);
-  assert.ok(box.glyphs.filter(g => g.kind === 'line').length >= 2);
   for (const theme of ['light', 'dark']) {
     const svg = renderDiagramSvg(document(latex), theme);
     assert.match(svg, /<g role="img" aria-label="Formula">/);
@@ -42,23 +38,6 @@ test('formula text may be computed from validated control state', () => {
     body: { kind: 'math', latex: { $concat: ['x^{', { $var: 'n' }, '}'] } }
   });
   assert.match(renderDiagramSvg(source, 'light', { n: 3 }), />3<\/text>/);
-});
-
-test('radical hook and overbar are continuous at every nesting depth', () => {
-  for (const formula of ['\\sqrt{x^2}', '\\sqrt{\\frac{L}{g}}', '\\sqrt{\\sqrt{x}}']) {
-    const box = layoutMath(formula, 24);
-    const rules = box.glyphs.slice(0,4);
-    assert.ok(rules.every(rule => rule.kind === 'line'));
-    for (let i = 1; i < rules.length; i++) {
-      assert.equal(rules[i-1].x2, rules[i].x);
-      assert.equal(rules[i-1].y2, rules[i].y);
-    }
-    assert.ok(box.ascent >= -rules[3].y);
-    assert.ok(box.descent >= rules[2].y);
-    assert.ok(box.width >= rules[3].x2);
-    assert.doesNotMatch(renderDiagramSvg(document(formula)), /√<\/text>/);
-  }
-  assert.ok(layoutMath('a=b',24).width > layoutMath('aab',24).width);
 });
 
 test('math gallery renders all supported examples in both SVG themes and rejects negative cases', () => {

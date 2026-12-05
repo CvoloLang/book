@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { materializeDiagram, renderDiagramSvg, renderDiagramView } from '../../../packages/visuals/src/index.ts';
+import { materializeDiagram, renderDiagramSvg, renderDiagramView } from '@cvolo/visuals';
 
-const schema = JSON.parse(await readFile(new URL('../../../packages/visuals/diagram.schema.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(await readFile(new URL(import.meta.resolve('@cvolo/visuals/schema.json')), 'utf8'));
 const validate = new Ajv2020({ strict: false }).compile(schema);
 const chart = (chartType, xValues, values, extra = {}) => ({ body: { kind: 'chart', id: 'sample', chartType, xValues,
   series: [{ id: 'first', label: 'First', values }], ...extra } });
@@ -139,7 +139,7 @@ test('line and area markers are independently inspectable and optional', () => {
 });
 
 test('sampled functions react to scalar state and actions, with bounded finite results', async () => {
-  const { evaluateExpression, applyAction, getControls, getState } = await import('../../../packages/visuals/src/index.ts');
+  const { evaluateExpression, applyAction, getControls, getState } = await import('@cvolo/visuals');
   const op = (operator, ...args) => ({ $op: operator, args });
   const variable = id => ({ $var: id });
   const doc = chart('line', { $ref: 'samples' }, { $map: { $ref: 'samples' }, as: 'x',

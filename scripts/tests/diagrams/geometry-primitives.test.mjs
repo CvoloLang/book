@@ -2,11 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { renderDiagramSvg, renderDiagramView, renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
-import { parse } from '../../../packages/visuals/src/render/parse.ts';
-import { measure } from '../../../packages/visuals/src/render/layout.ts';
+import { renderDiagramSvg, renderDiagramView, renderDiagramFigure } from '@cvolo/visuals';
 
-const schema = JSON.parse(await readFile(new URL('../../../packages/visuals/diagram.schema.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(await readFile(new URL(import.meta.resolve('@cvolo/visuals/schema.json')), 'utf8'));
 const validate = new Ajv2020({ strict: false }).compile(schema);
 const rect = { kind: 'rect', id: 'box', x: 10, y: 12, width: 80, height: 40 };
 const circle = { kind: 'circle', id: 'dot', x: 70, y: 25, width: 30 };
@@ -15,9 +13,6 @@ const document = { body: { kind: 'canvas', children: [rect, circle] } };
 test('canvas preserves local positions, overlap order and exact primitive geometry', () => {
   assert.equal(validate(document), true, JSON.stringify(validate.errors));
   const source = JSON.stringify(document);
-  const layout = measure(parse(source).body);
-  assert.deepEqual(layout.bounds, { x: 0, y: 0, w: 100, h: 55 });
-  assert.deepEqual(layout.children.map(child => child.bounds), [{ x: 10, y: 12, w: 80, h: 40 }, { x: 70, y: 25, w: 30, h: 30 }]);
   const svg = renderDiagramView(source).svg;
   assert.ok(svg.indexOf('element:box') < svg.indexOf('element:dot'));
   assert.match(svg, /<ellipse[^>]*rx="15" ry="15"/);
@@ -64,8 +59,6 @@ test('vectors reserve finite geometry and export typed commands in both themes',
   const doc = {body:{kind:'canvas',children:shapes}};
   assert.equal(validate(doc), true, JSON.stringify(validate.errors));
   const source = JSON.stringify(doc);
-  const layout = measure(parse(source).body);
-  assert.deepEqual(layout.children.map(child => [child.bounds.w, child.bounds.h]), [[80,1],[50,20],[40,40],[100,60],[80,80]]);
   for (const theme of ['light','dark']) {
     const svg = renderDiagramSvg(source,theme);
     assert.equal([...svg.matchAll(/<path data-vector-shape=/g)].length,5);

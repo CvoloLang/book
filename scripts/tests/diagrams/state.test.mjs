@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderDiagramSvg, renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure } from '@cvolo/visuals';
 import { extractDiagrams } from '../../export-diagrams.mjs';
 
 test('expressions evaluate conditionals lazily, map local values, and bound bit operations', async () => {
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   const op = (operator, ...args) => ({ $op: operator, args });
   const source = JSON.stringify({
     data: { label: { $concat: [{ $var: 'index' }, ': ', { $var: 'entry' }] } },
@@ -27,7 +27,7 @@ test('expressions evaluate conditionals lazily, map local values, and bound bit 
 });
 
 test('declarative actions update list and scalar controls transactionally', async () => {
-  const { getControls, getState, getActions, applyAction, isActionEnabled, materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { getControls, getState, getActions, applyAction, isActionEnabled, materializeDiagram } = await import('@cvolo/visuals');
   const op = (operator, ...args) => ({ $op: operator, args });
   const source = JSON.stringify({
     controls: [
@@ -59,7 +59,7 @@ test('declarative actions update list and scalar controls transactionally', asyn
 });
 
 test('shared scopes propagate only explicitly shared values and reject incompatible definitions', async () => {
-  const { getState, getControls, projectSharedState } = await import('../../../packages/visuals/src/index.ts');
+  const { getState, getControls, projectSharedState } = await import('@cvolo/visuals');
   const document = (scope, maximum = 10) => JSON.stringify({
     controls: [
       { kind: 'number', id: 'count', label: 'Count', min: 0, max: maximum, default: 2 },
@@ -84,7 +84,7 @@ test('shared scopes propagate only explicitly shared values and reject incompati
 
 for (const lang of ['ru', 'en']) {
   test('state engine examples render and share stack updates (' + lang + ')', async () => {
-    const { getControls, getState, getVariants, applyAction, projectSharedState } = await import('../../../packages/visuals/src/index.ts');
+    const { getControls, getState, getVariants, applyAction, projectSharedState } = await import('@cvolo/visuals');
     const url = new URL('../../../src/content/main/' + lang + '/authoring/03-visuals/3-7-state-and-actions.md', import.meta.url);
     const blocks = extractDiagrams(await readFile(url, 'utf8'));
     assert.equal(blocks.length, 4);
@@ -109,7 +109,7 @@ for (const lang of ['ru', 'en']) {
 }
 
 test('control conditions preserve values and validate boolean expressions', async () => {
-  const { getControls, getState, getControlAvailability } = await import('../../../packages/visuals/src/index.ts');
+  const { getControls, getState, getControlAvailability } = await import('@cvolo/visuals');
   const source = JSON.stringify({
     controls: [
       { kind: 'toggle', id: 'advanced', label: 'Advanced', default: false },
@@ -131,7 +131,7 @@ test('control conditions preserve values and validate boolean expressions', asyn
 
 for (const locale of ['en', 'ru']) {
   test('collection examples implement indexed, LIFO, FIFO and deque operations (' + locale + ')', async () => {
-    const { getControls, getState, getActions, applyAction, isActionEnabled, getVariants, renderDiagramView } = await import('../../../packages/visuals/src/index.ts');
+    const { getControls, getState, getActions, applyAction, isActionEnabled, getVariants, renderDiagramView } = await import('@cvolo/visuals');
     const url = new URL('../../../src/content/main/' + locale + '/authoring/03-visuals/3-12-collection-simulations.md', import.meta.url);
     const diagrams = extractDiagrams(await readFile(url, 'utf8'));
     assert.equal(diagrams.length, 5);
@@ -205,7 +205,7 @@ for (const locale of ['en', 'ru']) {
 
 test('cached authored definitions never share public mutations or reader state', async () => {
   const { getControls, getState, getActions, applyAction, materializeDiagram, evaluateExpression } =
-    await import('../../../packages/visuals/src/index.ts');
+    await import('@cvolo/visuals');
   const source = JSON.stringify({
     controls: [{ kind: 'list', id: 'items', label: 'Items', default: [1], visibleWhen: { $op: 'eq', args: [1, 1] } }],
     data: { value: { $concat: ['Count: ', { $op: 'length', args: [{ $var: 'items' }] }] } },
@@ -234,7 +234,7 @@ test('cached authored definitions never share public mutations or reader state',
 
 for (const locale of ['en', 'ru']) {
   test('List cells select, load and deselect indexed values (' + locale + ')', async () => {
-    const { getControls, getState, getActions, applyAction, isActionEnabled, renderDiagramView } = await import('../../../packages/visuals/src/index.ts');
+    const { getControls, getState, getActions, applyAction, isActionEnabled, renderDiagramView } = await import('@cvolo/visuals');
     const url = new URL('../../../src/content/main/' + locale + '/authoring/03-visuals/3-12-collection-simulations.md', import.meta.url);
     const [{ source }] = extractDiagrams(await readFile(url, 'utf8'));
     const controls = getControls(source);
@@ -270,7 +270,7 @@ for (const locale of ['en', 'ru']) {
 }
 
 test('numeric labels can preserve bounded decimal precision without changing legacy formats', async () => {
-  const { evaluateExpression } = await import('../../../packages/visuals/src/index.ts');
+  const { evaluateExpression } = await import('@cvolo/visuals');
   const source = JSON.stringify({ body: { kind: 'node', title: 'Example' } });
   const format = (value, digits) => evaluateExpression(source, {}, { $format: 'number', value, ...(digits === undefined ? {} : { digits }) });
   assert.equal(format(0.17, 4), '0.1700');

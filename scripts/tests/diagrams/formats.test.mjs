@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { renderDiagramSvg, renderDiagramFigure } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramSvg, renderDiagramFigure } from '@cvolo/visuals';
 import { extractDiagrams } from '../../export-diagrams.mjs';
 
 test('named styles resolve local overrides and reject invalid references', async () => {
-  const { materializeDiagram, mergeStyleLibrary } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram, mergeStyleLibrary } = await import('@cvolo/visuals');
   const source = JSON.stringify({ styleLibrary: 'memory', styles: { value: { radius: 12 } },
     body: { kind: 'node', title: 'Value', styleRef: 'value', style: { strokeWidth: 3 } } });
   const prepared = mergeStyleLibrary(source, { value: { fill: '#12345680', radius: 8 } });
@@ -25,7 +25,7 @@ test('renderer reports nested element locations and validates shared styling pro
 
 test('TOML libraries resolve consistently for both localized examples', async () => {
   const { resolveDiagramStyleLibrary } = await import('../../lib/visual-styles.mjs');
-  const { materializeDiagram } = await import('../../../packages/visuals/src/index.ts');
+  const { materializeDiagram } = await import('@cvolo/visuals');
   for (const locale of ['ru', 'en']) {
     const url = new URL('../../../src/content/main/' + locale + '/authoring/03-visuals/3-10-visual-styles.md', import.meta.url);
     const [{ source }] = extractDiagrams(await readFile(url, 'utf8'));
@@ -62,7 +62,7 @@ test('JSON and TOML diagram documents produce identical output', async () => {
 
 test('TOML expressions use quoted directive keys and nested tables', async () => {
   const { normalizeDiagramDocument } = await import('../../lib/diagram-formats.ts');
-  const { getControls, getState, applyAction } = await import('../../../packages/visuals/src/index.ts');
+  const { getControls, getState, applyAction } = await import('@cvolo/visuals');
   const source = normalizeDiagramDocument([
     '[[controls]]', 'kind = "number"', 'id = "count"', 'label = "Count"', 'min = 0', 'max = 5', 'default = 1',
     '[[actions]]', 'id = "next"', 'label = "Next"',

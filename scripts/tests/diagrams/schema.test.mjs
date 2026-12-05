@@ -5,9 +5,9 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { extractVisualBlocks } from '../../lib/visual-fences.ts';
 import { parseDiagramDocument } from '../../lib/diagram-formats.ts';
 import { prepareDiagram } from '../../lib/prepare-diagram.ts';
-import { renderDiagramFigure, renderDiagramSvg } from '../../../packages/visuals/src/index.ts';
+import { renderDiagramFigure, renderDiagramSvg } from '@cvolo/visuals';
 
-const schema = JSON.parse(await readFile(new URL('../../../packages/visuals/diagram.schema.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(await readFile(new URL(import.meta.resolve('@cvolo/visuals/schema.json')), 'utf8'));
 const ajv = new Ajv2020({ allErrors: true, strict: false, strictSchema: true });
 const validate = ajv.compile(schema);
 const node = { kind: 'node', title: 'Value' };

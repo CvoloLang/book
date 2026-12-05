@@ -14,7 +14,5 @@ static/search-index.json
 /test-results/
 /playwright-report/
 
-# Compiled standalone Visuals package
-/packages/visuals/dist/
-/cvolo-visuals-*.tgz
-/packages/visuals/*.tgz
+# Temporary installed-package smoke test
+/.visuals-package-test-*/

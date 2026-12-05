@@ -1,5 +1,5 @@
 import type { LanguageRegistration } from 'shiki';
-import generated from '../../../experiments/visuals-language/syntaxes/visuals.tmLanguage.json';
+import generated from '@cvolo/cvis/grammar.json';
 
 // Keep the generated lexical grammar for strings, comments, numbers and
 // keywords. Contextual patterns take precedence only at identifier boundaries.

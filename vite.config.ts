@@ -37,19 +37,16 @@ export default defineConfig({
   // The source viewer imports Shiki lazily. Pre-bundle it before the first
   // click so late dependency discovery cannot reload the development page.
   optimizeDeps: {
-    include: ['shiki', 'monaco-editor', '@shikijs/monaco', '@lucide/svelte', 'bits-ui', 'i18next', 'smol-toml']
+    include: ['shiki', 'monaco-editor', '@shikijs/monaco', '@lucide/svelte', 'bits-ui', 'i18next', 'smol-toml'],
+    // CVIS ships complete ESM worker bundles. Do not discover and optimize
+    // them on first use: that can reload the page during a format switch.
+    exclude: ['@cvolo/cvis/browser/compiler', '@cvolo/cvis/browser/language']
   },
-  // SvelteKit restricts dev-server access to its application directories.
-  // Preserve strict serving and explicitly allow the local renderer and
-  // generated worker assets that the Playground imports outside src/.
+  // Restrict development-server access to the Book workspace.
   server: {
     fs: {
       strict: true,
-      allow: [
-        searchForWorkspaceRoot(root),
-        path.resolve(root, 'packages/visuals/src'),
-        path.resolve(root, 'experiments/visuals-language/browser')
-      ]
+      allow: [searchForWorkspaceRoot(root)]
     }
   }
 });
