@@ -4,7 +4,7 @@
   import Header from '$lib/components/Header.svelte';
   import SearchDialog from '$lib/components/SearchDialog.svelte';
   import siteConfig from '$lib/generated/site-config.json';
-  import { t } from '$lib/i18n';
+  import { base } from '$app/paths';
 
   let { children } = $props();
   let searchOpen = $state(false);
@@ -21,7 +21,11 @@
 </script>
 
 <svelte:head>
-  <meta name="description" content={t(lang, 'layout.metaDescription')} />
+  <meta name="description" content={(siteConfig.home as Record<string, { layoutDescription: string }>)[lang]?.layoutDescription ?? siteConfig.site.title} />
+  {#if siteConfig.site.logo}
+    <link rel="icon" href={`${base}/${siteConfig.site.logo}`} />
+    <link rel="apple-touch-icon" href={`${base}/${siteConfig.site.logo}`} />
+  {/if}
 </svelte:head>
 
 <svelte:window onkeydown={globalShortcut} />

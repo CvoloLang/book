@@ -2,7 +2,7 @@ name: Check documentation
 
 on:
   push:
-    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration, feature/cvis-integration]
+    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration, feature/cvis-integration, feature/book-core]
   pull_request:
 
 permissions:
@@ -19,6 +19,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run book:core:test
       - run: npm run check
       - run: npm run visuals:package:test
       - run: npm run build

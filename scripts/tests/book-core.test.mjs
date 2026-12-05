@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { buildContent } from '../../packages/book-core/build-content.mjs';
+
+async function project(t, title, lang, version, section) {
+  const root = await mkdtemp(path.join(tmpdir(), 'book-core-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const put = async (relative, content) => {
+    const file = path.join(root, relative);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, content);
+  };
+  await put('config/book.toml', [
+    'title = "' + title + '"',
+    'site_name = "' + title + '"',
+    'default_language = "' + lang + '"',
+    '[[languages]]',
+    'id = "' + lang + '"',
+    '[[sections]]',
+    'id = "' + section + '"',
+    'title_' + lang + ' = "Guide"'
+  ].join('\n'));
+  await put('config/versions.toml', 'default = "' + version + '"\n[[versions]]\nid = "' + version + '"');
+  const folder = 'notes/' + version + '/' + lang + '/' + section + '/intro/';
+  await put(folder + 'index.md', '# Introduction\n\n## Setup\n\nHello.');
+  await put(folder + 'usage.md', '# Usage\n\n## Example\n\nIndependent project.');
+  await put(folder + 'chapter.toml', 'order = 1\npages = ["usage"]');
+  return { root, contentDir: path.join(root, 'notes'), generatedDir: path.join(root, 'output'), staticDir: path.join(root, 'public') };
+}
+
+test('independent projects build concurrently without leaking configuration', async t => {
+  const a = await project(t, 'Atlas', 'en', 'stable', 'manual');
+  const b = await project(t, 'Orion', 'de', 'next', 'guide');
+  const stats = await Promise.all([buildContent(a), buildContent(b)]);
+  assert.deepEqual(stats.map(s => s.contexts), [['stable/en'], ['next/de']]);
+  for (const [project, title, key] of [[a, 'Atlas', 'stable/en/manual'], [b, 'Orion', 'next/de/guide']]) {
+    const read = async name => JSON.parse(await readFile(path.join(project.generatedDir, name + '.json'), 'utf8'));
+    const config = await read('site-config');
+    assert.equal(config.site.title, title);
+    assert.equal(config.site.logo, '');
+    assert.equal(config.site.startSection, key.split('/').at(-1));
+    assert.equal(config.home[key.split('/')[1]].title, title);
+    const topics = await read('topics');
+    assert.deepEqual(Object.keys(topics).sort(), [key + '/intro', key + '/intro/usage']);
+    assert.equal(topics[key + '/intro'].next.slug, key.split('/').at(-1) + '/intro/usage');
+    assert.equal(topics[key + '/intro/usage'].parentSlug, key.split('/').at(-1) + '/intro');
+    assert.equal(topics[key + '/intro'].toc[0].id, 'setup');
+    const index = JSON.parse(await readFile(path.join(project.staticDir, 'search-index.json'), 'utf8'));
+    assert.equal(index.length, 2);
+  }
+});

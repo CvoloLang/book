@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "book:core:test": "node --test scripts/tests/book-core.test.mjs",
     "docs:build": "node scripts/build-content.mjs",
     "dev": "npm run docs:build && npm run docs:verify && svelte-kit sync && vite dev",
     "build": "npm run diagrams:test && npm run docs:build && npm run docs:verify && svelte-kit sync && vite build",

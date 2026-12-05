@@ -1,52 +1,15 @@
 import { createHighlighter, type HighlighterCore } from 'shiki';
 import type { CodeTokens } from '@cvolo/visuals';
-import cvoloGrammar from '../grammars/cvolo.tmLanguage.json' with { type: 'json' };
-import layoutGrammar from '../grammars/cvolo-layout.tmLanguage.json' with { type: 'json' };
-import projectGrammar from '../grammars/cvolo-project.tmLanguage.json' with { type: 'json' };
+import { languages, inferLanguage } from './highlighting.ts';
 
 let highlighterPromise: Promise<HighlighterCore> | undefined;
 
 function getHighlighter() {
   highlighterPromise ??= createHighlighter({
     themes: ['github-light', 'github-dark'],
-    langs: [
-      { ...cvoloGrammar, name: 'cvolo', aliases: ['cvo'] } as any,
-      { ...layoutGrammar, name: 'cvolo-layout', aliases: ['layout'] } as any,
-      { ...projectGrammar, name: 'cvolo-project', aliases: ['cvolo-project', 'cvproj'] } as any,
-      'json',
-      'toml',
-      'xml',
-      'c',
-      'llvm',
-      'markdown',
-      'bash',
-      'javascript',
-      'typescript',
-      'diff'
-    ]
+    langs: languages
   });
   return highlighterPromise;
-}
-
-function inferLanguage(code: string, requested?: string) {
-  const lang = requested?.trim().toLowerCase() ?? '';
-
-  if (lang === 'cvolo' || lang === 'cvo' || lang === 'csharp' || lang === 'cs') return 'cvolo';
-  if (lang === 'cvolo-layout' || lang === 'layout') return 'cvolo-layout';
-  if (lang === 'cvolo-project' || lang === 'cvproj') return 'cvolo-project';
-  if (lang === 'text' || lang === 'txt' || lang === 'plain') {
-    if (/^Target:\s+/m.test(code) || /Offset\s+Size\s+Align\s+Field\s+Type/.test(code)) return 'cvolo-layout';
-    return 'text';
-  }
-  if (lang === 'antlr') return 'text';
-  if (['json', 'toml', 'xml', 'c', 'llvm', 'markdown', 'md', 'bash', 'sh', 'javascript', 'js', 'typescript', 'ts', 'diff', 'patch'].includes(lang)) {
-    const aliases: Record<string, string> = { md: 'markdown', sh: 'bash', js: 'javascript', ts: 'typescript', patch: 'diff' };
-    return aliases[lang] ?? lang;
-  }
-
-  if (/^\s*<\?xml|^\s*<[A-Za-z][^>]*>/m.test(code)) return 'xml';
-  if (/^Target:\s+/m.test(code) || /Offset\s+Size\s+Align\s+Field\s+Type/.test(code)) return 'cvolo-layout';
-  return 'cvolo';
 }
 
 export async function highlightCode(code: string, requestedLanguage?: string) {

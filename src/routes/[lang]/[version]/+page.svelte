@@ -9,7 +9,7 @@
 
 <svelte:head>
   <title>{siteConfig.site.title}</title>
-  <meta name="description" content="Cvolo documentation: Book, Advanced, Base SDK, and standard library." />
+  <meta name="description" content={(siteConfig.home as Record<string, { layoutDescription: string }>)[language]?.layoutDescription ?? siteConfig.site.title} />
 </svelte:head>
 
 <Landing {language} {version} />
