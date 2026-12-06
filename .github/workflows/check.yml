@@ -106,7 +106,23 @@ jobs:
           node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/search-index.json"
           grep -q "Managed host acceptance marker" "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/en/main/docs/guide/welcome/index.html"
           timeout 60s bash -c 'npx --no-install book preview "$RUNNER_TEMP/engine-project" & server=$!; trap "kill $server 2>/dev/null || true" EXIT; until curl -fsS http://localhost:4173/en/main/docs/guide/welcome/ > /tmp/book-preview.html; do sleep 1; done; grep -q "Managed host acceptance marker" /tmp/book-preview.html'
-          cd "$RUNNER_TEMP/engine-project"
+          # Install a second version of the same engine and verify that project data survives.
+          project="$RUNNER_TEMP/engine-project"
+          (cd "$project" && find src/content config static -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/project-before.sha256"
+          cd "$GITHUB_WORKSPACE"
+          node scripts/package-book-engine.mjs "$RUNNER_TEMP/engine-upgrade" 0.1.1-test
+          cd "$RUNNER_TEMP/engine-consumer"
+          npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/engine-upgrade/cvolo-book-engine-0.1.1-test.tgz"
+          npx --no-install book prepare "$project"
+          test "$(cat "$project/.book-engine/0.1.1-test/.book-managed")" = "0.1.1-test"
+          test "$(cat "$project/.book-engine/0.1.0/.book-managed")" = "0.1.0"
+          npx --no-install book build "$project"
+          grep -q "Managed host acceptance marker" "$project/.book-engine/0.1.1-test/build/en/main/docs/guide/welcome/index.html"
+          grep -qx "Project asset" "$project/.book-engine/0.1.1-test/build/custom/asset.txt"
+          (cd "$project" && sha256sum -c "$RUNNER_TEMP/project-before.sha256")
+          (cd "$project" && find src/content config static -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/project-after.sha256"
+          cmp "$RUNNER_TEMP/project-before.sha256" "$RUNNER_TEMP/project-after.sha256"
+          cd "$project"
           npm ci
           npm run build
           test -s build/en/main/docs/guide/compatibility/index.html
