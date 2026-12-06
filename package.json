@@ -23,8 +23,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/kit": "^2.70.3",
+    "@sveltejs/adapter-static": "3.0.11",
+    "@sveltejs/kit": "2.70.4",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.18.0",
@@ -36,8 +36,8 @@
     "vite": "^7.3.6"
   },
   "dependencies": {
-    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.1/cvolo-cvis-0.2.1.tgz",
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.1/cvolo-visuals-0.2.1.tgz",
+    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-cvis-0.2.2.tgz",
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-visuals-0.2.2.tgz",
     "@lucide/svelte": "^0.575.0",
     "@shikijs/monaco": "4.5.0",
     "bits-ui": "^2.16.1",
@@ -49,5 +49,8 @@
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "overrides": {
+    "lodash-es": "4.18.1"
   }
 }

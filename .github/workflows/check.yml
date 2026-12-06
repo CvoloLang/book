@@ -2,7 +2,8 @@ name: Check documentation
 
 on:
   push:
-    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration, feature/cvis-integration, feature/book-core]
+    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration, feature/cvis-integration, feature/book-core, fix/dependency-audit, 'release/v*']
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -75,6 +76,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/book-release"
           (cd "$RUNNER_TEMP/book-starter" && zip -qr "$RUNNER_TEMP/book-release/book-starter.zip" .)
           npm pack ./packages/book-core --pack-destination "$RUNNER_TEMP/book-release"
+          (cd "$RUNNER_TEMP/book-release" && sha256sum *.zip *.tgz > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: book-template
@@ -108,3 +110,29 @@ jobs:
           name: visuals-browser-failures-${{ matrix.browser }}
           path: test-results/
           if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')
+    needs: [check, template, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: book-template
+          path: release
+      - name: Publish Book preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/book-core/package.json').version")
+          tag="${GITHUB_REF_NAME#release/}"
+          test "$tag" = "v$version"
+          (cd release && sha256sum -c SHA256SUMS)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release exists; leaving published assets unchanged."
+            exit 0
+          fi
+          gh release create "$tag" release/*.zip release/*.tgz release/SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Book $version preview" --notes-file docs/release-acceptance.md --prerelease
