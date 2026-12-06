@@ -117,6 +117,7 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
     const entries=await readdir(dir,{withFileTypes:true});
     const files=[];
     for(const e of entries){
+      if(e.name.startsWith('.')) continue;
       const absolute=path.join(dir,e.name);
       if(e.isDirectory()) files.push(...await walk(absolute));
       else if(e.isFile()&&e.name.endsWith('.md')) files.push(absolute);
@@ -128,6 +129,7 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
     const entries=await readdir(dir,{withFileTypes:true});
     const files=[];
     for(const e of entries){
+      if(e.name.startsWith('.')) continue;
       const absolute=path.join(dir,e.name);
       if(e.isDirectory()) files.push(...await walkChapterConfigs(absolute));
       else if(e.isFile()&&e.name==='chapter.toml') files.push(absolute);
