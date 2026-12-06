@@ -1,0 +1,34 @@
+name: Dependency upgrade validation
+on:
+  push:
+    branches: [fix/dependency-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve compatible security updates
+        run: |
+          npm pkg set 'overrides.lodash-es=4.18.1'
+          npm update @sveltejs/kit @sveltejs/adapter-static --ignore-scripts
+          npm ls lodash-es @sveltejs/kit @sveltejs/adapter-static
+          npm audit --json > audit.json || test -s audit.json
+          node -e 'console.log(JSON.stringify(require("./audit.json").metadata, null, 2))'
+      - run: npm ci
+      - run: npm run book:core:test
+      - run: npm run check
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-dependency-update
+          path: |
+            package.json
+            package-lock.json
+            audit.json
+          if-no-files-found: error
