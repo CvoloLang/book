@@ -15,7 +15,9 @@ async function main() {
   await mkdir(target, { recursive: true });
   if ((await readdir(target)).length) throw new Error('Destination must be empty.');
   await readFile(path.join(host, 'package.json'));
-  await cp(host, target, { recursive: true, errorOnExist: true, force: false });
+  for (const entry of await readdir(host)) {
+    await cp(path.join(host, entry), path.join(target, entry), { recursive: true, errorOnExist: true, force: false });
+  }
   console.log('Book project initialized at ' + target);
 }
 

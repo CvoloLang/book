@@ -81,6 +81,10 @@ jobs:
           cd "$RUNNER_TEMP/engine-consumer"
           npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/book-release/cvolo-book-engine-0.1.0.tgz"
           npx --no-install book init "$RUNNER_TEMP/engine-project"
+          if npx --no-install book init "$RUNNER_TEMP/engine-project"; then
+            echo "Engine init unexpectedly accepted a nonempty destination"
+            exit 1
+          fi
           cd "$RUNNER_TEMP/engine-project"
           npm ci
           npm run build
