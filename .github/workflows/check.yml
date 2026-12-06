@@ -56,6 +56,9 @@ jobs:
       - name: Build standalone site
         run: |
           cd "$RUNNER_TEMP/book-template"
+          mkdir -p src/content/main/en/guide/.obsidian/plugins/example
+          printf '{}' > src/content/main/en/guide/.obsidian/plugins/example/manifest.json
+          printf 'Private plugin notes\n' > src/content/main/en/guide/.obsidian/plugins/example/README.md
           npm ci
           npm run check
           npm run build
@@ -70,12 +73,37 @@ jobs:
           grep -q 'book-assets/main/en/guide/sample.png' "$page"
           grep -q 'book-diagram' "$page"
           test -s build/book-assets/main/en/guide/sample.png
+          test ! -e build/en/main/docs/guide/.obsidian
+          test -f src/content/main/en/guide/.obsidian/plugins/example/README.md
       - name: Package clean starter and Book Core
         run: |
           node scripts/create-book-template.mjs "$RUNNER_TEMP/book-starter"
           mkdir -p "$RUNNER_TEMP/book-release"
           (cd "$RUNNER_TEMP/book-starter" && zip -qr "$RUNNER_TEMP/book-release/book-starter.zip" .)
           npm pack ./packages/book-core --pack-destination "$RUNNER_TEMP/book-release"
+          node scripts/package-book-engine.mjs "$RUNNER_TEMP/book-release"
+          mkdir "$RUNNER_TEMP/engine-consumer"
+          cd "$RUNNER_TEMP/engine-consumer"
+          npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/book-release/cvolo-book-engine-0.1.0.tgz"
+          npx --no-install book init "$RUNNER_TEMP/engine-project"
+          if npx --no-install book init "$RUNNER_TEMP/engine-project"; then
+            echo "Engine init unexpectedly accepted a nonempty destination"
+            exit 1
+          fi
+          npx --no-install book prepare "$RUNNER_TEMP/engine-project"
+          npx --no-install book prepare "$RUNNER_TEMP/engine-project"
+          test -f "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/.book-managed"
+          test ! -e "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/src/content"
+          test ! -e "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/config"
+          test -f "$RUNNER_TEMP/engine-project/src/content/main/en/guide/welcome.md"
+          printf "\\nManaged host acceptance marker.\\n" >> "$RUNNER_TEMP/engine-project/src/content/main/en/guide/welcome.md"
+          npx --no-install book build "$RUNNER_TEMP/engine-project"
+          grep -q "Managed host acceptance marker" "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/en/main/docs/guide/welcome/index.html"
+          timeout 60s bash -c 'npx --no-install book preview "$RUNNER_TEMP/engine-project" & server=$!; trap "kill $server 2>/dev/null || true" EXIT; until curl -fsS http://localhost:4173/en/main/docs/guide/welcome/ > /tmp/book-preview.html; do sleep 1; done; grep -q "Managed host acceptance marker" /tmp/book-preview.html'
+          cd "$RUNNER_TEMP/engine-project"
+          npm ci
+          npm run build
+          test -s build/en/main/docs/guide/compatibility/index.html
           (cd "$RUNNER_TEMP/book-release" && sha256sum *.zip *.tgz > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:

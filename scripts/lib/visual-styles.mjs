@@ -8,7 +8,7 @@ import { mergeStyleLibrary, styleName } from '@cvolo/visuals';
  * @param {string} source
  * @param {string} [directory]
  */
-export async function resolveDiagramStyleLibrary(source, directory = path.resolve('config/visuals')) {
+export async function resolveDiagramStyleLibrary(source, directory = path.resolve(process.env.BOOK_PROJECT_ROOT || '.', 'config/visuals')) {
   const document = JSON.parse(source);
   if (document.styleLibrary === undefined) return source;
   const reference = document.styleLibrary;

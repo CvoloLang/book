@@ -1,0 +1,11 @@
+# Book Engine
+
+An initial npm distribution of the complete Book web host. The package contains a clean, versioned starter, not the Cvolo documentation.
+
+Install the packed package and run `npx book init ../my-docs`. In the new directory run `npm ci` and `npm run dev`.
+
+This is the first packaging step: initialized projects still own a copy of the host. Managed commands use the original content and configuration without replacing them. The CLI deliberately refuses to initialize a nonempty directory.
+
+`book build PROJECT` builds the project using the installed engine version in `.book-engine/<version>`. Content and configuration are read from the original project; generated files and site output stay in the managed host. Use `book dev PROJECT` for live Markdown editing and `book preview PROJECT` after a successful managed build. External static assets are not yet supported.
+
+Engine versions are isolated by package version. Install a newer engine package with npm and run the managed commands again to prepare its own host. Keep `.book-engine/` out of version control. The cache is not the source of your notes or project configuration. Only use immutable released package versions; replacing a package without changing its version does not refresh an existing host.

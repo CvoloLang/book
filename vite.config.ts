@@ -14,7 +14,7 @@ function markdownDocs(): Plugin {
       await buildContent();
     },
     configureServer(server) {
-      const contentRoot = path.resolve('src/content');
+      const contentRoot = path.resolve(process.env.BOOK_PROJECT_ROOT || '.', 'src/content');
       server.watcher.add(contentRoot);
       server.watcher.on('all', async (event, file) => {
         if (!['add', 'change', 'unlink'].includes(event)) return;
