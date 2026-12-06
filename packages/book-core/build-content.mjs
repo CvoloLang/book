@@ -109,7 +109,7 @@ export async function buildContent({ root, contentDir = path.join(root, 'src', '
   function slugify(value) { return transliterateCyrillic(value).normalize('NFKD').replace(/#U([0-9A-F]{4})/gi,' u$1 ').replace(/[`*_~]/g,'').replace(/&/g,' and ').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').replace(/-{2,}/g,'-') || 'topic'; }
   function looseSourceKey(value) { return value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' '); }
   function displayTitle(raw) { return raw.replace(/\s+#+\s*$/,'').replace(/^\s*#+\s*/,'').replace(/`([^`]+)`/g,'$1').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1').trim(); }
-  function stripMarkdown(text) { return text.replace(/```[\s\S]*?```/g,' ').replace(/`([^`]+)`/g,'$1').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,' ').replace(/[#>*_~|]/g,' ').replace(/\s+/g,' ').trim(); }
+  function stripMarkdown(text) { return text.replace(/```[\s\S]*?```/g,' ').replace(/`([^`]+)`/g,'$1').replace(/!\[\[[^\]\n]+\]\]/g,' ').replace(/\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/g,(_whole,target,label)=>label??target).replace(/^[ \t]*>[ \t]*\[![a-z]+\][+-]?[ \t]*/gim,'').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/<[^>]+>/g,' ').replace(/[#>*_~|]/g,' ').replace(/\s+/g,' ').trim(); }
   function excerpt(markdown,fallback){const plain=stripMarkdown(markdown);return(plain||fallback).slice(0,230);}
   function compareNames(a,b){ return a.localeCompare(b,'en',{numeric:true,sensitivity:'base'}); }
 

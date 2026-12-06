@@ -380,7 +380,7 @@
 <svelte:window onkeydown={onWindowKeydown} />
 
 <svelte:head>
-  <title>{data.topic.title} · Cvolo</title>
+  <title>{data.topic.title} · {siteConfig.site.title}</title>
   <meta name="description" content={data.topic.excerpt} />
 </svelte:head>
 

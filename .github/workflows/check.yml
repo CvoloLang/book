@@ -2,7 +2,7 @@ name: Check documentation
 
 on:
   push:
-    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration, feature/cvis-integration, feature/book-core, fix/dependency-audit, 'release/v*']
+    branches: [master, dev, feature/markdown-diagrams, feature/visuals-package-integration, feature/cvis-integration, feature/book-core, fix/dependency-audit, fix/book-acceptance, 'release/v*']
     tags: ['v*']
   pull_request:
 
