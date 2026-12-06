@@ -26,6 +26,55 @@ async function init(target) {
   console.log('Book project initialized at ' + target);
 }
 
+/** Initialize only project-owned files; the installed engine owns the web host. */
+async function initManaged(target) {
+  await mkdir(target, { recursive: true });
+  if ((await readdir(target)).length) throw new Error('Destination must be empty.');
+  await mkdir(path.join(target, 'src'), { recursive: true });
+  for (const entry of ['src/content', 'config']) {
+    await cp(path.join(host, entry), path.join(target, entry), { recursive: true, errorOnExist: true, force: false });
+  }
+  await mkdir(path.join(target, 'static'));
+  await writeFile(path.join(target, '.gitignore'), 'node_modules/\n/.book-engine/\n', { flag: 'wx' });
+  const manifest = {
+    name: 'book-project',
+    private: true,
+    version: '0.1.0',
+    scripts: { dev: 'book dev .', build: 'book build .', preview: 'book preview .' }
+  };
+  await writeFile(path.join(target, 'package.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
+  console.log('Managed Book project initialized at ' + target);
+  console.log('Install the Book engine package in that project before running npm scripts.');
+}
+
+/** Copy only project-owned data into a new managed project; keep the source intact. */
+async function migrate(source, target) {
+  const relative = path.relative(source, target);
+  if (!relative || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
+    throw new Error('Migration destination must be outside the source project.');
+  }
+  for (const entry of ['src/content', 'config']) {
+    if (!(await lstat(path.join(source, entry))).isDirectory()) throw new Error('Missing project directory: ' + entry);
+  }
+  await mkdir(target, { recursive: true });
+  if ((await readdir(target)).length) throw new Error('Destination must be empty.');
+  await initManaged(target);
+  for (const entry of ['src/content', 'config', 'static']) {
+    const input = path.join(source, entry);
+    if (!(await exists(input))) continue;
+    await rm(path.join(target, entry), { recursive: true, force: true });
+    await cp(input, path.join(target, entry), {
+      recursive: true,
+      filter: async file => {
+        if ((await lstat(file)).isSymbolicLink()) return false;
+        const relative = path.relative(input, file).split(path.sep);
+        return entry !== 'static' || !['book-assets', 'search-index.json'].includes(relative[0]);
+      }
+    });
+  }
+  console.log('Migrated project data to ' + target + '; source left unchanged.');
+}
+
 /** Materialize a private host beside the project data without editing the data. */
 async function prepare(project) {
   const content = path.join(project, 'src/content');
@@ -115,12 +164,17 @@ async function runHost(project, command) {
 
 async function main() {
   const [command, destination, ...rest] = process.argv.slice(2);
-  if (!['init', 'prepare', 'build', 'dev', 'preview'].includes(command) || !destination || rest.length) {
-    throw new Error('Usage: book <init|prepare|build|dev|preview> DESTINATION');
+  if (command === 'migrate' && destination && rest.length === 1) {
+    await migrate(path.resolve(destination), path.resolve(rest[0]));
+    return;
+  }
+  if (!['init', 'init-managed', 'prepare', 'build', 'dev', 'preview'].includes(command) || !destination || rest.length) {
+    throw new Error('Usage: book <init|init-managed|prepare|build|dev|preview> DESTINATION; or book migrate SOURCE DESTINATION');
   }
 
   const target = path.resolve(destination);
   if (command === 'init') await init(target);
+  else if (command === 'init-managed') await initManaged(target);
   else if (command === 'prepare') console.log(await prepare(target));
   else await runHost(target, command);
 }

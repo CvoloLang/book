@@ -122,6 +122,27 @@ jobs:
           (cd "$project" && sha256sum -c "$RUNNER_TEMP/project-before.sha256")
           (cd "$project" && find src/content config static -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/project-after.sha256"
           cmp "$RUNNER_TEMP/project-before.sha256" "$RUNNER_TEMP/project-after.sha256"
+          npx --no-install book init-managed "$RUNNER_TEMP/minimal-project"
+          cd "$RUNNER_TEMP/minimal-project"
+          test ! -e vite.config.ts
+          test ! -e src/routes
+          test -f src/content/main/en/guide/welcome.md
+          npm install --offline --ignore-scripts --no-audit --no-fund --save-dev "$RUNNER_TEMP/book-release/cvolo-book-engine-0.1.0.tgz"
+          npm run build
+          test -s .book-engine/0.1.0/build/en/main/docs/guide/welcome/index.html
+          cd "$RUNNER_TEMP/engine-consumer"
+          mkdir -p "$project/src/content/main/en/guide/.obsidian"
+          printf '{}' > "$project/src/content/main/en/guide/.obsidian/app.json"
+          npx --no-install book migrate "$project" "$RUNNER_TEMP/migrated-project"
+          migrated="$RUNNER_TEMP/migrated-project"
+          test ! -e "$migrated/src/routes"
+          test ! -e "$migrated/static/search-index.json"
+          diff -r "$project/src/content" "$migrated/src/content"
+          diff -r "$project/config" "$migrated/config"
+          cmp "$project/static/custom/asset.txt" "$migrated/static/custom/asset.txt"
+          if npx --no-install book migrate "$project" "$migrated"; then exit 1; fi
+          npx --no-install book build "$migrated"
+          grep -q "Managed host acceptance marker" "$migrated/.book-engine/0.1.1-test/build/en/main/docs/guide/welcome/index.html"
           cd "$project"
           npm ci
           npm run build
