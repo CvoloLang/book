@@ -7,6 +7,7 @@ import { buildContent } from './scripts/build-content.mjs';
 
 function markdownDocs(): Plugin {
   let rebuilding = false;
+  let pending = false;
   return {
     name: 'cvolo-markdown-docs',
     async buildStart() {
@@ -17,10 +18,18 @@ function markdownDocs(): Plugin {
       server.watcher.add(contentRoot);
       server.watcher.on('all', async (event, file) => {
         if (!['add', 'change', 'unlink'].includes(event)) return;
-        if (!file.endsWith('.md') || !path.resolve(file).startsWith(contentRoot) || rebuilding) return;
+        const relative = path.relative(contentRoot, path.resolve(file));
+        if (relative.startsWith('..' + path.sep) || relative === '..' || path.isAbsolute(relative)) return;
+        if (relative.split(path.sep).some(part => part.startsWith('.'))) return;
+        if (!/\.(md|toml|png|jpe?g|gif|webp|avif)$/i.test(file)) return;
+        pending = true;
+        if (rebuilding) return;
         rebuilding = true;
         try {
-          await buildContent();
+          while (pending) {
+            pending = false;
+            await buildContent();
+          }
           server.ws.send({ type: 'full-reload' });
         } finally {
           rebuilding = false;
