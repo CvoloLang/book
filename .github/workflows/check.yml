@@ -85,6 +85,12 @@ jobs:
             echo "Engine init unexpectedly accepted a nonempty destination"
             exit 1
           fi
+          npx --no-install book prepare "$RUNNER_TEMP/engine-project"
+          npx --no-install book prepare "$RUNNER_TEMP/engine-project"
+          test -f "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/.book-managed"
+          test ! -e "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/src/content"
+          test ! -e "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/config"
+          test -f "$RUNNER_TEMP/engine-project/src/content/main/en/guide/welcome.md"
           cd "$RUNNER_TEMP/engine-project"
           npm ci
           npm run build
