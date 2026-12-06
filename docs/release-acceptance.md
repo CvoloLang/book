@@ -25,8 +25,10 @@ The CI audit for commit b5b7f4a reported 11 affected packages (9 high, 1 moderat
 
 The reported chains include CVIS -> Langium -> Chevrotain -> lodash-es, SvelteKit and its cookie dependency, and adapter-static. Upgrade compatible dependencies and rebuild the CVIS release where necessary; do not force incompatible major upgrades or suppress audit findings. Static hosting does not expose a live SvelteKit server, but build-time and browser dependencies still require review.
 
-Audit reference: https://github.com/CvoloLang/book/actions/runs/47564181649
+Updated audit: https://github.com/CvoloLang/book/actions/runs/47640828746
+
+Book now uses Visuals and CVIS 0.2.2, lodash-es 4.18.1, Vite 7.3.8, SvelteKit 2.70.4 and adapter-static 3.0.11. The validated audit reports six affected packages (one high, five low). Remaining advisories are associated with SvelteKit, including remote functions and cookie handling, and dependent packages. The distribution is intended for trusted local Markdown and static hosting only; do not expose a development or preview server publicly. SvelteKit 3 migration is deferred because it requires configuration changes and compatible UI dependencies. This is a preview, not a security-cleared stable release.
 
 ## Distribution
 
-Use the book-template artifact from a successful branch CI run. It contains a clean starter ZIP and a Book Core npm tarball. A stable GitHub release is not yet published.
+Use the book-template artifact from a successful branch CI run. It contains a clean starter ZIP and a Book Core npm tarball. The preview release workflow publishes book-starter.zip, the core npm tarball and SHA256SUMS after all checks succeed. Stable promotion requires manual acceptance and review of remaining advisories.
