@@ -97,7 +97,13 @@ jobs:
           test ! -e "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/config"
           test -f "$RUNNER_TEMP/engine-project/src/content/main/en/guide/welcome.md"
           printf "\\nManaged host acceptance marker.\\n" >> "$RUNNER_TEMP/engine-project/src/content/main/en/guide/welcome.md"
+          mkdir -p "$RUNNER_TEMP/engine-project/static/custom"
+          printf "Project asset" > "$RUNNER_TEMP/engine-project/static/custom/asset.txt"
+          printf "Invalid generated index" > "$RUNNER_TEMP/engine-project/static/search-index.json"
           npx --no-install book build "$RUNNER_TEMP/engine-project"
+          grep -qx "Project asset" "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/custom/asset.txt"
+          grep -qx "Invalid generated index" "$RUNNER_TEMP/engine-project/static/search-index.json"
+          node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/search-index.json"
           grep -q "Managed host acceptance marker" "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/en/main/docs/guide/welcome/index.html"
           timeout 60s bash -c 'npx --no-install book preview "$RUNNER_TEMP/engine-project" & server=$!; trap "kill $server 2>/dev/null || true" EXIT; until curl -fsS http://localhost:4173/en/main/docs/guide/welcome/ > /tmp/book-preview.html; do sleep 1; done; grep -q "Managed host acceptance marker" /tmp/book-preview.html'
           cd "$RUNNER_TEMP/engine-project"
