@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { cp, mkdir, readdir, readFile, writeFile, rename, rm, lstat } from 'node:fs/promises';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const host = fileURLToPath(new URL('./host/', import.meta.url));
@@ -59,15 +60,33 @@ async function prepare(project) {
   return target;
 }
 
+/** Execute the versioned host using the original project as its content root. */
+async function build(project) {
+  const target = await prepare(project);
+  const env = { ...process.env, BOOK_PROJECT_ROOT: project };
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const run = args => {
+    const result = spawnSync(npm, args, { cwd: target, env, stdio: 'inherit', shell: process.platform === 'win32' });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error('Book host command failed: ' + args.join(' '));
+  };
+  if (!(await exists(path.join(target, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite')))) {
+    run(['ci', '--no-audit', '--no-fund']);
+  }
+  run(['run', 'build']);
+  console.log('Built site: ' + path.join(target, 'build'));
+}
+
 async function main() {
   const [command, destination, ...rest] = process.argv.slice(2);
-  if (!['init', 'prepare'].includes(command) || !destination || rest.length) {
-    throw new Error('Usage: book <init|prepare> DESTINATION');
+  if (!['init', 'prepare', 'build'].includes(command) || !destination || rest.length) {
+    throw new Error('Usage: book <init|prepare|build> DESTINATION');
   }
 
   const target = path.resolve(destination);
   if (command === 'init') await init(target);
-  else console.log(await prepare(target));
+  else if (command === 'prepare') console.log(await prepare(target));
+  else await build(target);
 }
 
 try {

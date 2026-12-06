@@ -6,7 +6,7 @@ import { readToml } from './lib/toml.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(process.env.BOOK_PROJECT_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const contentRoot = path.join(root, 'src', 'content');
 
 const failures = [];
