@@ -16,11 +16,11 @@ jobs:
           node-version: 22
       - name: Resolve compatible security updates
         run: |
-          npm pkg set 'overrides.lodash-es=4.18.1' 'devDependencies.@sveltejs/kit=3.5.0' 'devDependencies.@sveltejs/adapter-static=4.0.1' 'devDependencies.@sveltejs/vite-plugin-svelte=^7.0.0' 'devDependencies.vite=^8.0.0'
+          npm pkg set 'overrides.lodash-es=4.18.1' 'devDependencies.@sveltejs/kit=3.5.0' 'devDependencies.@sveltejs/adapter-static=4.0.1' 'devDependencies.@sveltejs/vite-plugin-svelte=^7.0.0' 'devDependencies.vite=^8.0.0' 'devDependencies.typescript=6.0.3'
           # Resolve the coordinated major upgrade without stale peer selections.
           rm package-lock.json
           npm install --ignore-scripts
-          npm ls lodash-es @sveltejs/kit @sveltejs/adapter-static @sveltejs/vite-plugin-svelte vite
+          npm ls lodash-es @sveltejs/kit @sveltejs/adapter-static @sveltejs/vite-plugin-svelte vite typescript
           npm audit --json > audit.json || test -s audit.json
           node -e 'const a=require("./audit.json"); console.log(JSON.stringify({metadata:a.metadata,vulnerabilities:a.vulnerabilities},null,2))'
       - run: npm ci
