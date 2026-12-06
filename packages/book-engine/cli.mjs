@@ -40,6 +40,8 @@ async function prepare(project) {
   const target = path.join(cache, engine.version);
   if (await exists(target)) {
     if (!(await lstat(target)).isDirectory()) throw new Error('Invalid engine host directory.');
+    const marker = await readFile(path.join(target, '.book-managed'), 'utf8');
+    if (marker.trim() !== engine.version) throw new Error('Invalid engine host marker.');
     return target;
   }
 
@@ -64,6 +66,9 @@ async function prepare(project) {
 async function runHost(project, command) {
   const target = await prepare(project);
   const env = { ...process.env, BOOK_PROJECT_ROOT: project };
+  if (command === 'preview' && !(await exists(path.join(target, 'build', 'index.html')))) {
+    throw new Error('Build the project before starting preview: book build PROJECT');
+  }
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const run = args => {
     const result = spawnSync(npm, args, { cwd: target, env, stdio: 'inherit', shell: process.platform === 'win32' });
@@ -72,9 +77,6 @@ async function runHost(project, command) {
   };
   if (!(await exists(path.join(target, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite')))) {
     run(['ci', '--no-audit', '--no-fund']);
-  }
-  if (command === 'preview' && !(await exists(path.join(target, 'build', 'index.html')))) {
-    throw new Error('Build the project before starting preview: book build PROJECT');
   }
   run(['run', command]);
   if (command === 'build') console.log('Built site: ' + path.join(target, 'build'));

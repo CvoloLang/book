@@ -17,3 +17,6 @@ static/book-assets/
 
 # Temporary installed-package smoke test
 /.visuals-package-test-*/
+
+# Versioned local Book engine hosts
+/.book-engine/
