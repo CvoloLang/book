@@ -1,5 +1,6 @@
 <script lang="ts">
   import '../app.css';
+  import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import Header from '$lib/components/Header.svelte';
   import SearchDialog from '$lib/components/SearchDialog.svelte';
@@ -9,6 +10,11 @@
   let { children } = $props();
   let searchOpen = $state(false);
   let lang = $derived($page.params.lang ?? siteConfig.site.defaultLanguage);
+
+  onMount(() => {
+    document.documentElement.dataset.bookReady = 'true';
+    return () => { delete document.documentElement.dataset.bookReady; };
+  });
 
   function globalShortcut(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;

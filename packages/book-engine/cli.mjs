@@ -159,17 +159,23 @@ async function runHost(project, command) {
   }
   if (command !== 'preview') await publishStatic(project, target);
   run(['run', command]);
-  if (command === 'build') console.log('Built site: ' + path.join(target, 'build'));
+  if (command === 'build') {
+    console.log('Built site: ' + path.join(target, 'build'));
+  }
 }
 
 async function main() {
   const [command, destination, ...rest] = process.argv.slice(2);
+  if (command === 'output' && destination && !rest.length) {
+    console.log(path.join(path.resolve(destination), '.book-engine', engine.version, 'build'));
+    return;
+  }
   if (command === 'migrate' && destination && rest.length === 1) {
     await migrate(path.resolve(destination), path.resolve(rest[0]));
     return;
   }
   if (!['init', 'init-managed', 'prepare', 'build', 'dev', 'preview'].includes(command) || !destination || rest.length) {
-    throw new Error('Usage: book <init|init-managed|prepare|build|dev|preview> DESTINATION; or book migrate SOURCE DESTINATION');
+    throw new Error('Usage: book <init|init-managed|prepare|build|dev|preview|output> DESTINATION; or book migrate SOURCE DESTINATION');
   }
 
   const target = path.resolve(destination);

@@ -31,4 +31,12 @@ Book now uses Visuals and CVIS 0.2.2, lodash-es 4.18.1, Vite 7.3.8, SvelteKit 2.
 
 ## Distribution
 
-Use the book-template artifact from a successful branch CI run. It contains a clean starter ZIP and a Book Core npm tarball. The preview release workflow publishes book-starter.zip, the core npm tarball and SHA256SUMS after all checks succeed. Stable promotion requires manual acceptance and review of remaining advisories.
+Use the book-template artifact from a successful branch CI run. It contains a clean starter ZIP, Book Core and Book Engine npm tarballs, and SHA256SUMS. The preview release workflow publishes these assets after all required checks succeed. Stable promotion requires manual acceptance and review of remaining advisories.
+
+## Managed engine acceptance
+
+CI 47671748285 passed the managed build, preview, two-version upgrade, minimal project and migration scenarios. Windows standalone production build was manually verified; managed Windows commands still need manual acceptance. CI 47677660646 failed the prefixed Pages resource check and Chromium navigation probe. Do not publish until these checks pass. The navigation test must distinguish a click before hydration from a reload after hydration; both cold-start responsiveness and production navigation remain acceptance concerns.
+
+CI 47695085670 passed all Linux acceptance checks, including resolved Pages resources and hydrated navigation in Chromium, Firefox and WebKit. A successful run does not establish that cold-start reloads are eliminated. Windows managed build is now a required release check, including a project path containing spaces. Actual Pages deployment and manual Obsidian live-edit acceptance are still outstanding.
+
+CI 47774569418 passed all required checks including Windows managed build. Manual Windows managed dev, build and preview were confirmed by the project owner; production navigation had no noticeable delays, while dev remained slow. Live Obsidian edits and actual Pages deployment have not been confirmed. Keep these as explicit outstanding checks rather than treating them as completed.

@@ -15,7 +15,9 @@ export async function createTemplate(destination) {
 
   const excluded = new Set([
     'src/content', 'src/lib/generated', 'static/search-index.json', 'static/book-assets', 'static/brand',
-    'scripts/tests', 'scripts/create-book-template.mjs', 'config/go-to-definition.html', 'config/book.toml', 'config/versions.toml'
+    'scripts/tests', 'scripts/create-book-template.mjs', 'scripts/package-book-engine.mjs',
+    'scripts/benchmark-visuals.mjs', 'scripts/export-diagrams.mjs', 'scripts/export-diagram-html.mjs',
+    'config/go-to-definition.html', 'config/book.toml', 'config/versions.toml'
   ]);
   const copy = async (name) => {
     await cp(path.join(root, name), path.join(target, name), {

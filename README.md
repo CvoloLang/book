@@ -1,11 +1,21 @@
-# 🦅 Cvolo Documentation
+# Book — Cvolo documentation and reusable engine
 
 [![Documentation](https://img.shields.io/badge/Documentation-Read_Online-007ACC?logo=readthedocs)](https://cvololang.github.io/book/)
 [![Svelte 5](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte)](https://svelte.dev/)
 [![SvelteKit](https://img.shields.io/badge/SvelteKit-2-FF3E00?logo=svelte)](https://svelte.dev/docs/kit)
 [![GitHub Pages](https://img.shields.io/badge/Deployment-GitHub_Pages-222222?logo=github)](https://cvololang.github.io/book/)
 
-**Cvolo Docs** is the official documentation website for the [Cvolo programming language](https://github.com/IgorShaposhnikov/Cvolo). It provides a versioned guide to the language, examples written in Cvolo, and reference material for documentation contributors.
+Book is a reusable Markdown documentation system with interactive diagrams. This repository currently contains both the Book implementation and the official documentation of the [Cvolo programming language](https://github.com/IgorShaposhnikov/Cvolo). The Cvolo articles are not included in the standalone engine distribution.
+
+## Choose your workflow
+
+| Goal | Entry point |
+| --- | --- |
+| Read Cvolo documentation | [Website](https://cvololang.github.io/book/) |
+| Create or migrate a documentation project | [Book Engine](packages/book-engine/README.md) |
+| Integrate the content generator | [Book Core](packages/book-core/README.md) |
+| Develop Book itself | Local development instructions below |
+| Check release readiness | [Release acceptance](docs/release-acceptance.md) |
 
 ## 🌍 Supported Languages
 
@@ -54,18 +64,11 @@ npm run build
 
 ## Standalone documentation projects
 
-On the `feature/book-core` branch, create a clean site for another project:
+For new projects, use the managed Book Engine rather than cloning the frontend. The engine is installed as a versioned npm package; project Markdown, configuration and assets remain separate. See the [installation, migration, upgrade and Pages guide](packages/book-engine/README.md).
 
-```bash
-node scripts/create-book-template.mjs ../my-docs
-cd ../my-docs
-npm ci
-npm run dev
-```
+For engine development and compatibility testing, a full source starter can still be generated with `node scripts/create-book-template.mjs ../my-docs`. This is not the recommended everyday authoring workflow.
 
-The destination must be an empty directory outside the Book repository. The template includes the web host, locked dependencies, Book Core and a sample CVIS diagram, but not the Cvolo articles. Edit `config/book.toml`, `config/versions.toml` and Markdown under `src/content/`. Run `npm run build` to generate the deployable site in `build/`.
-
-The standalone template is also packaged by the branch's CI after its independent build succeeds. Book Core can be used separately as a content generator; see [its API and CLI](packages/book-core/README.md).
+Book Core and Book Engine are built into separate npm tarballs by CI. The current Book 0.1.0 distribution is a preview candidate, not a published stable release.
 
 ## 🗂 Documentation Structure
 

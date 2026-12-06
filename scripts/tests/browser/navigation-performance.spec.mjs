@@ -3,6 +3,8 @@ import { performance } from 'node:perf_hooks';
 
 test('documentation navigation stays within the same browser document', async ({ page }, testInfo) => {
   const timings = {};
+  page.on('console', message => { if (/\[vite\]|reload|error/i.test(message.text())) console.log('Navigation browser:', message.text()); });
+  page.on('pageerror', error => console.log('Navigation page error:', error.message));
   const start = performance.now();
   await page.goto('/');
   timings.initialLoadMs = Math.round(performance.now() - start);
@@ -10,6 +12,7 @@ test('documentation navigation stays within the same browser document', async ({
   await expect(link).toBeVisible();
   const href = await link.getAttribute('href');
   await page.goto(href);
+  await expect(page.locator('html')).toHaveAttribute('data-book-ready', 'true');
   const card = page.locator('main a.group').first();
   await expect(card).toBeVisible();
   const destination = await card.getAttribute('href');
@@ -26,6 +29,7 @@ test('documentation navigation stays within the same browser document', async ({
   await card.click();
   await page.waitForURL(url => url.pathname === new URL(destination, url.origin).pathname);
   timings.repeatArticleMs = Math.round(performance.now() - repeat);
+  expect(await page.evaluate(() => window.__bookNavigationProbe)).toBe(true);
   console.log('Book navigation timings:', JSON.stringify(timings));
   await testInfo.attach('navigation-timings', { body: JSON.stringify(timings, null, 2), contentType: 'application/json' });
 });

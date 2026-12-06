@@ -56,6 +56,12 @@ jobs:
       - name: Build standalone site
         run: |
           cd "$RUNNER_TEMP/book-template"
+          for script in create-book-template package-book-engine benchmark-visuals export-diagrams export-diagram-html; do
+            test ! -e "scripts/$script.mjs"
+          done
+          test ! -e scripts/tests
+          test ! -e config/go-to-definition.html
+          test ! -e static/brand
           mkdir -p src/content/main/en/guide/.obsidian/plugins/example
           printf '{}' > src/content/main/en/guide/.obsidian/plugins/example/manifest.json
           printf 'Private plugin notes\n' > src/content/main/en/guide/.obsidian/plugins/example/README.md
@@ -130,6 +136,29 @@ jobs:
           npm install --offline --ignore-scripts --no-audit --no-fund --save-dev "$RUNNER_TEMP/book-release/cvolo-book-engine-0.1.0.tgz"
           npm run build
           test -s .book-engine/0.1.0/build/en/main/docs/guide/welcome/index.html
+          BASE_PATH=/docs-preview npm run build
+          output="$(npx --no-install book output .)"
+          test "$output" = "$RUNNER_TEMP/minimal-project/.book-engine/0.1.0/build"
+          node --input-type=module - "$output" <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+          import path from 'node:path';
+          const root = process.argv[2];
+          const origin = 'https://example.invalid';
+          const prefix = '/docs-preview';
+          for (const [file, route, asset] of [
+            ['index.html', '/', '/_app/'],
+            ['en/main/docs/guide/compatibility/index.html', '/en/main/docs/guide/compatibility/', '/book-assets/main/en/guide/sample.png']
+          ]) {
+            const html = readFileSync(path.join(root, file), 'utf8');
+            const urls = [...html.matchAll(/(?:href|src)=["']([^"']+)["']/g)]
+              .map(match => new URL(match[1], origin + prefix + route));
+            if (!urls.some(url => url.origin === origin && url.pathname.startsWith(prefix + asset) &&
+              existsSync(path.join(root, decodeURIComponent(url.pathname.slice(prefix.length)))))) {
+              throw new Error('Missing valid prefixed resource in ' + file + ': ' + urls.map(url => url.pathname).join(', '));
+            }
+          }
+          NODE
+          test -s "$output/book-assets/main/en/guide/sample.png"
           cd "$RUNNER_TEMP/engine-consumer"
           mkdir -p "$project/src/content/main/en/guide/.obsidian"
           printf '{}' > "$project/src/content/main/en/guide/.obsidian/app.json"
@@ -153,6 +182,39 @@ jobs:
           name: book-template
           path: ${{ runner.temp }}/book-release/
           if-no-files-found: error
+  managed-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build minimal managed project on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $output = Join-Path $env:RUNNER_TEMP 'engine-package'
+          node scripts/package-book-engine.mjs $output
+          $package = Join-Path $output 'cvolo-book-engine-0.1.0.tgz'
+          $consumer = Join-Path $env:RUNNER_TEMP 'engine-consumer'
+          New-Item -ItemType Directory $consumer | Out-Null
+          Set-Location $consumer
+          npm install --offline --ignore-scripts --no-audit --no-fund $package
+          $project = Join-Path $env:RUNNER_TEMP 'Book acceptance project'
+          npx --no-install book init-managed $project
+          Set-Location $project
+          npm install --offline --ignore-scripts --no-audit --no-fund --save-dev $package
+          $note = 'src/content/main/en/guide/welcome.md'
+          Add-Content $note "`nWindows managed acceptance marker."
+          $before = (Get-FileHash $note).Hash
+          npm run build
+          $site = npx --no-install book output .
+          $page = Join-Path $site 'en/main/docs/guide/welcome/index.html'
+          if (!(Test-Path $page)) { throw 'Generated page missing' }
+          if (!(Select-String -Path $page -SimpleMatch 'Windows managed acceptance marker' -Quiet)) { throw 'Project content missing' }
+          if ((Get-FileHash $note).Hash -ne $before) { throw 'Source note changed' }
   browser:
     strategy:
       fail-fast: false
@@ -184,7 +246,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')
-    needs: [check, template, browser]
+    needs: [check, template, browser, managed-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
