@@ -56,6 +56,9 @@ jobs:
       - name: Build standalone site
         run: |
           cd "$RUNNER_TEMP/book-template"
+          mkdir -p src/content/main/en/guide/.obsidian/plugins/example
+          printf '{}' > src/content/main/en/guide/.obsidian/plugins/example/manifest.json
+          printf 'Private plugin notes\n' > src/content/main/en/guide/.obsidian/plugins/example/README.md
           npm ci
           npm run check
           npm run build
@@ -70,6 +73,8 @@ jobs:
           grep -q 'book-assets/main/en/guide/sample.png' "$page"
           grep -q 'book-diagram' "$page"
           test -s build/book-assets/main/en/guide/sample.png
+          test ! -e build/en/main/docs/guide/.obsidian
+          test -f src/content/main/en/guide/.obsidian/plugins/example/README.md
       - name: Package clean starter and Book Core
         run: |
           node scripts/create-book-template.mjs "$RUNNER_TEMP/book-starter"

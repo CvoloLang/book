@@ -85,7 +85,7 @@ async function verifySourceTree() {
   const validLangs = new Set(routes.map((route) => route.lang));
 
   async function walkDirectory(directory, depth, parts) {
-    const entries = await readdir(directory, { withFileTypes: true });
+    const entries = (await readdir(directory, { withFileTypes: true })).filter((entry) => !entry.name.startsWith('.'));
     const markdown = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md'));
     const directories = entries.filter((entry) => entry.isDirectory());
 
@@ -144,7 +144,7 @@ async function verifySourceTree() {
     for (const lang of langs.filter((entry) => entry.isDirectory() && validLangs.has(entry.name))) {
       const langDir = path.join(versionDir, lang.name);
       const sections = await readdir(langDir, { withFileTypes: true });
-      for (const section of sections.filter((entry) => entry.isDirectory())) {
+      for (const section of sections.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))) {
         await walkDirectory(path.join(langDir, section.name), 3, [version.name, lang.name, section.name]);
       }
     }
