@@ -76,6 +76,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/book-release"
           (cd "$RUNNER_TEMP/book-starter" && zip -qr "$RUNNER_TEMP/book-release/book-starter.zip" .)
           npm pack ./packages/book-core --pack-destination "$RUNNER_TEMP/book-release"
+          node scripts/package-book-engine.mjs "$RUNNER_TEMP/book-release"
+          mkdir "$RUNNER_TEMP/engine-consumer"
+          cd "$RUNNER_TEMP/engine-consumer"
+          npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/book-release/cvolo-book-engine-0.1.0.tgz"
+          npx --no-install book init "$RUNNER_TEMP/engine-project"
+          cd "$RUNNER_TEMP/engine-project"
+          npm ci
+          npm run build
+          test -s build/en/main/docs/guide/compatibility/index.html
           (cd "$RUNNER_TEMP/book-release" && sha256sum *.zip *.tgz > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
