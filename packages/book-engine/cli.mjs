@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { cp, mkdir, readdir, readFile, writeFile, rename, rm, lstat } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, writeFile, rename, rm, lstat, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +62,36 @@ async function prepare(project) {
   return target;
 }
 
+/** Publish project assets without following links or replacing generated content. */
+async function publishStatic(project, target) {
+  const source = path.join(project, 'static');
+  if (!(await exists(source))) return;
+  if (!(await lstat(source)).isDirectory()) throw new Error('Project static must be a real directory.');
+
+  const destination = path.join(target, 'static');
+  const reserved = new Set(['book-assets', 'search-index.json']);
+  // Recreate the managed static tree from the packaged baseline on each run.
+  await rm(destination, { recursive: true, force: true });
+  await mkdir(destination, { recursive: true });
+  const baseline = path.join(host, 'static');
+  if (await exists(baseline)) await cp(baseline, destination, { recursive: true });
+
+  async function visit(directory, output, top = false) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      if (entry.name.startsWith('.') || (top && reserved.has(entry.name))) continue;
+      const input = path.join(directory, entry.name);
+      const file = path.join(output, entry.name);
+      if (entry.isDirectory()) {
+        await mkdir(file, { recursive: true });
+        await visit(input, file);
+      } else if (entry.isFile()) {
+        await copyFile(input, file);
+      }
+    }
+  }
+  await visit(source, destination, true);
+}
+
 /** Execute the versioned host using the original project as its content root. */
 async function runHost(project, command) {
   const target = await prepare(project);
@@ -78,6 +108,7 @@ async function runHost(project, command) {
   if (!(await exists(path.join(target, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite')))) {
     run(['ci', '--no-audit', '--no-fund']);
   }
+  if (command !== 'preview') await publishStatic(project, target);
   run(['run', command]);
   if (command === 'build') console.log('Built site: ' + path.join(target, 'build'));
 }
