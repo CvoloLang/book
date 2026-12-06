@@ -29,7 +29,7 @@ async function project(t, title, lang, version, section) {
   const folder = 'notes/' + version + '/' + lang + '/' + section + '/intro/';
   await put(folder + 'index.md', '# Introduction\n\n## Setup\n\nHello.');
   await put(folder + 'diagram.png', 'image fixture');
-  await put(folder + 'usage.md', '# Usage\n\n## Example\n\nIndependent project.');
+  await put(folder + 'usage.md', '# Usage\n\n[[intro|Introduction]]\n\n> [!tip]+ Shared notes\n> Independent project.\n\n![[diagram.png]]');
   await put(folder + 'chapter.toml', 'order = 1\npages = ["usage"]');
   return { root, contentDir: path.join(root, 'notes'), generatedDir: path.join(root, 'output'), staticDir: path.join(root, 'public') };
 }
@@ -53,6 +53,9 @@ test('independent projects build concurrently without leaking configuration', as
     assert.equal(topics[key + '/intro'].toc[0].id, 'setup');
     const index = JSON.parse(await readFile(path.join(project.staticDir, 'search-index.json'), 'utf8'));
     assert.equal(index.length, 2);
+    const usage = index.find(entry => entry.slug.endsWith('/usage'));
+    assert.match(usage.excerpt, /Introduction Shared notes Independent project/);
+    assert.doesNotMatch(usage.excerpt, /\[\[|\[!tip\]|diagram\.png/);
     const assets = await read('assets');
     const context = key.split('/').slice(0, 2).join('/');
     const name = key.split('/').at(-1) + '/intro/diagram.png';

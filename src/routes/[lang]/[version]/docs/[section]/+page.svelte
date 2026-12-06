@@ -3,6 +3,7 @@
   import { page } from '$app/stores';
   import Sidebar from '$lib/components/Sidebar.svelte';
   import type { ManifestGroup } from '$lib/docs/types';
+  import siteConfig from '$lib/generated/site-config.json';
   import { t } from '$lib/i18n';
 
   let { data }: { data: { group: ManifestGroup } } = $props();
@@ -10,7 +11,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.group.title} · Cvolo</title>
+  <title>{data.group.title} · {siteConfig.site.title}</title>
 </svelte:head>
 
 <div class="mx-auto grid max-w-[1600px] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -23,12 +24,14 @@
       <div class="mb-10 max-w-3xl">
         <div class="text-sm font-medium text-violet-600 dark:text-violet-400">{data.group.eyebrow}</div>
         <h1 class="mt-2 text-4xl font-bold tracking-tight text-zinc-950 dark:text-white">{data.group.title}</h1>
-        <p class="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-400">{data.group.description}</p>
+        {#if data.group.description}
+          <p class="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-400">{data.group.description}</p>
+        {/if}
       </div>
 
       <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {#each data.group.documents as document}
-          <a href={`${base}/${$page.params.lang}/${$page.params.version}/docs/${document.slug}/`} class="group flex min-h-36 flex-col rounded-lg border border-zinc-200 p-4 transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-sm dark:border-zinc-800 dark:hover:border-violet-800">
+          <a href={`${base}/${$page.params.lang}/${$page.params.version}/docs/${document.slug}/`} data-sveltekit-preload-data="hover" class="group flex cursor-pointer min-h-36 flex-col rounded-lg border border-zinc-200 p-4 transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-sm dark:border-zinc-800 dark:hover:border-violet-800">
             <div class="font-semibold leading-6 text-zinc-900 dark:text-zinc-100">{document.title}</div>
             {#if document.excerpt}
               <p class="mt-2 line-clamp-3 text-sm leading-6 text-zinc-500 dark:text-zinc-400">{document.excerpt}</p>
@@ -43,7 +46,7 @@
                 {/if}
               </div>
             {/if}
-            <span class="mt-auto pt-4 text-xs font-medium text-violet-600 opacity-0 transition group-hover:opacity-100 dark:text-violet-400">{t(lang, 'section.open')}</span>
+            <span class="mt-auto pt-4 text-xs font-medium text-violet-600 opacity-100 transition group-hover:opacity-100 group-focus-visible:opacity-100 dark:text-violet-400">{t(lang, 'section.open')}</span>
           </a>
         {/each}
       </div>
