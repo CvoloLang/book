@@ -47,6 +47,34 @@ async function initManaged(target) {
   console.log('Install the Book engine package in that project before running npm scripts.');
 }
 
+/** Copy only project-owned data into a new managed project; keep the source intact. */
+async function migrate(source, target) {
+  const relative = path.relative(source, target);
+  if (!relative || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
+    throw new Error('Migration destination must be outside the source project.');
+  }
+  for (const entry of ['src/content', 'config']) {
+    if (!(await lstat(path.join(source, entry))).isDirectory()) throw new Error('Missing project directory: ' + entry);
+  }
+  await mkdir(target, { recursive: true });
+  if ((await readdir(target)).length) throw new Error('Destination must be empty.');
+  await initManaged(target);
+  for (const entry of ['src/content', 'config', 'static']) {
+    const input = path.join(source, entry);
+    if (!(await exists(input))) continue;
+    await rm(path.join(target, entry), { recursive: true, force: true });
+    await cp(input, path.join(target, entry), {
+      recursive: true,
+      filter: async file => {
+        if ((await lstat(file)).isSymbolicLink()) return false;
+        const relative = path.relative(input, file).split(path.sep);
+        return entry !== 'static' || !['book-assets', 'search-index.json'].includes(relative[0]);
+      }
+    });
+  }
+  console.log('Migrated project data to ' + target + '; source left unchanged.');
+}
+
 /** Materialize a private host beside the project data without editing the data. */
 async function prepare(project) {
   const content = path.join(project, 'src/content');
@@ -136,8 +164,12 @@ async function runHost(project, command) {
 
 async function main() {
   const [command, destination, ...rest] = process.argv.slice(2);
+  if (command === 'migrate' && destination && rest.length === 1) {
+    await migrate(path.resolve(destination), path.resolve(rest[0]));
+    return;
+  }
   if (!['init', 'init-managed', 'prepare', 'build', 'dev', 'preview'].includes(command) || !destination || rest.length) {
-    throw new Error('Usage: book <init|init-managed|prepare|build|dev|preview> DESTINATION');
+    throw new Error('Usage: book <init|init-managed|prepare|build|dev|preview> DESTINATION; or book migrate SOURCE DESTINATION');
   }
 
   const target = path.resolve(destination);

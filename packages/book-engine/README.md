@@ -13,3 +13,7 @@ Engine versions are isolated by package version. Install a newer engine package 
 ## Minimal managed project
 
 Run `book init-managed PROJECT` using an installed engine, then install the same engine tarball in PROJECT with `npm install --save-dev /absolute/path/to/cvolo-book-engine-0.1.0.tgz`. Run `npm run dev`, `npm run build` or `npm run preview` there. The project contains only its Markdown, configuration, static directory and npm metadata. The original `book init` command still creates the full standalone source starter. For an existing starter, install the engine and use `npx book build .` without deleting or moving any files.
+
+## Migrate an existing standalone project
+
+Run `book migrate OLD_PROJECT NEW_PROJECT` with the installed engine. Choose an empty directory outside the old project. The command copies content (including Obsidian metadata), configuration and user static assets, excluding generated search/image indexes and symbolic links. It leaves the original project untouched and does not migrate custom frontend code. Install the engine package in NEW_PROJECT, then run `npm run build`. Keep the old project until you have verified the result.
