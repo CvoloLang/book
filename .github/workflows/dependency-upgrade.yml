@@ -16,9 +16,7 @@ jobs:
           node-version: 22
       - name: Resolve compatible security updates
         run: |
-          npm pkg set 'overrides.lodash-es=4.18.1' 'devDependencies.@sveltejs/kit=3.5.0' 'devDependencies.@sveltejs/adapter-static=4.0.1' 'devDependencies.@sveltejs/vite-plugin-svelte=^7.0.0' 'devDependencies.vite=^8.0.0' 'devDependencies.typescript=6.0.3'
-          # Resolve the coordinated major upgrade without stale peer selections.
-          rm package-lock.json
+          npm pkg set 'dependencies.@cvolo/cvis=https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-cvis-0.2.2.tgz' 'dependencies.@cvolo/visuals=https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-visuals-0.2.2.tgz' 'overrides.lodash-es=4.18.1'
           npm install --ignore-scripts
           npm ls lodash-es @sveltejs/kit @sveltejs/adapter-static @sveltejs/vite-plugin-svelte vite typescript
           npm audit --json > audit.json || test -s audit.json
@@ -52,5 +50,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add package.json package-lock.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "fix: pin validated security dependency updates"
+          git commit -m "chore: update Visuals and CVIS to 0.2.2"
           git push origin HEAD:fix/dependency-audit
