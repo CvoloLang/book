@@ -61,7 +61,7 @@ async function prepare(project) {
 }
 
 /** Execute the versioned host using the original project as its content root. */
-async function build(project) {
+async function runHost(project, command) {
   const target = await prepare(project);
   const env = { ...process.env, BOOK_PROJECT_ROOT: project };
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -73,20 +73,23 @@ async function build(project) {
   if (!(await exists(path.join(target, 'node_modules', '.bin', process.platform === 'win32' ? 'vite.cmd' : 'vite')))) {
     run(['ci', '--no-audit', '--no-fund']);
   }
-  run(['run', 'build']);
-  console.log('Built site: ' + path.join(target, 'build'));
+  if (command === 'preview' && !(await exists(path.join(target, 'build', 'index.html')))) {
+    throw new Error('Build the project before starting preview: book build PROJECT');
+  }
+  run(['run', command]);
+  if (command === 'build') console.log('Built site: ' + path.join(target, 'build'));
 }
 
 async function main() {
   const [command, destination, ...rest] = process.argv.slice(2);
-  if (!['init', 'prepare', 'build'].includes(command) || !destination || rest.length) {
-    throw new Error('Usage: book <init|prepare|build> DESTINATION');
+  if (!['init', 'prepare', 'build', 'dev', 'preview'].includes(command) || !destination || rest.length) {
+    throw new Error('Usage: book <init|prepare|build|dev|preview> DESTINATION');
   }
 
   const target = path.resolve(destination);
   if (command === 'init') await init(target);
   else if (command === 'prepare') console.log(await prepare(target));
-  else await build(target);
+  else await runHost(target, command);
 }
 
 try {

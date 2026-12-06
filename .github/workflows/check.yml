@@ -99,6 +99,7 @@ jobs:
           printf "\\nManaged host acceptance marker.\\n" >> "$RUNNER_TEMP/engine-project/src/content/main/en/guide/welcome.md"
           npx --no-install book build "$RUNNER_TEMP/engine-project"
           grep -q "Managed host acceptance marker" "$RUNNER_TEMP/engine-project/.book-engine/0.1.0/build/en/main/docs/guide/welcome/index.html"
+          timeout 60s bash -c 'npx --no-install book preview "$RUNNER_TEMP/engine-project" & server=$!; trap "kill $server 2>/dev/null || true" EXIT; until curl -fsS http://localhost:4173/en/main/docs/guide/welcome/ > /tmp/book-preview.html; do sleep 1; done; grep -q "Managed host acceptance marker" /tmp/book-preview.html'
           cd "$RUNNER_TEMP/engine-project"
           npm ci
           npm run build
