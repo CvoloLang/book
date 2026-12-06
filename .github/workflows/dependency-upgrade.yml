@@ -2,9 +2,10 @@ name: Dependency upgrade validation
 on:
   push:
     branches: [fix/dependency-audit]
+    paths-ignore: ['package.json', 'package-lock.json']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   upgrade:
     runs-on: ubuntu-latest
@@ -15,11 +16,11 @@ jobs:
           node-version: 22
       - name: Resolve compatible security updates
         run: |
-          npm pkg set 'overrides.lodash-es=4.18.1'
+          npm pkg set 'overrides.lodash-es=4.18.1' 'devDependencies.@sveltejs/kit=2.70.4' 'devDependencies.@sveltejs/adapter-static=3.0.11'
           npm update @sveltejs/kit @sveltejs/adapter-static --ignore-scripts
           npm ls lodash-es @sveltejs/kit @sveltejs/adapter-static
           npm audit --json > audit.json || test -s audit.json
-          node -e 'console.log(JSON.stringify(require("./audit.json").metadata, null, 2))'
+          node -e 'const a=require("./audit.json"); console.log(JSON.stringify({metadata:a.metadata,vulnerabilities:a.vulnerabilities},null,2))'
       - run: npm ci
       - run: npm run book:core:test
       - run: npm run check
@@ -32,3 +33,12 @@ jobs:
             package-lock.json
             audit.json
           if-no-files-found: error
+      - name: Commit validated dependency lock
+        if: github.ref == 'refs/heads/fix/dependency-audit'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "fix: pin validated security dependency updates"
+          git push origin HEAD:fix/dependency-audit
