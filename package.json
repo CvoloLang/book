@@ -8,7 +8,7 @@
     "preview": "book preview ."
   },
   "devDependencies": {
-    "@cvolo/book-engine": "https://github.com/CvoloLang/book-engine/releases/download/v0.1.0/cvolo-book-engine-0.1.0.tgz"
+    "@cvolo/book-engine": "https://github.com/CvoloLang/book-engine/releases/download/v0.1.1/cvolo-book-engine-0.1.1.tgz"
   },
   "engines": {
     "node": ">=22.12"

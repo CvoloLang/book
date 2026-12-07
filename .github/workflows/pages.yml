@@ -2,7 +2,7 @@ name: Deploy documentation to GitHub Pages
 
 on:
   push:
-    branches: [master, feature/managed-engine]
+    branches: [master, feature/managed-engine, history/clean-december]
   workflow_dispatch:
 
 permissions:
