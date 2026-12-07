@@ -1,7 +1,7 @@
 name: Validate Cvolo documentation
 on:
   push:
-    branches: [feature/managed-engine, history/clean-december, master]
+    branches: [feature/managed-engine, history/clean-december, feature/cvis-diagrams, master]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -16,6 +16,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Inventory diagram authoring formats
+        run: node scripts/inventory-diagrams.mjs
       - name: Build documentation with released engine
         run: |
           test ! -e src/routes
