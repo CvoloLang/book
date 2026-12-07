@@ -4,205 +4,70 @@
 
 ## Очередь
 
-```diagram
+```diagram cvis
+diagram "Очередь FIFO"
 {
-  "title": "Очередь FIFO",
-  "width": 730,
-  "controls": [
+    control queue "Очередь": list
     {
-      "kind": "list",
-      "id": "queue",
-      "label": "Очередь",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Значение",
-      "min": -100,
-      "max": 100,
-      "default": 40
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "queue"
-        }
-      ]
+
+    control value "Значение": number
+    {
+        min = -100;
+        max = 100;
+        default = 40;
     }
-  },
-  "actions": [
+
+    val count = length(queue);
+
+    action enqueue "Enqueue" when count < 6
     {
-      "id": "enqueue",
-      "label": "Enqueue",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "queue",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "dequeue",
-      "label": "Dequeue",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "queue",
-          "op": "remove",
-          "index": 0
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
-        {
-          "target": "queue",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        append queue(value);
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 16,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Начало → конец"
-      },
-      {
-        "kind": "row",
-        "gap": 5,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "queue"
-            },
-            "as": "entry",
-            "index": "index",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "item-",
-                  {
-                    "$var": "index"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "index"
-                    },
-                    0
-                  ]
-                },
-                "then": "Front",
-                "else": {
-                  "$concat": [
-                    "[",
-                    {
-                      "$var": "index"
-                    },
-                    "]"
-                  ]
-                }
-              },
-              "width": 92,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "index"
-                    },
-                    0
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
-            {
-              "kind": "node",
-              "title": "Пустая очередь",
-              "width": 250
-            }
-          ]
+
+    action dequeue "Dequeue" when count > 0
+    {
+        remove queue(0);
+    }
+
+    action resetQueue "Сбросить"
+    {
+        reset queue;
+        reset value;
+    }
+
+    column
+    {
+        width = 730;
+        gap = 16;
+
+        text "Начало → конец";
+
+        row
+        {
+            gap = 5;
+            children = count > 0 ? queue.map((entry, index) => {
+                kind = "node";
+                id = concat("item-", index);
+                title = formatNumber(entry);
+                text = index == 0 ? "Front" : concat("[", index, "]");
+                width = 92;
+                tone = index == 0 ? "owner" : "read";
+            }) : [{ kind = "node"; title = "Пустая очередь"; width = 250; }];
         }
-      },
-      {
-        "kind": "legend",
-        "columns": 2,
-        "items": [
-          {
-            "label": "Первый элемент",
-            "tone": "owner"
-          },
-          {
-            "label": "Ожидающие элементы",
-            "tone": "read"
-          }
-        ]
-      }
-    ]
-  }
+
+        legend
+        {
+            columns = 2;
+            items = [
+                { label = "Первый элемент"; tone = "owner"; },
+                { label = "Ожидающие элементы"; tone = "read"; }
+            ];
+        }
+    }
 }
 ```
 
@@ -210,155 +75,79 @@
 
 `visibleWhen` и `enabledWhen` — необязательные булевы выражения для любого контрола. Скрытый или недоступный контрол не принимает пользовательский ввод, но сохраняет значение. Явное действие может его изменить. При общих состояниях условия относятся к конкретной схеме, а не к разделяемому значению. Числовой контрол использует `min`, `max`, `step` и кнопки изменения значения.
 
-```diagram
+```diagram cvis
+diagram "Проверка ограничений"
 {
-  "title": "Проверка ограничений",
-  "width": 700,
-  "controls": [
+    control advanced "Дополнительные параметры": toggle
     {
-      "kind": "toggle",
-      "id": "advanced",
-      "label": "Дополнительные параметры",
-      "default": false
-    },
-    {
-      "kind": "toggle",
-      "id": "custom",
-      "label": "Изменять предел",
-      "default": true,
-      "visibleWhen": {
-        "$var": "advanced"
-      }
-    },
-    {
-      "kind": "number",
-      "id": "size",
-      "label": "Размер",
-      "min": 1,
-      "max": 64,
-      "default": 16
-    },
-    {
-      "kind": "number",
-      "id": "limit",
-      "label": "Предел",
-      "min": 1,
-      "max": 64,
-      "default": 32,
-      "visibleWhen": {
-        "$var": "advanced"
-      },
-      "enabledWhen": {
-        "$var": "custom"
-      }
+        default = false;
     }
-  ],
-  "data": {
-    "effectiveLimit": {
-      "$if": {
-        "$var": "advanced"
-      },
-      "then": {
-        "$var": "limit"
-      },
-      "else": 32
-    },
-    "valid": {
-      "$op": "lte",
-      "args": [
+
+    control custom "Изменять предел": toggle
+    {
+        default = true;
+        visibleWhen = advanced;
+    }
+
+    control size "Размер": number
+    {
+        min = 1;
+        max = 64;
+        default = 16;
+    }
+
+    control limit "Предел": number
+    {
+        min = 1;
+        max = 64;
+        default = 32;
+        visibleWhen = advanced;
+        enabledWhen = custom;
+    }
+
+    val effectiveLimit = advanced ? limit : 32;
+    val valid = size <= effectiveLimit;
+
+    column
+    {
+        width = 700;
+        gap = 16;
+
+        code
         {
-          "$var": "size"
-        },
-        {
-          "$ref": "effectiveLimit"
+            language = "cvolo";
+            code = "// Illustrative size constraint\nsize <= limit";
+            highlightLines = [2];
+            width = 420;
         }
-      ]
+
+        row
+        {
+            gap = 10;
+
+            icon(width: 42, height: 42)
+            {
+                icon = valid ? "check" : "cross";
+                tone = valid ? "success" : "error";
+            }
+
+            node
+            {
+                title = valid ? "Ограничение выполнено" : "Ограничение нарушено";
+                text = concat(size, " / ", effectiveLimit);
+                tone = valid ? "success" : "error";
+                width = 360;
+            }
+        }
+
+        legend
+        {
+            items = [
+                { label = "Допустимо"; icon = "check"; tone = "success"; },
+                { label = "Недопустимо"; icon = "cross"; tone = "error"; }
+            ];
+        }
     }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 16,
-    "children": [
-      {
-        "kind": "code",
-        "language": "cvolo",
-        "code": "// Illustrative size constraint\nsize <= limit",
-        "highlightLines": [
-          2
-        ],
-        "width": 420
-      },
-      {
-        "kind": "row",
-        "gap": 10,
-        "children": [
-          {
-            "kind": "icon",
-            "icon": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "check",
-              "else": "cross"
-            },
-            "tone": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "success",
-              "else": "error"
-            },
-            "width": 42,
-            "height": 42
-          },
-          {
-            "kind": "node",
-            "title": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "Ограничение выполнено",
-              "else": "Ограничение нарушено"
-            },
-            "text": {
-              "$concat": [
-                {
-                  "$var": "size"
-                },
-                " / ",
-                {
-                  "$ref": "effectiveLimit"
-                }
-              ]
-            },
-            "tone": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "success",
-              "else": "error"
-            },
-            "width": 360
-          }
-        ]
-      },
-      {
-        "kind": "legend",
-        "items": [
-          {
-            "label": "Допустимо",
-            "icon": "check",
-            "tone": "success"
-          },
-          {
-            "label": "Недопустимо",
-            "icon": "cross",
-            "tone": "error"
-          }
-        ]
-      }
-    ]
-  }
 }
 ```
 
@@ -366,175 +155,82 @@
 
 ## Код и деревья
 
-```diagram
+```diagram cvis
+diagram "Синтаксическое дерево"
 {
-  "title": "Синтаксическое дерево",
-  "width": 760,
-  "caption": "Демонстрационное дерево выражения, заданное автором; это не результат компилятора.",
-  "controls": [
+    control expression "Выражение": tabs
     {
-      "kind": "tabs",
-      "id": "expression",
-      "label": "Выражение",
-      "options": [
-        {
-          "label": "a + b * c",
-          "value": "multiply"
-        },
-        {
-          "label": "(a + b) * c",
-          "value": "group"
-        }
-      ],
-      "default": "multiply"
+        options = [
+            { label = "a + b * c"; value = "multiply"; },
+            { label = "(a + b) * c"; value = "group"; }
+        ];
+        default = "multiply";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 16,
-    "children": [
-      {
-        "$switch": "expression",
-        "cases": {
-          "multiply": {
-            "kind": "code",
-            "id": "source",
-            "language": "cvolo",
-            "code": "a + b * c",
-            "width": 520
-          },
-          "group": {
-            "kind": "code",
-            "id": "source",
-            "language": "cvolo",
-            "code": "(a + b) * c",
-            "width": 520
-          }
+
+    column
+    {
+        gap = 16;
+
+        code source
+        {
+            language = "cvolo";
+            code = expression == "multiply" ? "a + b * c" : "(a + b) * c";
+            width = 520;
         }
-      },
-      {
-        "kind": "tree",
-        "levelGap": 64,
-        "siblingGap": 18,
-        "root": {
-          "$switch": "expression",
-          "cases": {
-            "multiply": {
-              "node": {
-                "kind": "node",
-                "id": "add",
-                "title": "Add (+)",
-                "tone": "owner",
-                "width": 125
-              },
-              "children": [
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "a",
-                    "title": "Name: a",
-                    "tone": "read",
-                    "width": 125
-                  }
-                },
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "multiply",
-                    "title": "Multiply (*)",
-                    "tone": "owner",
-                    "width": 125
-                  },
-                  "children": [
+
+        tree
+        {
+            levelGap = 64;
+            siblingGap = 18;
+            root = expression == "multiply" ? {
+                node = { kind = "node"; id = "add"; title = "Add (+)"; tone = "owner"; width = 125; };
+                children = [
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "b",
-                        "title": "Name: b",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "a"; title = "Name: a"; tone = "read"; width = 125; };
                     },
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "c",
-                        "title": "Name: c",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "multiply"; title = "Multiply (*)"; tone = "owner"; width = 125; };
+                        children = [
+                            {
+                                node = { kind = "node"; id = "b"; title = "Name: b"; tone = "read"; width = 125; };
+                            },
+                            {
+                                node = { kind = "node"; id = "c"; title = "Name: c"; tone = "read"; width = 125; };
+                            }
+                        ];
                     }
-                  ]
-                }
-              ]
-            },
-            "group": {
-              "node": {
-                "kind": "node",
-                "id": "multiply",
-                "title": "Multiply (*)",
-                "tone": "owner",
-                "width": 125
-              },
-              "children": [
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "add",
-                    "title": "Add (+)",
-                    "tone": "owner",
-                    "width": 125
-                  },
-                  "children": [
+                ];
+            } : {
+                node = { kind = "node"; id = "multiply"; title = "Multiply (*)"; tone = "owner"; width = 125; };
+                children = [
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "a",
-                        "title": "Name: a",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "add"; title = "Add (+)"; tone = "owner"; width = 125; };
+                        children = [
+                            {
+                                node = { kind = "node"; id = "a"; title = "Name: a"; tone = "read"; width = 125; };
+                            },
+                            {
+                                node = { kind = "node"; id = "b"; title = "Name: b"; tone = "read"; width = 125; };
+                            }
+                        ];
                     },
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "b",
-                        "title": "Name: b",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "c"; title = "Name: c"; tone = "read"; width = 125; };
                     }
-                  ]
-                },
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "c",
-                    "title": "Name: c",
-                    "tone": "read",
-                    "width": 125
-                  }
-                }
-              ]
-            }
-          }
+                ];
+            };
         }
-      },
-      {
-        "kind": "legend",
-        "items": [
-          {
-            "label": "Операция",
-            "tone": "owner"
-          },
-          {
-            "label": "Имя",
-            "tone": "read"
-          }
-        ]
-      }
-    ]
-  }
+
+        legend
+        {
+            items = [
+                { label = "Операция"; tone = "owner"; },
+                { label = "Имя"; tone = "read"; }
+            ];
+        }
+
+        text "Демонстрационное дерево выражения, заданное автором; это не результат компилятора.";
+    }
 }
 ```
 

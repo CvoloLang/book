@@ -147,86 +147,61 @@ subtitle = "Конкретные операции с памятью без об�
 
 ## Конвейер
 
-```diagram json
+```diagram cvis
+diagram "Конвейер компилятора"
 {
-  "title": "Конвейер компилятора",
-  "body": {
-    "kind": "stackFlow",
-    "width": 600,
-    "children": [
-      {
-        "kind": "section",
-        "title": "Parse",
-        "subtitle": "Токены → синтаксическое дерево"
-      },
-      {
-        "kind": "section",
-        "title": "Analyze",
-        "subtitle": "Имена · Типы · Владение",
-        "tone": "owner"
-      },
-      {
-        "kind": "section",
-        "title": "Lower",
-        "subtitle": "MIR"
-      },
-      {
-        "kind": "section",
-        "title": "Emit",
-        "subtitle": "LLVM IR → машинный код",
-        "tone": "success"
-      }
-    ]
-  }
+    stackFlow
+    {
+        width = 600;
+
+        section "Parse"
+        {
+            subtitle = "Токены → синтаксическое дерево";
+        }
+
+        section "Analyze"
+        {
+            subtitle = "Имена · Типы · Владение";
+            tone = "owner";
+        }
+
+        section "Lower"
+        {
+            subtitle = "MIR";
+        }
+
+        section "Emit"
+        {
+            subtitle = "LLVM IR → машинный код";
+            tone = "success";
+        }
+    }
 }
 ```
 
 ## Сетка возможностей
 
-```diagram json
+```diagram cvis
+diagram "Группы возможностей"
 {
-  "title": "Группы возможностей",
-  "body": {
-    "kind": "section",
-    "title": "Подсистемы компилятора",
-    "width": 680,
-    "children": [
-      {
-        "kind": "chipGrid",
-        "columns": 3,
-        "items": [
-          {
-            "label": "Lexer",
-            "tone": "read"
-          },
-          {
-            "label": "Parser",
-            "tone": "read"
-          },
-          {
-            "label": "Types",
-            "tone": "owner"
-          },
-          {
-            "label": "Ownership",
-            "tone": "owner"
-          },
-          {
-            "label": "MIR",
-            "tone": "success"
-          },
-          {
-            "label": "LLVM",
-            "tone": "success"
-          },
-          {
-            "label": "Diagnostics",
-            "tone": "write"
-          }
-        ]
-      }
-    ]
-  }
+    section "Подсистемы компилятора"
+    {
+        width = 680;
+
+        chipGrid
+        {
+            columns = 3;
+            items = [
+                { label = "Lexer"; tone = "read"; },
+                { label = "Parser"; tone = "read"; },
+                { label = "Types"; tone = "owner"; },
+                { label = "Ownership"; tone = "owner"; },
+                { label = "MIR"; tone = "success"; },
+                { label = "LLVM"; tone = "success"; },
+                { label = "Diagnostics"; tone = "write"; }
+            ];
+        }
+    }
 }
 ```
 

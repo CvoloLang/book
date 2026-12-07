@@ -8,862 +8,148 @@ Add добавляет в конец; Insert вставляет по индек�
 
 Щёлкните по ячейке, чтобы выбрать её и подставить текущее значение в поле «Значение». Измените его и нажмите «Заменить». Повторный щелчок снимает выделение (индекс −1); действия по индексу отключаются до нового выбора. Также работают Enter и пробел.
 
-```diagram
+```diagram cvis
+diagram "List"
 {
-  "title": "List",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Значение",
-      "min": -999,
-      "max": 999,
-      "default": 40
-    },
-    {
-      "kind": "number",
-      "id": "index",
-      "label": "Индекс",
-      "min": -1,
-      "max": 5,
-      "default": 1
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Значение": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    control index "Индекс": number
     {
-      "id": "add",
-      "label": "Add",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "insert",
-      "label": "Insert",
-      "enabledWhen": {
-        "$op": "and",
-        "args": [
-          {
-            "$op": "gte",
-            "args": [
-              {
-                "$var": "index"
-              },
-              0
-            ]
-          },
-          {
-            "$op": "and",
-            "args": [
-              {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  6
-                ]
-              },
-              {
-                "$op": "lte",
-                "args": [
-                  {
-                    "$var": "index"
-                  },
-                  {
-                    "$ref": "count"
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        },
-        {
-          "target": "items",
-          "op": "set",
-          "value": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  {
-                    "$var": "index"
-                  }
-                ]
-              },
-              "then": {
-                "$var": "entry"
-              },
-              "else": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    {
-                      "$var": "index"
-                    }
-                  ]
-                },
-                "then": {
-                  "$var": "value"
-                },
-                "else": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "replace",
-      "label": "Заменить",
-      "enabledWhen": {
-        "$op": "and",
-        "args": [
-          {
-            "$op": "gte",
-            "args": [
-              {
-                "$var": "index"
-              },
-              0
-            ]
-          },
-          {
-            "$op": "lt",
-            "args": [
-              {
-                "$var": "index"
-              },
-              {
-                "$ref": "count"
-              }
-            ]
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "$if": {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  {
-                    "$var": "index"
-                  }
-                ]
-              },
-              "then": {
-                "$var": "value"
-              },
-              "else": {
-                "$var": "entry"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "remove",
-      "label": "RemoveAt",
-      "enabledWhen": {
-        "$op": "and",
-        "args": [
-          {
-            "$op": "gte",
-            "args": [
-              {
-                "$var": "index"
-              },
-              0
-            ]
-          },
-          {
-            "$op": "lt",
-            "args": [
-              {
-                "$var": "index"
-              },
-              {
-                "$ref": "count"
-              }
-            ]
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove",
-          "index": {
-            "$var": "index"
-          }
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": -1
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        },
-        {
-          "target": "index",
-          "op": "reset"
-        }
-      ]
-    },
-    {
-      "id": "select-0",
-      "label": "Выбрать ячейку 0",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          0,
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "value",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                0
-              ]
-            },
-            "then": {
-              "$var": "value"
-            },
-            "else": {
-              "$op": "at",
-              "args": [
-                {
-                  "$var": "items"
-                },
-                0
-              ]
-            }
-          }
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                0
-              ]
-            },
-            "then": -1,
-            "else": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "select-1",
-      "label": "Выбрать ячейку 1",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          1,
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "value",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                1
-              ]
-            },
-            "then": {
-              "$var": "value"
-            },
-            "else": {
-              "$op": "at",
-              "args": [
-                {
-                  "$var": "items"
-                },
-                1
-              ]
-            }
-          }
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                1
-              ]
-            },
-            "then": -1,
-            "else": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "select-2",
-      "label": "Выбрать ячейку 2",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          2,
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "value",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                2
-              ]
-            },
-            "then": {
-              "$var": "value"
-            },
-            "else": {
-              "$op": "at",
-              "args": [
-                {
-                  "$var": "items"
-                },
-                2
-              ]
-            }
-          }
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                2
-              ]
-            },
-            "then": -1,
-            "else": 2
-          }
-        }
-      ]
-    },
-    {
-      "id": "select-3",
-      "label": "Выбрать ячейку 3",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          3,
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "value",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                3
-              ]
-            },
-            "then": {
-              "$var": "value"
-            },
-            "else": {
-              "$op": "at",
-              "args": [
-                {
-                  "$var": "items"
-                },
-                3
-              ]
-            }
-          }
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                3
-              ]
-            },
-            "then": -1,
-            "else": 3
-          }
-        }
-      ]
-    },
-    {
-      "id": "select-4",
-      "label": "Выбрать ячейку 4",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          4,
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "value",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                4
-              ]
-            },
-            "then": {
-              "$var": "value"
-            },
-            "else": {
-              "$op": "at",
-              "args": [
-                {
-                  "$var": "items"
-                },
-                4
-              ]
-            }
-          }
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                4
-              ]
-            },
-            "then": -1,
-            "else": 4
-          }
-        }
-      ]
-    },
-    {
-      "id": "select-5",
-      "label": "Выбрать ячейку 5",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          5,
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "value",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                5
-              ]
-            },
-            "then": {
-              "$var": "value"
-            },
-            "else": {
-              "$op": "at",
-              "args": [
-                {
-                  "$var": "items"
-                },
-                5
-              ]
-            }
-          }
-        },
-        {
-          "target": "index",
-          "op": "set",
-          "value": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "index"
-                },
-                5
-              ]
-            },
-            "then": -1,
-            "else": 5
-          }
-        }
-      ]
+        min = -1;
+        max = 5;
+        default = 1;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Количество",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Лимит",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "По индексу",
-            "code": {
-              "$if": {
-                "$op": "and",
-                "args": [
-                  {
-                    "$op": "gte",
-                    "args": [
-                      {
-                        "$var": "index"
-                      },
-                      0
-                    ]
-                  },
-                  {
-                    "$op": "lt",
-                    "args": [
-                      {
-                        "$var": "index"
-                      },
-                      {
-                        "$ref": "count"
-                      }
-                    ]
-                  }
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$var": "index"
-                    }
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Элементы по индексам"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "slot-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    {
-                      "$var": "index"
-                    }
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              },
-              "action": {
-                "$concat": [
-                  "select-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "pressed": {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  {
-                    "$var": "index"
-                  }
-                ]
-              }
-            }
-          },
-          "else": [
+
+    val count = length(items);
+
+    action add "Add" when (count < 6)
+    {
+        append items(value);
+    }
+
+    action insert "Insert" when ((index >= 0) && ((count < 6) && (index <= count)))
+    {
+        append items(value);
+        items = (items).map((entry, position) => ((position < index) ? entry : ((position == index) ? value : at(items, (position - 1)))));
+    }
+
+    action replace "Заменить" when ((index >= 0) && (index < count))
+    {
+        items = (items).map((entry, position) => ((position == index) ? value : entry));
+    }
+
+    action removeItem "RemoveAt" when ((index >= 0) && (index < count))
+    {
+        remove items(index);
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        items = [];
+        index = -1;
+    }
+
+    action resetItems "Сбросить"
+    {
+        reset items;
+        reset value;
+        reset index;
+    }
+
+    action select0 "Выбрать ячейку 0" hidden when (0 < count)
+    {
+        value = ((index == 0) ? value : at(items, 0));
+        index = ((index == 0) ? -1 : 0);
+    }
+
+    action select1 "Выбрать ячейку 1" hidden when (1 < count)
+    {
+        value = ((index == 1) ? value : at(items, 1));
+        index = ((index == 1) ? -1 : 1);
+    }
+
+    action select2 "Выбрать ячейку 2" hidden when (2 < count)
+    {
+        value = ((index == 2) ? value : at(items, 2));
+        index = ((index == 2) ? -1 : 2);
+    }
+
+    action select3 "Выбрать ячейку 3" hidden when (3 < count)
+    {
+        value = ((index == 3) ? value : at(items, 3));
+        index = ((index == 3) ? -1 : 3);
+    }
+
+    action select4 "Выбрать ячейку 4" hidden when (4 < count)
+    {
+        value = ((index == 4) ? value : at(items, 4));
+        index = ((index == 4) ? -1 : 4);
+    }
+
+    action select5 "Выбрать ячейку 5" hidden when (5 < count)
+    {
+        value = ((index == 5) ? value : at(items, 5));
+        index = ((index == 5) ? -1 : 5);
+    }
+
+    column
+    {
+        column
+        {
+            gap = 14;
+
+            row
             {
-              "kind": "node",
-              "title": "Пустая коллекция",
-              "width": 250
+                gap = 12;
+
+                metric metric1
+                {
+                    title = "Количество";
+                    code = formatNumber(count);
+                    width = 145;
+                }
+
+                metric metric2
+                {
+                    title = "Лимит";
+                    code = "6";
+                    width = 145;
+                }
+
+                metric metric3
+                {
+                    title = "По индексу";
+                    code = (((index >= 0) && (index < count)) ? formatNumber(at(items, index)) : "—");
+                    width = 145;
+                }
             }
-          ]
+
+            text
+            {
+                text = "Элементы по индексам";
+            }
+
+            row
+            {
+                gap = 6;
+                children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == index) ? "owner" : "read"); action = concat("select", position); pressed = (position == index); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]);
+            }
         }
-      }
-    ]
-  },
-  "caption": "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."
+
+        text "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации.";
+    }
 }
 ```
 
@@ -871,270 +157,92 @@ Add добавляет в конец; Insert вставляет по индек�
 
 Push добавляет в конец; Pop удаляет последний элемент. Top показывает вершину без удаления.
 
-```diagram
+```diagram cvis
+diagram "Stack (LIFO)"
 {
-  "title": "Stack (LIFO)",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Значение",
-      "min": -999,
-      "max": 999,
-      "default": 40
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Значение": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    val count = length(items);
+
+    action push "Push" when (count < 6)
     {
-      "id": "push",
-      "label": "Push",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "pop",
-      "label": "Pop",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove"
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        append items(value);
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Количество",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Лимит",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Top",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$ref": "count"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Дно → вершина"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "slot-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$ref": "count"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
+
+    action pop "Pop" when (count > 0)
+    {
+        remove items;
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        items = [];
+    }
+
+    action resetItems "Сбросить"
+    {
+        reset items;
+        reset value;
+    }
+
+    column
+    {
+        column
+        {
+            gap = 14;
+
+            row
             {
-              "kind": "node",
-              "title": "Пустая коллекция",
-              "width": 250
+                gap = 12;
+
+                metric metric1
+                {
+                    title = "Количество";
+                    code = formatNumber(count);
+                    width = 145;
+                }
+
+                metric metric2
+                {
+                    title = "Лимит";
+                    code = "6";
+                    width = 145;
+                }
+
+                metric metric3
+                {
+                    title = "Top";
+                    code = ((count > 0) ? formatNumber(at(items, (count - 1))) : "—");
+                    width = 145;
+                }
             }
-          ]
+
+            text
+            {
+                text = "Дно → вершина";
+            }
+
+            row
+            {
+                gap = 6;
+                children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == (count - 1)) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]);
+            }
         }
-      }
-    ]
-  },
-  "caption": "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."
+
+        text "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации.";
+    }
 }
 ```
 
@@ -1142,339 +250,103 @@ Push добавляет в конец; Pop удаляет последний э�
 
 Enqueue добавляет в конец; Dequeue удаляет первый элемент. Front показывает следующий удаляемый элемент.
 
-```diagram
+```diagram cvis
+diagram "Queue (FIFO)"
 {
-  "title": "Queue (FIFO)",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Значение",
-      "min": -999,
-      "max": 999,
-      "default": 40
-    },
-    {
-      "kind": "number",
-      "id": "head",
-      "label": "Идентификатор начала",
-      "min": 0,
-      "max": 999999,
-      "default": 0,
-      "visibleWhen": false
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Значение": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    control head "Идентификатор начала": number
     {
-      "id": "enqueue",
-      "label": "Enqueue",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "dequeue",
-      "label": "Dequeue",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove",
-          "index": 0
-        },
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  1
-                ]
-              },
-              1000000
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  {
-                    "$ref": "count"
-                  }
-                ]
-              },
-              1000000
-            ]
-          }
-        },
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  {
-                    "$ref": "count"
-                  }
-                ]
-              },
-              1000000
-            ]
-          }
-        },
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        min = 0;
+        max = 999999;
+        default = 0;
+        visibleWhen = false;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Количество",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Лимит",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Front",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    0
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Начало → конец"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "queue-",
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$var": "head"
-                          },
-                          {
-                            "$var": "position"
-                          }
-                        ]
-                      },
-                      1000000
-                    ]
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    0
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
+
+    val count = length(items);
+
+    action enqueue "Enqueue" when (count < 6)
+    {
+        append items(value);
+    }
+
+    action dequeue "Dequeue" when (count > 0)
+    {
+        remove items(0);
+        head = ((head + 1) % 1000000);
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        head = ((head + count) % 1000000);
+        items = [];
+    }
+
+    action resetItems "Сбросить"
+    {
+        head = ((head + count) % 1000000);
+        reset items;
+        reset value;
+    }
+
+    column
+    {
+        column
+        {
+            gap = 14;
+
+            row
             {
-              "kind": "node",
-              "title": "Пустая коллекция",
-              "width": 250
+                gap = 12;
+
+                metric metric1
+                {
+                    title = "Количество";
+                    code = formatNumber(count);
+                    width = 145;
+                }
+
+                metric metric2
+                {
+                    title = "Лимит";
+                    code = "6";
+                    width = 145;
+                }
+
+                metric metric3
+                {
+                    title = "Front";
+                    code = ((count > 0) ? formatNumber(at(items, 0)) : "—");
+                    width = 145;
+                }
             }
-          ]
+
+            text
+            {
+                text = "Начало → конец";
+            }
+
+            row
+            {
+                gap = 6;
+                children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("queue-", ((head + position) % 1000000)); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == 0) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]);
+            }
         }
-      }
-    ]
-  },
-  "caption": "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."
+
+        text "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации.";
+    }
 }
 ```
 
@@ -1482,412 +354,110 @@ Enqueue добавляет в конец; Dequeue удаляет первый э
 
 Добавление и удаление доступны с обоих концов. Front и Back показывают текущие значения.
 
-```diagram
+```diagram cvis
+diagram "Deque"
 {
-  "title": "Deque",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Значение",
-      "min": -999,
-      "max": 999,
-      "default": 40
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Значение": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    val count = length(items);
+
+    action pushFront "PushFront" when (count < 6)
     {
-      "id": "pushFront",
-      "label": "PushFront",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        },
-        {
-          "target": "items",
-          "op": "set",
-          "value": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$var": "entry"
-              },
-              "else": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    0
-                  ]
-                },
-                "then": {
-                  "$var": "value"
-                },
-                "else": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "pushBack",
-      "label": "PushBack",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "popFront",
-      "label": "PopFront",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove",
-          "index": 0
-        }
-      ]
-    },
-    {
-      "id": "popBack",
-      "label": "PopBack",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove"
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        append items(value);
+        items = (items).map((entry, position) => ((position < 0) ? entry : ((position == 0) ? value : at(items, (position - 1)))));
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Количество",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Лимит",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Front",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    0
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-4",
-            "title": "Back",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$ref": "count"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Начало → конец"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "slot-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "or",
-                  "args": [
-                    {
-                      "$op": "eq",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        0
-                      ]
-                    },
-                    {
-                      "$op": "eq",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        {
-                          "$op": "sub",
-                          "args": [
-                            {
-                              "$ref": "count"
-                            },
-                            1
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
+
+    action pushBack "PushBack" when (count < 6)
+    {
+        append items(value);
+    }
+
+    action popFront "PopFront" when (count > 0)
+    {
+        remove items(0);
+    }
+
+    action popBack "PopBack" when (count > 0)
+    {
+        remove items;
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        items = [];
+    }
+
+    action resetItems "Сбросить"
+    {
+        reset items;
+        reset value;
+    }
+
+    column
+    {
+        column
+        {
+            gap = 14;
+
+            row
             {
-              "kind": "node",
-              "title": "Пустая коллекция",
-              "width": 250
+                gap = 12;
+
+                metric metric1
+                {
+                    title = "Количество";
+                    code = formatNumber(count);
+                    width = 145;
+                }
+
+                metric metric2
+                {
+                    title = "Лимит";
+                    code = "6";
+                    width = 145;
+                }
+
+                metric metric3
+                {
+                    title = "Front";
+                    code = ((count > 0) ? formatNumber(at(items, 0)) : "—");
+                    width = 145;
+                }
+
+                metric metric4
+                {
+                    title = "Back";
+                    code = ((count > 0) ? formatNumber(at(items, (count - 1))) : "—");
+                    width = 145;
+                }
             }
-          ]
+
+            text
+            {
+                text = "Начало → конец";
+            }
+
+            row
+            {
+                gap = 6;
+                children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = (((position == 0) || (position == (count - 1))) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]);
+            }
         }
-      }
-    ]
-  },
-  "caption": "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."
+
+        text "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации.";
+    }
 }
 ```
 
@@ -1899,145 +469,45 @@ Enqueue добавляет в конец; Dequeue удаляет первый э
 
 В FIFO выше идентификаторы сохраняются благодаря счётчику начала очереди; далее показан перенос между отдельными областями. Для демонстрации реального перемещения можно задать состояния со стабильными идентификаторами запросов, даже если их значения совпадают.
 
-```diagram
+```diagram cvis
+diagram "FIFO: идентичность запросов"
 {
-  "title": "FIFO: идентичность запросов",
-  "width": 680,
-  "controls": [
+    control stage "Шаг": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Шаг",
-      "options": [
-        {
-          "label": "В очереди",
-          "value": 0
-        },
-        {
-          "label": "Первый запрос обработан",
-          "value": 1
-        }
-      ],
-      "default": 0
+        options = [{ label = "В очереди"; value = 0; }, { label = "Первый запрос обработан"; value = 1; }];
+        default = 0;
     }
-  ],
-  "motion": {
-    "$switch": "step",
-    "cases": {
-      "0": [
+
+    motion = (stage == 0 ? [{ kind = "move"; from = "processedA"; to = "requestA"; }] : [{ kind = "move"; from = "requestA"; to = "processedA"; }]);
+
+    column
+    {
+        column
         {
-          "kind": "move",
-          "from": "processed-a",
-          "to": "request-a"
+            gap = 34;
+
+            group
+            {
+                title = "Очередь · начало слева";
+                width = 580;
+
+                row
+                {
+                    gap = 10;
+                    children = (stage == 0 ? [{ kind = "node"; id = "requestA"; title = "A: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "requestB"; title = "B: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "requestC"; title = "C: 9"; width = 114; height = 52; tone = "read"; }] : [{ kind = "node"; id = "requestB"; title = "B: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "requestC"; title = "C: 9"; width = 114; height = 52; tone = "read"; }, { kind = "space"; width = 114; height = 52; }]);
+                }
+            }
+
+            group
+            {
+                title = "Обработано";
+                width = 580;
+                children = [(stage == 0 ? { kind = "node"; title = "Нет запросов"; width = 114; height = 52; } : { kind = "node"; id = "processedA"; title = "A: 7"; width = 114; height = 52; tone = "success"; })];
+            }
         }
-      ],
-      "1": [
-        {
-          "kind": "move",
-          "from": "request-a",
-          "to": "processed-a"
-        }
-      ]
+
+        text "A и B имеют одинаковое значение 7, но различную идентичность. Уходит именно A; B и C сохраняют свои ID.";
     }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 34,
-    "children": [
-      {
-        "kind": "group",
-        "title": "Очередь · начало слева",
-        "width": 580,
-        "children": [
-          {
-            "kind": "row",
-            "gap": 10,
-            "children": {
-              "$switch": "step",
-              "cases": {
-                "0": [
-                  {
-                    "kind": "node",
-                    "id": "request-a",
-                    "title": "A: 7",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "node",
-                    "id": "request-b",
-                    "title": "B: 7",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "node",
-                    "id": "request-c",
-                    "title": "C: 9",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  }
-                ],
-                "1": [
-                  {
-                    "kind": "node",
-                    "id": "request-b",
-                    "title": "B: 7",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "node",
-                    "id": "request-c",
-                    "title": "C: 9",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "space",
-                    "width": 114,
-                    "height": 52
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "Обработано",
-        "width": 580,
-        "children": [
-          {
-            "$switch": "step",
-            "cases": {
-              "0": {
-                "kind": "node",
-                "title": "Нет запросов",
-                "width": 114,
-                "height": 52
-              },
-              "1": {
-                "kind": "node",
-                "id": "processed-a",
-                "title": "A: 7",
-                "width": 114,
-                "height": 52,
-                "tone": "success"
-              }
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "caption": "A и B имеют одинаковое значение 7, но различную идентичность. Уходит именно A; B и C сохраняют свои ID."
 }
 ```
 

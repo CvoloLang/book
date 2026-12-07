@@ -8,231 +8,421 @@
 
 ### Стек и куча
 
-```diagram
+```diagram cvis
+diagram "Стек и куча"
 {
-  "title": "Стек и куча",
-  "caption": "Слева поля находятся внутри локального значения; справа локальная переменная содержит служебный адрес экземпляра. Без учёта оптимизаций.",
-  "body": {
-    "kind": "column",
-    "gap": 40,
-    "children": [
-      {
-        "kind": "group",
-        "title": "STACK · Стек",
-        "width": 650,
-        "children": [
-          {
-            "kind": "row",
-            "gap": 32,
-            "align": "start",
-            "children": [
-              {
-                "kind": "column",
-                "children": [
-                  { "kind": "text", "code": "point : Point" },
-                  {
-                    "kind": "cells",
-                    "children": [
-                      { "kind": "node", "title": "X", "code": "10", "width": 136 },
-                      { "kind": "node", "title": "Y", "code": "20", "width": 136 }
-                    ]
-                  },
-                  { "kind": "text", "text": "Поля внутри локального значения" }
-                ]
-              },
-              {
-                "kind": "column",
-                "children": [
-                  { "kind": "text", "code": "other : Point" },
-                  { "kind": "node", "id": "address", "title": "Адрес экземпляра", "tone": "owner", "width": 272, "height": 72 }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "HEAP · Куча",
-        "tone": "owner",
-        "width": 650,
-        "children": [
-          {
-            "kind": "column",
-            "gap": 8,
-            "children": [
-              { "kind": "text", "code": "Point" },
-              {
-                "kind": "cells",
-                "id": "value",
-                "children": [
-                  { "kind": "node", "title": "X", "code": "30", "tone": "owner", "width": 280 },
-                  { "kind": "node", "title": "Y", "code": "40", "tone": "owner", "width": 280 }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "edges": [
-    { "from": "address", "to": "value", "fromSide": "bottom", "toSide": "top" }
-  ]
+    address.bottom -> value.top;
+
+    column
+    {
+        column
+        {
+            gap = 40;
+
+            group
+            {
+                title = "STACK · Стек";
+                width = 650;
+
+                row
+                {
+                    gap = 32;
+                    align = "start";
+
+                    column
+                    {
+                        text
+                        {
+                            code = "point : Point";
+                        }
+
+                        cells
+                        {
+                            node
+                            {
+                                title = "X";
+                                code = "10";
+                                width = 136;
+                            }
+
+                            node
+                            {
+                                title = "Y";
+                                code = "20";
+                                width = 136;
+                            }
+                        }
+
+                        text
+                        {
+                            text = "Поля внутри локального значения";
+                        }
+                    }
+
+                    column
+                    {
+                        text
+                        {
+                            code = "other : Point";
+                        }
+
+                        node address
+                        {
+                            title = "Адрес экземпляра";
+                            tone = "owner";
+                            width = 272;
+                            height = 72;
+                        }
+                    }
+                }
+            }
+
+            group
+            {
+                title = "HEAP · Куча";
+                tone = "owner";
+                width = 650;
+
+                column
+                {
+                    gap = 8;
+
+                    text
+                    {
+                        code = "Point";
+                    }
+
+                    cells value
+                    {
+                        node
+                        {
+                            title = "X";
+                            code = "30";
+                            tone = "owner";
+                            width = 280;
+                        }
+
+                        node
+                        {
+                            title = "Y";
+                            code = "40";
+                            tone = "owner";
+                            width = 280;
+                        }
+                    }
+                }
+            }
+        }
+
+        text "Слева поля находятся внутри локального значения; справа локальная переменная содержит служебный адрес экземпляра. Без учёта оптимизаций.";
+    }
 }
 ```
 
 ### Массив и срез
 
-```diagram
+```diagram cvis
+diagram "Фиксированный массив и срез"
 {
-  "title": "Фиксированный массив и срез",
-  "caption": "Срез содержит адрес данных и длину. Элементы находятся в выделенном буфере.",
-  "body": {
-    "kind": "column",
-    "gap": 40,
-    "children": [
-      {
-        "kind": "group",
-        "title": "STACK · Стек",
-        "width": 670,
-        "children": [
-          {
-            "kind": "row",
-            "align": "start",
-            "gap": 30,
-            "children": [
-              {
-                "kind": "column",
-                "gap": 10,
-                "children": [
-                  { "kind": "text", "code": "int[4] damageEvents" },
-                  {
-                    "kind": "cells",
-                    "children": [
-                      { "kind": "node", "title": "[0]", "code": "15", "width": 70 },
-                      { "kind": "node", "title": "[1]", "code": "20", "width": 70 },
-                      { "kind": "node", "title": "[2]", "code": "10", "width": 70 },
-                      { "kind": "node", "title": "[3]", "code": "5", "width": 70 }
-                    ]
-                  },
-                  { "kind": "text", "text": "Элементы внутри значения" }
-                ]
-              },
-              {
-                "kind": "column",
-                "gap": 10,
-                "children": [
-                  { "kind": "text", "code": "int[] objectIds" },
-                  {
-                    "kind": "cells",
-                    "children": [
-                      { "kind": "node", "id": "data", "title": "Адрес данных", "tone": "owner", "width": 155 },
-                      { "kind": "node", "title": "Length", "code": "3", "width": 126 }
-                    ]
-                  },
-                  { "kind": "text", "text": "Адрес и число элементов" }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "HEAP · Куча",
-        "tone": "owner",
-        "width": 670,
-        "children": [
-          {
-            "kind": "column",
-            "gap": 10,
-            "children": [
-              { "kind": "text", "code": "heap int[3]" },
-              {
-                "kind": "cells",
-                "id": "buffer",
-                "children": [
-                  { "kind": "node", "title": "[0]", "code": "1", "tone": "owner", "width": 175 },
-                  { "kind": "node", "title": "[1]", "code": "2", "tone": "owner", "width": 175 },
-                  { "kind": "node", "title": "[2]", "code": "3", "tone": "owner", "width": 175 }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "edges": [
-    { "from": "data", "to": "buffer", "fromSide": "bottom", "toSide": "top" }
-  ]
+    data.bottom -> buffer.top;
+
+    column
+    {
+        column
+        {
+            gap = 40;
+
+            group
+            {
+                title = "STACK · Стек";
+                width = 670;
+
+                row
+                {
+                    align = "start";
+                    gap = 30;
+
+                    column
+                    {
+                        gap = 10;
+
+                        text
+                        {
+                            code = "int[4] damageEvents";
+                        }
+
+                        cells
+                        {
+                            node
+                            {
+                                title = "[0]";
+                                code = "15";
+                                width = 70;
+                            }
+
+                            node
+                            {
+                                title = "[1]";
+                                code = "20";
+                                width = 70;
+                            }
+
+                            node
+                            {
+                                title = "[2]";
+                                code = "10";
+                                width = 70;
+                            }
+
+                            node
+                            {
+                                title = "[3]";
+                                code = "5";
+                                width = 70;
+                            }
+                        }
+
+                        text
+                        {
+                            text = "Элементы внутри значения";
+                        }
+                    }
+
+                    column
+                    {
+                        gap = 10;
+
+                        text
+                        {
+                            code = "int[] objectIds";
+                        }
+
+                        cells
+                        {
+                            node data
+                            {
+                                title = "Адрес данных";
+                                tone = "owner";
+                                width = 155;
+                            }
+
+                            node
+                            {
+                                title = "Length";
+                                code = "3";
+                                width = 126;
+                            }
+                        }
+
+                        text
+                        {
+                            text = "Адрес и число элементов";
+                        }
+                    }
+                }
+            }
+
+            group
+            {
+                title = "HEAP · Куча";
+                tone = "owner";
+                width = 670;
+
+                column
+                {
+                    gap = 10;
+
+                    text
+                    {
+                        code = "heap int[3]";
+                    }
+
+                    cells buffer
+                    {
+                        node
+                        {
+                            title = "[0]";
+                            code = "1";
+                            tone = "owner";
+                            width = 175;
+                        }
+
+                        node
+                        {
+                            title = "[1]";
+                            code = "2";
+                            tone = "owner";
+                            width = 175;
+                        }
+
+                        node
+                        {
+                            title = "[2]";
+                            code = "3";
+                            tone = "owner";
+                            width = 175;
+                        }
+                    }
+                }
+            }
+        }
+
+        text "Срез содержит адрес данных и длину. Элементы находятся в выделенном буфере.";
+    }
 }
 ```
 
 ### Передача владения
 
-```diagram
+```diagram cvis
+diagram "Перемещение значения"
 {
-  "title": "Перемещение значения",
-  "caption": "Передача владения без создания второго экземпляра ресурса.",
-  "body": {
-    "kind": "row",
-    "gap": 38,
-    "align": "end",
-    "children": [
-      {
-        "kind": "column",
-        "gap": 18,
-        "children": [
-          { "kind": "text", "title": "До перемещения" },
-          { "kind": "node", "id": "first", "code": "first", "text": "Владелец", "width": 260, "height": 78 },
-          { "kind": "space", "height": 68 },
-          { "kind": "node", "id": "resource1", "title": "Ресурс", "tone": "owner", "width": 260, "height": 64 }
-        ]
-      },
-      {
-        "kind": "column",
-        "gap": 18,
-        "children": [
-          { "kind": "text", "title": "После перемещения" },
-          { "kind": "node", "code": "first", "text": "Перемещено", "moved": true, "width": 260, "height": 78 },
-          { "kind": "node", "id": "second", "code": "second", "text": "Новый владелец", "tone": "owner", "width": 260, "height": 68 },
-          { "kind": "node", "id": "resource2", "title": "Ресурс", "tone": "owner", "width": 260, "height": 64 }
-        ]
-      }
-    ]
-  },
-  "edges": [
-    { "from": "first", "to": "resource1" },
-    { "from": "second", "to": "resource2" },
-    { "from": "resource1", "to": "resource2", "tone": "neutral" }
-  ]
+    first.bottom -> resource1.top;
+
+    second.bottom -> resource2.top;
+
+    resource1.right -> resource2.left
+    {
+        tone = "neutral";
+    }
+
+    column
+    {
+        row
+        {
+            gap = 38;
+            align = "end";
+
+            column
+            {
+                gap = 18;
+
+                text
+                {
+                    title = "До перемещения";
+                }
+
+                node first
+                {
+                    code = "first";
+                    text = "Владелец";
+                    width = 260;
+                    height = 78;
+                }
+
+                space
+                {
+                    height = 68;
+                }
+
+                node resource1
+                {
+                    title = "Ресурс";
+                    tone = "owner";
+                    width = 260;
+                    height = 64;
+                }
+            }
+
+            column
+            {
+                gap = 18;
+
+                text
+                {
+                    title = "После перемещения";
+                }
+
+                node
+                {
+                    code = "first";
+                    text = "Перемещено";
+                    moved = true;
+                    width = 260;
+                    height = 78;
+                }
+
+                node second
+                {
+                    code = "second";
+                    text = "Новый владелец";
+                    tone = "owner";
+                    width = 260;
+                    height = 68;
+                }
+
+                node resource2
+                {
+                    title = "Ресурс";
+                    tone = "owner";
+                    width = 260;
+                    height = 64;
+                }
+            }
+        }
+
+        text "Передача владения без создания второго экземпляра ресурса.";
+    }
 }
 ```
 
 ### Последовательность операций
 
-```diagram
+```diagram cvis
+diagram "От Markdown до SVG"
 {
-  "title": "От Markdown до SVG",
-  "body": {
-    "kind": "column",
-    "gap": 26,
-    "children": [
-      { "kind": "node", "id": "markdown", "title": "Markdown", "text": "Блок diagram", "width": 260 },
-      { "kind": "node", "id": "extract", "code": "extractCodeBlocks", "text": "Извлечение блока", "width": 260 },
-      { "kind": "node", "id": "parse", "title": "Diagram parser", "text": "Проверка структуры", "width": 260 },
-      { "kind": "node", "id": "render", "title": "SVG renderer", "text": "Компоновка и отрисовка", "width": 260 },
-      { "kind": "node", "id": "book", "title": "Book Cvolo", "text": "Готовая схема", "width": 260 }
-    ]
-  },
-  "edges": [
-    { "from": "markdown", "to": "extract", "tone": "neutral" },
-    { "from": "extract", "to": "parse", "tone": "neutral" },
-    { "from": "parse", "to": "render", "tone": "neutral" },
-    { "from": "render", "to": "book", "tone": "neutral" }
-  ]
+    column
+    {
+        gap = 26;
+
+        node markdown "Markdown"
+        {
+            text = "Блок diagram";
+            width = 260;
+        }
+
+        node extract
+        {
+            code = "extractCodeBlocks";
+            text = "Извлечение блока";
+            width = 260;
+        }
+
+        node parse "Diagram parser"
+        {
+            text = "Проверка структуры";
+            width = 260;
+        }
+
+        node render "SVG renderer"
+        {
+            text = "Компоновка и отрисовка";
+            width = 260;
+        }
+
+        node book "Book Cvolo"
+        {
+            text = "Готовая схема";
+            width = 260;
+        }
+
+        markdown.bottom -> extract.top
+        {
+            tone = "neutral";
+        }
+        extract.bottom -> parse.top
+        {
+            tone = "neutral";
+        }
+        parse.bottom -> render.top
+        {
+            tone = "neutral";
+        }
+        render.bottom -> book.top
+        {
+            tone = "neutral";
+        }
+    }
 }
 ```
 
@@ -257,20 +447,25 @@
 Пример исходного блока:
 
 ````markdown
-```diagram
+```diagram cvis
+diagram "Пример"
 {
-  "title": "Пример",
-  "body": {
-    "kind": "column",
-    "gap": 28,
-    "children": [
-      { "kind": "node", "id": "a", "code": "owner" },
-      { "kind": "node", "id": "b", "title": "Ресурс", "tone": "owner" }
-    ]
-  },
-  "edges": [
-    { "from": "a", "to": "b" }
-  ]
+    column
+    {
+        gap = 28;
+
+        node a
+        {
+            code = "owner";
+        }
+
+        node b "Ресурс"
+        {
+            tone = "owner";
+        }
+
+        a.bottom -> b.top;
+    }
 }
 ```
 ````

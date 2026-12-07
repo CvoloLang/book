@@ -4,205 +4,70 @@ These components complement the existing primitives rather than replacing them. 
 
 ## Queue
 
-```diagram
+```diagram cvis
+diagram "FIFO queue"
 {
-  "title": "FIFO queue",
-  "width": 730,
-  "controls": [
+    control queue "Queue": list
     {
-      "kind": "list",
-      "id": "queue",
-      "label": "Queue",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Value",
-      "min": -100,
-      "max": 100,
-      "default": 40
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "queue"
-        }
-      ]
+
+    control value "Value": number
+    {
+        min = -100;
+        max = 100;
+        default = 40;
     }
-  },
-  "actions": [
+
+    val count = length(queue);
+
+    action enqueue "Enqueue" when count < 6
     {
-      "id": "enqueue",
-      "label": "Enqueue",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "queue",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "dequeue",
-      "label": "Dequeue",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "queue",
-          "op": "remove",
-          "index": 0
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "queue",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        append queue(value);
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 16,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Front → back"
-      },
-      {
-        "kind": "row",
-        "gap": 5,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "queue"
-            },
-            "as": "entry",
-            "index": "index",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "item-",
-                  {
-                    "$var": "index"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "index"
-                    },
-                    0
-                  ]
-                },
-                "then": "Front",
-                "else": {
-                  "$concat": [
-                    "[",
-                    {
-                      "$var": "index"
-                    },
-                    "]"
-                  ]
-                }
-              },
-              "width": 92,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "index"
-                    },
-                    0
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
-            {
-              "kind": "node",
-              "title": "Empty queue",
-              "width": 250
-            }
-          ]
+
+    action dequeue "Dequeue" when count > 0
+    {
+        remove queue(0);
+    }
+
+    action resetQueue "Reset"
+    {
+        reset queue;
+        reset value;
+    }
+
+    column
+    {
+        width = 730;
+        gap = 16;
+
+        text "Front → back";
+
+        row
+        {
+            gap = 5;
+            children = count > 0 ? queue.map((entry, index) => {
+                kind = "node";
+                id = concat("item-", index);
+                title = formatNumber(entry);
+                text = index == 0 ? "Front" : concat("[", index, "]");
+                width = 92;
+                tone = index == 0 ? "owner" : "read";
+            }) : [{ kind = "node"; title = "Empty queue"; width = 250; }];
         }
-      },
-      {
-        "kind": "legend",
-        "columns": 2,
-        "items": [
-          {
-            "label": "Front item",
-            "tone": "owner"
-          },
-          {
-            "label": "Waiting items",
-            "tone": "read"
-          }
-        ]
-      }
-    ]
-  }
+
+        legend
+        {
+            columns = 2;
+            items = [
+                { label = "Front item"; tone = "owner"; },
+                { label = "Waiting items"; tone = "read"; }
+            ];
+        }
+    }
 }
 ```
 
@@ -210,155 +75,79 @@ These components complement the existing primitives rather than replacing them. 
 
 `visibleWhen` and `enabledWhen` are optional boolean expressions on any control. Hidden or disabled controls retain their values but do not accept user input. Explicit actions may still update them. In shared state the conditions belong to the individual view, not the shared value. The numeric control uses `min`, `max`, `step` and stepper buttons.
 
-```diagram
+```diagram cvis
+diagram "Constraint evaluation"
 {
-  "title": "Constraint evaluation",
-  "width": 700,
-  "controls": [
+    control advanced "Advanced parameters": toggle
     {
-      "kind": "toggle",
-      "id": "advanced",
-      "label": "Advanced parameters",
-      "default": false
-    },
-    {
-      "kind": "toggle",
-      "id": "custom",
-      "label": "Edit limit",
-      "default": true,
-      "visibleWhen": {
-        "$var": "advanced"
-      }
-    },
-    {
-      "kind": "number",
-      "id": "size",
-      "label": "Size",
-      "min": 1,
-      "max": 64,
-      "default": 16
-    },
-    {
-      "kind": "number",
-      "id": "limit",
-      "label": "Limit",
-      "min": 1,
-      "max": 64,
-      "default": 32,
-      "visibleWhen": {
-        "$var": "advanced"
-      },
-      "enabledWhen": {
-        "$var": "custom"
-      }
+        default = false;
     }
-  ],
-  "data": {
-    "effectiveLimit": {
-      "$if": {
-        "$var": "advanced"
-      },
-      "then": {
-        "$var": "limit"
-      },
-      "else": 32
-    },
-    "valid": {
-      "$op": "lte",
-      "args": [
+
+    control custom "Edit limit": toggle
+    {
+        default = true;
+        visibleWhen = advanced;
+    }
+
+    control size "Size": number
+    {
+        min = 1;
+        max = 64;
+        default = 16;
+    }
+
+    control limit "Limit": number
+    {
+        min = 1;
+        max = 64;
+        default = 32;
+        visibleWhen = advanced;
+        enabledWhen = custom;
+    }
+
+    val effectiveLimit = advanced ? limit : 32;
+    val valid = size <= effectiveLimit;
+
+    column
+    {
+        width = 700;
+        gap = 16;
+
+        code
         {
-          "$var": "size"
-        },
-        {
-          "$ref": "effectiveLimit"
+            language = "cvolo";
+            code = "// Illustrative size constraint\nsize <= limit";
+            highlightLines = [2];
+            width = 420;
         }
-      ]
+
+        row
+        {
+            gap = 10;
+
+            icon(width: 42, height: 42)
+            {
+                icon = valid ? "check" : "cross";
+                tone = valid ? "success" : "error";
+            }
+
+            node
+            {
+                title = valid ? "Constraint satisfied" : "Constraint violated";
+                text = concat(size, " / ", effectiveLimit);
+                tone = valid ? "success" : "error";
+                width = 360;
+            }
+        }
+
+        legend
+        {
+            items = [
+                { label = "Valid"; icon = "check"; tone = "success"; },
+                { label = "Invalid"; icon = "cross"; tone = "error"; }
+            ];
+        }
     }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 16,
-    "children": [
-      {
-        "kind": "code",
-        "language": "cvolo",
-        "code": "// Illustrative size constraint\nsize <= limit",
-        "highlightLines": [
-          2
-        ],
-        "width": 420
-      },
-      {
-        "kind": "row",
-        "gap": 10,
-        "children": [
-          {
-            "kind": "icon",
-            "icon": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "check",
-              "else": "cross"
-            },
-            "tone": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "success",
-              "else": "error"
-            },
-            "width": 42,
-            "height": 42
-          },
-          {
-            "kind": "node",
-            "title": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "Constraint satisfied",
-              "else": "Constraint violated"
-            },
-            "text": {
-              "$concat": [
-                {
-                  "$var": "size"
-                },
-                " / ",
-                {
-                  "$ref": "effectiveLimit"
-                }
-              ]
-            },
-            "tone": {
-              "$if": {
-                "$ref": "valid"
-              },
-              "then": "success",
-              "else": "error"
-            },
-            "width": 360
-          }
-        ]
-      },
-      {
-        "kind": "legend",
-        "items": [
-          {
-            "label": "Valid",
-            "icon": "check",
-            "tone": "success"
-          },
-          {
-            "label": "Invalid",
-            "icon": "cross",
-            "tone": "error"
-          }
-        ]
-      }
-    ]
-  }
 }
 ```
 
@@ -366,175 +155,82 @@ These components complement the existing primitives rather than replacing them. 
 
 ## Code and trees
 
-```diagram
+```diagram cvis
+diagram "Abstract syntax tree"
 {
-  "title": "Abstract syntax tree",
-  "width": 760,
-  "caption": "Author-defined expression tree, not a compiler result.",
-  "controls": [
+    control expression "Expression": tabs
     {
-      "kind": "tabs",
-      "id": "expression",
-      "label": "Expression",
-      "options": [
-        {
-          "label": "a + b * c",
-          "value": "multiply"
-        },
-        {
-          "label": "(a + b) * c",
-          "value": "group"
-        }
-      ],
-      "default": "multiply"
+        options = [
+            { label = "a + b * c"; value = "multiply"; },
+            { label = "(a + b) * c"; value = "group"; }
+        ];
+        default = "multiply";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 16,
-    "children": [
-      {
-        "$switch": "expression",
-        "cases": {
-          "multiply": {
-            "kind": "code",
-            "id": "source",
-            "language": "cvolo",
-            "code": "a + b * c",
-            "width": 520
-          },
-          "group": {
-            "kind": "code",
-            "id": "source",
-            "language": "cvolo",
-            "code": "(a + b) * c",
-            "width": 520
-          }
+
+    column
+    {
+        gap = 16;
+
+        code source
+        {
+            language = "cvolo";
+            code = expression == "multiply" ? "a + b * c" : "(a + b) * c";
+            width = 520;
         }
-      },
-      {
-        "kind": "tree",
-        "levelGap": 64,
-        "siblingGap": 18,
-        "root": {
-          "$switch": "expression",
-          "cases": {
-            "multiply": {
-              "node": {
-                "kind": "node",
-                "id": "add",
-                "title": "Add (+)",
-                "tone": "owner",
-                "width": 125
-              },
-              "children": [
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "a",
-                    "title": "Name: a",
-                    "tone": "read",
-                    "width": 125
-                  }
-                },
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "multiply",
-                    "title": "Multiply (*)",
-                    "tone": "owner",
-                    "width": 125
-                  },
-                  "children": [
+
+        tree
+        {
+            levelGap = 64;
+            siblingGap = 18;
+            root = expression == "multiply" ? {
+                node = { kind = "node"; id = "add"; title = "Add (+)"; tone = "owner"; width = 125; };
+                children = [
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "b",
-                        "title": "Name: b",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "a"; title = "Name: a"; tone = "read"; width = 125; };
                     },
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "c",
-                        "title": "Name: c",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "multiply"; title = "Multiply (*)"; tone = "owner"; width = 125; };
+                        children = [
+                            {
+                                node = { kind = "node"; id = "b"; title = "Name: b"; tone = "read"; width = 125; };
+                            },
+                            {
+                                node = { kind = "node"; id = "c"; title = "Name: c"; tone = "read"; width = 125; };
+                            }
+                        ];
                     }
-                  ]
-                }
-              ]
-            },
-            "group": {
-              "node": {
-                "kind": "node",
-                "id": "multiply",
-                "title": "Multiply (*)",
-                "tone": "owner",
-                "width": 125
-              },
-              "children": [
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "add",
-                    "title": "Add (+)",
-                    "tone": "owner",
-                    "width": 125
-                  },
-                  "children": [
+                ];
+            } : {
+                node = { kind = "node"; id = "multiply"; title = "Multiply (*)"; tone = "owner"; width = 125; };
+                children = [
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "a",
-                        "title": "Name: a",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "add"; title = "Add (+)"; tone = "owner"; width = 125; };
+                        children = [
+                            {
+                                node = { kind = "node"; id = "a"; title = "Name: a"; tone = "read"; width = 125; };
+                            },
+                            {
+                                node = { kind = "node"; id = "b"; title = "Name: b"; tone = "read"; width = 125; };
+                            }
+                        ];
                     },
                     {
-                      "node": {
-                        "kind": "node",
-                        "id": "b",
-                        "title": "Name: b",
-                        "tone": "read",
-                        "width": 125
-                      }
+                        node = { kind = "node"; id = "c"; title = "Name: c"; tone = "read"; width = 125; };
                     }
-                  ]
-                },
-                {
-                  "node": {
-                    "kind": "node",
-                    "id": "c",
-                    "title": "Name: c",
-                    "tone": "read",
-                    "width": 125
-                  }
-                }
-              ]
-            }
-          }
+                ];
+            };
         }
-      },
-      {
-        "kind": "legend",
-        "items": [
-          {
-            "label": "Operator",
-            "tone": "owner"
-          },
-          {
-            "label": "Name",
-            "tone": "read"
-          }
-        ]
-      }
-    ]
-  }
+
+        legend
+        {
+            items = [
+                { label = "Operator"; tone = "owner"; },
+                { label = "Name"; tone = "read"; }
+            ];
+        }
+
+        text "Author-defined expression tree, not a compiler result.";
+    }
 }
 ```
 

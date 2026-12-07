@@ -6,106 +6,31 @@
 
 ## Сравнение режимов
 
-```diagram
+```diagram cvis
+diagram "Геометрия соединений"
 {
-  "title": "Геометрия соединений",
-  "controls": [
+    control stage "Режим": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Режим",
-      "default": 0,
-      "options": [
-        {
-          "value": 0,
-          "label": "Orthogonal"
-        },
-        {
-          "value": 1,
-          "label": "Straight"
-        },
-        {
-          "value": 2,
-          "label": "Rounded"
-        },
-        {
-          "value": 3,
-          "label": "Bezier"
-        }
-      ]
+        default = 0;
+        options = [
+            { value = 0; label = "Orthogonal"; },
+            { value = 1; label = "Straight"; },
+            { value = 2; label = "Rounded"; },
+            { value = 3; label = "Bezier"; }
+        ];
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 430,
-    "height": 200,
-    "children": [
-      {
-        "kind": "node",
-        "id": "source",
-        "title": "Источник",
-        "x": 16,
-        "y": 16,
-        "width": 116,
-        "height": 52
-      },
-      {
-        "kind": "node",
-        "id": "target",
-        "title": "Приёмник",
-        "x": 300,
-        "y": 120,
-        "width": 116,
-        "height": 52
-      }
-    ]
-  },
-  "edges": [
+
+    canvas(width: 430, height: 200)
     {
-      "from": "source",
-      "to": "target",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "step"
-            },
-            0
-          ]
-        },
-        "then": "orthogonal",
-        "else": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              1
-            ]
-          },
-          "then": "straight",
-          "else": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "step"
-                },
-                2
-              ]
-            },
-            "then": "rounded",
-            "else": "bezier"
-          }
-        }
-      },
-      "tone": "read"
+        node source "Источник"(x: 16, y: 16, width: 116, height: 52);
+        node target "Приёмник"(x: 300, y: 120, width: 116, height: 52);
     }
-  ]
+
+    source.right -> target.left
+    {
+        mode = stage == 0 ? "orthogonal" : stage == 1 ? "straight" : stage == 2 ? "rounded" : "bezier";
+        tone = "read";
+    }
 }
 ```
 
@@ -113,93 +38,30 @@
 
 Совместимые контуры без подписей интерполируют координаты. При изменении последовательности команд или наличии подписи применяется переход с затуханием. Повторное изменение состояния начинается с текущей геометрии. Эффект `flow` использует ограниченную выборку точек кривой для движения маркера, а не её контрольный многоугольник. Экспорт SVG сохраняет только итоговое состояние.
 
-```diagram
+```diagram cvis
+diagram "Поток по кривой"
 {
-  "title": "Поток по кривой",
-  "controls": [
+    control stage "Состояние": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Состояние",
-      "default": 0,
-      "options": [
-        {
-          "value": 0,
-          "label": "Ожидание"
-        },
-        {
-          "value": 1,
-          "label": "Передача"
-        }
-      ]
+        default = 0;
+        options = [
+            { value = 0; label = "Ожидание"; },
+            { value = 1; label = "Передача"; }
+        ];
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 430,
-    "height": 230,
-    "children": [
-      {
-        "kind": "node",
-        "id": "from",
-        "title": "Producer",
-        "x": 12,
-        "y": 20,
-        "width": 122,
-        "height": 54
-      },
-      {
-        "kind": "node",
-        "id": "to",
-        "title": "Consumer",
-        "x": 290,
-        "y": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              0
-            ]
-          },
-          "then": 70,
-          "else": 155
-        },
-        "width": 122,
-        "height": 54
-      }
-    ]
-  },
-  "edges": [
+
+    canvas(width: 430, height: 230)
     {
-      "from": "from",
-      "to": "to",
-      "mode": "bezier",
-      "fromSide": "right",
-      "toSide": "left",
-      "tone": "owner",
-      "arrow": true
+        node from "Producer"(x: 12, y: 20, width: 122, height: 54);
+        node to "Consumer"(x: 290, y: stage == 0 ? 70 : 155, width: 122, height: 54);
     }
-  ],
-  "motion": {
-    "$if": {
-      "$op": "eq",
-      "args": [
-        {
-          "$var": "step"
-        },
-        1
-      ]
-    },
-    "then": [
-      {
-        "kind": "flow",
-        "from": "from",
-        "to": "to"
-      }
-    ],
-    "else": []
-  }
+
+    from.right -> to.left
+    {
+        mode = "bezier";
+        tone = "owner";
+    }
+
+    motion = stage == 1 ? [{ kind = "flow"; from = "from"; to = "to"; }] : [];
 }
 ```

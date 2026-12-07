@@ -6,48 +6,20 @@
 
 `pie` принимает `slices`: стабильный `id`, подпись `label`, неотрицательное число `value` и необязательный стиль. Размер сектора определяется долей суммы. Легенда показывает исходные значения и проценты; нажмите на сектор для просмотра его данных.
 
-```diagram
+```diagram cvis
+diagram "Распределение памяти, КиБ"
 {
-  "title": "Распределение памяти, КиБ",
-  "body": {
-    "kind": "chart",
-    "id": "memory-share",
-    "chartType": "pie",
-    "slices": [
-      {
-        "id": "data",
-        "label": "Данные",
-        "value": 48,
-        "style": {
-          "fill": "#2563EB"
-        }
-      },
-      {
-        "id": "code",
-        "label": "Код",
-        "value": 32,
-        "style": {
-          "fill": "#8B5CF6"
-        }
-      },
-      {
-        "id": "cache",
-        "label": "Кэш",
-        "value": 16,
-        "style": {
-          "fill": "#16A34A"
-        }
-      },
-      {
-        "id": "free",
-        "label": "Свободно",
-        "value": 4,
-        "style": {
-          "fill": "#64748B"
-        }
-      }
-    ]
-  }
+    chart pie
+    {
+        id = "memory-share";
+
+        slices = [
+            { id = "data"; label = "Данные"; value = 48; style = { fill = "#2563EB"; }; },
+            { id = "code"; label = "Код"; value = 32; style = { fill = "#8B5CF6"; }; },
+            { id = "cache"; label = "Кэш"; value = 16; style = { fill = "#16A34A"; }; },
+            { id = "free"; label = "Свободно"; value = 4; style = { fill = "#64748B"; }; }
+        ];
+    }
 }
 ```
 
@@ -55,53 +27,32 @@
 
 `donut` добавляет отверстие; `holeRatio` задаёт отношение внутреннего радиуса к внешнему (0.2–0.85, по умолчанию 0.55). Измените заполнение буфера ползунком. Сумма остаётся равной 100; при 0 или 100 отображается полный сектор и нулевая категория остаётся в легенде. Отверстие действительно прозрачное, а не закрашено цветом фона.
 
-```diagram
+```diagram cvis
+diagram "Заполнение буфера"
 {
-  "title": "Заполнение буфера",
-  "controls": [
+    control used "Занято": slider
     {
-      "kind": "slider",
-      "id": "used",
-      "label": "Занято",
-      "min": 0,
-      "max": 100,
-      "default": 40
+        min = 0;
+        max = 100;
+        default = 40;
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "buffer",
-    "chartType": "donut",
-    "holeRatio": 0.65,
-    "slices": [
-      {
-        "id": "used",
-        "label": "Занято",
-        "value": {
-          "$var": "used"
-        },
-        "style": {
-          "fill": "#2563EB"
+
+    chart donut buffer
+    {
+        holeRatio = 0.65;
+
+        slice used "Занято"
+        {
+            value = used;
+            style = { fill = "#2563EB"; };
         }
-      },
-      {
-        "id": "free",
-        "label": "Свободно",
-        "value": {
-          "$op": "sub",
-          "args": [
-            100,
-            {
-              "$var": "used"
-            }
-          ]
-        },
-        "style": {
-          "fill": "#64748B"
+
+        slice free "Свободно"
+        {
+            value = 100 - used;
+            style = { fill = "#64748B"; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -109,55 +60,40 @@
 
 `timeline` принимает `intervals` с идентификатором, подписью, началом `start` и необязательным концом `end`. Каждая запись занимает собственную строку. При равном или отсутствующем конце рисуется ромб — событие в конкретный момент. Общий `xDomain` задаёт фиксированную числовую шкалу. Единицу времени указывает автор в заголовке.
 
-```diagram
+```diagram cvis
+diagram "Время жизни объектов, мс"
 {
-  "title": "Время жизни объектов, мс",
-  "body": {
-    "kind": "chart",
-    "id": "lifetime",
-    "chartType": "timeline",
-    "xDomain": [
-      0,
-      100
-    ],
-    "intervals": [
-      {
-        "id": "request",
-        "label": "Запрос",
-        "start": 0,
-        "end": 90,
-        "style": {
-          "fill": "#2563EB"
+    chart timeline lifetime
+    {
+        xDomain = [0, 100];
+
+        interval request "Запрос"
+        {
+            start = 0;
+            end = 90;
+            style = { fill = "#2563EB"; };
         }
-      },
-      {
-        "id": "allocation",
-        "label": "Объект",
-        "start": 12,
-        "end": 68,
-        "style": {
-          "fill": "#8B5CF6"
+
+        interval allocation "Объект"
+        {
+            start = 12;
+            end = 68;
+            style = { fill = "#8B5CF6"; };
         }
-      },
-      {
-        "id": "borrow",
-        "label": "Заимствование",
-        "start": 24,
-        "end": 52,
-        "style": {
-          "fill": "#16A34A"
+
+        interval borrow "Заимствование"
+        {
+            start = 24;
+            end = 52;
+            style = { fill = "#16A34A"; };
         }
-      },
-      {
-        "id": "release",
-        "label": "Освобождение",
-        "start": 68,
-        "style": {
-          "fill": "#D97706"
+
+        interval release "Освобождение"
+        {
+            start = 68;
+            style = { fill = "#D97706"; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -165,90 +101,48 @@
 
 `gantt` использует ту же шкалу, но требует для каждого интервала `end > start`. Измените длительность сборки и подтвердите число, покинув поле ввода: тестирование начинается сразу после сборки, а документация выполняется параллельно. Это выражения состояния в исходном описании, а не автоматический планировщик задач.
 
-```diagram
+```diagram cvis
+diagram "План этапов, дни"
 {
-  "title": "План этапов, дни",
-  "controls": [
+    control duration "Длительность сборки": number
     {
-      "kind": "number",
-      "id": "duration",
-      "label": "Длительность сборки",
-      "min": 2,
-      "max": 8,
-      "default": 4
+        min = 2;
+        max = 8;
+        default = 4;
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "plan",
-    "chartType": "gantt",
-    "xDomain": [
-      0,
-      16
-    ],
-    "intervals": [
-      {
-        "id": "design",
-        "label": "Проектирование",
-        "start": 0,
-        "end": 3,
-        "style": {
-          "fill": "#2563EB"
+
+    chart gantt plan
+    {
+        xDomain = [0, 16];
+
+        interval design "Проектирование"
+        {
+            start = 0;
+            end = 3;
+            style = { fill = "#2563EB"; };
         }
-      },
-      {
-        "id": "build",
-        "label": "Сборка",
-        "start": 3,
-        "end": {
-          "$op": "add",
-          "args": [
-            3,
-            {
-              "$var": "duration"
-            }
-          ]
-        },
-        "style": {
-          "fill": "#8B5CF6"
+
+        interval build "Сборка"
+        {
+            start = 3;
+            end = 3 + duration;
+            style = { fill = "#8B5CF6"; };
         }
-      },
-      {
-        "id": "tests",
-        "label": "Тестирование",
-        "start": {
-          "$op": "add",
-          "args": [
-            3,
-            {
-              "$var": "duration"
-            }
-          ]
-        },
-        "end": {
-          "$op": "add",
-          "args": [
-            6,
-            {
-              "$var": "duration"
-            }
-          ]
-        },
-        "style": {
-          "fill": "#16A34A"
+
+        interval tests "Тестирование"
+        {
+            start = 3 + duration;
+            end = 6 + duration;
+            style = { fill = "#16A34A"; };
         }
-      },
-      {
-        "id": "docs",
-        "label": "Документация",
-        "start": 4,
-        "end": 9,
-        "style": {
-          "fill": "#D97706"
+
+        interval docs "Документация"
+        {
+            start = 4;
+            end = 9;
+            style = { fill = "#D97706"; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 

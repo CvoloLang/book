@@ -6,202 +6,79 @@
 
 Для истории веток не требуется специальный Git-компонент: линии, кубическая кривая, круги и обычные подписи образуют одну композицию.
 
-```diagram
+```diagram cvis
+diagram "Ветвление истории"
 {
-  "title": "Ветвление истории",
-  "body": {
-    "kind": "canvas",
-    "width": 560,
-    "height": 240,
-    "children": [
-      {
-        "kind": "text",
-        "x": 15,
-        "y": 8,
-        "text": "main",
-        "style": {
-          "fontSize": 18,
-          "textAlign": "start"
+    canvas(width: 560, height: 240)
+    {
+        text "main"(x: 15, y: 8)
+        {
+            style = { fontSize = 18; textAlign = "start"; };
         }
-      },
-      {
-        "kind": "line",
-        "x": 30,
-        "y": 60,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 500,
-            "y": 0
-          }
-        ],
-        "style": {
-          "stroke": "#16A34A",
-          "strokeWidth": 3
+
+        line(x: 30, y: 60)
+        {
+            points = [[0, 0], [500, 0]];
+            style = { stroke = "#16A34A"; strokeWidth = 3; };
         }
-      },
-      {
-        "kind": "path",
-        "x": 200,
-        "y": 60,
-        "commands": [
-          {
-            "op": "M",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "op": "C",
-            "x1": 0,
-            "y1": 65,
-            "x2": 65,
-            "y2": 100,
-            "x": 140,
-            "y": 100
-          },
-          {
-            "op": "L",
-            "x": 330,
-            "y": 100
-          }
-        ],
-        "style": {
-          "stroke": "#3B82F6",
-          "strokeWidth": 3
+
+        path(x: 200, y: 60)
+        {
+            commands = [
+                { op = "M"; x = 0; y = 0; },
+                { op = "C"; x1 = 0; y1 = 65; x2 = 65; y2 = 100; x = 140; y = 100; },
+                { op = "L"; x = 330; y = 100; }
+            ];
+            style = { stroke = "#3B82F6"; strokeWidth = 3; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 43,
-        "y": 53,
-        "width": 14,
-        "style": {
-          "fill": "#16A34A",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+
+        circle(x: 43, y: 53, width: 14)
+        {
+            style = { fill = "#16A34A"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 118,
-        "y": 53,
-        "width": 14,
-        "style": {
-          "fill": "#16A34A",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+        circle(x: 118, y: 53, width: 14)
+        {
+            style = { fill = "#16A34A"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 193,
-        "y": 53,
-        "width": 14,
-        "style": {
-          "fill": "#16A34A",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+        circle(x: 193, y: 53, width: 14)
+        {
+            style = { fill = "#16A34A"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 453,
-        "y": 53,
-        "width": 14,
-        "style": {
-          "fill": "#16A34A",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+        circle(x: 453, y: 53, width: 14)
+        {
+            style = { fill = "#16A34A"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 333,
-        "y": 153,
-        "width": 14,
-        "style": {
-          "fill": "#3B82F6",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+        circle(x: 333, y: 153, width: 14)
+        {
+            style = { fill = "#3B82F6"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 413,
-        "y": 153,
-        "width": 14,
-        "style": {
-          "fill": "#3B82F6",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+        circle(x: 413, y: 153, width: 14)
+        {
+            style = { fill = "#3B82F6"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "circle",
-        "x": 493,
-        "y": 153,
-        "width": 14,
-        "style": {
-          "fill": "#3B82F6",
-          "fillOpacity": 1,
-          "strokeWidth": 0
+        circle(x: 493, y: 153, width: 14)
+        {
+            style = { fill = "#3B82F6"; fillOpacity = 1; strokeWidth = 0; };
         }
-      },
-      {
-        "kind": "text",
-        "x": 320,
-        "y": 18,
-        "text": "Стабильная основа",
-        "style": {
-          "textColor": "#16A34A",
-          "textAlign": "start"
+
+        text "Стабильная основа"(x: 320, y: 18)
+        {
+            style = { textColor = "#16A34A"; textAlign = "start"; };
         }
-      },
-      {
-        "kind": "text",
-        "x": 300,
-        "y": 180,
-        "text": "feature/visuals",
-        "style": {
-          "textColor": "#3B82F6",
-          "fontSize": 16,
-          "textAlign": "start"
+
+        text "feature/visuals"(x: 300, y: 180)
+        {
+            style = { textColor = "#3B82F6"; fontSize = 16; textAlign = "start"; };
         }
-      },
-      {
-        "kind": "polyline",
-        "x": 200,
-        "y": 80,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 120
-          },
-          {
-            "x": 30,
-            "y": 120
-          }
-        ],
-        "style": {
-          "dashed": true,
-          "stroke": "#94A3B8"
+
+        polyline(x: 200, y: 80)
+        {
+            points = [[0, 0], [0, 120], [30, 120]];
+            style = { dashed = true; stroke = "#94A3B8"; };
         }
-      },
-      {
-        "kind": "text",
-        "x": 35,
-        "y": 205,
-        "text": "Контрольная точка"
-      }
-    ]
-  }
+
+        text "Контрольная точка"(x: 35, y: 205);
+    }
 }
 ```
 
@@ -211,143 +88,51 @@
 
 Измените положение линии. Стабильный идентификатор позволяет существующему механизму анимаций переместить её без повторного создания смысла элемента. Нажатие на линию открывает описание. Произвольная интерполяция формы контура не входит в этот контракт.
 
-```diagram
+```diagram cvis
+diagram "Перемещение линии"
 {
-  "title": "Перемещение линии",
-  "controls": [
+    control stage "Положение": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Положение",
-      "default": 0,
-      "options": [
-        {
-          "value": 0,
-          "label": "Сверху"
-        },
-        {
-          "value": 1,
-          "label": "Снизу"
-        }
-      ]
+        default = 0;
+        options = [
+            { value = 0; label = "Сверху"; },
+            { value = 1; label = "Снизу"; }
+        ];
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 360,
-    "height": 180,
-    "children": [
-      {
-        "kind": "rect",
-        "x": 12,
-        "y": 12,
-        "width": 336,
-        "height": 156,
-        "style": {
-          "radius": 8,
-          "fillOpacity": 0,
-          "stroke": "#94A3B8",
-          "strokeOpacity": 0.5
+
+    canvas(width: 360, height: 180)
+    {
+        rect(x: 12, y: 12, width: 336, height: 156)
+        {
+            style = { radius = 8; fillOpacity = 0; stroke = "#94A3B8"; strokeOpacity = 0.5; };
         }
-      },
-      {
-        "kind": "line",
-        "id": "moving-line",
-        "title": "Маркер",
-        "description": "Горизонтальная линия сохраняет идентификатор при перемещении.",
-        "x": 30,
-        "y": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              0
-            ]
-          },
-          "then": 40,
-          "else": 140
-        },
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 300,
-            "y": 0
-          }
-        ],
-        "style": {
-          "stroke": "#3B82F6",
-          "strokeWidth": 4
+
+        line "Маркер"(x: 30, y: stage == 0 ? 40 : 140)
+        {
+            id = "moving-line";
+            description = "Горизонтальная линия сохраняет идентификатор при перемещении.";
+            points = [[0, 0], [300, 0]];
+            style = { stroke = "#3B82F6"; strokeWidth = 4; };
         }
-      },
-      {
-        "kind": "polygon",
-        "x": 150,
-        "y": 65,
-        "points": [
-          {
-            "x": 30,
-            "y": 0
-          },
-          {
-            "x": 60,
-            "y": 25
-          },
-          {
-            "x": 30,
-            "y": 50
-          },
-          {
-            "x": 0,
-            "y": 25
-          }
-        ],
-        "style": {
-          "fill": "#A78BFA",
-          "fillOpacity": 0.2,
-          "stroke": "#A78BFA"
+
+        polygon(x: 150, y: 65)
+        {
+            points = [[30, 0], [60, 25], [30, 50], [0, 25]];
+            style = { fill = "#A78BFA"; fillOpacity = 0.2; stroke = "#A78BFA"; };
         }
-      },
-      {
-        "kind": "arc",
-        "x": 50,
-        "y": 65,
-        "width": 50,
-        "startAngle": 0,
-        "sweepAngle": 270,
-        "style": {
-          "stroke": "#16A34A",
-          "strokeWidth": 3
+
+        arc(x: 50, y: 65, width: 50)
+        {
+            startAngle = 0;
+            sweepAngle = 270;
+            style = { stroke = "#16A34A"; strokeWidth = 3; };
         }
-      },
-      {
-        "kind": "polyline",
-        "x": 260,
-        "y": 70,
-        "points": [
-          {
-            "x": 0,
-            "y": 40
-          },
-          {
-            "x": 20,
-            "y": 0
-          },
-          {
-            "x": 50,
-            "y": 40
-          }
-        ],
-        "style": {
-          "stroke": "#F59E0B",
-          "strokeWidth": 3
+
+        polyline(x: 260, y: 70)
+        {
+            points = [[0, 40], [20, 0], [50, 40]];
+            style = { stroke = "#F59E0B"; strokeWidth = 3; };
         }
-      }
-    ]
-  }
+    }
 }
 ```

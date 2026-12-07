@@ -5,215 +5,98 @@
 ## Связь кода и памяти
 
 
-```diagram
+```diagram cvis
+diagram "Расположение полей"
 {
-  "title": "Расположение полей",
-  "width": 720,
-  "caption": "Учебная модель естественного выравнивания. Выбери объявление или область памяти.",
-  "controls": [
+    control layout "Порядок полей": tabs
     {
-      "kind": "tabs",
-      "id": "layout",
-      "label": "Порядок полей",
-      "options": [
-        {
-          "label": "Исходный",
-          "value": "original"
-        },
-        {
-          "label": "Оптимизированный",
-          "value": "optimized"
-        }
-      ],
-      "default": "original"
+        options = [{ label = "Исходный"; value = "original"; }, { label = "Оптимизированный"; value = "optimized"; }];
+        default = "original";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 15,
-    "children": [
-      {
-        "kind": "text",
-        "code": "struct Entry"
-      },
-      {
-        "kind": "node",
-        "id": "code-kind",
-        "link": "kind",
-        "code": "byte Kind;",
-        "description": "Однобайтовый идентификатор.",
-        "width": 590,
-        "style": {
-          "textAlign": "start",
-          "fillOpacity": 0.03
-        }
-      },
-      {
-        "kind": "node",
-        "id": "code-value",
-        "link": "value",
-        "code": "int Value;",
-        "description": "Целое число с выравниванием 4.",
-        "width": 590,
-        "style": {
-          "textAlign": "start",
-          "fillOpacity": 0.03
-        }
-      },
-      {
-        "kind": "node",
-        "id": "code-flags",
-        "link": "flags",
-        "code": "byte Flags;",
-        "description": "Однобайтовые флаги.",
-        "width": 590,
-        "style": {
-          "textAlign": "start",
-          "fillOpacity": 0.03
-        }
-      },
-      {
-        "kind": "divider",
-        "width": 640
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Size",
-            "code": {
-              "$switch": "layout",
-              "cases": {
-                "original": "12 B",
-                "optimized": "8 B"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
+
+    column
+    {
+        column
+        {
+            gap = 15;
+
+            text
+            {
+                code = "struct Entry";
             }
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Padding",
-            "code": {
-              "$switch": "layout",
-              "cases": {
-                "original": "6 B",
-                "optimized": "2 B"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
+
+            node codeKind
+            {
+                link = "kind";
+                code = "byte Kind;";
+                description = "Однобайтовый идентификатор.";
+                width = 590;
+                style = { textAlign = "start"; fillOpacity = 0.03; };
             }
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Alignment",
-            "code": "4 B",
-            "width": 180,
-            "style": {
-              "valueSize": 24
+
+            node codeValue
+            {
+                link = "value";
+                code = "int Value;";
+                description = "Целое число с выравниванием 4.";
+                width = 590;
+                style = { textAlign = "start"; fillOpacity = 0.03; };
             }
-          }
-        ]
-      },
-      {
-        "kind": "memory-layout",
-        "id": "layout",
-        "title": "Физическое расположение",
-        "width": 640,
-        "scale": 48,
-        "segments": {
-          "$switch": "layout",
-          "cases": {
-            "original": [
-              {
-                "id": "kind",
-                "name": "Kind",
-                "bytes": 1,
-                "tone": "read",
-                "description": "Однобайтовый идентификатор.",
-                "link": "kind"
-              },
-              {
-                "id": "internal",
-                "name": "Padding",
-                "bytes": 3,
-                "tone": "neutral",
-                "description": "Выравнивание поля Value.",
-                "padding": true
-              },
-              {
-                "id": "value",
-                "name": "Value",
-                "bytes": 4,
-                "tone": "success",
-                "description": "Целое число с выравниванием 4.",
-                "link": "value"
-              },
-              {
-                "id": "flags",
-                "name": "Flags",
-                "bytes": 1,
-                "tone": "write",
-                "description": "Однобайтовые флаги.",
-                "link": "flags"
-              },
-              {
-                "id": "tail",
-                "name": "Padding",
-                "bytes": 3,
-                "tone": "neutral",
-                "description": "Округление размера структуры.",
-                "padding": true
-              }
-            ],
-            "optimized": [
-              {
-                "id": "value",
-                "name": "Value",
-                "bytes": 4,
-                "tone": "success",
-                "description": "Целое число с выравниванием 4.",
-                "link": "value"
-              },
-              {
-                "id": "kind",
-                "name": "Kind",
-                "bytes": 1,
-                "tone": "read",
-                "description": "Однобайтовый идентификатор.",
-                "link": "kind"
-              },
-              {
-                "id": "flags",
-                "name": "Flags",
-                "bytes": 1,
-                "tone": "write",
-                "description": "Однобайтовые флаги.",
-                "link": "flags"
-              },
-              {
-                "id": "tail",
-                "name": "Padding",
-                "bytes": 2,
-                "tone": "neutral",
-                "description": "Округление размера структуры.",
-                "padding": true
-              }
-            ]
-          }
+
+            node codeFlags
+            {
+                link = "flags";
+                code = "byte Flags;";
+                description = "Однобайтовые флаги.";
+                width = 590;
+                style = { textAlign = "start"; fillOpacity = 0.03; };
+            }
+
+            divider
+            {
+                width = 640;
+            }
+
+            row
+            {
+                gap = 12;
+
+                metric metric1
+                {
+                    title = "Size";
+                    code = (layout == "original" ? "12 B" : "8 B");
+                    width = 180;
+                    style = { valueSize = 24; };
+                }
+
+                metric metric2
+                {
+                    title = "Padding";
+                    code = (layout == "original" ? "6 B" : "2 B");
+                    width = 180;
+                    style = { valueSize = 24; };
+                }
+
+                metric metric3
+                {
+                    title = "Alignment";
+                    code = "4 B";
+                    width = 180;
+                    style = { valueSize = 24; };
+                }
+            }
+
+            memoryLayout layout
+            {
+                title = "Физическое расположение";
+                width = 640;
+                scale = 48;
+                segments = (layout == "original" ? [{ id = "kind"; name = "Kind"; bytes = 1; tone = "read"; description = "Однобайтовый идентификатор."; link = "kind"; }, { id = "internal"; name = "Padding"; bytes = 3; tone = "neutral"; description = "Выравнивание поля Value."; padding = true; }, { id = "value"; name = "Value"; bytes = 4; tone = "success"; description = "Целое число с выравниванием 4."; link = "value"; }, { id = "flags"; name = "Flags"; bytes = 1; tone = "write"; description = "Однобайтовые флаги."; link = "flags"; }, { id = "tail"; name = "Padding"; bytes = 3; tone = "neutral"; description = "Округление размера структуры."; padding = true; }] : [{ id = "value"; name = "Value"; bytes = 4; tone = "success"; description = "Целое число с выравниванием 4."; link = "value"; }, { id = "kind"; name = "Kind"; bytes = 1; tone = "read"; description = "Однобайтовый идентификатор."; link = "kind"; }, { id = "flags"; name = "Flags"; bytes = 1; tone = "write"; description = "Однобайтовые флаги."; link = "flags"; }, { id = "tail"; name = "Padding"; bytes = 2; tone = "neutral"; description = "Округление размера структуры."; padding = true; }]);
+            }
         }
-      }
-    ]
-  }
+
+        text "Учебная модель естественного выравнивания. Выбери объявление или область памяти.";
+    }
 }
 ```
 
@@ -221,72 +104,20 @@
 
 ## Появление и исчезновение
 
-```diagram
+```diagram cvis
+diagram "Появление и исчезновение"
 {
-  "title": "Появление и исчезновение",
-  "width": 650,
-  "controls": [
+    control stage "Шаг": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Шаг",
-      "options": [
-        {
-          "label": "До",
-          "value": 0
-        },
-        {
-          "label": "После",
-          "value": 1
-        }
-      ],
-      "default": 0
+        options = [{ label = "До"; value = 0; }, { label = "После"; value = 1; }];
+        default = 0;
     }
-  ],
-  "body": {
-    "$switch": "step",
-    "cases": {
-      "0": {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "node",
-            "id": "kept",
-            "title": "A",
-            "width": 140,
-            "tone": "owner"
-          },
-          {
-            "kind": "node",
-            "id": "removed",
-            "title": "B",
-            "width": 180
-          }
-        ]
-      },
-      "1": {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "node",
-            "id": "new",
-            "title": "C",
-            "width": 140,
-            "tone": "success"
-          },
-          {
-            "kind": "node",
-            "id": "kept",
-            "title": "A",
-            "width": 240,
-            "tone": "owner"
-          }
-        ]
-      }
+
+    row
+    {
+        gap = 12;
+        children = stage == 0 ? [{ kind = "node"; id = "kept"; title = "A"; width = 140; tone = "owner"; }, { kind = "node"; id = "removed"; title = "B"; width = 180; }] : [{ kind = "node"; id = "new"; title = "C"; width = 140; tone = "success"; }, { kind = "node"; id = "kept"; title = "A"; width = 240; tone = "owner"; }];
     }
-  }
 }
 ```
 

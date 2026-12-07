@@ -2,9 +2,32 @@
 
 Portability means using a diagram outside Book as a standalone SVG or interactive HTML file, without the documentation server. JSON and TOML are equivalent authoring formats for one model. TOML uses tables, arrays of tables and inline tables; expression keys containing `$` must be quoted. Dates, infinities and other values that cannot be represented faithfully in the JSON model are unsupported.
 
-## JSON and TOML
+## CVIS, JSON and TOML
 
-Both examples below use identical controls and actions.
+All three examples below use identical controls and actions. CVIS compiles to the same Visuals model. JSON and TOML are retained for format comparison.
+
+
+```diagram cvis
+diagram "Counter"
+{
+    control count "Value": number
+    {
+        min = 0;
+        max = 5;
+        default = 1;
+    }
+
+    action next "+1" when count < 5
+    {
+        count += 1;
+    }
+
+    metric "Count"
+    {
+        code = formatNumber(count);
+    }
+}
+```
 
 ```diagram json
 {

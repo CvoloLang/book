@@ -11,126 +11,82 @@ struct Entry
 }
 ```
 
-```diagram
+```diagram cvis
+diagram "Исследование структуры"
 {
-  "title": "Исследование структуры",
-  "width": 640,
-  "body": {
-    "kind": "column",
-    "gap": 18,
-    "children": [
-      {
-        "kind": "memory-layout",
-        "id": "memory",
-        "segments": [
-          {
-            "id": "kind",
-            "name": "Kind",
-            "bytes": 1,
-            "tone": "read",
-            "link": "kind",
-            "description": "Поле структуры",
-            "inspector": {
-              "source": {
-                "block": "entry",
-                "from": 3
-              },
-              "properties": [
+    column
+    {
+        gap = 18;
+
+        memoryLayout memory
+        {
+            segments = [
                 {
-                  "label": "Type",
-                  "value": "byte"
+                    id = "kind";
+                    name = "Kind";
+                    bytes = 1;
+                    tone = "read";
+                    link = "kind";
+                    description = "Поле структуры";
+                    inspector = {
+                        source = { block = "entry"; from = 3; };
+                        properties = [
+                            { label = "Type"; value = "byte"; },
+                            { label = "Offset"; value = "0 B"; },
+                            { label = "Size"; value = "1 B"; },
+                            {
+                                label = "Тип и выравнивание";
+                                children = [
+                                    { label = "Alignment"; value = "1 B"; }
+                                ];
+                            }
+                        ];
+                    };
                 },
                 {
-                  "label": "Offset",
-                  "value": "0 B"
+                    name = "Padding";
+                    bytes = 3;
+                    padding = true;
+                    inspector = {
+                        properties = [
+                            { label = "Offset"; value = "1 B"; },
+                            { label = "Size"; value = "3 B"; }
+                        ];
+                    };
                 },
                 {
-                  "label": "Size",
-                  "value": "1 B"
-                },
-                {
-                  "label": "Тип и выравнивание",
-                  "children": [
-                    {
-                      "label": "Alignment",
-                      "value": "1 B"
-                    }
-                  ]
+                    id = "value";
+                    name = "Value";
+                    bytes = 4;
+                    tone = "success";
+                    link = "value";
+                    description = "Поле структуры";
+                    inspector = {
+                        source = { block = "entry"; from = 4; };
+                        properties = [
+                            { label = "Type"; value = "int"; },
+                            { label = "Offset"; value = "4 B"; },
+                            { label = "Size"; value = "4 B"; },
+                            {
+                                label = "Тип и выравнивание";
+                                children = [
+                                    { label = "Alignment"; value = "4 B"; }
+                                ];
+                            }
+                        ];
+                    };
                 }
-              ]
-            }
-          },
-          {
-            "name": "Padding",
-            "bytes": 3,
-            "padding": true,
-            "inspector": {
-              "properties": [
-                {
-                  "label": "Offset",
-                  "value": "1 B"
-                },
-                {
-                  "label": "Size",
-                  "value": "3 B"
-                }
-              ]
-            }
-          },
-          {
-            "id": "value",
-            "name": "Value",
-            "bytes": 4,
-            "tone": "success",
-            "link": "value",
-            "description": "Поле структуры",
-            "inspector": {
-              "source": {
-                "block": "entry",
-                "from": 4
-              },
-              "properties": [
-                {
-                  "label": "Type",
-                  "value": "int"
-                },
-                {
-                  "label": "Offset",
-                  "value": "4 B"
-                },
-                {
-                  "label": "Size",
-                  "value": "4 B"
-                },
-                {
-                  "label": "Тип и выравнивание",
-                  "children": [
-                    {
-                      "label": "Alignment",
-                      "value": "4 B"
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "kind": "legend",
-        "items": [
-          {
-            "label": "Поля",
-            "tone": "read"
-          },
-          {
-            "label": "Padding",
-            "tone": "neutral"
-          }
-        ]
-      }
-    ]
-  }
+            ];
+        }
+
+        legend
+        {
+            items = [
+                { label = "Поля"; tone = "read"; },
+                { label = "Padding"; tone = "neutral"; }
+            ];
+        }
+    }
 }
 ```
 
@@ -138,406 +94,269 @@ struct Entry
 
 ## Воспроизведение шагов
 
-```diagram
+```diagram cvis
+diagram "Пошаговая сортировка"
 {
-  "title": "Пошаговая сортировка",
-  "width": 660,
-  "controls": [
+    control stage "Шаг": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Шаг",
-      "playback": {
-        "interval": 950
-      },
-      "options": [
-        {
-          "label": "Состояние 1",
-          "value": 0
-        },
-        {
-          "label": "Состояние 2",
-          "value": 1
-        },
-        {
-          "label": "Состояние 3",
-          "value": 2
-        },
-        {
-          "label": "Состояние 4",
-          "value": 3
-        },
-        {
-          "label": "Состояние 5",
-          "value": 4
-        },
-        {
-          "label": "Состояние 6",
-          "value": 5
-        }
-      ],
-      "default": 0
+        playback = { interval = 950; };
+        options = [
+            { label = "Состояние 1"; value = 0; },
+            { label = "Состояние 2"; value = 1; },
+            { label = "Состояние 3"; value = 2; },
+            { label = "Состояние 4"; value = 3; },
+            { label = "Состояние 5"; value = 4; },
+            { label = "Состояние 6"; value = 5; }
+        ];
+        default = 0;
     }
-  ],
-  "motion": {
-    "$switch": "step",
-    "cases": {
-      "0": [],
-      "1": [
+
+    motion = stage == 0 ? [] : stage == 1 ? [
+        { kind = "swap"; from = "item-4"; to = "item-2"; }
+    ] : stage == 2 ? [
+        { kind = "swap"; from = "item-4"; to = "item-3"; }
+    ] : stage == 3 ? [
+        { kind = "swap"; from = "item-4"; to = "item-1"; }
+    ] : stage == 4 ? [
+        { kind = "swap"; from = "item-3"; to = "item-1"; }
+    ] : [
+        { kind = "swap"; from = "item-2"; to = "item-1"; }
+    ];
+
+    column
+    {
+        row
         {
-          "kind": "swap",
-          "from": "item-4",
-          "to": "item-2"
+            gap = 12;
+            align = "end";
+            style = { padding = 80; };
+            children = stage == 0 ? [
+                {
+                    kind = "node";
+                    id = "item-4";
+                    title = "4";
+                    width = 100;
+                    height = 148;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-2";
+                    title = "2";
+                    width = 100;
+                    height = 98;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-3";
+                    title = "3";
+                    width = 100;
+                    height = 123;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-1";
+                    title = "1";
+                    width = 100;
+                    height = 73;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                }
+            ] : stage == 1 ? [
+                {
+                    kind = "node";
+                    id = "item-2";
+                    title = "2";
+                    width = 100;
+                    height = 98;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-4";
+                    title = "4";
+                    width = 100;
+                    height = 148;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-3";
+                    title = "3";
+                    width = 100;
+                    height = 123;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-1";
+                    title = "1";
+                    width = 100;
+                    height = 73;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                }
+            ] : stage == 2 ? [
+                {
+                    kind = "node";
+                    id = "item-2";
+                    title = "2";
+                    width = 100;
+                    height = 98;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-3";
+                    title = "3";
+                    width = 100;
+                    height = 123;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-4";
+                    title = "4";
+                    width = 100;
+                    height = 148;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-1";
+                    title = "1";
+                    width = 100;
+                    height = 73;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                }
+            ] : stage == 3 ? [
+                {
+                    kind = "node";
+                    id = "item-2";
+                    title = "2";
+                    width = 100;
+                    height = 98;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-3";
+                    title = "3";
+                    width = 100;
+                    height = 123;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-1";
+                    title = "1";
+                    width = 100;
+                    height = 73;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-4";
+                    title = "4";
+                    width = 100;
+                    height = 148;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                }
+            ] : stage == 4 ? [
+                {
+                    kind = "node";
+                    id = "item-2";
+                    title = "2";
+                    width = 100;
+                    height = 98;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-1";
+                    title = "1";
+                    width = 100;
+                    height = 73;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-3";
+                    title = "3";
+                    width = 100;
+                    height = 123;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-4";
+                    title = "4";
+                    width = 100;
+                    height = 148;
+                    tone = "owner";
+                    style = { fillOpacity = 0.15; };
+                }
+            ] : [
+                {
+                    kind = "node";
+                    id = "item-1";
+                    title = "1";
+                    width = 100;
+                    height = 73;
+                    tone = "success";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-2";
+                    title = "2";
+                    width = 100;
+                    height = 98;
+                    tone = "success";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-3";
+                    title = "3";
+                    width = 100;
+                    height = 123;
+                    tone = "success";
+                    style = { fillOpacity = 0.15; };
+                },
+                {
+                    kind = "node";
+                    id = "item-4";
+                    title = "4";
+                    width = 100;
+                    height = 148;
+                    tone = "success";
+                    style = { fillOpacity = 0.15; };
+                }
+            ];
         }
-      ],
-      "2": [
-        {
-          "kind": "swap",
-          "from": "item-4",
-          "to": "item-3"
-        }
-      ],
-      "3": [
-        {
-          "kind": "swap",
-          "from": "item-4",
-          "to": "item-1"
-        }
-      ],
-      "4": [
-        {
-          "kind": "swap",
-          "from": "item-3",
-          "to": "item-1"
-        }
-      ],
-      "5": [
-        {
-          "kind": "swap",
-          "from": "item-2",
-          "to": "item-1"
-        }
-      ]
+
+        text "Авторская последовательность соседних перестановок; это не исполнение программы.";
     }
-  },
-  "body": {
-    "$switch": "step",
-    "cases": {
-      "0": {
-        "kind": "row",
-        "gap": 12,
-        "align": "end",
-        "style": { "padding": 80 },
-        "children": [
-          {
-            "kind": "node",
-            "id": "item-4",
-            "title": "4",
-            "width": 100,
-            "height": 148,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-2",
-            "title": "2",
-            "width": 100,
-            "height": 98,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-3",
-            "title": "3",
-            "width": 100,
-            "height": 123,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-1",
-            "title": "1",
-            "width": 100,
-            "height": 73,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          }
-        ]
-      },
-      "1": {
-        "kind": "row",
-        "gap": 12,
-        "align": "end",
-        "style": { "padding": 80 },
-        "children": [
-          {
-            "kind": "node",
-            "id": "item-2",
-            "title": "2",
-            "width": 100,
-            "height": 98,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-4",
-            "title": "4",
-            "width": 100,
-            "height": 148,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-3",
-            "title": "3",
-            "width": 100,
-            "height": 123,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-1",
-            "title": "1",
-            "width": 100,
-            "height": 73,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          }
-        ]
-      },
-      "2": {
-        "kind": "row",
-        "gap": 12,
-        "align": "end",
-        "style": { "padding": 80 },
-        "children": [
-          {
-            "kind": "node",
-            "id": "item-2",
-            "title": "2",
-            "width": 100,
-            "height": 98,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-3",
-            "title": "3",
-            "width": 100,
-            "height": 123,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-4",
-            "title": "4",
-            "width": 100,
-            "height": 148,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-1",
-            "title": "1",
-            "width": 100,
-            "height": 73,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          }
-        ]
-      },
-      "3": {
-        "kind": "row",
-        "gap": 12,
-        "align": "end",
-        "style": { "padding": 80 },
-        "children": [
-          {
-            "kind": "node",
-            "id": "item-2",
-            "title": "2",
-            "width": 100,
-            "height": 98,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-3",
-            "title": "3",
-            "width": 100,
-            "height": 123,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-1",
-            "title": "1",
-            "width": 100,
-            "height": 73,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-4",
-            "title": "4",
-            "width": 100,
-            "height": 148,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          }
-        ]
-      },
-      "4": {
-        "kind": "row",
-        "gap": 12,
-        "align": "end",
-        "style": { "padding": 80 },
-        "children": [
-          {
-            "kind": "node",
-            "id": "item-2",
-            "title": "2",
-            "width": 100,
-            "height": 98,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-1",
-            "title": "1",
-            "width": 100,
-            "height": 73,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-3",
-            "title": "3",
-            "width": 100,
-            "height": 123,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-4",
-            "title": "4",
-            "width": 100,
-            "height": 148,
-            "tone": "owner",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          }
-        ]
-      },
-      "5": {
-        "kind": "row",
-        "gap": 12,
-        "align": "end",
-        "style": { "padding": 80 },
-        "children": [
-          {
-            "kind": "node",
-            "id": "item-1",
-            "title": "1",
-            "width": 100,
-            "height": 73,
-            "tone": "success",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-2",
-            "title": "2",
-            "width": 100,
-            "height": 98,
-            "tone": "success",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-3",
-            "title": "3",
-            "width": 100,
-            "height": 123,
-            "tone": "success",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          },
-          {
-            "kind": "node",
-            "id": "item-4",
-            "title": "4",
-            "width": 100,
-            "height": 148,
-            "tone": "success",
-            "style": {
-              "fillOpacity": 0.15
-            }
-          }
-        ]
-      }
-    }
-  },
-  "caption": "Авторская последовательность соседних перестановок; это не исполнение программы."
 }
 ```
 
@@ -545,103 +364,21 @@ struct Entry
 
 ## Раскрытие вложенных элементов
 
-```diagram
+```diagram cvis
+diagram "Раскрытие дерева"
 {
-  "title": "Раскрытие дерева",
-  "width": 620,
-  "controls": [
+    control expanded "Показать вложенное выражение": toggle
     {
-      "kind": "toggle",
-      "id": "expanded",
-      "label": "Показать вложенное выражение",
-      "default": true
+        default = true;
     }
-  ],
-  "motion": {
-    "$if": {
-      "$var": "expanded"
-    },
-    "then": [
-      {
-        "kind": "reveal",
-        "from": "multiply",
-        "to": "b"
-      },
-      {
-        "kind": "reveal",
-        "from": "multiply",
-        "to": "c"
-      }
-    ],
-    "else": []
-  },
-  "body": {
-    "kind": "tree",
-    "levelGap": 64,
-    "root": {
-      "node": {
-        "kind": "node",
-        "id": "root",
-        "title": "Add (+)",
-        "width": 130,
-        "tone": "owner"
-      },
-      "children": [
-        {
-          "node": {
-            "kind": "node",
-            "id": "a",
-            "title": "Name: a",
-            "width": 130,
-            "tone": "read"
-          }
-        },
-        {
-          "$if": {
-            "$var": "expanded"
-          },
-          "then": {
-            "node": {
-              "kind": "node",
-              "id": "multiply",
-              "title": "Multiply (*)",
-              "width": 130,
-              "tone": "owner"
-            },
-            "children": [
-              {
-                "node": {
-                  "kind": "node",
-                  "id": "b",
-                  "title": "Name: b",
-                  "width": 130,
-                  "tone": "read"
-                }
-              },
-              {
-                "node": {
-                  "kind": "node",
-                  "id": "c",
-                  "title": "Name: c",
-                  "width": 130,
-                  "tone": "read"
-                }
-              }
-            ]
-          },
-          "else": {
-            "node": {
-              "kind": "node",
-              "id": "multiply",
-              "title": "Multiply (…)",
-              "width": 130,
-              "tone": "read"
-            }
-          }
-        }
-      ]
+
+    motion = (expanded ? [{ kind = "reveal"; from = "multiply"; to = "b"; }, { kind = "reveal"; from = "multiply"; to = "c"; }] : []);
+
+    tree
+    {
+        levelGap = 64;
+        root = { node = { kind = "node"; id = "root"; title = "Add (+)"; width = 130; tone = "owner"; }; children = [{ node = { kind = "node"; id = "a"; title = "Name: a"; width = 130; tone = "read"; }; }, (expanded ? { node = { kind = "node"; id = "multiply"; title = "Multiply (*)"; width = 130; tone = "owner"; }; children = [{ node = { kind = "node"; id = "b"; title = "Name: b"; width = 130; tone = "read"; }; }, { node = { kind = "node"; id = "c"; title = "Name: c"; width = 130; tone = "read"; }; }]; } : { node = { kind = "node"; id = "multiply"; title = "Multiply (…)"; width = 130; tone = "read"; }; })]; };
     }
-  }
 }
 ```
 
@@ -665,290 +402,142 @@ struct Entry
 
 ### Перенос владения
 
-```diagram
+```diagram cvis
+diagram "Перенос владения"
 {
-  "title": "Перенос владения",
-  "width": 620,
-  "controls": [
+    control stage "Шаг": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Шаг",
-      "options": [
-        {
-          "label": "До переноса",
-          "value": 0
-        },
-        {
-          "label": "После переноса",
-          "value": 1
-        }
-      ],
-      "default": 0
+        options = [{ label = "До переноса"; value = 0; }, { label = "После переноса"; value = 1; }];
+        default = 0;
     }
-  ],
-  "motion": {
-    "$switch": "step",
-    "cases": {
-      "0": [
+
+    motion = (stage == 0 ? [{ kind = "move"; from = "destination"; to = "source"; }] : [{ kind = "move"; from = "source"; to = "destination"; }]);
+
+    column
+    {
+        row
         {
-          "kind": "move",
-          "from": "destination",
-          "to": "source"
+            gap = 64;
+
+            group
+            {
+                title = "Владелец A";
+                width = 208;
+                children = [(stage == 0 ? { kind = "node"; id = "source"; title = "Buffer"; width = 164; height = 56; tone = "owner"; } : { kind = "node"; title = "Перемещено"; width = 164; height = 56; moved = true; })];
+            }
+
+            group
+            {
+                title = "Владелец B";
+                width = 208;
+                children = [(stage == 0 ? { kind = "node"; title = "Нет значения"; width = 164; height = 56; } : { kind = "node"; id = "destination"; title = "Buffer"; width = 164; height = 56; tone = "success"; })];
+            }
         }
-      ],
-      "1": [
-        {
-          "kind": "move",
-          "from": "source",
-          "to": "destination"
-        }
-      ]
+
+        text "Учебная модель: объект покидает исходного владельца. Состояние после переноса задано автором.";
     }
-  },
-  "body": {
-    "kind": "row",
-    "gap": 64,
-    "children": [
-      {
-        "kind": "group",
-        "title": "Владелец A",
-        "width": 208,
-        "children": [
-          {
-            "$switch": "step",
-            "cases": {
-              "0": {
-                "kind": "node",
-                "id": "source",
-                "title": "Buffer",
-                "width": 164,
-                "height": 56,
-                "tone": "owner"
-              },
-              "1": {
-                "kind": "node",
-                "title": "Перемещено",
-                "width": 164,
-                "height": 56,
-                "moved": true
-              }
-            }
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "Владелец B",
-        "width": 208,
-        "children": [
-          {
-            "$switch": "step",
-            "cases": {
-              "0": {
-                "kind": "node",
-                "title": "Нет значения",
-                "width": 164,
-                "height": 56
-              },
-              "1": {
-                "kind": "node",
-                "id": "destination",
-                "title": "Buffer",
-                "width": 164,
-                "height": 56,
-                "tone": "success"
-              }
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "caption": "Учебная модель: объект покидает исходного владельца. Состояние после переноса задано автором."
 }
 ```
 
 ### Копирование
-```diagram
+```diagram cvis
+diagram "Копирование значения"
 {
-  "title": "Копирование значения",
-  "width": 620,
-  "controls": [
+    control stage "Шаг": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Шаг",
-      "options": [
-        {
-          "label": "До копирования",
-          "value": 0
-        },
-        {
-          "label": "После копирования",
-          "value": 1
-        }
-      ],
-      "default": 0
+        options = [{ label = "До копирования"; value = 0; }, { label = "После копирования"; value = 1; }];
+        default = 0;
     }
-  ],
-  "motion": {
-    "$switch": "step",
-    "cases": {
-      "0": [],
-      "1": [
+
+    motion = (stage == 0 ? [] : [{ kind = "copy"; from = "original"; to = "copy"; }]);
+
+    column
+    {
+        row
         {
-          "kind": "copy",
-          "from": "original",
-          "to": "copy"
-        }
-      ]
-    }
-  },
-  "body": {
-    "kind": "row",
-    "gap": 64,
-    "children": [
-      {
-        "kind": "group",
-        "title": "Источник",
-        "width": 208,
-        "children": [
-          {
-            "kind": "node",
-            "id": "original",
-            "title": "42",
-            "width": 164,
-            "height": 56,
-            "tone": "read"
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "Получатель",
-        "width": 208,
-        "children": [
-          {
-            "$switch": "step",
-            "cases": {
-              "0": {
-                "kind": "node",
-                "title": "Нет значения",
-                "width": 164,
-                "height": 56
-              },
-              "1": {
-                "kind": "node",
-                "id": "copy",
-                "title": "42",
-                "width": 164,
-                "height": 56,
-                "tone": "success"
-              }
+            gap = 64;
+
+            group
+            {
+                title = "Источник";
+                width = 208;
+
+                node original
+                {
+                    title = "42";
+                    width = 164;
+                    height = 56;
+                    tone = "read";
+                }
             }
-          }
-        ]
-      }
-    ]
-  },
-  "caption": "Исходное значение остаётся на месте, получатель получает отдельное значение."
+
+            group
+            {
+                title = "Получатель";
+                width = 208;
+                children = [(stage == 0 ? { kind = "node"; title = "Нет значения"; width = 164; height = 56; } : { kind = "node"; id = "copy"; title = "42"; width = 164; height = 56; tone = "success"; })];
+            }
+        }
+
+        text "Исходное значение остаётся на месте, получатель получает отдельное значение.";
+    }
 }
 ```
 
 ### Передача по связям
-```diagram
+```diagram cvis
+diagram "Передача данных"
 {
-  "title": "Передача данных",
-  "width": 620,
-  "controls": [
+    control stage "Шаг": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Шаг",
-      "options": [
-        {
-          "label": "Готово",
-          "value": 0
-        },
-        {
-          "label": "Разбор",
-          "value": 1
-        },
-        {
-          "label": "Анализ",
-          "value": 2
-        }
-      ],
-      "default": 0
+        options = [{ label = "Готово"; value = 0; }, { label = "Разбор"; value = 1; }, { label = "Анализ"; value = 2; }];
+        default = 0;
     }
-  ],
-  "motion": {
-    "$switch": "step",
-    "cases": {
-      "0": [],
-      "1": [
-        {
-          "kind": "flow",
-          "from": "source",
-          "to": "parser"
-        }
-      ],
-      "2": [
-        {
-          "kind": "flow",
-          "from": "parser",
-          "to": "analysis"
-        }
-      ]
-    }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 48,
-    "children": [
-      {
-        "kind": "node",
-        "id": "source",
-        "title": "Исходный текст",
-        "width": 240,
-        "height": 56,
-        "tone": "read"
-      },
-      {
-        "kind": "node",
-        "id": "parser",
-        "title": "Парсер",
-        "width": 240,
-        "height": 56,
-        "tone": "owner"
-      },
-      {
-        "kind": "node",
-        "id": "analysis",
-        "title": "Анализ",
-        "width": 240,
-        "height": 56,
-        "tone": "success"
-      }
-    ]
-  },
-  "edges": [
+
+    motion = (stage == 0 ? [] : (stage == 1 ? [{ kind = "flow"; from = "source"; to = "parser"; }] : [{ kind = "flow"; from = "parser"; to = "analysis"; }]));
+
+    source.bottom -> parser.top
     {
-      "from": "source",
-      "to": "parser",
-      "tone": "read",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "from": "parser",
-      "to": "analysis",
-      "tone": "success",
-      "fromSide": "bottom",
-      "toSide": "top"
+        tone = "read";
     }
-  ],
-  "caption": "Маркер показывает направление передачи по существующей связи, а не выполнение программы."
+
+    parser.bottom -> analysis.top
+    {
+        tone = "success";
+    }
+
+    column
+    {
+        column
+        {
+            gap = 48;
+
+            node source
+            {
+                title = "Исходный текст";
+                width = 240;
+                height = 56;
+                tone = "read";
+            }
+
+            node parser
+            {
+                title = "Парсер";
+                width = 240;
+                height = 56;
+                tone = "owner";
+            }
+
+            node analysis
+            {
+                title = "Анализ";
+                width = 240;
+                height = 56;
+                tone = "success";
+            }
+        }
+
+        text "Маркер показывает направление передачи по существующей связи, а не выполнение программы.";
+    }
 }
 ```

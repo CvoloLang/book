@@ -6,49 +6,24 @@ The `chart` component uses a shared coordinate system. It lowers to ordinary vec
 
 `xValues` defines numeric coordinates or unique string categories; all series have the same number of values. Numeric axes are linear: the distance from 8 to 16 is twice the distance from 4 to 8. Specify `yDomain` to compare states on a fixed scale.
 
-```diagram
+```diagram cvis
+diagram "Execution time (illustrative units)"
 {
-  "title": "Execution time (illustrative units)",
-  "body": {
-    "kind": "chart",
-    "id": "timing",
-    "chartType": "line",
-    "xValues": [
-      1,
-      2,
-      4,
-      8,
-      16
-    ],
-    "series": [
-      {
-        "id": "baseline",
-        "label": "Baseline",
-        "values": [
-          2,
-          4,
-          8,
-          16,
-          32
-        ]
-      },
-      {
-        "id": "optimized",
-        "label": "Optimized",
-        "values": [
-          1,
-          2,
-          3,
-          5,
-          9
-        ]
-      }
-    ],
-    "yDomain": [
-      0,
-      40
-    ]
-  }
+    chart line timing
+    {
+        xValues = [1, 2, 4, 8, 16];
+        yDomain = [0, 40];
+
+        series baseline "Baseline"
+        {
+            values = [2, 4, 8, 16, 32];
+        }
+
+        series optimized "Optimized"
+        {
+            values = [1, 2, 3, 5, 9];
+        }
+    }
 }
 ```
 
@@ -56,44 +31,20 @@ The `chart` component uses a shared coordinate system. It lowers to ordinary vec
 
 `area` fills the space between the line and zero. Negative values remain below zero; the domain must include zero. Color uses ordinary style properties.
 
-```diagram
+```diagram cvis
+diagram "Memory change"
 {
-  "title": "Memory change",
-  "body": {
-    "kind": "chart",
-    "id": "memory",
-    "chartType": "area",
-    "xValues": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5
-    ],
-    "series": [
-      {
-        "id": "allocated",
-        "label": "Change, KiB",
-        "values": [
-          0,
-          8,
-          12,
-          4,
-          -4,
-          0
-        ],
-        "style": {
-          "color": "#16A34A",
-          "fill": "#16A34A"
+    chart area memory
+    {
+        xValues = [0, 1, 2, 3, 4, 5];
+        yDomain = [-8, 16];
+
+        series allocated "Change, KiB"
+        {
+            values = [0, 8, 12, 4, -4, 0];
+            style = { color = "#16A34A"; fill = "#16A34A"; };
         }
-      }
-    ],
-    "yDomain": [
-      -8,
-      16
-    ]
-  }
+    }
 }
 ```
 
@@ -101,56 +52,31 @@ The `chart` component uses a shared coordinate system. It lowers to ordinary vec
 
 `bar` places series side by side within each category. Edit Write; positive and negative bars use the same zero baseline. Click a bar to inspect its value. Series and index identifiers are stable across updates.
 
-```diagram
+```diagram cvis
+diagram "Adjustable resource budget"
 {
-  "title": "Adjustable resource budget",
-  "body": {
-    "kind": "chart",
-    "id": "budget",
-    "chartType": "bar",
-    "xValues": [
-      "Read",
-      "Write",
-      "Cache"
-    ],
-    "series": [
-      {
-        "id": "planned",
-        "label": "Planned",
-        "values": [
-          6,
-          6,
-          6
-        ]
-      },
-      {
-        "id": "actual",
-        "label": "Actual",
-        "values": [
-          4,
-          {
-            "$var": "write"
-          },
-          -2
-        ]
-      }
-    ],
-    "yDomain": [
-      -4,
-      12
-    ]
-  },
-  "controls": [
+    control write "Write": number
     {
-      "kind": "number",
-      "id": "write",
-      "label": "Write",
-      "min": -4,
-      "max": 12,
-      "step": 1,
-      "default": 4
+        min = -4;
+        max = 12;
+        default = 4;
     }
-  ]
+
+    chart bar budget
+    {
+        xValues = ["Read", "Write", "Cache"];
+        yDomain = [-4, 12];
+
+        series planned "Planned"
+        {
+            values = [6, 6, 6];
+        }
+
+        series actual "Actual"
+        {
+            values = [4, write, -2];
+        }
+    }
 }
 ```
 
@@ -158,150 +84,51 @@ The `chart` component uses a shared coordinate system. It lowers to ordinary vec
 
 `scatter` uses numeric X coordinates, including repeated coordinates. Each point is an independent inspection target.
 
-```diagram
+```diagram cvis
+diagram "Latency and request size"
 {
-  "title": "Latency and request size",
-  "body": {
-    "kind": "chart",
-    "id": "latency",
-    "chartType": "scatter",
-    "xValues": [
-      1,
-      2,
-      2,
-      4,
-      5,
-      8,
-      13
-    ],
-    "series": [
-      {
-        "id": "sample",
-        "label": "Latency, ms",
-        "values": [
-          2,
-          3,
-          5,
-          4,
-          7,
-          8,
-          12
-        ],
-        "style": {
-          "fill": "#A78BFA",
-          "stroke": "#A78BFA"
+    chart scatter latency
+    {
+        xValues = [1, 2, 2, 4, 5, 8, 13];
+        yDomain = [0, 16];
+
+        series sample "Latency, ms"
+        {
+            values = [2, 3, 5, 4, 7, 8, 12];
+            style = { fill = "#A78BFA"; stroke = "#A78BFA"; };
         }
-      }
-    ],
-    "yDomain": [
-      0,
-      16
-    ]
-  }
+    }
 }
 ```
 
 ## Function plot
 
-`linspace` produces 61 equally spaced samples from −6 to 6. `$map` evaluates the function at each X. Change amplitude and frequency with sliders or reset both with the button; the plot is recomputed from the same state. With compatible sample counts the curve interpolates its actual vertices; interrupted changes start from the displayed contour. `sin` and `cos` take radians. This is a sampled polyline approximation, not symbolic equation solving. `pow`, `sqrt` and `abs` are also available; results must be finite.
+`linspace` produces 61 equally spaced samples from −6 to 6. `map` evaluates the function at each X. Change amplitude and frequency with sliders or reset both with the button; the plot is recomputed from the same state. With compatible sample counts the curve interpolates its actual vertices; interrupted changes start from the displayed contour. `sin` and `cos` take radians. This is a sampled polyline approximation, not symbolic equation solving. `pow`, `sqrt` and `abs` are also available; results must be finite.
 
-```diagram
+```diagram cvis
+diagram "Interactive function y = a sin(bx)"
 {
-  "title": "Interactive function y = a sin(bx)",
-  "controls": [
+    slider amplitude = 1 in 0..3 step 0.5;
+    slider frequency = 1 in 1..3 step 1;
+
+    val samples = linspace(-6, 6, 61);
+
+    action resetPlot "Reset"
     {
-      "kind": "slider",
-      "id": "amplitude",
-      "label": "Amplitude a",
-      "min": 0,
-      "max": 3,
-      "step": 0.5,
-      "default": 1
-    },
-    {
-      "kind": "slider",
-      "id": "frequency",
-      "label": "Frequency b",
-      "min": 1,
-      "max": 3,
-      "step": 1,
-      "default": 1
+        reset amplitude;
+        reset frequency;
     }
-  ],
-  "data": {
-    "samples": {
-      "$op": "linspace",
-      "args": [
-        -6,
-        6,
-        61
-      ]
-    }
-  },
-  "actions": [
+
+    chart line functionPlot
     {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
+        xValues = samples;
+        yDomain = [-3, 3];
+
+        series wave "y = a sin(bx)"
         {
-          "target": "amplitude",
-          "op": "reset"
-        },
-        {
-          "target": "frequency",
-          "op": "reset"
+            values = samples.map(x => amplitude * sin(frequency * x));
         }
-      ]
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "function-plot",
-    "chartType": "line",
-    "xValues": {
-      "$ref": "samples"
-    },
-    "yDomain": [
-      -3,
-      3
-    ],
-    "series": [
-      {
-        "id": "wave",
-        "label": "y = a sin(bx)",
-        "values": {
-          "$map": {
-            "$ref": "samples"
-          },
-          "as": "x",
-          "template": {
-            "$op": "mul",
-            "args": [
-              {
-                "$var": "amplitude"
-              },
-              {
-                "$op": "sin",
-                "args": [
-                  {
-                    "$op": "mul",
-                    "args": [
-                      {
-                        "$var": "frequency"
-                      },
-                      {
-                        "$var": "x"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      }
-    ]
-  }
 }
 ```
 

@@ -8,231 +8,421 @@ Download a standalone SVG in either light or dark colors from the “⋯” menu
 
 ### Stack and heap
 
-```diagram
+```diagram cvis
+diagram "Stack and heap"
 {
-  "title": "Stack and heap",
-  "caption": "Fields are stored inside the local value on the left; the local variable on the right holds an internal address. Optimizations are omitted.",
-  "body": {
-    "kind": "column",
-    "gap": 40,
-    "children": [
-      {
-        "kind": "group",
-        "title": "STACK",
-        "width": 650,
-        "children": [
-          {
-            "kind": "row",
-            "gap": 32,
-            "align": "start",
-            "children": [
-              {
-                "kind": "column",
-                "children": [
-                  { "kind": "text", "code": "point : Point" },
-                  {
-                    "kind": "cells",
-                    "children": [
-                      { "kind": "node", "title": "X", "code": "10", "width": 136 },
-                      { "kind": "node", "title": "Y", "code": "20", "width": 136 }
-                    ]
-                  },
-                  { "kind": "text", "text": "Fields inside the local value" }
-                ]
-              },
-              {
-                "kind": "column",
-                "children": [
-                  { "kind": "text", "code": "other : Point" },
-                  { "kind": "node", "id": "address", "title": "Instance address", "tone": "owner", "width": 272, "height": 72 }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "HEAP",
-        "tone": "owner",
-        "width": 650,
-        "children": [
-          {
-            "kind": "column",
-            "gap": 8,
-            "children": [
-              { "kind": "text", "code": "Point" },
-              {
-                "kind": "cells",
-                "id": "value",
-                "children": [
-                  { "kind": "node", "title": "X", "code": "30", "tone": "owner", "width": 280 },
-                  { "kind": "node", "title": "Y", "code": "40", "tone": "owner", "width": 280 }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "edges": [
-    { "from": "address", "to": "value", "fromSide": "bottom", "toSide": "top" }
-  ]
+    address.bottom -> value.top;
+
+    column
+    {
+        column
+        {
+            gap = 40;
+
+            group
+            {
+                title = "STACK";
+                width = 650;
+
+                row
+                {
+                    gap = 32;
+                    align = "start";
+
+                    column
+                    {
+                        text
+                        {
+                            code = "point : Point";
+                        }
+
+                        cells
+                        {
+                            node
+                            {
+                                title = "X";
+                                code = "10";
+                                width = 136;
+                            }
+
+                            node
+                            {
+                                title = "Y";
+                                code = "20";
+                                width = 136;
+                            }
+                        }
+
+                        text
+                        {
+                            text = "Fields inside the local value";
+                        }
+                    }
+
+                    column
+                    {
+                        text
+                        {
+                            code = "other : Point";
+                        }
+
+                        node address
+                        {
+                            title = "Instance address";
+                            tone = "owner";
+                            width = 272;
+                            height = 72;
+                        }
+                    }
+                }
+            }
+
+            group
+            {
+                title = "HEAP";
+                tone = "owner";
+                width = 650;
+
+                column
+                {
+                    gap = 8;
+
+                    text
+                    {
+                        code = "Point";
+                    }
+
+                    cells value
+                    {
+                        node
+                        {
+                            title = "X";
+                            code = "30";
+                            tone = "owner";
+                            width = 280;
+                        }
+
+                        node
+                        {
+                            title = "Y";
+                            code = "40";
+                            tone = "owner";
+                            width = 280;
+                        }
+                    }
+                }
+            }
+        }
+
+        text "Fields are stored inside the local value on the left; the local variable on the right holds an internal address. Optimizations are omitted.";
+    }
 }
 ```
 
 ### Array and slice
 
-```diagram
+```diagram cvis
+diagram "Fixed array and slice"
 {
-  "title": "Fixed array and slice",
-  "caption": "A slice contains a data address and length. Elements live in the allocated buffer.",
-  "body": {
-    "kind": "column",
-    "gap": 40,
-    "children": [
-      {
-        "kind": "group",
-        "title": "STACK",
-        "width": 670,
-        "children": [
-          {
-            "kind": "row",
-            "align": "start",
-            "gap": 30,
-            "children": [
-              {
-                "kind": "column",
-                "gap": 10,
-                "children": [
-                  { "kind": "text", "code": "int[4] damageEvents" },
-                  {
-                    "kind": "cells",
-                    "children": [
-                      { "kind": "node", "title": "[0]", "code": "15", "width": 70 },
-                      { "kind": "node", "title": "[1]", "code": "20", "width": 70 },
-                      { "kind": "node", "title": "[2]", "code": "10", "width": 70 },
-                      { "kind": "node", "title": "[3]", "code": "5", "width": 70 }
-                    ]
-                  },
-                  { "kind": "text", "text": "Elements inside the value" }
-                ]
-              },
-              {
-                "kind": "column",
-                "gap": 10,
-                "children": [
-                  { "kind": "text", "code": "int[] objectIds" },
-                  {
-                    "kind": "cells",
-                    "children": [
-                      { "kind": "node", "id": "data", "title": "Data address", "tone": "owner", "width": 155 },
-                      { "kind": "node", "title": "Length", "code": "3", "width": 126 }
-                    ]
-                  },
-                  { "kind": "text", "text": "Address and element count" }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "HEAP",
-        "tone": "owner",
-        "width": 670,
-        "children": [
-          {
-            "kind": "column",
-            "gap": 10,
-            "children": [
-              { "kind": "text", "code": "heap int[3]" },
-              {
-                "kind": "cells",
-                "id": "buffer",
-                "children": [
-                  { "kind": "node", "title": "[0]", "code": "1", "tone": "owner", "width": 175 },
-                  { "kind": "node", "title": "[1]", "code": "2", "tone": "owner", "width": 175 },
-                  { "kind": "node", "title": "[2]", "code": "3", "tone": "owner", "width": 175 }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  "edges": [
-    { "from": "data", "to": "buffer", "fromSide": "bottom", "toSide": "top" }
-  ]
+    data.bottom -> buffer.top;
+
+    column
+    {
+        column
+        {
+            gap = 40;
+
+            group
+            {
+                title = "STACK";
+                width = 670;
+
+                row
+                {
+                    align = "start";
+                    gap = 30;
+
+                    column
+                    {
+                        gap = 10;
+
+                        text
+                        {
+                            code = "int[4] damageEvents";
+                        }
+
+                        cells
+                        {
+                            node
+                            {
+                                title = "[0]";
+                                code = "15";
+                                width = 70;
+                            }
+
+                            node
+                            {
+                                title = "[1]";
+                                code = "20";
+                                width = 70;
+                            }
+
+                            node
+                            {
+                                title = "[2]";
+                                code = "10";
+                                width = 70;
+                            }
+
+                            node
+                            {
+                                title = "[3]";
+                                code = "5";
+                                width = 70;
+                            }
+                        }
+
+                        text
+                        {
+                            text = "Elements inside the value";
+                        }
+                    }
+
+                    column
+                    {
+                        gap = 10;
+
+                        text
+                        {
+                            code = "int[] objectIds";
+                        }
+
+                        cells
+                        {
+                            node data
+                            {
+                                title = "Data address";
+                                tone = "owner";
+                                width = 155;
+                            }
+
+                            node
+                            {
+                                title = "Length";
+                                code = "3";
+                                width = 126;
+                            }
+                        }
+
+                        text
+                        {
+                            text = "Address and element count";
+                        }
+                    }
+                }
+            }
+
+            group
+            {
+                title = "HEAP";
+                tone = "owner";
+                width = 670;
+
+                column
+                {
+                    gap = 10;
+
+                    text
+                    {
+                        code = "heap int[3]";
+                    }
+
+                    cells buffer
+                    {
+                        node
+                        {
+                            title = "[0]";
+                            code = "1";
+                            tone = "owner";
+                            width = 175;
+                        }
+
+                        node
+                        {
+                            title = "[1]";
+                            code = "2";
+                            tone = "owner";
+                            width = 175;
+                        }
+
+                        node
+                        {
+                            title = "[2]";
+                            code = "3";
+                            tone = "owner";
+                            width = 175;
+                        }
+                    }
+                }
+            }
+        }
+
+        text "A slice contains a data address and length. Elements live in the allocated buffer.";
+    }
 }
 ```
 
 ### Ownership transfer
 
-```diagram
+```diagram cvis
+diagram "Moving a value"
 {
-  "title": "Moving a value",
-  "caption": "Ownership transfer without duplicating the resource.",
-  "body": {
-    "kind": "row",
-    "gap": 38,
-    "align": "end",
-    "children": [
-      {
-        "kind": "column",
-        "gap": 18,
-        "children": [
-          { "kind": "text", "title": "Before moving" },
-          { "kind": "node", "id": "first", "code": "first", "text": "Owner", "width": 260, "height": 78 },
-          { "kind": "space", "height": 68 },
-          { "kind": "node", "id": "resource1", "title": "Resource", "tone": "owner", "width": 260, "height": 64 }
-        ]
-      },
-      {
-        "kind": "column",
-        "gap": 18,
-        "children": [
-          { "kind": "text", "title": "After moving" },
-          { "kind": "node", "code": "first", "text": "Moved", "moved": true, "width": 260, "height": 78 },
-          { "kind": "node", "id": "second", "code": "second", "text": "New owner", "tone": "owner", "width": 260, "height": 68 },
-          { "kind": "node", "id": "resource2", "title": "Resource", "tone": "owner", "width": 260, "height": 64 }
-        ]
-      }
-    ]
-  },
-  "edges": [
-    { "from": "first", "to": "resource1" },
-    { "from": "second", "to": "resource2" },
-    { "from": "resource1", "to": "resource2", "tone": "neutral" }
-  ]
+    first.bottom -> resource1.top;
+
+    second.bottom -> resource2.top;
+
+    resource1.right -> resource2.left
+    {
+        tone = "neutral";
+    }
+
+    column
+    {
+        row
+        {
+            gap = 38;
+            align = "end";
+
+            column
+            {
+                gap = 18;
+
+                text
+                {
+                    title = "Before moving";
+                }
+
+                node first
+                {
+                    code = "first";
+                    text = "Owner";
+                    width = 260;
+                    height = 78;
+                }
+
+                space
+                {
+                    height = 68;
+                }
+
+                node resource1
+                {
+                    title = "Resource";
+                    tone = "owner";
+                    width = 260;
+                    height = 64;
+                }
+            }
+
+            column
+            {
+                gap = 18;
+
+                text
+                {
+                    title = "After moving";
+                }
+
+                node
+                {
+                    code = "first";
+                    text = "Moved";
+                    moved = true;
+                    width = 260;
+                    height = 78;
+                }
+
+                node second
+                {
+                    code = "second";
+                    text = "New owner";
+                    tone = "owner";
+                    width = 260;
+                    height = 68;
+                }
+
+                node resource2
+                {
+                    title = "Resource";
+                    tone = "owner";
+                    width = 260;
+                    height = 64;
+                }
+            }
+        }
+
+        text "Ownership transfer without duplicating the resource.";
+    }
 }
 ```
 
 ### Operation sequence
 
-```diagram
+```diagram cvis
+diagram "From Markdown to SVG"
 {
-  "title": "From Markdown to SVG",
-  "body": {
-    "kind": "column",
-    "gap": 26,
-    "children": [
-      { "kind": "node", "id": "markdown", "title": "Markdown", "text": "diagram block", "width": 260 },
-      { "kind": "node", "id": "extract", "code": "extractCodeBlocks", "text": "Extract the fence", "width": 260 },
-      { "kind": "node", "id": "parse", "title": "Diagram parser", "text": "Validate the model", "width": 260 },
-      { "kind": "node", "id": "render", "title": "SVG renderer", "text": "Layout and rendering", "width": 260 },
-      { "kind": "node", "id": "book", "title": "Book Cvolo", "text": "Rendered diagram", "width": 260 }
-    ]
-  },
-  "edges": [
-    { "from": "markdown", "to": "extract", "tone": "neutral" },
-    { "from": "extract", "to": "parse", "tone": "neutral" },
-    { "from": "parse", "to": "render", "tone": "neutral" },
-    { "from": "render", "to": "book", "tone": "neutral" }
-  ]
+    column
+    {
+        gap = 26;
+
+        node markdown "Markdown"
+        {
+            text = "diagram block";
+            width = 260;
+        }
+
+        node extract
+        {
+            code = "extractCodeBlocks";
+            text = "Extract the fence";
+            width = 260;
+        }
+
+        node parse "Diagram parser"
+        {
+            text = "Validate the model";
+            width = 260;
+        }
+
+        node render "SVG renderer"
+        {
+            text = "Layout and rendering";
+            width = 260;
+        }
+
+        node book "Book Cvolo"
+        {
+            text = "Rendered diagram";
+            width = 260;
+        }
+
+        markdown.bottom -> extract.top
+        {
+            tone = "neutral";
+        }
+        extract.bottom -> parse.top
+        {
+            tone = "neutral";
+        }
+        parse.bottom -> render.top
+        {
+            tone = "neutral";
+        }
+        render.bottom -> book.top
+        {
+            tone = "neutral";
+        }
+    }
 }
 ```
 
@@ -257,20 +447,25 @@ Tones: `neutral`, `owner` (violet), `read` (blue), `write` (amber), `success` (g
 Example source:
 
 ````markdown
-```diagram
+```diagram cvis
+diagram "Example"
 {
-  "title": "Example",
-  "body": {
-    "kind": "column",
-    "gap": 28,
-    "children": [
-      { "kind": "node", "id": "a", "code": "owner" },
-      { "kind": "node", "id": "b", "title": "Resource", "tone": "owner" }
-    ]
-  },
-  "edges": [
-    { "from": "a", "to": "b" }
-  ]
+    column
+    {
+        gap = 28;
+
+        node a
+        {
+            code = "owner";
+        }
+
+        node b "Resource"
+        {
+            tone = "owner";
+        }
+
+        a.bottom -> b.top;
+    }
 }
 ```
 ````

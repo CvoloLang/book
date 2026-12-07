@@ -147,86 +147,61 @@ subtitle = "Concrete memory operations without a mandatory runtime engine"
 
 ## Pipeline overview
 
-```diagram json
+```diagram cvis
+diagram "Compiler pipeline"
 {
-  "title": "Compiler pipeline",
-  "body": {
-    "kind": "stackFlow",
-    "width": 600,
-    "children": [
-      {
-        "kind": "section",
-        "title": "Parse",
-        "subtitle": "Tokens → syntax tree"
-      },
-      {
-        "kind": "section",
-        "title": "Analyze",
-        "subtitle": "Names · Types · Ownership",
-        "tone": "owner"
-      },
-      {
-        "kind": "section",
-        "title": "Lower",
-        "subtitle": "MIR"
-      },
-      {
-        "kind": "section",
-        "title": "Emit",
-        "subtitle": "LLVM IR → native code",
-        "tone": "success"
-      }
-    ]
-  }
+    stackFlow
+    {
+        width = 600;
+
+        section "Parse"
+        {
+            subtitle = "Tokens → syntax tree";
+        }
+
+        section "Analyze"
+        {
+            subtitle = "Names · Types · Ownership";
+            tone = "owner";
+        }
+
+        section "Lower"
+        {
+            subtitle = "MIR";
+        }
+
+        section "Emit"
+        {
+            subtitle = "LLVM IR → native code";
+            tone = "success";
+        }
+    }
 }
 ```
 
 ## Capability grid
 
-```diagram json
+```diagram cvis
+diagram "Capability blocks"
 {
-  "title": "Capability blocks",
-  "body": {
-    "kind": "section",
-    "title": "Compiler subsystems",
-    "width": 680,
-    "children": [
-      {
-        "kind": "chipGrid",
-        "columns": 3,
-        "items": [
-          {
-            "label": "Lexer",
-            "tone": "read"
-          },
-          {
-            "label": "Parser",
-            "tone": "read"
-          },
-          {
-            "label": "Types",
-            "tone": "owner"
-          },
-          {
-            "label": "Ownership",
-            "tone": "owner"
-          },
-          {
-            "label": "MIR",
-            "tone": "success"
-          },
-          {
-            "label": "LLVM",
-            "tone": "success"
-          },
-          {
-            "label": "Diagnostics",
-            "tone": "write"
-          }
-        ]
-      }
-    ]
-  }
+    section "Compiler subsystems"
+    {
+        width = 680;
+
+        chipGrid
+        {
+            columns = 3;
+            items = [
+                { label = "Lexer"; tone = "read"; },
+                { label = "Parser"; tone = "read"; },
+                { label = "Types"; tone = "owner"; },
+                { label = "Ownership"; tone = "owner"; },
+                { label = "MIR"; tone = "success"; },
+                { label = "LLVM"; tone = "success"; },
+                { label = "Diagnostics"; tone = "write"; }
+            ];
+        }
+    }
 }
 ```
 

@@ -3,169 +3,59 @@
 ## Byte representation
 
 
-```diagram
+```diagram cvis
+diagram "Byte representation"
 {
-  "title": "Byte representation",
-  "width": 760,
-  "caption": "Signed interpretation uses two's complement. Toggle the bits.",
-  "controls": [
+    control byte "Bits": bits
     {
-      "kind": "bits",
-      "id": "byte",
-      "label": "Bits",
-      "count": 8,
-      "default": 45
+        count = 8;
+        default = 45;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 15,
-    "children": [
-      {
-        "$mask": "byte",
-        "pick": "layout"
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "title": "Unsigned",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$mask": "byte",
-                "pick": "unsigned"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Signed",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$mask": "byte",
-                "pick": "signed"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Hex",
-            "code": {
-              "$mask": "byte",
-              "pick": "hex"
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          }
-        ]
-      },
-      {
-        "kind": "node",
-        "code": {
-          "$mask": "byte",
-          "pick": "binary"
-        },
-        "width": 600
-      }
-    ]
-  }
+
+    column
+    {
+        gap = 15;
+        children = [
+            mask(byte, "layout"),
+            { kind = "row"; gap = 12; children = [
+                { kind = "metric"; title = "Unsigned"; code = formatNumber(mask(byte, "unsigned")); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Signed"; code = formatNumber(mask(byte, "signed")); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Hex"; code = mask(byte, "hex"); width = 180; style = { valueSize = 24; }; }
+            ]; },
+            { kind = "node"; code = mask(byte, "binary"); width = 600; },
+            { kind = "text"; text = "Signed interpretation uses two's complement. Toggle the bits."; }
+        ];
+    }
 }
 ```
 
-The `bits` control supports 1–16 bits. `$mask` provides `unsigned`, `signed`, `hex`, `binary` and `layout` projections. Numeric state is retained in exports.
+The `bits` control supports 1–16 bits. `mask(control, projection)` provides `unsigned`, `signed`, `hex`, `binary` and `layout` projections. Numeric state is retained in exports.
 
 ## Allocator
 
-```diagram
+```diagram cvis
+diagram "Fixed-block allocator"
 {
-  "title": "Fixed-block allocator",
-  "width": 740,
-  "caption": "Illustrative model. Allocate the first free block or release a particular occupied block.",
-  "controls": [
+    control heap "16-byte blocks": blocks
     {
-      "kind": "blocks",
-      "id": "heap",
-      "label": "16-byte blocks",
-      "count": 8,
-      "blockBytes": 16,
-      "default": 37
+        count = 8;
+        blockBytes = 16;
+        default = 37;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 15,
-    "children": [
-      {
-        "$mask": "heap",
-        "pick": "layout"
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "title": "Capacity",
-            "code": {
-              "$format": "bytes",
-              "value": {
-                "$mask": "heap",
-                "pick": "capacity"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Used",
-            "code": {
-              "$format": "bytes",
-              "value": {
-                "$mask": "heap",
-                "pick": "used"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Free",
-            "code": {
-              "$format": "bytes",
-              "value": {
-                "$mask": "heap",
-                "pick": "free"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          }
-        ]
-      }
-    ]
-  }
+
+    column
+    {
+        gap = 15;
+        children = [
+            mask(heap, "layout"),
+            { kind = "row"; gap = 12; children = [
+                { kind = "metric"; title = "Capacity"; code = concat(formatNumber(mask(heap, "capacity")), " B"); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Used"; code = concat(formatNumber(mask(heap, "used")), " B"); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Free"; code = concat(formatNumber(mask(heap, "free")), " B"); width = 180; style = { valueSize = 24; }; }
+            ]; },
+            { kind = "text"; text = "Illustrative model. Allocate the first free block or release a particular occupied block."; }
+        ];
+    }
 }
 ```
 
@@ -175,62 +65,25 @@ The `blocks` control supports 1–24 blocks of `blockBytes` bytes. Click an occu
 
 `orientation: "vertical"` lays out segments from top to bottom, preserving byte proportions. Horizontal is the default. A vertical `bar` fills from bottom to top.
 
-```diagram
+```diagram cvis
+diagram "Field memory layout"
 {
-  "title": "Field memory layout",
-  "width": 660,
-  "controls": [
+    control orientation "Orientation": tabs
     {
-      "kind": "tabs",
-      "id": "orientation",
-      "label": "Orientation",
-      "options": [
-        {
-          "label": "Horizontal",
-          "value": "horizontal"
-        },
-        {
-          "label": "Vertical",
-          "value": "vertical"
-        }
-      ],
-      "default": "vertical"
+        options = [{ label = "Horizontal"; value = "horizontal"; }, { label = "Vertical"; value = "vertical"; }];
+        default = "vertical";
     }
-  ],
-  "body": {
-    "kind": "memory-layout",
-    "id": "layout",
-    "orientation": {
-      "$var": "orientation"
-    },
-    "scale": 24,
-    "segments": [
-      {
-        "id": "tag",
-        "name": "Tag",
-        "bytes": 1,
-        "tone": "owner"
-      },
-      {
-        "id": "padding",
-        "name": "Padding",
-        "bytes": 3,
-        "padding": true
-      },
-      {
-        "id": "value",
-        "name": "Value",
-        "bytes": 4,
-        "tone": "read"
-      },
-      {
-        "id": "next",
-        "name": "Next",
-        "bytes": 8,
-        "tone": "success"
-      }
-    ]
-  },
-  "caption": "Offsets are in bytes. Orientation does not change field order or sizes."
+
+    column
+    {
+        memoryLayout layout
+        {
+            orientation = orientation;
+            scale = 24;
+            segments = [{ id = "tag"; name = "Tag"; bytes = 1; tone = "owner"; }, { id = "padding"; name = "Padding"; bytes = 3; padding = true; }, { id = "value"; name = "Value"; bytes = 4; tone = "read"; }, { id = "next"; name = "Next"; bytes = 8; tone = "success"; }];
+        }
+
+        text "Offsets are in bytes. Orientation does not change field order or sizes.";
+    }
 }
 ```

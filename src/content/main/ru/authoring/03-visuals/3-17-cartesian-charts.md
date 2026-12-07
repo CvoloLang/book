@@ -6,49 +6,24 @@
 
 `xValues` задаёт числовые координаты либо уникальные строковые категории; все ряды имеют одинаковое число значений. Числовая ось линейна: расстояние между 8 и 16 вдвое больше расстояния между 4 и 8. Укажите `yDomain`, если несколько состояний должны сравниваться в одном масштабе.
 
-```diagram
+```diagram cvis
+diagram "Время выполнения (условные единицы)"
 {
-  "title": "Время выполнения (условные единицы)",
-  "body": {
-    "kind": "chart",
-    "id": "timing",
-    "chartType": "line",
-    "xValues": [
-      1,
-      2,
-      4,
-      8,
-      16
-    ],
-    "series": [
-      {
-        "id": "baseline",
-        "label": "Исходный",
-        "values": [
-          2,
-          4,
-          8,
-          16,
-          32
-        ]
-      },
-      {
-        "id": "optimized",
-        "label": "Оптимизированный",
-        "values": [
-          1,
-          2,
-          3,
-          5,
-          9
-        ]
-      }
-    ],
-    "yDomain": [
-      0,
-      40
-    ]
-  }
+    chart line timing
+    {
+        xValues = [1, 2, 4, 8, 16];
+        yDomain = [0, 40];
+
+        series baseline "Исходный"
+        {
+            values = [2, 4, 8, 16, 32];
+        }
+
+        series optimized "Оптимизированный"
+        {
+            values = [1, 2, 3, 5, 9];
+        }
+    }
 }
 ```
 
@@ -56,44 +31,20 @@
 
 `area` заполняет область между линией и нулём. Отрицательные значения остаются ниже нуля; диапазон должен включать нулевую отметку. Цвет задаётся обычными свойствами стиля.
 
-```diagram
+```diagram cvis
+diagram "Изменение объёма памяти"
 {
-  "title": "Изменение объёма памяти",
-  "body": {
-    "kind": "chart",
-    "id": "memory",
-    "chartType": "area",
-    "xValues": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5
-    ],
-    "series": [
-      {
-        "id": "allocated",
-        "label": "Разница, КиБ",
-        "values": [
-          0,
-          8,
-          12,
-          4,
-          -4,
-          0
-        ],
-        "style": {
-          "color": "#16A34A",
-          "fill": "#16A34A"
+    chart area memory
+    {
+        xValues = [0, 1, 2, 3, 4, 5];
+        yDomain = [-8, 16];
+
+        series allocated "Разница, КиБ"
+        {
+            values = [0, 8, 12, 4, -4, 0];
+            style = { color = "#16A34A"; fill = "#16A34A"; };
         }
-      }
-    ],
-    "yDomain": [
-      -8,
-      16
-    ]
-  }
+    }
 }
 ```
 
@@ -101,56 +52,31 @@
 
 `bar` размещает ряды рядом внутри категорий. Измените значение «Запись»; положительные и отрицательные столбцы имеют общую нулевую отметку. Нажмите на столбец для просмотра значения. Идентификаторы ряда и индекса сохраняются при изменении состояния.
 
-```diagram
+```diagram cvis
+diagram "Изменяемый бюджет ресурсов"
 {
-  "title": "Изменяемый бюджет ресурсов",
-  "body": {
-    "kind": "chart",
-    "id": "budget",
-    "chartType": "bar",
-    "xValues": [
-      "Чтение",
-      "Запись",
-      "Кэш"
-    ],
-    "series": [
-      {
-        "id": "planned",
-        "label": "План",
-        "values": [
-          6,
-          6,
-          6
-        ]
-      },
-      {
-        "id": "actual",
-        "label": "Факт",
-        "values": [
-          4,
-          {
-            "$var": "write"
-          },
-          -2
-        ]
-      }
-    ],
-    "yDomain": [
-      -4,
-      12
-    ]
-  },
-  "controls": [
+    control write "Запись": number
     {
-      "kind": "number",
-      "id": "write",
-      "label": "Запись",
-      "min": -4,
-      "max": 12,
-      "step": 1,
-      "default": 4
+        min = -4;
+        max = 12;
+        default = 4;
     }
-  ]
+
+    chart bar budget
+    {
+        xValues = ["Чтение", "Запись", "Кэш"];
+        yDomain = [-4, 12];
+
+        series planned "План"
+        {
+            values = [6, 6, 6];
+        }
+
+        series actual "Факт"
+        {
+            values = [4, write, -2];
+        }
+    }
 }
 ```
 
@@ -158,150 +84,51 @@
 
 `scatter` использует числовую ось X, включая повторяющиеся координаты. Каждая точка является отдельной целью инспектора.
 
-```diagram
+```diagram cvis
+diagram "Задержка и размер запроса"
 {
-  "title": "Задержка и размер запроса",
-  "body": {
-    "kind": "chart",
-    "id": "latency",
-    "chartType": "scatter",
-    "xValues": [
-      1,
-      2,
-      2,
-      4,
-      5,
-      8,
-      13
-    ],
-    "series": [
-      {
-        "id": "sample",
-        "label": "Задержка, мс",
-        "values": [
-          2,
-          3,
-          5,
-          4,
-          7,
-          8,
-          12
-        ],
-        "style": {
-          "fill": "#A78BFA",
-          "stroke": "#A78BFA"
+    chart scatter latency
+    {
+        xValues = [1, 2, 2, 4, 5, 8, 13];
+        yDomain = [0, 16];
+
+        series sample "Задержка, мс"
+        {
+            values = [2, 3, 5, 4, 7, 8, 12];
+            style = { fill = "#A78BFA"; stroke = "#A78BFA"; };
         }
-      }
-    ],
-    "yDomain": [
-      0,
-      16
-    ]
-  }
+    }
 }
 ```
 
 ## График функции
 
-`linspace` создаёт 61 равномерный отсчёт на отрезке от −6 до 6. `$map` вычисляет значение функции для каждого X. Измените амплитуду и частоту слайдерами или сбросьте их кнопкой: график перестраивается из того же состояния. При совместимом числе отсчётов интерполируются координаты вершин кривой; прерванный переход продолжается от отображаемого контура. `sin` и `cos` принимают радианы. Это численная аппроксимация полилинией, а не символьное решение уравнения. Также доступны `pow`, `sqrt` и `abs`; результаты должны быть конечными.
+`linspace` создаёт 61 равномерный отсчёт на отрезке от −6 до 6. `map` вычисляет значение функции для каждого X. Измените амплитуду и частоту слайдерами или сбросьте их кнопкой: график перестраивается из того же состояния. При совместимом числе отсчётов интерполируются координаты вершин кривой; прерванный переход продолжается от отображаемого контура. `sin` и `cos` принимают радианы. Это численная аппроксимация полилинией, а не символьное решение уравнения. Также доступны `pow`, `sqrt` и `abs`; результаты должны быть конечными.
 
-```diagram
+```diagram cvis
+diagram "Интерактивная функция y = a sin(bx)"
 {
-  "title": "Интерактивная функция y = a sin(bx)",
-  "controls": [
+    slider amplitude = 1 in 0..3 step 0.5;
+    slider frequency = 1 in 1..3 step 1;
+
+    val samples = linspace(-6, 6, 61);
+
+    action resetPlot "Сбросить"
     {
-      "kind": "slider",
-      "id": "amplitude",
-      "label": "Амплитуда a",
-      "min": 0,
-      "max": 3,
-      "step": 0.5,
-      "default": 1
-    },
-    {
-      "kind": "slider",
-      "id": "frequency",
-      "label": "Частота b",
-      "min": 1,
-      "max": 3,
-      "step": 1,
-      "default": 1
+        reset amplitude;
+        reset frequency;
     }
-  ],
-  "data": {
-    "samples": {
-      "$op": "linspace",
-      "args": [
-        -6,
-        6,
-        61
-      ]
-    }
-  },
-  "actions": [
+
+    chart line functionPlot
     {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
+        xValues = samples;
+        yDomain = [-3, 3];
+
+        series wave "y = a sin(bx)"
         {
-          "target": "amplitude",
-          "op": "reset"
-        },
-        {
-          "target": "frequency",
-          "op": "reset"
+            values = samples.map(x => amplitude * sin(frequency * x));
         }
-      ]
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "function-plot",
-    "chartType": "line",
-    "xValues": {
-      "$ref": "samples"
-    },
-    "yDomain": [
-      -3,
-      3
-    ],
-    "series": [
-      {
-        "id": "wave",
-        "label": "y = a sin(bx)",
-        "values": {
-          "$map": {
-            "$ref": "samples"
-          },
-          "as": "x",
-          "template": {
-            "$op": "mul",
-            "args": [
-              {
-                "$var": "amplitude"
-              },
-              {
-                "$op": "sin",
-                "args": [
-                  {
-                    "$op": "mul",
-                    "args": [
-                      {
-                        "$var": "frequency"
-                      },
-                      {
-                        "$var": "x"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      }
-    ]
-  }
 }
 ```
 

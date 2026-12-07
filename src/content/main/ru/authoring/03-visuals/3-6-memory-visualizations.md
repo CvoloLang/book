@@ -3,169 +3,59 @@
 ## Представление байта
 
 
-```diagram
+```diagram cvis
+diagram "Представление байта"
 {
-  "title": "Представление байта",
-  "width": 760,
-  "caption": "Знаковая интерпретация использует дополнительный код. Нажимай на биты.",
-  "controls": [
+    control byte "Биты": bits
     {
-      "kind": "bits",
-      "id": "byte",
-      "label": "Биты",
-      "count": 8,
-      "default": 45
+        count = 8;
+        default = 45;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 15,
-    "children": [
-      {
-        "$mask": "byte",
-        "pick": "layout"
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "title": "Unsigned",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$mask": "byte",
-                "pick": "unsigned"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Signed",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$mask": "byte",
-                "pick": "signed"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Hex",
-            "code": {
-              "$mask": "byte",
-              "pick": "hex"
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          }
-        ]
-      },
-      {
-        "kind": "node",
-        "code": {
-          "$mask": "byte",
-          "pick": "binary"
-        },
-        "width": 600
-      }
-    ]
-  }
+
+    column
+    {
+        gap = 15;
+        children = [
+            mask(byte, "layout"),
+            { kind = "row"; gap = 12; children = [
+                { kind = "metric"; title = "Unsigned"; code = formatNumber(mask(byte, "unsigned")); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Signed"; code = formatNumber(mask(byte, "signed")); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Hex"; code = mask(byte, "hex"); width = 180; style = { valueSize = 24; }; }
+            ]; },
+            { kind = "node"; code = mask(byte, "binary"); width = 600; },
+            { kind = "text"; text = "Знаковая интерпретация использует дополнительный код. Нажимай на биты."; }
+        ];
+    }
 }
 ```
 
-Контрол `bits` поддерживает 1–16 бит. `$mask` предоставляет `unsigned`, `signed`, `hex`, `binary` и `layout`. Числовое состояние сохраняется при экспорте.
+Контрол `bits` поддерживает 1–16 бит. `mask(control, projection)` предоставляет `unsigned`, `signed`, `hex`, `binary` и `layout`. Числовое состояние сохраняется при экспорте.
 
 ## Аллокатор
 
-```diagram
+```diagram cvis
+diagram "Аллокатор фиксированных блоков"
 {
-  "title": "Аллокатор фиксированных блоков",
-  "width": 740,
-  "caption": "Учебная модель. Выделяется первый свободный блок; можно освободить конкретный занятый блок.",
-  "controls": [
+    control heap "Блоки по 16 байт": blocks
     {
-      "kind": "blocks",
-      "id": "heap",
-      "label": "Блоки по 16 байт",
-      "count": 8,
-      "blockBytes": 16,
-      "default": 37
+        count = 8;
+        blockBytes = 16;
+        default = 37;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 15,
-    "children": [
-      {
-        "$mask": "heap",
-        "pick": "layout"
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "title": "Capacity",
-            "code": {
-              "$format": "bytes",
-              "value": {
-                "$mask": "heap",
-                "pick": "capacity"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Used",
-            "code": {
-              "$format": "bytes",
-              "value": {
-                "$mask": "heap",
-                "pick": "used"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          },
-          {
-            "kind": "metric",
-            "title": "Free",
-            "code": {
-              "$format": "bytes",
-              "value": {
-                "$mask": "heap",
-                "pick": "free"
-              }
-            },
-            "width": 180,
-            "style": {
-              "valueSize": 24
-            }
-          }
-        ]
-      }
-    ]
-  }
+
+    column
+    {
+        gap = 15;
+        children = [
+            mask(heap, "layout"),
+            { kind = "row"; gap = 12; children = [
+                { kind = "metric"; title = "Capacity"; code = concat(formatNumber(mask(heap, "capacity")), " B"); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Used"; code = concat(formatNumber(mask(heap, "used")), " B"); width = 180; style = { valueSize = 24; }; },
+                { kind = "metric"; title = "Free"; code = concat(formatNumber(mask(heap, "free")), " B"); width = 180; style = { valueSize = 24; }; }
+            ]; },
+            { kind = "text"; text = "Учебная модель. Выделяется первый свободный блок; можно освободить конкретный занятый блок."; }
+        ];
+    }
 }
 ```
 
@@ -175,62 +65,25 @@
 
 `orientation: "vertical"` располагает сегменты сверху вниз, сохраняя пропорции. Горизонтальное направление используется по умолчанию. Для `bar` вертикальное заполнение идёт снизу вверх.
 
-```diagram
+```diagram cvis
+diagram "Размещение полей в памяти"
 {
-  "title": "Размещение полей в памяти",
-  "width": 660,
-  "controls": [
+    control orientation "Направление": tabs
     {
-      "kind": "tabs",
-      "id": "orientation",
-      "label": "Направление",
-      "options": [
-        {
-          "label": "Горизонтально",
-          "value": "horizontal"
-        },
-        {
-          "label": "Вертикально",
-          "value": "vertical"
-        }
-      ],
-      "default": "vertical"
+        options = [{ label = "Горизонтально"; value = "horizontal"; }, { label = "Вертикально"; value = "vertical"; }];
+        default = "vertical";
     }
-  ],
-  "body": {
-    "kind": "memory-layout",
-    "id": "layout",
-    "orientation": {
-      "$var": "orientation"
-    },
-    "scale": 24,
-    "segments": [
-      {
-        "id": "tag",
-        "name": "Tag",
-        "bytes": 1,
-        "tone": "owner"
-      },
-      {
-        "id": "padding",
-        "name": "Выравнивание",
-        "bytes": 3,
-        "padding": true
-      },
-      {
-        "id": "value",
-        "name": "Value",
-        "bytes": 4,
-        "tone": "read"
-      },
-      {
-        "id": "next",
-        "name": "Next",
-        "bytes": 8,
-        "tone": "success"
-      }
-    ]
-  },
-  "caption": "Смещения указаны в байтах. Направление не меняет порядок полей и размеры."
+
+    column
+    {
+        memoryLayout layout
+        {
+            orientation = orientation;
+            scale = 24;
+            segments = [{ id = "tag"; name = "Tag"; bytes = 1; tone = "owner"; }, { id = "padding"; name = "Выравнивание"; bytes = 3; padding = true; }, { id = "value"; name = "Value"; bytes = 4; tone = "read"; }, { id = "next"; name = "Next"; bytes = 8; tone = "success"; }];
+        }
+
+        text "Смещения указаны в байтах. Направление не меняет порядок полей и размеры.";
+    }
 }
 ```
