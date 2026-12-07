@@ -111,3 +111,13 @@ eyebrow_en = "Contributing"
 eyebrow_ru = "Для авторов"
 description_en = "Documentation authoring notes."
 description_ru = "Заметки для авторов документации."
+
+[[sections]]
+id = "future"
+order = 4
+title_en = "Future Concepts"
+title_ru = "Будущие концепции"
+eyebrow_en = "Language design"
+eyebrow_ru = "Проектирование языка"
+description_en = "Explore proposed language features and their intended semantics before they become part of Cvolo."
+description_ru = "Будущие возможности Cvolo: примеры, предполагаемая семантика и открытые решения."

@@ -28,6 +28,11 @@ jobs:
           test -s "$output/en/main/docs/book/04-types/4-10-ownership/index.html"
           test -s "$output/ru/main/docs/book/04-types/4-10-ownership/index.html"
           test -s "$output/brand/cvolo-logo.png"
+          for lang in en ru; do
+            for chapter in 01-new-era 02-practical-new-era 03-shared-refvar; do
+              test -s "$output/$lang/main/docs/future/$chapter/index.html"
+            done
+          done
           node --input-type=module - "$output" <<'NODE'
           import { readFileSync, existsSync } from 'node:fs';
           import path from 'node:path';
