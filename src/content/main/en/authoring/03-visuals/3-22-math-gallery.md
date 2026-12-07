@@ -6,841 +6,585 @@ A rendered formula is not proof of correct mathematical typography. In particula
 
 ## Arithmetic and elementary algebra
 
-```diagram
+```diagram cvis
+diagram "Arithmetic and elementary algebra"
 {
-  "title": "Arithmetic and elementary algebra",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Addition",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Addition"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-sum",
-        "title": "Addition",
-        "latex": "2+3=5",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "2+3=5"
+        {
+            id = "math-sum";
+            title = "Addition";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Operator precedence",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Operator precedence"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-precedence",
-        "title": "Operator precedence",
-        "latex": "(a+b)\\times(c-d)=ac-ad+bc-bd",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "(a+b)\\times(c-d)=ac-ad+bc-bd"
+        {
+            id = "math-precedence";
+            title = "Operator precedence";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Pythagorean theorem",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Pythagorean theorem"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-pythagoras",
-        "title": "Pythagorean theorem",
-        "latex": "a^2+b^2=c^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "a^2+b^2=c^2"
+        {
+            id = "math-pythagoras";
+            title = "Pythagorean theorem";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Euler identity",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Euler identity"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-euler",
-        "title": "Euler identity",
-        "latex": "e^{i\\pi}+1=0",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "e^{i\\pi}+1=0"
+        {
+            id = "math-euler";
+            title = "Euler identity";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Inequalities and signs",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Inequalities and signs"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-inequality",
-        "title": "Inequalities and signs",
-        "latex": "-1\\leq\\sin(\\theta)\\leq1",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "-1\\leq\\sin(\\theta)\\leq1"
+        {
+            id = "math-inequality";
+            title = "Inequalities and signs";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Indices, powers and Greek letters
 
-```diagram
+```diagram cvis
+diagram "Indices, powers and Greek letters"
 {
-  "title": "Indices, powers and Greek letters",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Paired scripts",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Paired scripts"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-indexed",
-        "title": "Paired scripts",
-        "latex": "x_i^2+y_j^2=r^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x_i^2+y_j^2=r^2"
+        {
+            id = "math-indexed";
+            title = "Paired scripts";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Nested powers",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Nested powers"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-exponent",
-        "title": "Nested powers",
-        "latex": "a^{b^{c^d}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "a^{b^{c^d}}"
+        {
+            id = "math-exponent";
+            title = "Nested powers";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Nested subscripts",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Nested subscripts"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-subscript",
-        "title": "Nested subscripts",
-        "latex": "x_{i_{j_k}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x_{i_{j_k}}"
+        {
+            id = "math-subscript";
+            title = "Nested subscripts";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Greek alphabet",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Greek alphabet"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-greek",
-        "title": "Greek alphabet",
-        "latex": "\\alpha+\\beta+\\gamma+\\delta+\\epsilon+\\theta+\\lambda+\\mu+\\pi+\\rho+\\sigma+\\tau+\\phi+\\omega",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\alpha+\\beta+\\gamma+\\delta+\\epsilon+\\theta+\\lambda+\\mu+\\pi+\\rho+\\sigma+\\tau+\\phi+\\omega"
+        {
+            id = "math-greek";
+            title = "Greek alphabet";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Tensor indices",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Tensor indices"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-tensor",
-        "title": "Tensor indices",
-        "latex": "T^{\\mu\\nu}_{\\alpha\\beta}=g^{\\mu\\rho}g^{\\nu\\sigma}T_{\\rho\\sigma\\alpha\\beta}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "T^{\\mu\\nu}_{\\alpha\\beta}=g^{\\mu\\rho}g^{\\nu\\sigma}T_{\\rho\\sigma\\alpha\\beta}"
+        {
+            id = "math-tensor";
+            title = "Tensor indices";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Fractions and continued fractions
 
-```diagram
+```diagram cvis
+diagram "Fractions and continued fractions"
 {
-  "title": "Fractions and continued fractions",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Simple fraction",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Simple fraction"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-fraction",
-        "title": "Simple fraction",
-        "latex": "\\frac{1}{2}+\\frac{1}{3}=\\frac{5}{6}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{1}{2}+\\frac{1}{3}=\\frac{5}{6}"
+        {
+            id = "math-fraction";
+            title = "Simple fraction";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Rational function",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Rational function"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-rational",
-        "title": "Rational function",
-        "latex": "f(x)=\\frac{x^3-2x+1}{x^2+1}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "f(x)=\\frac{x^3-2x+1}{x^2+1}"
+        {
+            id = "math-rational";
+            title = "Rational function";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Difference quotient",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Difference quotient"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-difference",
-        "title": "Difference quotient",
-        "latex": "\\frac{f(x+h)-f(x)}{h}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{f(x+h)-f(x)}{h}"
+        {
+            id = "math-difference";
+            title = "Difference quotient";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Nested numerator and denominator",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Nested numerator and denominator"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-nested",
-        "title": "Nested numerator and denominator",
-        "latex": "\\frac{\\frac{a+b}{c-d}}{\\frac{e+f}{g-h}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\frac{a+b}{c-d}}{\\frac{e+f}{g-h}}"
+        {
+            id = "math-nested";
+            title = "Nested numerator and denominator";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Continued fraction",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Continued fraction"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-continued",
-        "title": "Continued fraction",
-        "latex": "x=1+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2}}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x=1+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2}}}}"
+        {
+            id = "math-continued";
+            title = "Continued fraction";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Radicals and combinations
 
-```diagram
+```diagram cvis
+diagram "Radicals and combinations"
 {
-  "title": "Radicals and combinations",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Square root",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Square root"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-root",
-        "title": "Square root",
-        "latex": "\\sqrt{a^2+b^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sqrt{a^2+b^2}"
+        {
+            id = "math-root";
+            title = "Square root";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Quadratic formula",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Quadratic formula"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-quadratic",
-        "title": "Quadratic formula",
-        "latex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+        {
+            id = "math-quadratic";
+            title = "Quadratic formula";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Pendulum period",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Pendulum period"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-pendulum",
-        "title": "Pendulum period",
-        "latex": "T\\approx 2\\pi\\sqrt{\\frac{L}{g}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "T\\approx 2\\pi\\sqrt{\\frac{L}{g}}"
+        {
+            id = "math-pendulum";
+            title = "Pendulum period";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Combined uncertainty",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Combined uncertainty"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-measurement",
-        "title": "Combined uncertainty",
-        "latex": "u_d=\\sqrt{u_A^2+u_B^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "u_d=\\sqrt{u_A^2+u_B^2}"
+        {
+            id = "math-measurement";
+            title = "Combined uncertainty";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Nested radicals",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Nested radicals"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-nested-root",
-        "title": "Nested radicals",
-        "latex": "\\sqrt{1+\\sqrt{2+\\sqrt{3+\\sqrt{4}}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sqrt{1+\\sqrt{2+\\sqrt{3+\\sqrt{4}}}}"
+        {
+            id = "math-nested-root";
+            title = "Nested radicals";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Calculus and infinite series
 
-```diagram
+```diagram cvis
+diagram "Calculus and infinite series"
 {
-  "title": "Calculus and infinite series",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Derivative",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Derivative"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-derivative",
-        "title": "Derivative",
-        "latex": "\\frac{d}{dx}\\sin(x)=\\cos(x)",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{d}{dx}\\sin(x)=\\cos(x)"
+        {
+            id = "math-derivative";
+            title = "Derivative";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Second partial derivative",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Second partial derivative"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-partial",
-        "title": "Second partial derivative",
-        "latex": "\\frac{\\partial^2 u}{\\partial t^2}=c^2\\frac{\\partial^2 u}{\\partial x^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\partial^2 u}{\\partial t^2}=c^2\\frac{\\partial^2 u}{\\partial x^2}"
+        {
+            id = "math-partial";
+            title = "Second partial derivative";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Definite integral",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Definite integral"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-integral",
-        "title": "Definite integral",
-        "latex": "\\int_0^1 x^2\\,dx=\\frac{1}{3}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\int_0^1 x^2\\,dx=\\frac{1}{3}"
+        {
+            id = "math-integral";
+            title = "Definite integral";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Geometric series",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Geometric series"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-series",
-        "title": "Geometric series",
-        "latex": "\\sum_{n=0}^{\\infty}r^n=\\frac{1}{1-r},\\;|r|<1",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sum_{n=0}^{\\infty}r^n=\\frac{1}{1-r},\\;|r|<1"
+        {
+            id = "math-series";
+            title = "Geometric series";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Finite product",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Finite product"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-product",
-        "title": "Finite product",
-        "latex": "n!=\\prod_{k=1}^n k",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "n!=\\prod_{k=1}^n k"
+        {
+            id = "math-product";
+            title = "Finite product";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Physics and probability
 
-```diagram
+```diagram cvis
+diagram "Physics and probability"
 {
-  "title": "Physics and probability",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Mass–energy equivalence",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Mass–energy equivalence"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-energy",
-        "title": "Mass–energy equivalence",
-        "latex": "E=mc^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "E=mc^2"
+        {
+            id = "math-energy";
+            title = "Mass–energy equivalence";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Gravitation",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Gravitation"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-gravity",
-        "title": "Gravitation",
-        "latex": "F=G\\frac{m_1m_2}{r^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "F=G\\frac{m_1m_2}{r^2}"
+        {
+            id = "math-gravity";
+            title = "Gravitation";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Lorentz factor",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Lorentz factor"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-lorentz",
-        "title": "Lorentz factor",
-        "latex": "\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}"
+        {
+            id = "math-lorentz";
+            title = "Lorentz factor";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Gaussian density",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Gaussian density"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-gaussian",
-        "title": "Gaussian density",
-        "latex": "p(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "p(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)"
+        {
+            id = "math-gaussian";
+            title = "Gaussian density";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Wave equation",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Wave equation"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-wave",
-        "title": "Wave equation",
-        "latex": "\\nabla^2\\phi-\\frac{1}{c^2}\\frac{\\partial^2\\phi}{\\partial t^2}=0",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\nabla^2\\phi-\\frac{1}{c^2}\\frac{\\partial^2\\phi}{\\partial t^2}=0"
+        {
+            id = "math-wave";
+            title = "Wave equation";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Advanced equations
 
-```diagram
+```diagram cvis
+diagram "Advanced equations"
 {
-  "title": "Advanced equations",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Fourier coefficients",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Fourier coefficients"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-fourier",
-        "title": "Fourier coefficients",
-        "latex": "c_n=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}f(x)e^{-inx}\\,dx",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "c_n=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}f(x)e^{-inx}\\,dx"
+        {
+            id = "math-fourier";
+            title = "Fourier coefficients";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Heat equation in three dimensions",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Heat equation in three dimensions"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-heat",
-        "title": "Heat equation in three dimensions",
-        "latex": "\\frac{\\partial u}{\\partial t}=\\alpha\\left(\\frac{\\partial^2 u}{\\partial x^2}+\\frac{\\partial^2 u}{\\partial y^2}+\\frac{\\partial^2 u}{\\partial z^2}\\right)",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\partial u}{\\partial t}=\\alpha\\left(\\frac{\\partial^2 u}{\\partial x^2}+\\frac{\\partial^2 u}{\\partial y^2}+\\frac{\\partial^2 u}{\\partial z^2}\\right)"
+        {
+            id = "math-heat";
+            title = "Heat equation in three dimensions";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Einstein field equation",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Einstein field equation"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-einstein",
-        "title": "Einstein field equation",
-        "latex": "R_{\\mu\\nu}-\\frac{1}{2}Rg_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^4}T_{\\mu\\nu}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "R_{\\mu\\nu}-\\frac{1}{2}Rg_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^4}T_{\\mu\\nu}"
+        {
+            id = "math-einstein";
+            title = "Einstein field equation";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Time-dependent Schrödinger equation",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Time-dependent Schrödinger equation"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-schrodinger",
-        "title": "Time-dependent Schrödinger equation",
-        "latex": "iℏ\\frac{\\partial\\psi}{\\partial t}=-\\frac{ℏ^2}{2m}\\nabla^2\\psi+V\\psi",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "iℏ\\frac{\\partial\\psi}{\\partial t}=-\\frac{ℏ^2}{2m}\\nabla^2\\psi+V\\psi"
+        {
+            id = "math-schrodinger";
+            title = "Time-dependent Schrödinger equation";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Iterated integral",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Iterated integral"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-double-integral",
-        "title": "Iterated integral",
-        "latex": "\\int_0^1\\int_0^x\\frac{y^2}{\\sqrt{1+x^2+y^2}}\\,dy\\,dx",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\int_0^1\\int_0^x\\frac{y^2}{\\sqrt{1+x^2+y^2}}\\,dy\\,dx"
+        {
+            id = "math-double-integral";
+            title = "Iterated integral";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Typography stress cases
 
-```diagram
+```diagram cvis
+diagram "Typography stress cases"
 {
-  "title": "Typography stress cases",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Tall fractions inside radicals",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Tall fractions inside radicals"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-tall",
-        "title": "Tall fractions inside radicals",
-        "latex": "\\sqrt{\\frac{1+\\frac{a^2}{b^2}}{1+\\frac{c^2}{d^2}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sqrt{\\frac{1+\\frac{a^2}{b^2}}{1+\\frac{c^2}{d^2}}}"
+        {
+            id = "math-tall";
+            title = "Tall fractions inside radicals";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Delimiters around tall content",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Delimiters around tall content"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-delimiters",
-        "title": "Delimiters around tall content",
-        "latex": "\\left(\\frac{\\frac{a}{b}}{\\frac{c}{d}}\\right)^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\left(\\frac{\\frac{a}{b}}{\\frac{c}{d}}\\right)^2"
+        {
+            id = "math-delimiters";
+            title = "Delimiters around tall content";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Fractions in indices and powers",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Fractions in indices and powers"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-script-fraction",
-        "title": "Fractions in indices and powers",
-        "latex": "x_{\\frac{a}{b}}^{\\frac{c+d}{e-f}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x_{\\frac{a}{b}}^{\\frac{c+d}{e-f}}"
+        {
+            id = "math-script-fraction";
+            title = "Fractions in indices and powers";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Mixed nested fractions and roots",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Mixed nested fractions and roots"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-repeated",
-        "title": "Mixed nested fractions and roots",
-        "latex": "\\frac{\\sqrt{1+\\frac{x^2}{1+x^2}}}{\\sqrt{1-\\frac{y^2}{1+y^2}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\sqrt{1+\\frac{x^2}{1+x^2}}}{\\sqrt{1-\\frac{y^2}{1+y^2}}}"
+        {
+            id = "math-repeated";
+            title = "Mixed nested fractions and roots";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Compound layout stress expression",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Compound layout stress expression"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-compound",
-        "title": "Compound layout stress expression",
-        "latex": "F_{\\alpha\\beta}^{\\mu\\nu}=\\frac{\\sum_{k=1}^{n}\\frac{x_k^2}{1+\\sqrt{1+x_k^2}}}{\\sqrt{\\frac{1}{n}\\sum_{j=1}^{n}(y_j-\\mu)^2}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "F_{\\alpha\\beta}^{\\mu\\nu}=\\frac{\\sum_{k=1}^{n}\\frac{x_k^2}{1+\\sqrt{1+x_k^2}}}{\\sqrt{\\frac{1}{n}\\sum_{j=1}^{n}(y_j-\\mu)^2}}"
+        {
+            id = "math-compound";
+            title = "Compound layout stress expression";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -848,76 +592,41 @@ A rendered formula is not proof of correct mathematical typography. In particula
 
 Change font size and horizontal alignment. Both formulas use the same state; the measured layout should adapt without clipping.
 
-```diagram
+```diagram cvis
+diagram "Font size and alignment"
 {
-  "title": "Font size and alignment",
-  "width": 620,
-  "controls": [
+    control size "Font size": slider
     {
-      "kind": "slider",
-      "id": "size",
-      "label": "Font size",
-      "min": 10,
-      "max": 32,
-      "default": 24
-    },
-    {
-      "kind": "select",
-      "id": "alignment",
-      "label": "Alignment",
-      "default": "center",
-      "options": [
-        {
-          "value": "start",
-          "label": "Left"
-        },
-        {
-          "value": "center",
-          "label": "Center"
-        },
-        {
-          "value": "end",
-          "label": "Right"
-        }
-      ]
+        min = 10;
+        max = 32;
+        default = 24;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 10,
-    "children": [
-      {
-        "kind": "math",
-        "id": "math-size",
-        "latex": "T=\\frac{2\\pi}{\\sqrt{\\frac{g}{L}}}",
-        "width": 500,
-        "style": {
-          "fontSize": {
-            "$var": "size"
-          },
-          "textAlign": {
-            "$var": "alignment"
-          },
-          "padding": 10
+
+    control alignment "Alignment": select
+    {
+        default = "center";
+        options = [{ value = "start"; label = "Left"; }, { value = "center"; label = "Center"; }, { value = "end"; label = "Right"; }];
+    }
+
+    column
+    {
+        width = 620;
+        gap = 10;
+
+        math mathSize
+        {
+            latex = "T=\\frac{2\\pi}{\\sqrt{\\frac{g}{L}}}";
+            width = 500;
+            style = { fontSize = size; textAlign = alignment; padding = 10; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-size-2",
-        "latex": "\\sum_{i=1}^{n}\\frac{a_i^2}{b_i^2}",
-        "width": 500,
-        "style": {
-          "fontSize": {
-            "$var": "size"
-          },
-          "textAlign": {
-            "$var": "alignment"
-          },
-          "padding": 10
+
+        math mathSize2
+        {
+            latex = "\\sum_{i=1}^{n}\\frac{a_i^2}{b_i^2}";
+            width = 500;
+            style = { fontSize = size; textAlign = alignment; padding = 10; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -925,56 +634,34 @@ Change font size and horizontal alignment. Both formulas use the same state; the
 
 Paste any formula into the input. This uses the real runtime and does not require Monaco. Invalid syntax shows a diagnostic and retains the last valid SVG; exports are disabled until the input is valid again. The input is limited to 256 characters (the math element itself accepts up to 512).
 
-```diagram
+```diagram cvis
+diagram "Live LaTeX test"
 {
-  "title": "Live LaTeX test",
-  "width": 620,
-  "controls": [
+    control latex "LaTeX source": text
     {
-      "kind": "text",
-      "id": "latex",
-      "label": "LaTeX source",
-      "maxLength": 256,
-      "default": "u_d=\\sqrt{u_A^2+u_B^2}"
-    },
+        maxLength = 256;
+        default = "u_d=\\sqrt{u_A^2+u_B^2}";
+    }
+
+    control size "Font size": slider
     {
-      "kind": "slider",
-      "id": "size",
-      "label": "Font size",
-      "min": 10,
-      "max": 32,
-      "default": 24
+        min = 10;
+        max = 32;
+        default = 24;
     }
-  ],
-  "actions": [
+
+    action resetMath "Reset"
     {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "latex",
-          "op": "reset"
-        },
-        {
-          "target": "size",
-          "op": "reset"
-        }
-      ]
+        reset latex;
+        reset size;
     }
-  ],
-  "body": {
-    "kind": "math",
-    "id": "math-live",
-    "latex": {
-      "$var": "latex"
-    },
-    "style": {
-      "fontSize": {
-        "$var": "size"
-      },
-      "padding": 12
+
+    math mathLive
+    {
+        width = 620;
+        latex = latex;
+        style = { fontSize = size; padding = 12; };
     }
-  }
 }
 ```
 

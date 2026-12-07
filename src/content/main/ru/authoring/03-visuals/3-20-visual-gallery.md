@@ -6,352 +6,96 @@
 
 Нажимайте на следующее доступное состояние: ожидание → выполнение → завершено → ожидание. Скрытый `tabs` хранит состояние; три действия проверяют допустимость перехода, а `pressed` выделяет текущее состояние. Это конечный автомат, описанный обычными узлами и связями, а не встроенный процессор автоматов.
 
-```diagram
+```diagram cvis
+diagram "Автомат состояний задачи"
 {
-  "title": "Автомат состояний задачи",
-  "controls": [
+    control state "Состояние": tabs
     {
-      "kind": "tabs",
-      "id": "state",
-      "label": "Состояние",
-      "default": "idle",
-      "visibleWhen": false,
-      "options": [
-        {
-          "value": "idle",
-          "label": "Ожидание"
-        },
-        {
-          "value": "running",
-          "label": "Выполнение"
-        },
-        {
-          "value": "done",
-          "label": "Завершено"
-        }
-      ]
+        default = "idle";
+        visibleWhen = false;
+        options = [{ value = "idle"; label = "Ожидание"; }, { value = "running"; label = "Выполнение"; }, { value = "done"; label = "Завершено"; }];
     }
-  ],
-  "actions": [
+
+    action goIdle "Ожидание" hidden when (state == "done")
     {
-      "id": "go-idle",
-      "label": "Ожидание",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "eq",
-        "args": [
-          {
-            "$var": "state"
-          },
-          "done"
-        ]
-      },
-      "updates": [
-        {
-          "target": "state",
-          "op": "set",
-          "value": "idle"
-        }
-      ]
-    },
-    {
-      "id": "go-running",
-      "label": "Выполнение",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "eq",
-        "args": [
-          {
-            "$var": "state"
-          },
-          "idle"
-        ]
-      },
-      "updates": [
-        {
-          "target": "state",
-          "op": "set",
-          "value": "running"
-        }
-      ]
-    },
-    {
-      "id": "go-done",
-      "label": "Завершено",
-      "toolbar": false,
-      "enabledWhen": {
-        "$op": "eq",
-        "args": [
-          {
-            "$var": "state"
-          },
-          "running"
-        ]
-      },
-      "updates": [
-        {
-          "target": "state",
-          "op": "set",
-          "value": "done"
-        }
-      ]
+        state = "idle";
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 510,
-    "height": 235,
-    "children": [
-      {
-        "kind": "node",
-        "id": "idle",
-        "title": "Ожидание",
-        "x": 12,
-        "y": 20,
-        "width": 130,
-        "height": 56,
-        "tone": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "state"
-              },
-              "idle"
-            ]
-          },
-          "then": "owner",
-          "else": "neutral"
-        },
-        "style": {
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "state"
-                },
-                "idle"
-              ]
-            },
-            "then": 0.28,
-            "else": 0.06
-          }
-        },
-        "action": "go-idle",
-        "pressed": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "state"
-            },
-            "idle"
-          ]
-        }
-      },
-      {
-        "kind": "node",
-        "id": "running",
-        "title": "Выполнение",
-        "x": 190,
-        "y": 145,
-        "width": 130,
-        "height": 56,
-        "tone": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "state"
-              },
-              "running"
-            ]
-          },
-          "then": "owner",
-          "else": "neutral"
-        },
-        "style": {
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "state"
-                },
-                "running"
-              ]
-            },
-            "then": 0.28,
-            "else": 0.06
-          }
-        },
-        "action": "go-running",
-        "pressed": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "state"
-            },
-            "running"
-          ]
-        }
-      },
-      {
-        "kind": "node",
-        "id": "done",
-        "title": "Завершено",
-        "x": 368,
-        "y": 20,
-        "width": 130,
-        "height": 56,
-        "tone": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "state"
-              },
-              "done"
-            ]
-          },
-          "then": "owner",
-          "else": "neutral"
-        },
-        "style": {
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "state"
-                },
-                "done"
-              ]
-            },
-            "then": 0.28,
-            "else": 0.06
-          }
-        },
-        "action": "go-done",
-        "pressed": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "state"
-            },
-            "done"
-          ]
-        }
-      }
-    ]
-  },
-  "edges": [
+
+    action goRunning "Выполнение" hidden when (state == "idle")
     {
-      "from": "idle",
-      "to": "running",
-      "mode": "bezier",
-      "fromSide": "bottom",
-      "toSide": "left",
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "state"
-            },
-            "idle"
-          ]
-        },
-        "then": "owner",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "state"
-              },
-              "idle"
-            ]
-          },
-          "then": 1,
-          "else": 0.35
-        }
-      }
-    },
-    {
-      "from": "running",
-      "to": "done",
-      "mode": "bezier",
-      "fromSide": "right",
-      "toSide": "bottom",
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "state"
-            },
-            "running"
-          ]
-        },
-        "then": "owner",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "state"
-              },
-              "running"
-            ]
-          },
-          "then": 1,
-          "else": 0.35
-        }
-      }
-    },
-    {
-      "from": "done",
-      "to": "idle",
-      "mode": "straight",
-      "fromSide": "left",
-      "toSide": "right",
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "state"
-            },
-            "done"
-          ]
-        },
-        "then": "owner",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "state"
-              },
-              "done"
-            ]
-          },
-          "then": 1,
-          "else": 0.35
-        }
-      }
+        state = "running";
     }
-  ]
+
+    action goDone "Завершено" hidden when (state == "running")
+    {
+        state = "done";
+    }
+
+    idle.bottom -> running.left
+    {
+        mode = "bezier";
+        tone = ((state == "idle") ? "owner" : "neutral");
+        style = { strokeOpacity = ((state == "idle") ? 1 : 0.35); };
+    }
+
+    running.right -> done.bottom
+    {
+        mode = "bezier";
+        tone = ((state == "running") ? "owner" : "neutral");
+        style = { strokeOpacity = ((state == "running") ? 1 : 0.35); };
+    }
+
+    done.left -> idle.right
+    {
+        mode = "straight";
+        tone = ((state == "done") ? "owner" : "neutral");
+        style = { strokeOpacity = ((state == "done") ? 1 : 0.35); };
+    }
+
+    canvas
+    {
+        width = 510;
+        height = 235;
+
+        node idle
+        {
+            title = "Ожидание";
+            x = 12;
+            y = 20;
+            width = 130;
+            height = 56;
+            tone = ((state == "idle") ? "owner" : "neutral");
+            style = { fillOpacity = ((state == "idle") ? 0.28 : 0.06); };
+            action = "goIdle";
+            pressed = (state == "idle");
+        }
+
+        node running
+        {
+            title = "Выполнение";
+            x = 190;
+            y = 145;
+            width = 130;
+            height = 56;
+            tone = ((state == "running") ? "owner" : "neutral");
+            style = { fillOpacity = ((state == "running") ? 0.28 : 0.06); };
+            action = "goRunning";
+            pressed = (state == "running");
+        }
+
+        node done
+        {
+            title = "Завершено";
+            x = 368;
+            y = 20;
+            width = 130;
+            height = 56;
+            tone = ((state == "done") ? "owner" : "neutral");
+            style = { fillOpacity = ((state == "done") ? 0.28 : 0.06); };
+            action = "goDone";
+            pressed = (state == "done");
+        }
+    }
 }
 ```
 
@@ -359,488 +103,214 @@
 
 Три вертикальные линии обозначают участников, четыре направленных сообщения — порядок обмена. Выбирайте шаг или включите воспроизведение. Прозрачные прямоугольники задают порты сообщений; явная координатная компоновка гарантирует горизонтальные связи. Шаги показывают заранее определённую последовательность, не исполняя запросы. При смене шага импульс проходит вдоль выбранного сообщения от отправителя к получателю; неподвижные порты позволяют начать анимацию сразу.
 
-```diagram
+```diagram cvis
+diagram "Последовательность запроса"
 {
-  "title": "Последовательность запроса",
-  "controls": [
+    control stage "Сообщение": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Сообщение",
-      "default": 0,
-      "options": [
-        {
-          "value": 0,
-          "label": "Запрос"
-        },
-        {
-          "value": 1,
-          "label": "Чтение"
-        },
-        {
-          "value": 2,
-          "label": "Результат"
-        },
-        {
-          "value": 3,
-          "label": "Ответ"
-        }
-      ],
-      "playback": {
-        "interval": 1000
-      }
+        default = 0;
+        options = [{ value = 0; label = "Запрос"; }, { value = 1; label = "Чтение"; }, { value = 2; label = "Результат"; }, { value = 3; label = "Ответ"; }];
+        playback = { interval = 1000; };
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 540,
-    "height": 320,
-    "children": [
-      {
-        "kind": "node",
-        "title": "Client",
-        "x": 14,
-        "y": 8,
-        "width": 120,
-        "height": 44
-      },
-      {
-        "kind": "line",
-        "x": 74,
-        "y": 52,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 256
-          }
-        ],
-        "style": {
-          "dashed": true,
-          "strokeOpacity": 0.4
-        }
-      },
-      {
-        "kind": "node",
-        "title": "Service",
-        "x": 210,
-        "y": 8,
-        "width": 120,
-        "height": 44
-      },
-      {
-        "kind": "line",
-        "x": 270,
-        "y": 52,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 256
-          }
-        ],
-        "style": {
-          "dashed": true,
-          "strokeOpacity": 0.4
-        }
-      },
-      {
-        "kind": "node",
-        "title": "Storage",
-        "x": 406,
-        "y": 8,
-        "width": 120,
-        "height": 44
-      },
-      {
-        "kind": "line",
-        "x": 466,
-        "y": 52,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 256
-          }
-        ],
-        "style": {
-          "dashed": true,
-          "strokeOpacity": 0.4
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-0-a",
-        "x": 70,
-        "y": 86,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-0-b",
-        "x": 266,
-        "y": 86,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "x": 107,
-        "y": 64,
-        "width": 130,
-        "text": "Get()",
-        "style": {
-          "fontSize": 12
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-1-a",
-        "x": 266,
-        "y": 148,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-1-b",
-        "x": 462,
-        "y": 148,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "x": 303,
-        "y": 126,
-        "width": 130,
-        "text": "Read()",
-        "style": {
-          "fontSize": 12
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-2-a",
-        "x": 462,
-        "y": 210,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-2-b",
-        "x": 266,
-        "y": 210,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "x": 303,
-        "y": 188,
-        "width": 130,
-        "text": "Data",
-        "style": {
-          "fontSize": 12
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-3-a",
-        "x": 266,
-        "y": 272,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "msg-3-b",
-        "x": 70,
-        "y": 272,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "x": 107,
-        "y": 250,
-        "width": 130,
-        "text": "OK",
-        "style": {
-          "fontSize": 12
-        }
-      }
-    ]
-  },
-  "edges": [
+
+    motion = [{ kind = "flow"; from = concat("msg", stage, "A"); to = concat("msg", stage, "B"); delay = 0; }];
+
+    msg0A.right -> msg0B.left
     {
-      "from": "msg-0-a",
-      "to": "msg-0-b",
-      "mode": "straight",
-      "fromSide": "right",
-      "toSide": "left",
-      "gap": 0,
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "step"
-            },
-            0
-          ]
-        },
-        "then": "read",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              0
-            ]
-          },
-          "then": 1,
-          "else": 0.32
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              0
-            ]
-          },
-          "then": 2.5,
-          "else": 1.2
-        },
-        "dashed": false
-      }
-    },
-    {
-      "from": "msg-1-a",
-      "to": "msg-1-b",
-      "mode": "straight",
-      "fromSide": "right",
-      "toSide": "left",
-      "gap": 0,
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "step"
-            },
-            1
-          ]
-        },
-        "then": "read",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              1
-            ]
-          },
-          "then": 1,
-          "else": 0.32
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              1
-            ]
-          },
-          "then": 2.5,
-          "else": 1.2
-        },
-        "dashed": false
-      }
-    },
-    {
-      "from": "msg-2-a",
-      "to": "msg-2-b",
-      "mode": "straight",
-      "fromSide": "left",
-      "toSide": "right",
-      "gap": 0,
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "step"
-            },
-            2
-          ]
-        },
-        "then": "read",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              2
-            ]
-          },
-          "then": 1,
-          "else": 0.32
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              2
-            ]
-          },
-          "then": 2.5,
-          "else": 1.2
-        },
-        "dashed": true
-      }
-    },
-    {
-      "from": "msg-3-a",
-      "to": "msg-3-b",
-      "mode": "straight",
-      "fromSide": "left",
-      "toSide": "right",
-      "gap": 0,
-      "tone": {
-        "$if": {
-          "$op": "eq",
-          "args": [
-            {
-              "$var": "step"
-            },
-            3
-          ]
-        },
-        "then": "read",
-        "else": "neutral"
-      },
-      "style": {
-        "strokeOpacity": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              3
-            ]
-          },
-          "then": 1,
-          "else": 0.32
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "step"
-              },
-              3
-            ]
-          },
-          "then": 2.5,
-          "else": 1.2
-        },
-        "dashed": true
-      }
+        mode = "straight";
+        gap = 0;
+        tone = ((stage == 0) ? "read" : "neutral");
+        style = { strokeOpacity = ((stage == 0) ? 1 : 0.32); strokeWidth = ((stage == 0) ? 2.5 : 1.2); dashed = false; };
     }
-  ],
-  "motion": [
+
+    msg1A.right -> msg1B.left
     {
-      "kind": "flow",
-      "from": {
-        "$concat": [
-          "msg-",
-          {
-            "$var": "step"
-          },
-          "-a"
-        ]
-      },
-      "to": {
-        "$concat": [
-          "msg-",
-          {
-            "$var": "step"
-          },
-          "-b"
-        ]
-      },
-      "delay": 0
+        mode = "straight";
+        gap = 0;
+        tone = ((stage == 1) ? "read" : "neutral");
+        style = { strokeOpacity = ((stage == 1) ? 1 : 0.32); strokeWidth = ((stage == 1) ? 2.5 : 1.2); dashed = false; };
     }
-  ]
+
+    msg2A.left -> msg2B.right
+    {
+        mode = "straight";
+        gap = 0;
+        tone = ((stage == 2) ? "read" : "neutral");
+        style = { strokeOpacity = ((stage == 2) ? 1 : 0.32); strokeWidth = ((stage == 2) ? 2.5 : 1.2); dashed = true; };
+    }
+
+    msg3A.left -> msg3B.right
+    {
+        mode = "straight";
+        gap = 0;
+        tone = ((stage == 3) ? "read" : "neutral");
+        style = { strokeOpacity = ((stage == 3) ? 1 : 0.32); strokeWidth = ((stage == 3) ? 2.5 : 1.2); dashed = true; };
+    }
+
+    canvas
+    {
+        width = 540;
+        height = 320;
+
+        node
+        {
+            title = "Client";
+            x = 14;
+            y = 8;
+            width = 120;
+            height = 44;
+        }
+
+        line
+        {
+            x = 74;
+            y = 52;
+            points = [{ x = 0; y = 0; }, { x = 0; y = 256; }];
+            style = { dashed = true; strokeOpacity = 0.4; };
+        }
+
+        node
+        {
+            title = "Service";
+            x = 210;
+            y = 8;
+            width = 120;
+            height = 44;
+        }
+
+        line
+        {
+            x = 270;
+            y = 52;
+            points = [{ x = 0; y = 0; }, { x = 0; y = 256; }];
+            style = { dashed = true; strokeOpacity = 0.4; };
+        }
+
+        node
+        {
+            title = "Storage";
+            x = 406;
+            y = 8;
+            width = 120;
+            height = 44;
+        }
+
+        line
+        {
+            x = 466;
+            y = 52;
+            points = [{ x = 0; y = 0; }, { x = 0; y = 256; }];
+            style = { dashed = true; strokeOpacity = 0.4; };
+        }
+
+        rect msg0A
+        {
+            x = 70;
+            y = 86;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        rect msg0B
+        {
+            x = 266;
+            y = 86;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        text
+        {
+            x = 107;
+            y = 64;
+            width = 130;
+            text = "Get()";
+            style = { fontSize = 12; };
+        }
+
+        rect msg1A
+        {
+            x = 266;
+            y = 148;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        rect msg1B
+        {
+            x = 462;
+            y = 148;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        text
+        {
+            x = 303;
+            y = 126;
+            width = 130;
+            text = "Read()";
+            style = { fontSize = 12; };
+        }
+
+        rect msg2A
+        {
+            x = 462;
+            y = 210;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        rect msg2B
+        {
+            x = 266;
+            y = 210;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        text
+        {
+            x = 303;
+            y = 188;
+            width = 130;
+            text = "Data";
+            style = { fontSize = 12; };
+        }
+
+        rect msg3A
+        {
+            x = 266;
+            y = 272;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        rect msg3B
+        {
+            x = 70;
+            y = 272;
+            width = 8;
+            height = 8;
+            style = { fillOpacity = 0; strokeWidth = 0; };
+        }
+
+        text
+        {
+            x = 107;
+            y = 250;
+            width = 130;
+            text = "OK";
+            style = { fontSize = 12; };
+        }
+    }
 }
 ```
 
@@ -848,117 +318,61 @@
 
 Измените заполнение буфера. Две разные диаграммы используют одинаковое определение `used` и общий `shared.scope`; значение второй синхронизируется, хотя её собственный ползунок скрыт. Экспорт любой диаграммы содержит её текущее состояние.
 
-```diagram
+```diagram cvis
+diagram "Заполнение буфера, КиБ"
 {
-  "title": "Заполнение буфера, КиБ",
-  "shared": {
-    "scope": "gallery-buffer",
-    "controls": [
-      "used"
-    ]
-  },
-  "controls": [
+    control used "Занято, КиБ": slider
     {
-      "kind": "slider",
-      "id": "used",
-      "label": "Занято, КиБ",
-      "min": 0,
-      "max": 100,
-      "default": 40
+        min = 0;
+        max = 100;
+        default = 40;
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "gallery-buffer",
-    "chartType": "donut",
-    "slices": [
-      {
-        "id": "used",
-        "label": "Занято",
-        "value": {
-          "$var": "used"
-        },
-        "style": {
-          "fill": "#2563EB"
+
+    shared = { scope = "gallery-buffer"; controls = ["used"]; };
+
+    chart donut
+    {
+        id = "gallery-buffer";
+        slice used "Занято"
+        {
+            value = used;
+            style = { fill = "#2563EB"; };
         }
-      },
-      {
-        "id": "free",
-        "label": "Свободно",
-        "value": {
-          "$op": "sub",
-          "args": [
-            100,
-            {
-              "$var": "used"
-            }
-          ]
-        },
-        "style": {
-          "fill": "#64748B"
+
+        slice free "Свободно"
+        {
+            value = 100 - used;
+            style = { fill = "#64748B"; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
-```diagram
+```diagram cvis
+diagram "Ёмкость буфера, КиБ"
 {
-  "title": "Ёмкость буфера, КиБ",
-  "shared": {
-    "scope": "gallery-buffer",
-    "controls": [
-      "used"
-    ]
-  },
-  "controls": [
+    control used "Занято, КиБ": slider
     {
-      "kind": "slider",
-      "id": "used",
-      "label": "Занято, КиБ",
-      "min": 0,
-      "max": 100,
-      "default": 40,
-      "visibleWhen": false
+        min = 0;
+        max = 100;
+        default = 40;
+        visibleWhen = false;
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "gallery-capacity",
-    "chartType": "bar",
-    "xValues": [
-      "Занято",
-      "Свободно"
-    ],
-    "yDomain": [
-      0,
-      100
-    ],
-    "series": [
-      {
-        "id": "capacity",
-        "label": "Ёмкость",
-        "values": [
-          {
-            "$var": "used"
-          },
-          {
-            "$op": "sub",
-            "args": [
-              100,
-              {
-                "$var": "used"
-              }
-            ]
-          }
-        ],
-        "style": {
-          "fill": "#2563EB"
+
+    shared = { scope = "gallery-buffer"; controls = ["used"]; };
+
+    chart bar
+    {
+        id = "gallery-capacity";
+        xValues = ["Занято","Свободно"];
+        yDomain = [0, 100];
+
+        series capacitySeries "Ёмкость"
+        {
+            values = [used, 100 - used];
+            style = { fill = "#2563EB"; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -966,134 +380,108 @@
 
 Изображение, цветовые прямоугольники, подписи и инспектор составлены обычными контейнерами. Цвета выбраны автором для примера; автоматического извлечения палитры нет.
 
-```diagram
+```diagram cvis
+diagram "Иллюстрированная палитра"
 {
-  "title": "Иллюстрированная палитра",
-  "body": {
-    "kind": "group",
-    "width": 540,
-    "title": "Лесная палитра",
-    "children": [
-      {
-        "kind": "image",
-        "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAIAAADbtmxLAAABEElEQVR42u3XvQ6CMBAA4PbiW7j5MgbewrAaV2Pi7m5cjW+hz8FsdHPxIYwDCalwvV6P/g12Agq9L9crBX1/f1RJDVRh7Q9ytVmySPPnqj9+LS4BMrQ+7oJoxqcSUKeRmdDwNpN3DfmaiGSgXRB7ssKvsrEmqg9kuYlnkr+HmCZihaNdMCUkx1Q1NRrYBoWohVw1NWoi0qbR3d5Lc9ocCE3fbudror0M1Q806BUuSDBZg0dssTkmCF46dFSn6aeGJmoebcu8k6inYN9DfA2dJwiSHi8NbYIsGkdR59KgSYJkdcM06eV+m32mzEWnZT+KzNeuwAQlaMwxoQSNObLHlMWjSFZZGg0XlEzDAqXUKKW+tC11xIRjtkYAAAAASUVORK5CYII=",
-        "alt": "Лесной пейзаж",
-        "width": 420,
-        "height": 150,
-        "fit": "cover"
-      },
-      {
-        "kind": "row",
-        "gap": 8,
-        "children": [
-          {
-            "kind": "column",
-            "gap": 6,
-            "children": [
-              {
-                "kind": "rect",
-                "id": "swatch-0",
-                "width": 100,
-                "height": 42,
-                "style": {
-                  "fill": "#DCE8E5",
-                  "fillOpacity": 1,
-                  "strokeWidth": 0
-                },
-                "description": "#DCE8E5"
-              },
-              {
-                "kind": "text",
-                "text": "#DCE8E5",
-                "width": 100,
-                "style": {
-                  "fontSize": 12
+    group
+    {
+        width = 540;
+        title = "Лесная палитра";
+
+        image
+        {
+            src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAIAAADbtmxLAAABEElEQVR42u3XvQ6CMBAA4PbiW7j5MgbewrAaV2Pi7m5cjW+hz8FsdHPxIYwDCalwvV6P/g12Agq9L9crBX1/f1RJDVRh7Q9ytVmySPPnqj9+LS4BMrQ+7oJoxqcSUKeRmdDwNpN3DfmaiGSgXRB7ssKvsrEmqg9kuYlnkr+HmCZihaNdMCUkx1Q1NRrYBoWohVw1NWoi0qbR3d5Lc9ocCE3fbudror0M1Q806BUuSDBZg0dssTkmCF46dFSn6aeGJmoebcu8k6inYN9DfA2dJwiSHi8NbYIsGkdR59KgSYJkdcM06eV+m32mzEWnZT+KzNeuwAQlaMwxoQSNObLHlMWjSFZZGg0XlEzDAqXUKKW+tC11xIRjtkYAAAAASUVORK5CYII=";
+            alt = "Лесной пейзаж";
+            width = 420;
+            height = 150;
+            fit = "cover";
+        }
+
+        row
+        {
+            gap = 8;
+
+            column
+            {
+                gap = 6;
+
+                rect swatch0
+                {
+                    width = 100;
+                    height = 42;
+                    style = { fill = "#DCE8E5"; fillOpacity = 1; strokeWidth = 0; };
+                    description = "#DCE8E5";
                 }
-              }
-            ]
-          },
-          {
-            "kind": "column",
-            "gap": 6,
-            "children": [
-              {
-                "kind": "rect",
-                "id": "swatch-1",
-                "width": 100,
-                "height": 42,
-                "style": {
-                  "fill": "#91B5A0",
-                  "fillOpacity": 1,
-                  "strokeWidth": 0
-                },
-                "description": "#91B5A0"
-              },
-              {
-                "kind": "text",
-                "text": "#91B5A0",
-                "width": 100,
-                "style": {
-                  "fontSize": 12
+
+                text
+                {
+                    text = "#DCE8E5";
+                    width = 100;
+                    style = { fontSize = 12; };
                 }
-              }
-            ]
-          },
-          {
-            "kind": "column",
-            "gap": 6,
-            "children": [
-              {
-                "kind": "rect",
-                "id": "swatch-2",
-                "width": 100,
-                "height": 42,
-                "style": {
-                  "fill": "#477C77",
-                  "fillOpacity": 1,
-                  "strokeWidth": 0
-                },
-                "description": "#477C77"
-              },
-              {
-                "kind": "text",
-                "text": "#477C77",
-                "width": 100,
-                "style": {
-                  "fontSize": 12
+            }
+
+            column
+            {
+                gap = 6;
+
+                rect swatch1
+                {
+                    width = 100;
+                    height = 42;
+                    style = { fill = "#91B5A0"; fillOpacity = 1; strokeWidth = 0; };
+                    description = "#91B5A0";
                 }
-              }
-            ]
-          },
-          {
-            "kind": "column",
-            "gap": 6,
-            "children": [
-              {
-                "kind": "rect",
-                "id": "swatch-3",
-                "width": 100,
-                "height": 42,
-                "style": {
-                  "fill": "#244D48",
-                  "fillOpacity": 1,
-                  "strokeWidth": 0
-                },
-                "description": "#244D48"
-              },
-              {
-                "kind": "text",
-                "text": "#244D48",
-                "width": 100,
-                "style": {
-                  "fontSize": 12
+
+                text
+                {
+                    text = "#91B5A0";
+                    width = 100;
+                    style = { fontSize = 12; };
                 }
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
+            }
+
+            column
+            {
+                gap = 6;
+
+                rect swatch2
+                {
+                    width = 100;
+                    height = 42;
+                    style = { fill = "#477C77"; fillOpacity = 1; strokeWidth = 0; };
+                    description = "#477C77";
+                }
+
+                text
+                {
+                    text = "#477C77";
+                    width = 100;
+                    style = { fontSize = 12; };
+                }
+            }
+
+            column
+            {
+                gap = 6;
+
+                rect swatch3
+                {
+                    width = 100;
+                    height = 42;
+                    style = { fill = "#244D48"; fillOpacity = 1; strokeWidth = 0; };
+                    description = "#244D48";
+                }
+
+                text
+                {
+                    text = "#244D48";
+                    width = 100;
+                    style = { fontSize = 12; };
+                }
+            }
+        }
+    }
 }
 ```
 
@@ -1101,64 +489,38 @@
 
 Контракты и зависимости можно показать через узлы, кодовые подписи и направленные связи. Это концептуальный пример, не описание существующих типов Cvolo и не парсер UML.
 
-```diagram
+```diagram cvis
+diagram "Связь типов (концептуальная)"
 {
-  "title": "Связь типов (концептуальная)",
-  "body": {
-    "kind": "canvas",
-    "width": 530,
-    "height": 240,
-    "children": [
-      {
-        "kind": "node",
-        "id": "repository",
-        "title": "Repository",
-        "code": "Load(id)",
-        "width": 180,
-        "height": 90,
-        "x": 12,
-        "y": 12
-      },
-      {
-        "kind": "node",
-        "id": "storage",
-        "title": "Storage",
-        "code": "Read(key)",
-        "width": 180,
-        "height": 90,
-        "x": 330,
-        "y": 12
-      },
-      {
-        "kind": "node",
-        "id": "cache",
-        "title": "Cache",
-        "code": "TryGet(key)",
-        "width": 180,
-        "height": 90,
-        "x": 330,
-        "y": 138
-      }
-    ]
-  },
-  "edges": [
+    canvas(width: 530, height: 240)
     {
-      "from": "repository",
-      "to": "storage",
-      "mode": "straight",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "использует"
-    },
-    {
-      "from": "repository",
-      "to": "cache",
-      "mode": "bezier",
-      "fromSide": "bottom",
-      "toSide": "left",
-      "tone": "read"
+        node repository "Repository"(x: 12, y: 12, width: 180, height: 90)
+        {
+            code = "Load(id)";
+        }
+
+        node storage "Storage"(x: 330, y: 12, width: 180, height: 90)
+        {
+            code = "Read(key)";
+        }
+
+        node cache "Cache"(x: 330, y: 138, width: 180, height: 90)
+        {
+            code = "TryGet(key)";
+        }
+
+        repository.right -> storage.left
+        {
+            mode = "straight";
+            label = "использует";
+        }
+
+        repository.bottom -> cache.left
+        {
+            mode = "bezier";
+            tone = "read";
+        }
     }
-  ]
 }
 ```
 
@@ -1166,1283 +528,205 @@
 
 Свободная раскладка карточек сохраняет топологию референса. Выберите участника, чтобы выделить только его связи; нажмите карточку для просмотра соседей. Координаты, порты и направления заданы явно.
 
-```diagram
+```diagram cvis
+diagram "Сеть пересекающихся интересов"
 {
-  "title": "Сеть пересекающихся интересов",
-  "caption": "Направления стрелок условны: они показывают способ представления связей, а не утверждают причинность.",
-  "controls": [
+    control focus "Подсветить связи": select
     {
-      "kind": "select",
-      "id": "focus",
-      "label": "Подсветить связи",
-      "default": "all",
-      "options": [
-        {
-          "value": "all",
-          "label": "Все участники"
-        },
-        {
-          "value": "victor",
-          "label": "Виктор"
-        },
-        {
-          "value": "dorian",
-          "label": "Дориан"
-        },
-        {
-          "value": "miriam",
-          "label": "Мириам"
-        },
-        {
-          "value": "clara",
-          "label": "Клара"
-        },
-        {
-          "value": "elias",
-          "label": "Элиас"
-        },
-        {
-          "value": "leoni",
-          "label": "Леони"
-        },
-        {
-          "value": "camille",
-          "label": "Камий"
-        },
-        {
-          "value": "noa",
-          "label": "Ноа"
-        },
-        {
-          "value": "celine",
-          "label": "Селин"
-        },
-        {
-          "value": "roman",
-          "label": "Роман"
-        }
-      ]
+        default = "all";
+        options = [{ value = "all"; label = "Все участники"; }, { value = "victor"; label = "Виктор"; }, { value = "dorian"; label = "Дориан"; }, { value = "miriam"; label = "Мириам"; }, { value = "clara"; label = "Клара"; }, { value = "elias"; label = "Элиас"; }, { value = "leoni"; label = "Леони"; }, { value = "camille"; label = "Камий"; }, { value = "noa"; label = "Ноа"; }, { value = "celine"; label = "Селин"; }, { value = "roman"; label = "Роман"; }];
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 552,
-    "height": 424,
-    "children": [
-      {
-        "kind": "node",
-        "id": "victor",
-        "title": "Виктор",
-        "description": "Связи: Дориан, Мириам, Клара",
-        "x": 82,
-        "y": 12,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#5893B0",
-          "fill": "#5893B0",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "victor"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "victor"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "dorian",
-        "title": "Дориан",
-        "description": "Связи: Виктор, Элиас",
-        "x": 342,
-        "y": 12,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#BA945B",
-          "fill": "#BA945B",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "dorian"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "dorian"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "miriam",
-        "title": "Мириам",
-        "description": "Связи: Виктор, Леони",
-        "x": 8,
-        "y": 98,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#6A9D89",
-          "fill": "#6A9D89",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "miriam"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "miriam"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "clara",
-        "title": "Клара",
-        "description": "Связи: Виктор",
-        "x": 180,
-        "y": 98,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#6A9D89",
-          "fill": "#6A9D89",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "clara"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "clara"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "elias",
-        "title": "Элиас",
-        "description": "Связи: Дориан, Камий",
-        "x": 424,
-        "y": 98,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#6A9D89",
-          "fill": "#6A9D89",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "elias"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "elias"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "leoni",
-        "title": "Леони",
-        "description": "Связи: Мириам, Ноа, Селин",
-        "x": 8,
-        "y": 188,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#5893B0",
-          "fill": "#5893B0",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "leoni"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "leoni"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "camille",
-        "title": "Камий",
-        "description": "Связи: Элиас, Селин",
-        "x": 424,
-        "y": 188,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#6A9D89",
-          "fill": "#6A9D89",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "camille"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "camille"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "noa",
-        "title": "Ноа",
-        "description": "Связи: Леони, Роман",
-        "x": 8,
-        "y": 278,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#9587B7",
-          "fill": "#9587B7",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "noa"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "noa"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "celine",
-        "title": "Селин",
-        "description": "Связи: Леони, Камий",
-        "x": 216,
-        "y": 278,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#9587B7",
-          "fill": "#9587B7",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "celine"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "celine"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      },
-      {
-        "kind": "node",
-        "id": "roman",
-        "title": "Роман",
-        "description": "Связи: Ноа",
-        "x": 8,
-        "y": 368,
-        "width": 120,
-        "height": 44,
-        "style": {
-          "stroke": "#9587B7",
-          "fill": "#9587B7",
-          "fillOpacity": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "roman"
-              ]
-            },
-            "then": 0.3,
-            "else": 0.12
-          },
-          "strokeWidth": {
-            "$if": {
-              "$op": "eq",
-              "args": [
-                {
-                  "$var": "focus"
-                },
-                "roman"
-              ]
-            },
-            "then": 2.8,
-            "else": 1.5
-          },
-          "radius": 9
-        }
-      }
-    ]
-  },
-  "edges": [
+
+    victor.right -> dorian.left
     {
-      "from": "victor",
-      "to": "dorian",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "victor"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "dorian"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "victor"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "dorian"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "victor",
-      "to": "miriam",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "victor"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "miriam"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "victor"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "miriam"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "victor",
-      "to": "clara",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "victor"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "clara"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "victor"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "clara"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "dorian",
-      "to": "elias",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "dorian"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "elias"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "dorian"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "elias"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "miriam",
-      "to": "leoni",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "miriam"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "leoni"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "miriam"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "leoni"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "elias",
-      "to": "camille",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "elias"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "camille"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "elias"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "camille"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "leoni",
-      "to": "noa",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "leoni"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "noa"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "leoni"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "noa"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "noa",
-      "to": "roman",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "noa"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "roman"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "noa"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "roman"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "leoni",
-      "to": "celine",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "leoni"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "celine"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "leoni"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "celine"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
-    },
-    {
-      "from": "camille",
-      "to": "celine",
-      "fromSide": "bottom",
-      "toSide": "right",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "all"
-                ]
-              },
-              {
-                "$op": "or",
-                "args": [
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "camille"
-                    ]
-                  },
-                  {
-                    "$op": "eq",
-                    "args": [
-                      {
-                        "$var": "focus"
-                      },
-                      "celine"
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          "then": 0.92,
-          "else": 0.15
-        },
-        "strokeWidth": {
-          "$if": {
-            "$op": "or",
-            "args": [
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "camille"
-                ]
-              },
-              {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "focus"
-                  },
-                  "celine"
-                ]
-              }
-            ]
-          },
-          "then": 2.8,
-          "else": 1.6
-        }
-      }
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "victor") || (focus == "dorian"))) ? 0.92 : 0.15); strokeWidth = (((focus == "victor") || (focus == "dorian")) ? 2.8 : 1.6); };
     }
-  ]
+
+    victor.bottom -> miriam.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "victor") || (focus == "miriam"))) ? 0.92 : 0.15); strokeWidth = (((focus == "victor") || (focus == "miriam")) ? 2.8 : 1.6); };
+    }
+
+    victor.bottom -> clara.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "victor") || (focus == "clara"))) ? 0.92 : 0.15); strokeWidth = (((focus == "victor") || (focus == "clara")) ? 2.8 : 1.6); };
+    }
+
+    dorian.bottom -> elias.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "dorian") || (focus == "elias"))) ? 0.92 : 0.15); strokeWidth = (((focus == "dorian") || (focus == "elias")) ? 2.8 : 1.6); };
+    }
+
+    miriam.bottom -> leoni.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "miriam") || (focus == "leoni"))) ? 0.92 : 0.15); strokeWidth = (((focus == "miriam") || (focus == "leoni")) ? 2.8 : 1.6); };
+    }
+
+    elias.bottom -> camille.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "elias") || (focus == "camille"))) ? 0.92 : 0.15); strokeWidth = (((focus == "elias") || (focus == "camille")) ? 2.8 : 1.6); };
+    }
+
+    leoni.bottom -> noa.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "leoni") || (focus == "noa"))) ? 0.92 : 0.15); strokeWidth = (((focus == "leoni") || (focus == "noa")) ? 2.8 : 1.6); };
+    }
+
+    noa.bottom -> roman.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "noa") || (focus == "roman"))) ? 0.92 : 0.15); strokeWidth = (((focus == "noa") || (focus == "roman")) ? 2.8 : 1.6); };
+    }
+
+    leoni.right -> celine.left
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "leoni") || (focus == "celine"))) ? 0.92 : 0.15); strokeWidth = (((focus == "leoni") || (focus == "celine")) ? 2.8 : 1.6); };
+    }
+
+    camille.bottom -> celine.right
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = (((focus == "all") || ((focus == "camille") || (focus == "celine"))) ? 0.92 : 0.15); strokeWidth = (((focus == "camille") || (focus == "celine")) ? 2.8 : 1.6); };
+    }
+
+    column
+    {
+        canvas
+        {
+            width = 552;
+            height = 424;
+
+            node victor
+            {
+                title = "Виктор";
+                description = "Связи: Дориан, Мириам, Клара";
+                x = 82;
+                y = 12;
+                width = 120;
+                height = 44;
+                style = { stroke = "#5893B0"; fill = "#5893B0"; fillOpacity = ((focus == "victor") ? 0.3 : 0.12); strokeWidth = ((focus == "victor") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node dorian
+            {
+                title = "Дориан";
+                description = "Связи: Виктор, Элиас";
+                x = 342;
+                y = 12;
+                width = 120;
+                height = 44;
+                style = { stroke = "#BA945B"; fill = "#BA945B"; fillOpacity = ((focus == "dorian") ? 0.3 : 0.12); strokeWidth = ((focus == "dorian") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node miriam
+            {
+                title = "Мириам";
+                description = "Связи: Виктор, Леони";
+                x = 8;
+                y = 98;
+                width = 120;
+                height = 44;
+                style = { stroke = "#6A9D89"; fill = "#6A9D89"; fillOpacity = ((focus == "miriam") ? 0.3 : 0.12); strokeWidth = ((focus == "miriam") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node clara
+            {
+                title = "Клара";
+                description = "Связи: Виктор";
+                x = 180;
+                y = 98;
+                width = 120;
+                height = 44;
+                style = { stroke = "#6A9D89"; fill = "#6A9D89"; fillOpacity = ((focus == "clara") ? 0.3 : 0.12); strokeWidth = ((focus == "clara") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node elias
+            {
+                title = "Элиас";
+                description = "Связи: Дориан, Камий";
+                x = 424;
+                y = 98;
+                width = 120;
+                height = 44;
+                style = { stroke = "#6A9D89"; fill = "#6A9D89"; fillOpacity = ((focus == "elias") ? 0.3 : 0.12); strokeWidth = ((focus == "elias") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node leoni
+            {
+                title = "Леони";
+                description = "Связи: Мириам, Ноа, Селин";
+                x = 8;
+                y = 188;
+                width = 120;
+                height = 44;
+                style = { stroke = "#5893B0"; fill = "#5893B0"; fillOpacity = ((focus == "leoni") ? 0.3 : 0.12); strokeWidth = ((focus == "leoni") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node camille
+            {
+                title = "Камий";
+                description = "Связи: Элиас, Селин";
+                x = 424;
+                y = 188;
+                width = 120;
+                height = 44;
+                style = { stroke = "#6A9D89"; fill = "#6A9D89"; fillOpacity = ((focus == "camille") ? 0.3 : 0.12); strokeWidth = ((focus == "camille") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node noa
+            {
+                title = "Ноа";
+                description = "Связи: Леони, Роман";
+                x = 8;
+                y = 278;
+                width = 120;
+                height = 44;
+                style = { stroke = "#9587B7"; fill = "#9587B7"; fillOpacity = ((focus == "noa") ? 0.3 : 0.12); strokeWidth = ((focus == "noa") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node celine
+            {
+                title = "Селин";
+                description = "Связи: Леони, Камий";
+                x = 216;
+                y = 278;
+                width = 120;
+                height = 44;
+                style = { stroke = "#9587B7"; fill = "#9587B7"; fillOpacity = ((focus == "celine") ? 0.3 : 0.12); strokeWidth = ((focus == "celine") ? 2.8 : 1.5); radius = 9; };
+            }
+
+            node roman
+            {
+                title = "Роман";
+                description = "Связи: Ноа";
+                x = 8;
+                y = 368;
+                width = 120;
+                height = 44;
+                style = { stroke = "#9587B7"; fill = "#9587B7"; fillOpacity = ((focus == "roman") ? 0.3 : 0.12); strokeWidth = ((focus == "roman") ? 2.8 : 1.5); radius = 9; };
+            }
+        }
+
+        text "Направления стрелок условны: они показывают способ представления связей, а не утверждают причинность.";
+    }
 }
 ```
 
@@ -2450,554 +734,380 @@
 
 Круги и отдельные текстовые подписи размещены на общей координатной плоскости. Цвет показывает категорию, а внешняя дуга использует `bezier`. Выберите круг для просмотра его связей.
 
-```diagram
+```diagram cvis
+diagram "Научная и культурная среда"
 {
-  "title": "Научная и культурная среда",
-  "caption": "Ручное расположение узлов, цветовые категории и криволинейная внешняя связь.",
-  "body": {
-    "kind": "canvas",
-    "width": 560,
-    "height": 510,
-    "children": [
-      {
-        "kind": "circle",
-        "id": "victor",
-        "title": "Виктор",
-        "description": "Связи: Дориан, Клара, Мириам",
-        "x": 156,
-        "y": 18,
-        "width": 20,
-        "style": {
-          "fill": "#9587B7",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Виктор",
-        "x": 110,
-        "y": 0,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "dorian",
-        "title": "Дориан",
-        "description": "Связи: Виктор, Элиас",
-        "x": 380,
-        "y": 18,
-        "width": 20,
-        "style": {
-          "fill": "#9587B7",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Дориан",
-        "x": 334,
-        "y": 0,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "clara",
-        "title": "Клара",
-        "description": "Связи: Виктор, Аделаида",
-        "x": 44,
-        "y": 95,
-        "width": 20,
-        "style": {
-          "fill": "#9587B7",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Клара",
-        "x": 70,
-        "y": 91,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "miriam",
-        "title": "Мириам",
-        "description": "Связи: Виктор, Леони",
-        "x": 268,
-        "y": 95,
-        "width": 20,
-        "style": {
-          "fill": "#5893B0",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Мириам",
-        "x": 294,
-        "y": 91,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "elias",
-        "title": "Элиас",
-        "description": "Связи: Дориан, Селин, Камий",
-        "x": 490,
-        "y": 95,
-        "width": 20,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Элиас",
-        "x": 448,
-        "y": 73,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "noa",
-        "title": "Ноа",
-        "description": "Связи: Леони, Роман",
-        "x": 104,
-        "y": 222,
-        "width": 20,
-        "style": {
-          "fill": "#5893B0",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Ноа",
-        "x": 56,
-        "y": 204,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "leoni",
-        "title": "Леони",
-        "description": "Связи: Мириам, Ноа, Селин",
-        "x": 276,
-        "y": 222,
-        "width": 20,
-        "style": {
-          "fill": "#5893B0",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Леони",
-        "x": 230,
-        "y": 204,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "celine",
-        "title": "Селин",
-        "description": "Связи: Леони, Элиас, Камий",
-        "x": 460,
-        "y": 235,
-        "width": 20,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Селин",
-        "x": 350,
-        "y": 255,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "roman",
-        "title": "Роман",
-        "description": "Связи: Ноа",
-        "x": 96,
-        "y": 344,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Роман",
-        "x": 50,
-        "y": 370,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "camille",
-        "title": "Камий",
-        "description": "Связи: Селин, Элиас",
-        "x": 480,
-        "y": 344,
-        "width": 20,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Камий",
-        "x": 434,
-        "y": 370,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "adelaide",
-        "title": "Аделаида",
-        "description": "Связи: Клара",
-        "x": 44,
-        "y": 420,
-        "width": 20,
-        "style": {
-          "fill": "#9587B7",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Аделаида",
-        "x": 0,
-        "y": 446,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "x": 12,
-        "y": 485,
-        "width": 10,
-        "style": {
-          "fill": "#5893B0",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Наука",
-        "x": 26,
-        "y": 480,
-        "width": 108,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      },
-      {
-        "kind": "circle",
-        "x": 148,
-        "y": 485,
-        "width": 10,
-        "style": {
-          "fill": "#9587B7",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Управление",
-        "x": 162,
-        "y": 480,
-        "width": 108,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      },
-      {
-        "kind": "circle",
-        "x": 284,
-        "y": 485,
-        "width": 10,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Наследие",
-        "x": 298,
-        "y": 480,
-        "width": 108,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      },
-      {
-        "kind": "circle",
-        "x": 420,
-        "y": 485,
-        "width": 10,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Творчество",
-        "x": 434,
-        "y": 480,
-        "width": 108,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      }
-    ]
-  },
-  "edges": [
+    victor.right -> dorian.left
     {
-      "from": "victor",
-      "to": "dorian",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "victor",
-      "to": "clara",
-      "fromSide": "left",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "victor",
-      "to": "miriam",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "clara",
-      "to": "adelaide",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "miriam",
-      "to": "leoni",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "leoni",
-      "to": "noa",
-      "fromSide": "left",
-      "toSide": "right",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "noa",
-      "to": "roman",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "leoni",
-      "to": "celine",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "dorian",
-      "to": "elias",
-      "fromSide": "right",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "elias",
-      "to": "celine",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "celine",
-      "to": "camille",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "elias",
-      "to": "camille",
-      "fromSide": "right",
-      "toSide": "right",
-      "mode": "bezier",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
     }
-  ]
+
+    victor.left -> clara.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    victor.bottom -> miriam.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    clara.bottom -> adelaide.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    miriam.bottom -> leoni.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    leoni.left -> noa.right
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    noa.bottom -> roman.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    leoni.right -> celine.left
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    dorian.right -> elias.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    elias.bottom -> celine.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    celine.bottom -> camille.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    elias.right -> camille.right
+    {
+        mode = "bezier";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    column
+    {
+        canvas
+        {
+            width = 560;
+            height = 510;
+
+            circle victor
+            {
+                title = "Виктор";
+                description = "Связи: Дориан, Клара, Мириам";
+                x = 156;
+                y = 18;
+                width = 20;
+                style = { fill = "#9587B7"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Виктор";
+                x = 110;
+                y = 0;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle dorian
+            {
+                title = "Дориан";
+                description = "Связи: Виктор, Элиас";
+                x = 380;
+                y = 18;
+                width = 20;
+                style = { fill = "#9587B7"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Дориан";
+                x = 334;
+                y = 0;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle clara
+            {
+                title = "Клара";
+                description = "Связи: Виктор, Аделаида";
+                x = 44;
+                y = 95;
+                width = 20;
+                style = { fill = "#9587B7"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Клара";
+                x = 70;
+                y = 91;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle miriam
+            {
+                title = "Мириам";
+                description = "Связи: Виктор, Леони";
+                x = 268;
+                y = 95;
+                width = 20;
+                style = { fill = "#5893B0"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Мириам";
+                x = 294;
+                y = 91;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle elias
+            {
+                title = "Элиас";
+                description = "Связи: Дориан, Селин, Камий";
+                x = 490;
+                y = 95;
+                width = 20;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Элиас";
+                x = 448;
+                y = 73;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle noa
+            {
+                title = "Ноа";
+                description = "Связи: Леони, Роман";
+                x = 104;
+                y = 222;
+                width = 20;
+                style = { fill = "#5893B0"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Ноа";
+                x = 56;
+                y = 204;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle leoni
+            {
+                title = "Леони";
+                description = "Связи: Мириам, Ноа, Селин";
+                x = 276;
+                y = 222;
+                width = 20;
+                style = { fill = "#5893B0"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Леони";
+                x = 230;
+                y = 204;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle celine
+            {
+                title = "Селин";
+                description = "Связи: Леони, Элиас, Камий";
+                x = 460;
+                y = 235;
+                width = 20;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Селин";
+                x = 350;
+                y = 255;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle roman
+            {
+                title = "Роман";
+                description = "Связи: Ноа";
+                x = 96;
+                y = 344;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Роман";
+                x = 50;
+                y = 370;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle camille
+            {
+                title = "Камий";
+                description = "Связи: Селин, Элиас";
+                x = 480;
+                y = 344;
+                width = 20;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Камий";
+                x = 434;
+                y = 370;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle adelaide
+            {
+                title = "Аделаида";
+                description = "Связи: Клара";
+                x = 44;
+                y = 420;
+                width = 20;
+                style = { fill = "#9587B7"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Аделаида";
+                x = 0;
+                y = 446;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle
+            {
+                x = 12;
+                y = 485;
+                width = 10;
+                style = { fill = "#5893B0"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Наука";
+                x = 26;
+                y = 480;
+                width = 108;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+            }
+
+            circle
+            {
+                x = 148;
+                y = 485;
+                width = 10;
+                style = { fill = "#9587B7"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Управление";
+                x = 162;
+                y = 480;
+                width = 108;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+            }
+
+            circle
+            {
+                x = 284;
+                y = 485;
+                width = 10;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Наследие";
+                x = 298;
+                y = 480;
+                width = 108;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+            }
+
+            circle
+            {
+                x = 420;
+                y = 485;
+                width = 10;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Творчество";
+                x = 434;
+                y = 480;
+                width = 108;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+            }
+        }
+
+        text "Ручное расположение узлов, цветовые категории и криволинейная внешняя связь.";
+    }
 }
 ```
 
@@ -3005,500 +1115,345 @@
 
 На одном холсте расположены независимые подсети без искусственных рёбер между группами. Разделитель и заголовки — обычные векторные и текстовые элементы.
 
-```diagram
+```diagram cvis
+diagram "Независимые круги общения"
 {
-  "title": "Независимые круги общения",
-  "caption": "Три показанные на референсе группы; связи между ними не добавлены.",
-  "body": {
-    "kind": "canvas",
-    "width": 560,
-    "height": 468,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Творчество и ремесло",
-        "x": 8,
-        "y": 4,
-        "width": 270,
-        "style": {
-          "fontSize": 15,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "esme",
-        "title": "Эсме",
-        "description": "Связи: Оуэн, Изабель",
-        "x": 66,
-        "y": 60,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Эсме",
-        "x": 20,
-        "y": 40,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "owen",
-        "title": "Оуэн",
-        "description": "Связи: Эсме",
-        "x": 66,
-        "y": 190,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Оуэн",
-        "x": 20,
-        "y": 216,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "isabel",
-        "title": "Изабель",
-        "description": "Связи: Эсме, Джулия, Мартин",
-        "x": 230,
-        "y": 120,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Изабель",
-        "x": 122,
-        "y": 151,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "julia",
-        "title": "Джулия",
-        "description": "Связи: Изабель",
-        "x": 238,
-        "y": 222,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Джулия",
-        "x": 192,
-        "y": 248,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "martin",
-        "title": "Мартин",
-        "description": "Связи: Изабель, Маргарет",
-        "x": 398,
-        "y": 60,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Мартин",
-        "x": 352,
-        "y": 40,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "margaret",
-        "title": "Маргарет",
-        "description": "Связи: Мартин, Джаспер",
-        "x": 480,
-        "y": 135,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Маргарет",
-        "x": 364,
-        "y": 149,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "jasper",
-        "title": "Джаспер",
-        "description": "Связи: Маргарет",
-        "x": 480,
-        "y": 222,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Джаспер",
-        "x": 434,
-        "y": 248,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "anton",
-        "title": "Антон",
-        "description": "Связи: Ирина, Дмитрий",
-        "x": 130,
-        "y": 330,
-        "width": 20,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Антон",
-        "x": 84,
-        "y": 310,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "irina",
-        "title": "Ирина",
-        "description": "Связи: Антон",
-        "x": 34,
-        "y": 410,
-        "width": 20,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Ирина",
-        "x": 0,
-        "y": 436,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "dmitry",
-        "title": "Дмитрий",
-        "description": "Связи: Антон",
-        "x": 226,
-        "y": 410,
-        "width": 20,
-        "style": {
-          "fill": "#BA945B",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Дмитрий",
-        "x": 180,
-        "y": 436,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "kira",
-        "title": "Кира",
-        "description": "Связи: Нина",
-        "x": 354,
-        "y": 370,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Кира",
-        "x": 308,
-        "y": 396,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "nina",
-        "title": "Нина",
-        "description": "Связи: Кира",
-        "x": 486,
-        "y": 370,
-        "width": 20,
-        "style": {
-          "fill": "#6A9D89",
-          "fillOpacity": 1,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Нина",
-        "x": 440,
-        "y": 396,
-        "width": 112,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "line",
-        "x": 8,
-        "y": 282,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 544,
-            "y": 0
-          }
-        ],
-        "style": {
-          "strokeOpacity": 0.35,
-          "strokeWidth": 1
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Екатеринбург",
-        "x": 8,
-        "y": 286,
-        "width": 245,
-        "style": {
-          "fontSize": 14,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Рига",
-        "x": 308,
-        "y": 286,
-        "width": 244,
-        "style": {
-          "fontSize": 14,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      }
-    ]
-  },
-  "edges": [
+    esme.bottom -> owen.top
     {
-      "from": "esme",
-      "to": "owen",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "esme",
-      "to": "isabel",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "isabel",
-      "to": "julia",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "isabel",
-      "to": "martin",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "martin",
-      "to": "margaret",
-      "fromSide": "right",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "margaret",
-      "to": "jasper",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "anton",
-      "to": "irina",
-      "fromSide": "left",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "anton",
-      "to": "dmitry",
-      "fromSide": "right",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
-    },
-    {
-      "from": "kira",
-      "to": "nina",
-      "fromSide": "right",
-      "toSide": "left",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeOpacity": 0.8,
-        "strokeWidth": 1.8
-      }
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
     }
-  ]
+
+    esme.right -> isabel.left
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    isabel.bottom -> julia.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    isabel.right -> martin.left
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    martin.right -> margaret.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    margaret.bottom -> jasper.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    anton.left -> irina.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    anton.right -> dmitry.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    kira.right -> nina.left
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeOpacity = 0.8; strokeWidth = 1.8; };
+    }
+
+    column
+    {
+        canvas
+        {
+            width = 560;
+            height = 468;
+
+            text
+            {
+                text = "Творчество и ремесло";
+                x = 8;
+                y = 4;
+                width = 270;
+                style = { fontSize = 15; padding = 0; textAlign = "start"; };
+            }
+
+            circle esme
+            {
+                title = "Эсме";
+                description = "Связи: Оуэн, Изабель";
+                x = 66;
+                y = 60;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Эсме";
+                x = 20;
+                y = 40;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle owen
+            {
+                title = "Оуэн";
+                description = "Связи: Эсме";
+                x = 66;
+                y = 190;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Оуэн";
+                x = 20;
+                y = 216;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle isabel
+            {
+                title = "Изабель";
+                description = "Связи: Эсме, Джулия, Мартин";
+                x = 230;
+                y = 120;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Изабель";
+                x = 122;
+                y = 151;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle julia
+            {
+                title = "Джулия";
+                description = "Связи: Изабель";
+                x = 238;
+                y = 222;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Джулия";
+                x = 192;
+                y = 248;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle martin
+            {
+                title = "Мартин";
+                description = "Связи: Изабель, Маргарет";
+                x = 398;
+                y = 60;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Мартин";
+                x = 352;
+                y = 40;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle margaret
+            {
+                title = "Маргарет";
+                description = "Связи: Мартин, Джаспер";
+                x = 480;
+                y = 135;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Маргарет";
+                x = 364;
+                y = 149;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle jasper
+            {
+                title = "Джаспер";
+                description = "Связи: Маргарет";
+                x = 480;
+                y = 222;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Джаспер";
+                x = 434;
+                y = 248;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle anton
+            {
+                title = "Антон";
+                description = "Связи: Ирина, Дмитрий";
+                x = 130;
+                y = 330;
+                width = 20;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Антон";
+                x = 84;
+                y = 310;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle irina
+            {
+                title = "Ирина";
+                description = "Связи: Антон";
+                x = 34;
+                y = 410;
+                width = 20;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Ирина";
+                x = 0;
+                y = 436;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle dmitry
+            {
+                title = "Дмитрий";
+                description = "Связи: Антон";
+                x = 226;
+                y = 410;
+                width = 20;
+                style = { fill = "#BA945B"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Дмитрий";
+                x = 180;
+                y = 436;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle kira
+            {
+                title = "Кира";
+                description = "Связи: Нина";
+                x = 354;
+                y = 370;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Кира";
+                x = 308;
+                y = 396;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            circle nina
+            {
+                title = "Нина";
+                description = "Связи: Кира";
+                x = 486;
+                y = 370;
+                width = 20;
+                style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Нина";
+                x = 440;
+                y = 396;
+                width = 112;
+                style = { fontSize = 13; padding = 0; };
+            }
+
+            line
+            {
+                x = 8;
+                y = 282;
+                points = [{ x = 0; y = 0; }, { x = 544; y = 0; }];
+                style = { strokeOpacity = 0.35; strokeWidth = 1; };
+            }
+
+            text
+            {
+                text = "Екатеринбург";
+                x = 8;
+                y = 286;
+                width = 245;
+                style = { fontSize = 14; padding = 0; textAlign = "start"; };
+            }
+
+            text
+            {
+                text = "Рига";
+                x = 308;
+                y = 286;
+                width = 244;
+                style = { fontSize = 14; padding = 0; textAlign = "start"; };
+            }
+        }
+
+        text "Три показанные на референсе группы; связи между ними не добавлены.";
+    }
 }
 ```
 
@@ -3506,263 +1461,119 @@
 
 Родословная с общими развилками строится на `canvas` из карточек и структурированных `path`. Линии проходят между рамками, а не через имена. Отдельные карточки доступны в инспекторе.
 
-```diagram
+```diagram cvis
+diagram "Семейство Фрост"
 {
-  "title": "Семейство Фрост",
-  "caption": "Условная родословная из референса. T0 — условное настоящее; линии обозначают семейные отношения, а не направление влияния.",
-  "body": {
-    "kind": "canvas",
-    "width": 620,
-    "height": 344,
-    "children": [
-      {
-        "kind": "path",
-        "id": "founders-branch",
-        "x": 0,
-        "y": 0,
-        "commands": [
-          {
-            "op": "M",
-            "x": 236,
-            "y": 40
-          },
-          {
-            "op": "L",
-            "x": 380,
-            "y": 40
-          },
-          {
-            "op": "M",
-            "x": 308,
-            "y": 40
-          },
-          {
-            "op": "L",
-            "x": 308,
-            "y": 102
-          },
-          {
-            "op": "M",
-            "x": 118,
-            "y": 132
-          },
-          {
-            "op": "L",
-            "x": 118,
-            "y": 102
-          },
-          {
-            "op": "L",
-            "x": 502,
-            "y": 102
-          },
-          {
-            "op": "L",
-            "x": 502,
-            "y": 132
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 1.8,
-          "strokeOpacity": 0.85
+    column
+    {
+        canvas
+        {
+            width = 620;
+            height = 344;
+
+            path foundersBranch
+            {
+                x = 0;
+                y = 0;
+                commands = [{ op = "M"; x = 236; y = 40; }, { op = "L"; x = 380; y = 40; }, { op = "M"; x = 308; y = 40; }, { op = "L"; x = 308; y = 102; }, { op = "M"; x = 118; y = 132; }, { op = "L"; x = 118; y = 102; }, { op = "L"; x = 502; y = 102; }, { op = "L"; x = 502; y = 132; }];
+                style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; };
+            }
+
+            path henryBranch
+            {
+                x = 0;
+                y = 0;
+                commands = [{ op = "M"; x = 186; y = 164; }, { op = "L"; x = 242; y = 164; }, { op = "M"; x = 214; y = 164; }, { op = "L"; x = 214; y = 232; }, { op = "M"; x = 128; y = 264; }, { op = "L"; x = 128; y = 232; }, { op = "L"; x = 372; y = 232; }, { op = "L"; x = 372; y = 264; }];
+                style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; };
+            }
+
+            node edmund
+            {
+                title = "Эдмунд";
+                text = "T−99";
+                description = "Первое поколение";
+                x = 100;
+                y = 8;
+                width = 136;
+                height = 64;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node beatrice
+            {
+                title = "Беатрис";
+                text = "T−96";
+                description = "Первое поколение";
+                x = 380;
+                y = 8;
+                width = 136;
+                height = 64;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node henry
+            {
+                title = "Генри";
+                text = "64 года";
+                description = "Второе поколение";
+                x = 50;
+                y = 132;
+                width = 136;
+                height = 64;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node eleanor
+            {
+                title = "Элеонора";
+                text = "62 года";
+                description = "Второе поколение";
+                x = 242;
+                y = 132;
+                width = 136;
+                height = 64;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node julian
+            {
+                title = "Джулиан";
+                text = "60 лет";
+                description = "Второе поколение";
+                x = 434;
+                y = 132;
+                width = 136;
+                height = 64;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node nicholas
+            {
+                title = "Николас";
+                text = "35 лет";
+                description = "Третье поколение";
+                x = 60;
+                y = 264;
+                width = 136;
+                height = 64;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node adelaide
+            {
+                title = "Аделаида";
+                text = "31 год";
+                description = "Третье поколение";
+                x = 304;
+                y = 264;
+                width = 136;
+                height = 64;
+                style = { stroke = "#BA945B"; fill = "#BA945B"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
         }
-      },
-      {
-        "kind": "path",
-        "id": "henry-branch",
-        "x": 0,
-        "y": 0,
-        "commands": [
-          {
-            "op": "M",
-            "x": 186,
-            "y": 164
-          },
-          {
-            "op": "L",
-            "x": 242,
-            "y": 164
-          },
-          {
-            "op": "M",
-            "x": 214,
-            "y": 164
-          },
-          {
-            "op": "L",
-            "x": 214,
-            "y": 232
-          },
-          {
-            "op": "M",
-            "x": 128,
-            "y": 264
-          },
-          {
-            "op": "L",
-            "x": 128,
-            "y": 232
-          },
-          {
-            "op": "L",
-            "x": 372,
-            "y": 232
-          },
-          {
-            "op": "L",
-            "x": 372,
-            "y": 264
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 1.8,
-          "strokeOpacity": 0.85
-        }
-      },
-      {
-        "kind": "node",
-        "id": "edmund",
-        "title": "Эдмунд",
-        "text": "T−99",
-        "description": "Первое поколение",
-        "x": 100,
-        "y": 8,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "beatrice",
-        "title": "Беатрис",
-        "text": "T−96",
-        "description": "Первое поколение",
-        "x": 380,
-        "y": 8,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "henry",
-        "title": "Генри",
-        "text": "64 года",
-        "description": "Второе поколение",
-        "x": 50,
-        "y": 132,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "eleanor",
-        "title": "Элеонора",
-        "text": "62 года",
-        "description": "Второе поколение",
-        "x": 242,
-        "y": 132,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "julian",
-        "title": "Джулиан",
-        "text": "60 лет",
-        "description": "Второе поколение",
-        "x": 434,
-        "y": 132,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "nicholas",
-        "title": "Николас",
-        "text": "35 лет",
-        "description": "Третье поколение",
-        "x": 60,
-        "y": 264,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "adelaide",
-        "title": "Аделаида",
-        "text": "31 год",
-        "description": "Третье поколение",
-        "x": 304,
-        "y": 264,
-        "width": 136,
-        "height": 64,
-        "style": {
-          "stroke": "#BA945B",
-          "fill": "#BA945B",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      }
-    ]
-  }
+
+        text "Условная родословная из референса. T0 — условное настоящее; линии обозначают семейные отношения, а не направление влияния.";
+    }
 }
 ```
 
@@ -3770,177 +1581,118 @@
 
 Противоположные стрелки идут по разным вертикальным маршрутам благодаря прозрачным портам (`rect`). Подпись остаётся между ними, третья связь выходит из нижней стороны лаборатории.
 
-```diagram
+```diagram cvis
+diagram "Взаимная зависимость"
 {
-  "title": "Взаимная зависимость",
-  "caption": "Иллюстративная схема условий из референса: взаимные требования фонда и лаборатории, отдельное ограничение аренды.",
-  "body": {
-    "kind": "canvas",
-    "width": 580,
-    "height": 378,
-    "children": [
-      {
-        "kind": "node",
-        "id": "fund",
-        "title": "Финансирующий фонд",
-        "text": "Требует договор с лабораторией",
-        "x": 90,
-        "y": 10,
-        "width": 400,
-        "height": 76,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "laboratory",
-        "title": "Лаборатория",
-        "text": "Требует финансирование",
-        "x": 90,
-        "y": 158,
-        "width": 400,
-        "height": 76,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "landlord",
-        "title": "Владелец помещения",
-        "text": "Не продлевает аренду на нужный срок",
-        "x": 34,
-        "y": 300,
-        "width": 512,
-        "height": 68,
-        "style": {
-          "stroke": "#BA945B",
-          "fill": "#BA945B",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "fund-out",
-        "x": 138,
-        "y": 78,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "lab-in",
-        "x": 138,
-        "y": 158,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "lab-out",
-        "x": 434,
-        "y": 158,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "fund-in",
-        "x": 434,
-        "y": 78,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Взаимная зависимость",
-        "x": 180,
-        "y": 108,
-        "width": 220,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      }
-    ]
-  },
-  "edges": [
+    fundOut.bottom -> labIn.top
     {
-      "from": "fund-out",
-      "to": "lab-in",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
-    },
-    {
-      "from": "lab-out",
-      "to": "fund-in",
-      "fromSide": "top",
-      "toSide": "bottom",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
-    },
-    {
-      "from": "laboratory",
-      "to": "landlord",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": true,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; };
     }
-  ]
+
+    labOut.top -> fundIn.bottom
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; };
+    }
+
+    laboratory.bottom -> landlord.top
+    {
+        mode = "straight";
+        gap = 2;
+        style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; };
+    }
+
+    column
+    {
+        canvas
+        {
+            width = 580;
+            height = 378;
+
+            node fund
+            {
+                title = "Финансирующий фонд";
+                text = "Требует договор с лабораторией";
+                x = 90;
+                y = 10;
+                width = 400;
+                height = 76;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node laboratory
+            {
+                title = "Лаборатория";
+                text = "Требует финансирование";
+                x = 90;
+                y = 158;
+                width = 400;
+                height = 76;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node landlord
+            {
+                title = "Владелец помещения";
+                text = "Не продлевает аренду на нужный срок";
+                x = 34;
+                y = 300;
+                width = 512;
+                height = 68;
+                style = { stroke = "#BA945B"; fill = "#BA945B"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            rect fundOut
+            {
+                x = 138;
+                y = 78;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect labIn
+            {
+                x = 138;
+                y = 158;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect labOut
+            {
+                x = 434;
+                y = 158;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect fundIn
+            {
+                x = 434;
+                y = 78;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Взаимная зависимость";
+                x = 180;
+                y = 108;
+                width = 220;
+                style = { fontSize = 13; padding = 0; };
+            }
+        }
+
+        text "Иллюстративная схема условий из референса: взаимные требования фонда и лаборатории, отдельное ограничение аренды.";
+    }
 }
 ```
 
@@ -3948,409 +1700,206 @@
 
 Несколько независимых карточек связаны с общей широкой панелью через фиксированные порты. Пунктирные линии отделяют стадии от изменяемых характеристик; автоматическая разводка не требуется.
 
-```diagram
+```diagram cvis
+diagram "Визуальная идентичность на протяжении серии"
 {
-  "title": "Визуальная идентичность на протяжении серии",
-  "caption": "Условная модель преемственности, не утверждённая последовательность будущих событий.",
-  "body": {
-    "kind": "canvas",
-    "width": 906,
-    "height": 354,
-    "children": [
-      {
-        "kind": "node",
-        "id": "phase-0",
-        "title": "Стабильность",
-        "text": "Привычная среда",
-        "x": 12,
-        "y": 10,
-        "width": 210,
-        "height": 72,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "phase-1",
-        "title": "Переход",
-        "text": "Новые места",
-        "x": 236,
-        "y": 10,
-        "width": 210,
-        "height": 72,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "phase-2",
-        "title": "Ограничения",
-        "text": "Иные ресурсы",
-        "x": 460,
-        "y": 10,
-        "width": 210,
-        "height": 72,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "phase-3",
-        "title": "Новая жизнь",
-        "text": "Новые условия",
-        "x": 684,
-        "y": 10,
-        "width": 210,
-        "height": 72,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "continuity",
-        "title": "Преемственность личности",
-        "text": "Вкус · знания · интересы · отношения",
-        "x": 12,
-        "y": 142,
-        "width": 882,
-        "height": 72,
-        "style": {
-          "stroke": "#409D8F",
-          "fill": "#409D8F",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "change-0",
-        "title": "Имущество",
-        "x": 12,
-        "y": 270,
-        "width": 210,
-        "height": 52,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "change-1",
-        "title": "Привычки",
-        "x": 236,
-        "y": 270,
-        "width": 210,
-        "height": 52,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "change-2",
-        "title": "Окружение",
-        "x": 460,
-        "y": 270,
-        "width": 210,
-        "height": 52,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "node",
-        "id": "change-3",
-        "title": "Внешность",
-        "x": 684,
-        "y": 270,
-        "width": 210,
-        "height": 52,
-        "style": {
-          "stroke": "#8191A3",
-          "fill": "#8191A3",
-          "fillOpacity": 0.1,
-          "strokeWidth": 1.5,
-          "radius": 9,
-          "padding": 8,
-          "fontSize": 15
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-in-0",
-        "x": 113,
-        "y": 142,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-out-0",
-        "x": 113,
-        "y": 206,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-in-1",
-        "x": 337,
-        "y": 142,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-out-1",
-        "x": 337,
-        "y": 206,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-in-2",
-        "x": 561,
-        "y": 142,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-out-2",
-        "x": 561,
-        "y": 206,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-in-3",
-        "x": 785,
-        "y": 142,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "id": "continuity-out-3",
-        "x": 785,
-        "y": 206,
-        "width": 8,
-        "height": 8,
-        "style": {
-          "fillOpacity": 0,
-          "strokeWidth": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Изменяемые характеристики",
-        "x": 12,
-        "y": 330,
-        "width": 882,
-        "style": {
-          "fontSize": 13,
-          "padding": 0
-        }
-      }
-    ]
-  },
-  "edges": [
+    edges = [
+        { from = "phase0"; to = "continuityIn0"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#409D8F"; strokeWidth = 1.6; strokeOpacity = 0.9; dashed = true; }; },
+        { from = "continuityOut0"; to = "change0"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; }; },
+        { from = "phase1"; to = "continuityIn1"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#409D8F"; strokeWidth = 1.6; strokeOpacity = 0.9; dashed = true; }; },
+        { from = "continuityOut1"; to = "change1"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; }; },
+        { from = "phase2"; to = "continuityIn2"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#409D8F"; strokeWidth = 1.6; strokeOpacity = 0.9; dashed = true; }; },
+        { from = "continuityOut2"; to = "change2"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; }; },
+        { from = "phase3"; to = "continuityIn3"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#409D8F"; strokeWidth = 1.6; strokeOpacity = 0.9; dashed = true; }; },
+        { from = "continuityOut3"; to = "change3"; fromSide = "bottom"; toSide = "top"; mode = "straight"; arrow = false; gap = 2; style = { stroke = "#8191A3"; strokeWidth = 1.8; strokeOpacity = 0.85; }; }
+    ];
+
+    column
     {
-      "from": "phase-0",
-      "to": "continuity-in-0",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#409D8F",
-        "strokeWidth": 1.6,
-        "strokeOpacity": 0.9,
-        "dashed": true
-      }
-    },
-    {
-      "from": "continuity-out-0",
-      "to": "change-0",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
-    },
-    {
-      "from": "phase-1",
-      "to": "continuity-in-1",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#409D8F",
-        "strokeWidth": 1.6,
-        "strokeOpacity": 0.9,
-        "dashed": true
-      }
-    },
-    {
-      "from": "continuity-out-1",
-      "to": "change-1",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
-    },
-    {
-      "from": "phase-2",
-      "to": "continuity-in-2",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#409D8F",
-        "strokeWidth": 1.6,
-        "strokeOpacity": 0.9,
-        "dashed": true
-      }
-    },
-    {
-      "from": "continuity-out-2",
-      "to": "change-2",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
-    },
-    {
-      "from": "phase-3",
-      "to": "continuity-in-3",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#409D8F",
-        "strokeWidth": 1.6,
-        "strokeOpacity": 0.9,
-        "dashed": true
-      }
-    },
-    {
-      "from": "continuity-out-3",
-      "to": "change-3",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "mode": "straight",
-      "arrow": false,
-      "gap": 2,
-      "style": {
-        "stroke": "#8191A3",
-        "strokeWidth": 1.8,
-        "strokeOpacity": 0.85
-      }
+        canvas
+        {
+            width = 906;
+            height = 354;
+
+            node phase0
+            {
+                title = "Стабильность";
+                text = "Привычная среда";
+                x = 12;
+                y = 10;
+                width = 210;
+                height = 72;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node phase1
+            {
+                title = "Переход";
+                text = "Новые места";
+                x = 236;
+                y = 10;
+                width = 210;
+                height = 72;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node phase2
+            {
+                title = "Ограничения";
+                text = "Иные ресурсы";
+                x = 460;
+                y = 10;
+                width = 210;
+                height = 72;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node phase3
+            {
+                title = "Новая жизнь";
+                text = "Новые условия";
+                x = 684;
+                y = 10;
+                width = 210;
+                height = 72;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node continuity
+            {
+                title = "Преемственность личности";
+                text = "Вкус · знания · интересы · отношения";
+                x = 12;
+                y = 142;
+                width = 882;
+                height = 72;
+                style = { stroke = "#409D8F"; fill = "#409D8F"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node change0
+            {
+                title = "Имущество";
+                x = 12;
+                y = 270;
+                width = 210;
+                height = 52;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node change1
+            {
+                title = "Привычки";
+                x = 236;
+                y = 270;
+                width = 210;
+                height = 52;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node change2
+            {
+                title = "Окружение";
+                x = 460;
+                y = 270;
+                width = 210;
+                height = 52;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            node change3
+            {
+                title = "Внешность";
+                x = 684;
+                y = 270;
+                width = 210;
+                height = 52;
+                style = { stroke = "#8191A3"; fill = "#8191A3"; fillOpacity = 0.1; strokeWidth = 1.5; radius = 9; padding = 8; fontSize = 15; };
+            }
+
+            rect continuityIn0
+            {
+                x = 113;
+                y = 142;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityOut0
+            {
+                x = 113;
+                y = 206;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityIn1
+            {
+                x = 337;
+                y = 142;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityOut1
+            {
+                x = 337;
+                y = 206;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityIn2
+            {
+                x = 561;
+                y = 142;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityOut2
+            {
+                x = 561;
+                y = 206;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityIn3
+            {
+                x = 785;
+                y = 142;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            rect continuityOut3
+            {
+                x = 785;
+                y = 206;
+                width = 8;
+                height = 8;
+                style = { fillOpacity = 0; strokeWidth = 0; };
+            }
+
+            text
+            {
+                text = "Изменяемые характеристики";
+                x = 12;
+                y = 330;
+                width = 882;
+                style = { fontSize = 13; padding = 0; };
+            }
+        }
+
+        text "Условная модель преемственности, не утверждённая последовательность будущих событий.";
     }
-  ]
 }
 ```
 
@@ -4358,595 +1907,78 @@
 
 Пять числовых контролов, вычисляемые показатели и пропорциональная составная полоса. Свободные средства не могут быть отрицательными; при противоречивых входных данных доступные деньги ограничиваются стоимостью активов, а нулевые активы не вызывают деления на ноль.
 
-```diagram
+```diagram cvis
+diagram "Состояние Аделаиды и доступные средства"
 {
-  "title": "Состояние Аделаиды и доступные средства",
-  "caption": "Условная модель в денежных единицах. Стоимость активов не равна свободным деньгам.",
-  "controls": [
+    control assets "Стоимость активов": number
     {
-      "kind": "number",
-      "id": "assets",
-      "label": "Стоимость активов",
-      "min": 0,
-      "max": 2000000,
-      "step": 1000,
-      "default": 1000000
-    },
-    {
-      "kind": "number",
-      "id": "cash",
-      "label": "Доступные деньги",
-      "min": 0,
-      "max": 2000000,
-      "step": 1000,
-      "default": 120000
-    },
-    {
-      "kind": "number",
-      "id": "obligations",
-      "label": "Обязательства",
-      "min": 0,
-      "max": 2000000,
-      "step": 1000,
-      "default": 35000
-    },
-    {
-      "kind": "number",
-      "id": "reserve",
-      "label": "Личный резерв",
-      "min": 0,
-      "max": 2000000,
-      "step": 1000,
-      "default": 45000
-    },
-    {
-      "kind": "number",
-      "id": "project",
-      "label": "Стоимость проекта",
-      "min": 0,
-      "max": 2000000,
-      "step": 1000,
-      "default": 65000
+        min = 0;
+        max = 2000000;
+        step = 1000;
+        default = 1000000;
     }
-  ],
-  "actions": [
+
+    control cash "Доступные деньги": number
     {
-      "id": "reset",
-      "label": "Восстановить значения",
-      "updates": [
-        {
-          "target": "assets",
-          "op": "reset"
-        },
-        {
-          "target": "cash",
-          "op": "reset"
-        },
-        {
-          "target": "obligations",
-          "op": "reset"
-        },
-        {
-          "target": "reserve",
-          "op": "reset"
-        },
-        {
-          "target": "project",
-          "op": "reset"
-        }
-      ]
+        min = 0;
+        max = 2000000;
+        step = 1000;
+        default = 120000;
     }
-  ],
-  "data": {
-    "available": {
-      "$op": "min",
-      "args": [
-        {
-          "$var": "assets"
-        },
-        {
-          "$var": "cash"
-        }
-      ]
-    },
-    "committed": {
-      "$op": "add",
-      "args": [
-        {
-          "$var": "obligations"
-        },
-        {
-          "$var": "reserve"
-        }
-      ]
-    },
-    "reserved": {
-      "$op": "min",
-      "args": [
-        {
-          "$ref": "available"
-        },
-        {
-          "$ref": "committed"
-        }
-      ]
-    },
-    "free": {
-      "$op": "max",
-      "args": [
-        0,
-        {
-          "$op": "sub",
-          "args": [
-            {
-              "$ref": "available"
-            },
-            {
-              "$ref": "committed"
-            }
-          ]
-        }
-      ]
-    },
-    "shortfall": {
-      "$op": "max",
-      "args": [
-        0,
-        {
-          "$op": "sub",
-          "args": [
-            {
-              "$var": "project"
-            },
-            {
-              "$ref": "free"
-            }
-          ]
-        }
-      ]
-    },
-    "other": {
-      "$op": "sub",
-      "args": [
-        {
-          "$var": "assets"
-        },
-        {
-          "$ref": "available"
-        }
-      ]
-    },
-    "freeWidth": {
-      "$if": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "assets"
-          },
-          0
-        ]
-      },
-      "then": {
-        "$op": "mul",
-        "args": [
-          520,
-          {
-            "$op": "div",
-            "args": [
-              {
-                "$ref": "free"
-              },
-              {
-                "$var": "assets"
-              }
-            ]
-          }
-        ]
-      },
-      "else": 0
-    },
-    "reservedWidth": {
-      "$if": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "assets"
-          },
-          0
-        ]
-      },
-      "then": {
-        "$op": "mul",
-        "args": [
-          520,
-          {
-            "$op": "div",
-            "args": [
-              {
-                "$ref": "reserved"
-              },
-              {
-                "$var": "assets"
-              }
-            ]
-          }
-        ]
-      },
-      "else": 0
-    },
-    "otherWidth": {
-      "$if": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "assets"
-          },
-          0
-        ]
-      },
-      "then": {
-        "$op": "max",
-        "args": [
-          0,
-          {
-            "$op": "sub",
-            "args": [
-              520,
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$ref": "freeWidth"
-                  },
-                  {
-                    "$ref": "reservedWidth"
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "else": 0
+
+    control obligations "Обязательства": number
+    {
+        min = 0;
+        max = 2000000;
+        step = 1000;
+        default = 35000;
     }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 8,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "free",
-            "title": "Свободные средства",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "free"
-              },
-              "digits": 0
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          },
-          {
-            "kind": "metric",
-            "id": "shortfall",
-            "title": "Недостаток средств",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "shortfall"
-              },
-              "digits": 0
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8,
-              "textColor": {
-                "$if": {
-                  "$op": "gt",
-                  "args": [
-                    {
-                      "$ref": "shortfall"
-                    },
-                    0
-                  ]
-                },
-                "then": "#D85858",
-                "else": "#459879"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "kind": "canvas",
-        "width": 520,
-        "height": 48,
-        "children": [
-          {
-            "kind": "polygon",
-            "id": "free-share",
-            "x": 0,
-            "y": 6,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": {
-                  "$ref": "freeWidth"
-                },
-                "y": 0
-              },
-              {
-                "x": {
-                  "$ref": "freeWidth"
-                },
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#6A9D89",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Свободные: ",
-                {
-                  "$format": "number",
-                  "value": {
-                    "$ref": "free"
-                  },
-                  "digits": 0
-                }
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "reserved-share",
-            "x": {
-              "$ref": "freeWidth"
-            },
-            "y": 6,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": {
-                  "$ref": "reservedWidth"
-                },
-                "y": 0
-              },
-              {
-                "x": {
-                  "$ref": "reservedWidth"
-                },
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#B2945E",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Зарезервированные: ",
-                {
-                  "$format": "number",
-                  "value": {
-                    "$ref": "reserved"
-                  },
-                  "digits": 0
-                }
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "other-share",
-            "x": {
-              "$op": "add",
-              "args": [
-                {
-                  "$ref": "freeWidth"
-                },
-                {
-                  "$ref": "reservedWidth"
-                }
-              ]
-            },
-            "y": 6,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": {
-                  "$ref": "otherWidth"
-                },
-                "y": 0
-              },
-              {
-                "x": {
-                  "$ref": "otherWidth"
-                },
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#959BA5",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Прочие активы: ",
-                {
-                  "$format": "number",
-                  "value": {
-                    "$ref": "other"
-                  },
-                  "digits": 0
-                }
-              ]
-            }
-          },
-          {
-            "kind": "rect",
-            "x": 0,
-            "y": 29,
-            "width": 10,
-            "height": 10,
-            "style": {
-              "fill": "#6A9D89",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Свободные",
-            "width": 150,
-            "style": {
-              "fontSize": 12,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 16,
-            "y": 25
-          },
-          {
-            "kind": "rect",
-            "x": 156,
-            "y": 29,
-            "width": 10,
-            "height": 10,
-            "style": {
-              "fill": "#B2945E",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Зарезервированные",
-            "width": 178,
-            "style": {
-              "fontSize": 12,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 172,
-            "y": 25
-          },
-          {
-            "kind": "rect",
-            "x": 348,
-            "y": 29,
-            "width": 10,
-            "height": 10,
-            "style": {
-              "fill": "#959BA5",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Прочие активы",
-            "width": 150,
-            "style": {
-              "fontSize": 12,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 364,
-            "y": 25
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$var": "cash"
-              },
-              {
-                "$var": "assets"
-              }
-            ]
-          },
-          "then": "Деньги превышают активы: для модели учтена только стоимость активов.",
-          "else": {
-            "$if": {
-              "$op": "gt",
-              "args": [
-                {
-                  "$ref": "committed"
-                },
-                {
-                  "$ref": "available"
-                }
-              ]
-            },
-            "then": "Обязательства и резерв превышают доступные деньги.",
-            "else": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "shortfall"
-                  },
-                  0
-                ]
-              },
-              "then": "Для проекта необходимы дополнительные средства.",
-              "else": "Свободных средств достаточно."
-            }
-          }
-        },
-        "width": 520,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      }
-    ]
-  }
+
+    control reserve "Личный резерв": number
+    {
+        min = 0;
+        max = 2000000;
+        step = 1000;
+        default = 45000;
+    }
+
+    control project "Стоимость проекта": number
+    {
+        min = 0;
+        max = 2000000;
+        step = 1000;
+        default = 65000;
+    }
+
+    val available = min(assets, cash);
+    val committed = (obligations + reserve);
+    val reserved = min(available, committed);
+    val free = max(0, (available - committed));
+    val shortfall = max(0, (project - free));
+    val other = (assets - available);
+    val freeWidth = ((assets > 0) ? (520 * (free / assets)) : 0);
+    val reservedWidth = ((assets > 0) ? (520 * (reserved / assets)) : 0);
+    val otherWidth = ((assets > 0) ? max(0, (520 - (freeWidth + reservedWidth))) : 0);
+
+    action resetValues "Восстановить значения"
+    {
+        reset assets;
+        reset cash;
+        reset obligations;
+        reset reserve;
+        reset project;
+    }
+
+    column
+    {
+        gap = 8;
+        children = [
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "free"; title = "Свободные средства"; code = formatNumber(free, 0); width = 248; style = { fontSize = 14; valueSize = 24; padding = 8; }; }, { kind = "metric"; id = "shortfall"; title = "Недостаток средств"; code = formatNumber(shortfall, 0); width = 248; style = { fontSize = 14; valueSize = 24; padding = 8; textColor = ((shortfall > 0) ? "#D85858" : "#459879"); }; }]; },
+            { kind = "canvas"; width = 520; height = 48; children = [{ kind = "polygon"; id = "free-share"; x = 0; y = 6; points = [{ x = 0; y = 0; }, { x = freeWidth; y = 0; }, { x = freeWidth; y = 12; }, { x = 0; y = 12; }]; style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; }; description = concat("Свободные: ", formatNumber(free, 0)); }, { kind = "polygon"; id = "reserved-share"; x = freeWidth; y = 6; points = [{ x = 0; y = 0; }, { x = reservedWidth; y = 0; }, { x = reservedWidth; y = 12; }, { x = 0; y = 12; }]; style = { fill = "#B2945E"; fillOpacity = 1; strokeWidth = 0; }; description = concat("Зарезервированные: ", formatNumber(reserved, 0)); }, { kind = "polygon"; id = "other-share"; x = (freeWidth + reservedWidth); y = 6; points = [{ x = 0; y = 0; }, { x = otherWidth; y = 0; }, { x = otherWidth; y = 12; }, { x = 0; y = 12; }]; style = { fill = "#959BA5"; fillOpacity = 1; strokeWidth = 0; }; description = concat("Прочие активы: ", formatNumber(other, 0)); }, { kind = "rect"; x = 0; y = 29; width = 10; height = 10; style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; }; }, { kind = "text"; text = "Свободные"; width = 150; style = { fontSize = 12; padding = 0; textAlign = "start"; }; x = 16; y = 25; }, { kind = "rect"; x = 156; y = 29; width = 10; height = 10; style = { fill = "#B2945E"; fillOpacity = 1; strokeWidth = 0; }; }, { kind = "text"; text = "Зарезервированные"; width = 178; style = { fontSize = 12; padding = 0; textAlign = "start"; }; x = 172; y = 25; }, { kind = "rect"; x = 348; y = 29; width = 10; height = 10; style = { fill = "#959BA5"; fillOpacity = 1; strokeWidth = 0; }; }, { kind = "text"; text = "Прочие активы"; width = 150; style = { fontSize = 12; padding = 0; textAlign = "start"; }; x = 364; y = 25; }]; },
+            { kind = "text"; text = ((cash > assets) ? "Деньги превышают активы: для модели учтена только стоимость активов." : ((committed > available) ? "Обязательства и резерв превышают доступные деньги." : ((shortfall > 0) ? "Для проекта необходимы дополнительные средства." : "Свободных средств достаточно."))); width = 520; style = { fontSize = 13; padding = 0; textAlign = "start"; }; },
+            { kind = "text"; text = "Условная модель в денежных единицах. Стоимость активов не равна свободным деньгам."; }
+        ];
+    }
 }
 ```
 
@@ -4954,524 +1986,257 @@
 
 Шесть сегментов занимают ровно 168 часов. Слайдер изменяет распределение творческого времени, сохраняя сумму 18 часов.
 
-```diagram
+```diagram cvis
+diagram "Неделя Эсме Кларк"
 {
-  "title": "Неделя Эсме Кларк",
-  "caption": "168 часов в неделю. Слайдер распределяет оставшиеся 18 часов, не меняя общий бюджет времени.",
-  "controls": [
+    slider bookHours = 10 in 0..18 step 1;
+
+    column
     {
-      "kind": "slider",
-      "id": "bookHours",
-      "label": "Часы на собственную книгу",
-      "min": 0,
-      "max": 18,
-      "step": 1,
-      "default": 10
+        column
+        {
+            gap = 8;
+
+            canvas
+            {
+                width = 520;
+                height = 208;
+
+                polygon hours0
+                {
+                    x = 0;
+                    y = 3;
+                    points = [{ x = 0; y = 0; }, { x = 173.33333333333334; y = 0; }, { x = 173.33333333333334; y = 12; }, { x = 0; y = 12; }];
+                    style = { fill = "#8595AE"; fillOpacity = 1; strokeWidth = 0; };
+                    description = concat("Сон", ": ", 56, " ч");
+                }
+
+                polygon hours1
+                {
+                    x = 173.33333333333334;
+                    y = 3;
+                    points = [{ x = 0; y = 0; }, { x = 117.61904761904762; y = 0; }, { x = 117.61904761904762; y = 12; }, { x = 0; y = 12; }];
+                    style = { fill = "#B2945E"; fillOpacity = 1; strokeWidth = 0; };
+                    description = concat("Оплачиваемая работа", ": ", 38, " ч");
+                }
+
+                polygon hours2
+                {
+                    x = 290.95238095238096;
+                    y = 3;
+                    points = [{ x = 0; y = 0; }, { x = 21.666666666666668; y = 0; }, { x = 21.666666666666668; y = 12; }, { x = 0; y = 12; }];
+                    style = { fill = "#959BA5"; fillOpacity = 1; strokeWidth = 0; };
+                    description = concat("Дорога", ": ", 7, " ч");
+                }
+
+                polygon hours3
+                {
+                    x = 312.6190476190476;
+                    y = 3;
+                    points = [{ x = 0; y = 0; }, { x = 77.38095238095238; y = 0; }, { x = 77.38095238095238; y = 12; }, { x = 0; y = 12; }];
+                    style = { fill = "#A58CB6"; fillOpacity = 1; strokeWidth = 0; };
+                    description = concat("Быт и обязательства", ": ", 25, " ч");
+                }
+
+                polygon hours4
+                {
+                    x = 390;
+                    y = 3;
+                    points = [{ x = 0; y = 0; }, { x = 74.28571428571429; y = 0; }, { x = 74.28571428571429; y = 12; }, { x = 0; y = 12; }];
+                    style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+                    description = concat("Отдых и встречи", ": ", 24, " ч");
+                }
+
+                polygon hours5
+                {
+                    x = 464.2857142857143;
+                    y = 3;
+                    points = [{ x = 0; y = 0; }, { x = 55.714285714285715; y = 0; }, { x = 55.714285714285715; y = 12; }, { x = 0; y = 12; }];
+                    style = { fill = "#5893B0"; fillOpacity = 1; strokeWidth = 0; };
+                    description = concat("Творчество и заказы", ": ", 18, " ч");
+                }
+
+                circle
+                {
+                    x = 1;
+                    y = 25;
+                    width = 10;
+                    style = { fill = "#8595AE"; fillOpacity = 1; strokeWidth = 0; };
+                }
+
+                text
+                {
+                    text = "Сон";
+                    width = 420;
+                    style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                    x = 18;
+                    y = 20;
+                }
+
+                text
+                {
+                    text = "56 ч";
+                    width = 70;
+                    style = { fontSize = 13; padding = 0; textAlign = "end"; };
+                    x = 448;
+                    y = 20;
+                }
+
+                circle
+                {
+                    x = 1;
+                    y = 55;
+                    width = 10;
+                    style = { fill = "#B2945E"; fillOpacity = 1; strokeWidth = 0; };
+                }
+
+                text
+                {
+                    text = "Оплачиваемая работа";
+                    width = 420;
+                    style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                    x = 18;
+                    y = 50;
+                }
+
+                text
+                {
+                    text = "38 ч";
+                    width = 70;
+                    style = { fontSize = 13; padding = 0; textAlign = "end"; };
+                    x = 448;
+                    y = 50;
+                }
+
+                circle
+                {
+                    x = 1;
+                    y = 85;
+                    width = 10;
+                    style = { fill = "#959BA5"; fillOpacity = 1; strokeWidth = 0; };
+                }
+
+                text
+                {
+                    text = "Дорога";
+                    width = 420;
+                    style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                    x = 18;
+                    y = 80;
+                }
+
+                text
+                {
+                    text = "7 ч";
+                    width = 70;
+                    style = { fontSize = 13; padding = 0; textAlign = "end"; };
+                    x = 448;
+                    y = 80;
+                }
+
+                circle
+                {
+                    x = 1;
+                    y = 115;
+                    width = 10;
+                    style = { fill = "#A58CB6"; fillOpacity = 1; strokeWidth = 0; };
+                }
+
+                text
+                {
+                    text = "Быт и обязательства";
+                    width = 420;
+                    style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                    x = 18;
+                    y = 110;
+                }
+
+                text
+                {
+                    text = "25 ч";
+                    width = 70;
+                    style = { fontSize = 13; padding = 0; textAlign = "end"; };
+                    x = 448;
+                    y = 110;
+                }
+
+                circle
+                {
+                    x = 1;
+                    y = 145;
+                    width = 10;
+                    style = { fill = "#6A9D89"; fillOpacity = 1; strokeWidth = 0; };
+                }
+
+                text
+                {
+                    text = "Отдых и встречи";
+                    width = 420;
+                    style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                    x = 18;
+                    y = 140;
+                }
+
+                text
+                {
+                    text = "24 ч";
+                    width = 70;
+                    style = { fontSize = 13; padding = 0; textAlign = "end"; };
+                    x = 448;
+                    y = 140;
+                }
+
+                circle
+                {
+                    x = 1;
+                    y = 175;
+                    width = 10;
+                    style = { fill = "#5893B0"; fillOpacity = 1; strokeWidth = 0; };
+                }
+
+                text
+                {
+                    text = "Творчество и заказы";
+                    width = 420;
+                    style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                    x = 18;
+                    y = 170;
+                }
+
+                text
+                {
+                    text = "18 ч";
+                    width = 70;
+                    style = { fontSize = 13; padding = 0; textAlign = "end"; };
+                    x = 448;
+                    y = 170;
+                }
+            }
+
+            row
+            {
+                gap = 12;
+
+                metric ownBook
+                {
+                    title = "Собственная книга";
+                    code = concat(formatNumber(bookHours, 0), " ч");
+                    width = 248;
+                    style = { fontSize = 14; valueSize = 24; padding = 8; };
+                }
+
+                metric commissions
+                {
+                    title = "Сторонние заказы";
+                    code = concat(formatNumber((18 - bookHours), 0), " ч");
+                    width = 248;
+                    style = { fontSize = 14; valueSize = 24; padding = 8; };
+                }
+            }
+        }
+
+        text "168 часов в неделю. Слайдер распределяет оставшиеся 18 часов, не меняя общий бюджет времени.";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 8,
-    "children": [
-      {
-        "kind": "canvas",
-        "width": 520,
-        "height": 208,
-        "children": [
-          {
-            "kind": "polygon",
-            "id": "hours-0",
-            "x": 0,
-            "y": 3,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": 173.33333333333334,
-                "y": 0
-              },
-              {
-                "x": 173.33333333333334,
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#8595AE",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Сон",
-                ": ",
-                56,
-                " ч"
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "hours-1",
-            "x": 173.33333333333334,
-            "y": 3,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": 117.61904761904762,
-                "y": 0
-              },
-              {
-                "x": 117.61904761904762,
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#B2945E",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Оплачиваемая работа",
-                ": ",
-                38,
-                " ч"
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "hours-2",
-            "x": 290.95238095238096,
-            "y": 3,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": 21.666666666666668,
-                "y": 0
-              },
-              {
-                "x": 21.666666666666668,
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#959BA5",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Дорога",
-                ": ",
-                7,
-                " ч"
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "hours-3",
-            "x": 312.6190476190476,
-            "y": 3,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": 77.38095238095238,
-                "y": 0
-              },
-              {
-                "x": 77.38095238095238,
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#A58CB6",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Быт и обязательства",
-                ": ",
-                25,
-                " ч"
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "hours-4",
-            "x": 390,
-            "y": 3,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": 74.28571428571429,
-                "y": 0
-              },
-              {
-                "x": 74.28571428571429,
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#6A9D89",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Отдых и встречи",
-                ": ",
-                24,
-                " ч"
-              ]
-            }
-          },
-          {
-            "kind": "polygon",
-            "id": "hours-5",
-            "x": 464.2857142857143,
-            "y": 3,
-            "points": [
-              {
-                "x": 0,
-                "y": 0
-              },
-              {
-                "x": 55.714285714285715,
-                "y": 0
-              },
-              {
-                "x": 55.714285714285715,
-                "y": 12
-              },
-              {
-                "x": 0,
-                "y": 12
-              }
-            ],
-            "style": {
-              "fill": "#5893B0",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            },
-            "description": {
-              "$concat": [
-                "Творчество и заказы",
-                ": ",
-                18,
-                " ч"
-              ]
-            }
-          },
-          {
-            "kind": "circle",
-            "x": 1,
-            "y": 25,
-            "width": 10,
-            "style": {
-              "fill": "#8595AE",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Сон",
-            "width": 420,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 18,
-            "y": 20
-          },
-          {
-            "kind": "text",
-            "text": "56 ч",
-            "width": 70,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "end"
-            },
-            "x": 448,
-            "y": 20
-          },
-          {
-            "kind": "circle",
-            "x": 1,
-            "y": 55,
-            "width": 10,
-            "style": {
-              "fill": "#B2945E",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Оплачиваемая работа",
-            "width": 420,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 18,
-            "y": 50
-          },
-          {
-            "kind": "text",
-            "text": "38 ч",
-            "width": 70,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "end"
-            },
-            "x": 448,
-            "y": 50
-          },
-          {
-            "kind": "circle",
-            "x": 1,
-            "y": 85,
-            "width": 10,
-            "style": {
-              "fill": "#959BA5",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Дорога",
-            "width": 420,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 18,
-            "y": 80
-          },
-          {
-            "kind": "text",
-            "text": "7 ч",
-            "width": 70,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "end"
-            },
-            "x": 448,
-            "y": 80
-          },
-          {
-            "kind": "circle",
-            "x": 1,
-            "y": 115,
-            "width": 10,
-            "style": {
-              "fill": "#A58CB6",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Быт и обязательства",
-            "width": 420,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 18,
-            "y": 110
-          },
-          {
-            "kind": "text",
-            "text": "25 ч",
-            "width": 70,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "end"
-            },
-            "x": 448,
-            "y": 110
-          },
-          {
-            "kind": "circle",
-            "x": 1,
-            "y": 145,
-            "width": 10,
-            "style": {
-              "fill": "#6A9D89",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Отдых и встречи",
-            "width": 420,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 18,
-            "y": 140
-          },
-          {
-            "kind": "text",
-            "text": "24 ч",
-            "width": 70,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "end"
-            },
-            "x": 448,
-            "y": 140
-          },
-          {
-            "kind": "circle",
-            "x": 1,
-            "y": 175,
-            "width": 10,
-            "style": {
-              "fill": "#5893B0",
-              "fillOpacity": 1,
-              "strokeWidth": 0
-            }
-          },
-          {
-            "kind": "text",
-            "text": "Творчество и заказы",
-            "width": 420,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "start"
-            },
-            "x": 18,
-            "y": 170
-          },
-          {
-            "kind": "text",
-            "text": "18 ч",
-            "width": 70,
-            "style": {
-              "fontSize": 13,
-              "padding": 0,
-              "textAlign": "end"
-            },
-            "x": 448,
-            "y": 170
-          }
-        ]
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "own-book",
-            "title": "Собственная книга",
-            "code": {
-              "$concat": [
-                {
-                  "$format": "number",
-                  "value": {
-                    "$var": "bookHours"
-                  },
-                  "digits": 0
-                },
-                " ч"
-              ]
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          },
-          {
-            "kind": "metric",
-            "id": "commissions",
-            "title": "Сторонние заказы",
-            "code": {
-              "$concat": [
-                {
-                  "$format": "number",
-                  "value": {
-                    "$op": "sub",
-                    "args": [
-                      18,
-                      {
-                        "$var": "bookHours"
-                      }
-                    ]
-                  },
-                  "digits": 0
-                },
-                " ч"
-              ]
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          }
-        ]
-      }
-    ]
-  }
 }
 ```
 
@@ -5479,575 +2244,335 @@
 
 Один слайдер пересчитывает девять относительных дат по правилу T0 минус смещение. Три исторических события остаются неизменными.
 
-```diagram
+```diagram cvis
+diagram "Интерактивный пересчёт хронологии"
 {
-  "title": "Интерактивный пересчёт хронологии",
-  "caption": "Условный T0 изменяет только относительные даты. Исторические даты остаются фиксированными.",
-  "controls": [
+    slider year = 2034 in 2020..2040 step 1;
+
+    column
     {
-      "kind": "slider",
-      "id": "year",
-      "label": "Условный год настоящего T0",
-      "min": 2020,
-      "max": 2040,
-      "step": 1,
-      "default": 2034
+        canvas
+        {
+            width = 590;
+            height = 555;
+
+            text
+            {
+                text = "Рождение Джорджа Белла";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 4;
+            }
+
+            text
+            {
+                text = "T−116";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 23;
+            }
+
+            text dateGeorge
+            {
+                title = formatNumber((year - 116), 0);
+                x = 490;
+                y = 4;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Школа-предшественница Aster University";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 49;
+            }
+
+            text
+            {
+                text = "T−96";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 68;
+            }
+
+            text dateSchool
+            {
+                title = formatNumber((year - 96), 0);
+                x = 490;
+                y = 49;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Начало совместной жизни основателей семьи Фрост";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 94;
+            }
+
+            text
+            {
+                text = "T−70";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 113;
+            }
+
+            text dateFounders
+            {
+                title = formatNumber((year - 70), 0);
+                x = 490;
+                y = 94;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Научная статья Элиаса";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 139;
+            }
+
+            text
+            {
+                text = "T−30";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 158;
+            }
+
+            text datePaper
+            {
+                title = formatNumber((year - 30), 0);
+                x = 490;
+                y = 139;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Meridian Research Forum";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 184;
+            }
+
+            text
+            {
+                text = "T−28";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 203;
+            }
+
+            text dateForum
+            {
+                title = formatNumber((year - 28), 0);
+                x = 490;
+                y = 184;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Знакомство Виктора и Дориана";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 229;
+            }
+
+            text
+            {
+                text = "T−20";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 248;
+            }
+
+            text dateMeeting
+            {
+                title = formatNumber((year - 20), 0);
+                x = 490;
+                y = 229;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Наследство Маргарет";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 274;
+            }
+
+            text
+            {
+                text = "T−17";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 293;
+            }
+
+            text dateInheritance
+            {
+                title = formatNumber((year - 17), 0);
+                x = 490;
+                y = 274;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Институт Вейла";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 319;
+            }
+
+            text
+            {
+                text = "T−14";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 338;
+            }
+
+            text dateInstitute
+            {
+                title = formatNumber((year - 14), 0);
+                x = 490;
+                y = 319;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Знакомство Клары и Аделаиды";
+                width = 475;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 364;
+            }
+
+            text
+            {
+                text = "T−8";
+                width = 475;
+                style = { fontSize = 12; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 383;
+            }
+
+            text dateFriends
+            {
+                title = formatNumber((year - 8), 0);
+                x = 490;
+                y = 364;
+                width = 96;
+                style = { fontSize = 16; padding = 0; textAlign = "end"; };
+            }
+
+            line
+            {
+                x = 4;
+                y = 412;
+                points = [{ x = 0; y = 0; }, { x = 582; y = 0; }];
+                style = { strokeOpacity = 0.4; strokeWidth = 1; };
+            }
+
+            text
+            {
+                text = "Реальные исторические даты не изменяются.";
+                width = 582;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 425;
+            }
+
+            text
+            {
+                text = "Human Genome Project";
+                width = 430;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 455;
+            }
+
+            text history0
+            {
+                title = "2003";
+                width = 135;
+                x = 451;
+                y = 455;
+                style = { fontSize = 14; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "Финансовый кризис";
+                width = 430;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 483;
+            }
+
+            text history1
+            {
+                title = "2007–2009";
+                width = 135;
+                x = 451;
+                y = 483;
+                style = { fontSize = 14; padding = 0; textAlign = "end"; };
+            }
+
+            text
+            {
+                text = "COVID-19: признание пандемией ВОЗ";
+                width = 430;
+                style = { fontSize = 13; padding = 0; textAlign = "start"; };
+                x = 4;
+                y = 511;
+            }
+
+            text history2
+            {
+                title = "2020";
+                width = 135;
+                x = 451;
+                y = 511;
+                style = { fontSize = 14; padding = 0; textAlign = "end"; };
+            }
+        }
+
+        text "Условный T0 изменяет только относительные даты. Исторические даты остаются фиксированными.";
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 590,
-    "height": 555,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Рождение Джорджа Белла",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 4
-      },
-      {
-        "kind": "text",
-        "text": "T−116",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 23
-      },
-      {
-        "kind": "text",
-        "id": "date-george",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              116
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 4,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Школа-предшественница Aster University",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 49
-      },
-      {
-        "kind": "text",
-        "text": "T−96",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 68
-      },
-      {
-        "kind": "text",
-        "id": "date-school",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              96
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 49,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Начало совместной жизни основателей семьи Фрост",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 94
-      },
-      {
-        "kind": "text",
-        "text": "T−70",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 113
-      },
-      {
-        "kind": "text",
-        "id": "date-founders",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              70
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 94,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Научная статья Элиаса",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 139
-      },
-      {
-        "kind": "text",
-        "text": "T−30",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 158
-      },
-      {
-        "kind": "text",
-        "id": "date-paper",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              30
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 139,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Meridian Research Forum",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 184
-      },
-      {
-        "kind": "text",
-        "text": "T−28",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 203
-      },
-      {
-        "kind": "text",
-        "id": "date-forum",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              28
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 184,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Знакомство Виктора и Дориана",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 229
-      },
-      {
-        "kind": "text",
-        "text": "T−20",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 248
-      },
-      {
-        "kind": "text",
-        "id": "date-meeting",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              20
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 229,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Наследство Маргарет",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 274
-      },
-      {
-        "kind": "text",
-        "text": "T−17",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 293
-      },
-      {
-        "kind": "text",
-        "id": "date-inheritance",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              17
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 274,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Институт Вейла",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 319
-      },
-      {
-        "kind": "text",
-        "text": "T−14",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 338
-      },
-      {
-        "kind": "text",
-        "id": "date-institute",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              14
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 319,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Знакомство Клары и Аделаиды",
-        "width": 475,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 364
-      },
-      {
-        "kind": "text",
-        "text": "T−8",
-        "width": 475,
-        "style": {
-          "fontSize": 12,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 383
-      },
-      {
-        "kind": "text",
-        "id": "date-friends",
-        "title": {
-          "$format": "number",
-          "value": {
-            "$op": "sub",
-            "args": [
-              {
-                "$var": "year"
-              },
-              8
-            ]
-          },
-          "digits": 0
-        },
-        "x": 490,
-        "y": 364,
-        "width": 96,
-        "style": {
-          "fontSize": 16,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "line",
-        "x": 4,
-        "y": 412,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 582,
-            "y": 0
-          }
-        ],
-        "style": {
-          "strokeOpacity": 0.4,
-          "strokeWidth": 1
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Реальные исторические даты не изменяются.",
-        "width": 582,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 425
-      },
-      {
-        "kind": "text",
-        "text": "Human Genome Project",
-        "width": 430,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 455
-      },
-      {
-        "kind": "text",
-        "id": "history-0",
-        "title": "2003",
-        "width": 135,
-        "x": 451,
-        "y": 455,
-        "style": {
-          "fontSize": 14,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Финансовый кризис",
-        "width": 430,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 483
-      },
-      {
-        "kind": "text",
-        "id": "history-1",
-        "title": "2007–2009",
-        "width": 135,
-        "x": 451,
-        "y": 483,
-        "style": {
-          "fontSize": 14,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      },
-      {
-        "kind": "text",
-        "text": "COVID-19: признание пандемией ВОЗ",
-        "width": 430,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        },
-        "x": 4,
-        "y": 511
-      },
-      {
-        "kind": "text",
-        "id": "history-2",
-        "title": "2020",
-        "width": 135,
-        "x": 451,
-        "y": 511,
-        "style": {
-          "fontSize": 14,
-          "padding": 0,
-          "textAlign": "end"
-        }
-      }
-    ]
-  }
 }
 ```
 
@@ -6055,297 +2580,64 @@
 
 Вычисляются абсолютная разность, объединённая неопределённость, нормированное расхождение и порог k = 2. `digits` сохраняет заданное число десятичных знаков. Формула отображается элементом `math` с синтаксисом LaTeX.
 
-```diagram
+```diagram cvis
+diagram "Сравнение независимых измерений"
 {
-  "title": "Сравнение независимых измерений",
-  "caption": "Модель предполагает независимые неопределённости и измерение одной величины. Она не доказывает подлинность объектов.",
-  "controls": [
+    control a "Измерение A, мм": number
     {
-      "kind": "number",
-      "id": "a",
-      "label": "Измерение A, мм",
-      "min": 0,
-      "max": 1000,
-      "step": 0.01,
-      "default": 100.12
-    },
-    {
-      "kind": "number",
-      "id": "b",
-      "label": "Измерение B, мм",
-      "min": 0,
-      "max": 1000,
-      "step": 0.01,
-      "default": 100.29
-    },
-    {
-      "kind": "number",
-      "id": "ua",
-      "label": "Неопределённость A, мм",
-      "min": 0,
-      "max": 10,
-      "step": 0.01,
-      "default": 0.08
-    },
-    {
-      "kind": "number",
-      "id": "ub",
-      "label": "Неопределённость B, мм",
-      "min": 0,
-      "max": 10,
-      "step": 0.01,
-      "default": 0.1
+        min = 0;
+        max = 1000;
+        step = 0.01;
+        default = 100.12;
     }
-  ],
-  "actions": [
+
+    control b "Измерение B, мм": number
     {
-      "id": "reset",
-      "label": "Восстановить значения",
-      "updates": [
-        {
-          "target": "a",
-          "op": "reset"
-        },
-        {
-          "target": "b",
-          "op": "reset"
-        },
-        {
-          "target": "ua",
-          "op": "reset"
-        },
-        {
-          "target": "ub",
-          "op": "reset"
-        }
-      ]
+        min = 0;
+        max = 1000;
+        step = 0.01;
+        default = 100.29;
     }
-  ],
-  "data": {
-    "delta": {
-      "$op": "abs",
-      "args": [
-        {
-          "$op": "sub",
-          "args": [
-            {
-              "$var": "a"
-            },
-            {
-              "$var": "b"
-            }
-          ]
-        }
-      ]
-    },
-    "combined": {
-      "$op": "sqrt",
-      "args": [
-        {
-          "$op": "add",
-          "args": [
-            {
-              "$op": "pow",
-              "args": [
-                {
-                  "$var": "ua"
-                },
-                2
-              ]
-            },
-            {
-              "$op": "pow",
-              "args": [
-                {
-                  "$var": "ub"
-                },
-                2
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "limit": {
-      "$op": "mul",
-      "args": [
-        2,
-        {
-          "$ref": "combined"
-        }
-      ]
+
+    control ua "Неопределённость A, мм": number
+    {
+        min = 0;
+        max = 10;
+        step = 0.01;
+        default = 0.08;
     }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 8,
-    "children": [
-      {
-        "kind": "math",
-        "width": 520,
-        "style": {
-          "fontSize": 18,
-          "padding": 8
-        },
-        "latex": "u_d = \\sqrt{u_A^2+u_B^2}"
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "difference",
-            "title": "Разность измерений",
-            "code": {
-              "$concat": [
-                {
-                  "$format": "number",
-                  "value": {
-                    "$ref": "delta"
-                  },
-                  "digits": 4
-                },
-                " мм"
-              ]
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          },
-          {
-            "kind": "metric",
-            "id": "uncertainty",
-            "title": "Неопределённость разности",
-            "code": {
-              "$concat": [
-                {
-                  "$format": "number",
-                  "value": {
-                    "$ref": "combined"
-                  },
-                  "digits": 4
-                },
-                " мм"
-              ]
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          }
-        ]
-      },
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "normalized",
-            "title": "Нормированное расхождение",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "combined"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "div",
-                  "args": [
-                    {
-                      "$ref": "delta"
-                    },
-                    {
-                      "$ref": "combined"
-                    }
-                  ]
-                },
-                "digits": 3
-              },
-              "else": "—"
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          },
-          {
-            "kind": "metric",
-            "id": "boundary",
-            "title": "Условная граница (k = 2)",
-            "code": {
-              "$concat": [
-                {
-                  "$format": "number",
-                  "value": {
-                    "$ref": "limit"
-                  },
-                  "digits": 4
-                },
-                " мм"
-              ]
-            },
-            "width": 248,
-            "style": {
-              "fontSize": 14,
-              "valueSize": 24,
-              "padding": 8
-            }
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$ref": "combined"
-              },
-              0
-            ]
-          },
-          "then": "При нулевой неопределённости нормированное расхождение не определено.",
-          "else": {
-            "$if": {
-              "$op": "lte",
-              "args": [
-                {
-                  "$ref": "delta"
-                },
-                {
-                  "$ref": "limit"
-                }
-              ]
-            },
-            "then": "Разность не превышает условную границу сравнения.",
-            "else": "Разность превышает условную границу сравнения."
-          }
-        },
-        "width": 520,
-        "style": {
-          "fontSize": 13,
-          "padding": 0,
-          "textAlign": "start"
-        }
-      }
-    ]
-  }
+
+    control ub "Неопределённость B, мм": number
+    {
+        min = 0;
+        max = 10;
+        step = 0.01;
+        default = 0.1;
+    }
+
+    val delta = abs((a - b));
+    val combined = sqrt((pow(ua, 2) + pow(ub, 2)));
+    val limit = (2 * combined);
+
+    action resetValues "Восстановить значения"
+    {
+        reset a;
+        reset b;
+        reset ua;
+        reset ub;
+    }
+
+    column
+    {
+        gap = 8;
+        children = [
+            { kind = "math"; width = 520; style = { fontSize = 18; padding = 8; }; latex = "u_d = \\sqrt{u_A^2+u_B^2}"; },
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "difference"; title = "Разность измерений"; code = concat(formatNumber(delta, 4), " мм"); width = 248; style = { fontSize = 14; valueSize = 24; padding = 8; }; }, { kind = "metric"; id = "uncertainty"; title = "Неопределённость разности"; code = concat(formatNumber(combined, 4), " мм"); width = 248; style = { fontSize = 14; valueSize = 24; padding = 8; }; }]; },
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "normalized"; title = "Нормированное расхождение"; code = ((combined > 0) ? formatNumber((delta / combined), 3) : "—"); width = 248; style = { fontSize = 14; valueSize = 24; padding = 8; }; }, { kind = "metric"; id = "boundary"; title = "Условная граница (k = 2)"; code = concat(formatNumber(limit, 4), " мм"); width = 248; style = { fontSize = 14; valueSize = 24; padding = 8; }; }]; },
+            { kind = "text"; text = ((combined == 0) ? "При нулевой неопределённости нормированное расхождение не определено." : ((delta <= limit) ? "Разность не превышает условную границу сравнения." : "Разность превышает условную границу сравнения.")); width = 520; style = { fontSize = 13; padding = 0; textAlign = "start"; }; },
+            { kind = "text"; text = "Модель предполагает независимые неопределённости и измерение одной величины. Она не доказывает подлинность объектов."; }
+        ];
+    }
 }
 ```
 
@@ -6353,63 +2645,48 @@
 
 Временные полосы реализованы штатным `timeline` с общей числовой осью. Годы выбраны исключительно для демонстрации расположения интервалов.
 
-```diagram
+```diagram cvis
+diagram "Четыре независимые хронологии"
 {
-  "title": "Четыре независимые хронологии",
-  "caption": "Условные числовые координаты начала и конца интервалов, не канонические даты.",
-  "body": {
-    "kind": "chart",
-    "id": "histories",
-    "chartType": "timeline",
-    "width": 600,
-    "height": 280,
-    "xDomain": [
-      1500,
-      2026
-    ],
-    "intervals": [
-      {
-        "id": "history-0",
-        "label": "Род",
-        "start": 1500,
-        "end": 2026,
-        "style": {
-          "fill": "#B2945E",
-          "stroke": "#B2945E"
+    column
+    {
+        chart timeline histories
+        {
+            width = 600;
+            height = 280;
+            xDomain = [1500, 2026];
+
+            interval history0 "Род"
+            {
+                start = 1500;
+                end = 2026;
+                style = { fill = "#B2945E"; stroke = "#B2945E"; };
+            }
+
+            interval history1 "Капитал"
+            {
+                start = 1600;
+                end = 2026;
+                style = { fill = "#6A9D89"; stroke = "#6A9D89"; };
+            }
+
+            interval history2 "Vertex"
+            {
+                start = 1720;
+                end = 2026;
+                style = { fill = "#A58CB6"; stroke = "#A58CB6"; };
+            }
+
+            interval history3 "Halyard"
+            {
+                start = 1900;
+                end = 2026;
+                style = { fill = "#5893B0"; stroke = "#5893B0"; };
+            }
         }
-      },
-      {
-        "id": "history-1",
-        "label": "Капитал",
-        "start": 1600,
-        "end": 2026,
-        "style": {
-          "fill": "#6A9D89",
-          "stroke": "#6A9D89"
-        }
-      },
-      {
-        "id": "history-2",
-        "label": "Vertex",
-        "start": 1720,
-        "end": 2026,
-        "style": {
-          "fill": "#A58CB6",
-          "stroke": "#A58CB6"
-        }
-      },
-      {
-        "id": "history-3",
-        "label": "Halyard",
-        "start": 1900,
-        "end": 2026,
-        "style": {
-          "fill": "#5893B0",
-          "stroke": "#5893B0"
-        }
-      }
-    ]
-  }
+
+        text "Условные числовые координаты начала и конца интервалов, не канонические даты.";
+    }
 }
 ```
 
@@ -6417,61 +2694,34 @@
 
 `interpolation: "smooth"` строит сглаженную кривую через исходные отсчёты, не выходя за их локальные границы. Маркеры остаются на исходных значениях.
 
-```diagram
+```diagram cvis
+diagram "Соперники меняются ролями"
 {
-  "title": "Соперники меняются ролями",
-  "caption": "Концептуальная модель, а не численная психологическая оценка.",
-  "body": {
-    "kind": "chart",
-    "id": "rivals",
-    "chartType": "line",
-    "width": 600,
-    "height": 300,
-    "xValues": [
-      "Книга I",
-      "I → II",
-      "Книга II",
-      "II → III",
-      "Книга III"
-    ],
-    "yDomain": [
-      0,
-      10
-    ],
-    "interpolation": "smooth",
-    "series": [
-      {
-        "id": "victor",
-        "label": "Виктор",
-        "values": [
-          1,
-          2,
-          5,
-          8,
-          9
-        ],
-        "style": {
-          "stroke": "#5893B0",
-          "strokeWidth": 3
+    column
+    {
+        chart line rivals
+        {
+            width = 600;
+            height = 300;
+            xValues = ["Книга I", "I → II", "Книга II", "II → III", "Книга III"];
+            yDomain = [0, 10];
+            interpolation = "smooth";
+
+            series victor "Виктор"
+            {
+                values = [1, 2, 5, 8, 9];
+                style = { stroke = "#5893B0"; strokeWidth = 3; };
+            }
+
+            series dorian "Дориан"
+            {
+                values = [9, 8, 5, 2, 1];
+                style = { stroke = "#B2945E"; strokeWidth = 3; };
+            }
         }
-      },
-      {
-        "id": "dorian",
-        "label": "Дориан",
-        "values": [
-          9,
-          8,
-          5,
-          2,
-          1
-        ],
-        "style": {
-          "stroke": "#B2945E",
-          "strokeWidth": 3
-        }
-      }
-    ]
-  }
+
+        text "Концептуальная модель, а не численная психологическая оценка.";
+    }
 }
 ```
 
@@ -6479,58 +2729,35 @@
 
 Тот же режим работает для `area`. Измените последнюю точку: заполненный контур перестраивается с существующей анимацией вершин.
 
-```diagram
+```diagram cvis
+diagram "Дуга ощущения контроля"
 {
-  "title": "Дуга ощущения контроля",
-  "caption": "Условная литературная модель, не психологическое измерение.",
-  "controls": [
+    control recovery "Новая цель": slider
     {
-      "kind": "slider",
-      "id": "recovery",
-      "label": "Новая цель",
-      "min": 3,
-      "max": 9,
-      "default": 6
+        min = 3;
+        max = 9;
+        default = 6;
     }
-  ],
-  "body": {
-    "kind": "chart",
-    "id": "control-arc",
-    "chartType": "area",
-    "width": 600,
-    "height": 300,
-    "xValues": [
-      "Подготовка",
-      "Контроль",
-      "Утрата",
-      "Новая цель"
-    ],
-    "yDomain": [
-      0,
-      10
-    ],
-    "interpolation": "smooth",
-    "series": [
-      {
-        "id": "arc",
-        "label": "Ощущение контроля",
-        "values": [
-          4,
-          9,
-          1,
-          {
-            "$var": "recovery"
-          }
-        ],
-        "style": {
-          "stroke": "#5893B0",
-          "fill": "#5893B0",
-          "fillOpacity": 0.14,
-          "strokeWidth": 3
+
+    column
+    {
+        chart area controlArc
+        {
+            width = 600;
+            height = 300;
+            xValues = ["Подготовка", "Контроль", "Утрата", "Новая цель"];
+            yDomain = [0, 10];
+            interpolation = "smooth";
+
+            series controlSeries "Ощущение контроля"
+            {
+                values = [4, 9, 1, recovery];
+                style = { stroke = "#5893B0"; fill = "#5893B0"; fillOpacity = 0.14; strokeWidth = 3; };
+            }
         }
-      }
-    ]
-  }
+
+        text "Условная литературная модель, не психологическое измерение.";
+    }
 }
 ```
 
@@ -6721,359 +2948,214 @@ style = { fontSize = 14, valueSize = 22, padding = 0 }
 
 Карточки и сетка составлены из простых прямоугольников, линий и текста. Переключатель меняет координаты выделения и подписи.
 
-```diagram
+```diagram cvis
+diagram "Отражение плана"
 {
-  "title": "Отражение плана",
-  "caption": "Горизонтальное отражение переставляет левый и правый столбцы; верхнее направление остаётся прежним.",
-  "controls": [
+    control mirrored "Отразить правый план": toggle
     {
-      "kind": "toggle",
-      "id": "mirrored",
-      "label": "Отразить правый план",
-      "default": true
+        default = true;
     }
-  ],
-  "body": {
-    "kind": "canvas",
-    "width": 540,
-    "height": 215,
-    "children": [
-      {
-        "kind": "text",
-        "text": "N",
-        "x": 22,
-        "y": 5,
-        "width": 144,
-        "style": {
-          "fontSize": 14,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "N",
-        "x": 374,
-        "y": 5,
-        "width": 144,
-        "style": {
-          "fontSize": 14,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "rect",
-        "x": 22,
-        "y": 32,
-        "width": 144,
-        "height": 144,
-        "style": {
-          "fillOpacity": 0,
-          "stroke": "#8191A3",
-          "strokeWidth": 1.4
-        }
-      },
-      {
-        "kind": "line",
-        "x": 94,
-        "y": 32,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 144
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 1
-        }
-      },
-      {
-        "kind": "line",
-        "x": 22,
-        "y": 104,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 144,
-            "y": 0
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 1
-        }
-      },
-      {
-        "kind": "text",
-        "text": "R",
-        "x": 22,
-        "y": 52,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "S",
-        "x": 94,
-        "y": 52,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Q",
-        "x": 22,
-        "y": 124,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "P",
-        "x": 94,
-        "y": 124,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "left-mark",
-        "x": 38,
-        "y": 48,
-        "width": 40,
-        "style": {
-          "fillOpacity": 0,
-          "stroke": "#B2945E",
-          "strokeWidth": 3
-        }
-      },
-      {
-        "kind": "rect",
-        "x": 374,
-        "y": 32,
-        "width": 144,
-        "height": 144,
-        "style": {
-          "fillOpacity": 0,
-          "stroke": "#8191A3",
-          "strokeWidth": 1.4
-        }
-      },
-      {
-        "kind": "line",
-        "x": 446,
-        "y": 32,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 0,
-            "y": 144
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 1
-        }
-      },
-      {
-        "kind": "line",
-        "x": 374,
-        "y": 104,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 144,
-            "y": 0
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 1
-        }
-      },
-      {
-        "kind": "text",
-        "text": {
-          "$if": {
-            "$var": "mirrored"
-          },
-          "then": "S",
-          "else": "R"
-        },
-        "x": 374,
-        "y": 52,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": {
-          "$if": {
-            "$var": "mirrored"
-          },
-          "then": "R",
-          "else": "S"
-        },
-        "x": 446,
-        "y": 52,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": {
-          "$if": {
-            "$var": "mirrored"
-          },
-          "then": "P",
-          "else": "Q"
-        },
-        "x": 374,
-        "y": 124,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": {
-          "$if": {
-            "$var": "mirrored"
-          },
-          "then": "Q",
-          "else": "P"
-        },
-        "x": 446,
-        "y": 124,
-        "width": 72,
-        "style": {
-          "fontSize": 20,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "circle",
-        "id": "right-mark",
-        "x": {
-          "$op": "add",
-          "args": [
-            390,
+
+    column
+    {
+        canvas
+        {
+            width = 540;
+            height = 215;
+
+            text
             {
-              "$if": {
-                "$var": "mirrored"
-              },
-              "then": 72,
-              "else": 0
+                text = "N";
+                x = 22;
+                y = 5;
+                width = 144;
+                style = { fontSize = 14; padding = 0; };
             }
-          ]
-        },
-        "y": 48,
-        "width": 40,
-        "style": {
-          "fillOpacity": 0,
-          "stroke": "#B2945E",
-          "strokeWidth": 3
+
+            text
+            {
+                text = "N";
+                x = 374;
+                y = 5;
+                width = 144;
+                style = { fontSize = 14; padding = 0; };
+            }
+
+            rect
+            {
+                x = 22;
+                y = 32;
+                width = 144;
+                height = 144;
+                style = { fillOpacity = 0; stroke = "#8191A3"; strokeWidth = 1.4; };
+            }
+
+            line
+            {
+                x = 94;
+                y = 32;
+                points = [{ x = 0; y = 0; }, { x = 0; y = 144; }];
+                style = { stroke = "#8191A3"; strokeWidth = 1; };
+            }
+
+            line
+            {
+                x = 22;
+                y = 104;
+                points = [{ x = 0; y = 0; }, { x = 144; y = 0; }];
+                style = { stroke = "#8191A3"; strokeWidth = 1; };
+            }
+
+            text
+            {
+                text = "R";
+                x = 22;
+                y = 52;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            text
+            {
+                text = "S";
+                x = 94;
+                y = 52;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            text
+            {
+                text = "Q";
+                x = 22;
+                y = 124;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            text
+            {
+                text = "P";
+                x = 94;
+                y = 124;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            circle leftMark
+            {
+                x = 38;
+                y = 48;
+                width = 40;
+                style = { fillOpacity = 0; stroke = "#B2945E"; strokeWidth = 3; };
+            }
+
+            rect
+            {
+                x = 374;
+                y = 32;
+                width = 144;
+                height = 144;
+                style = { fillOpacity = 0; stroke = "#8191A3"; strokeWidth = 1.4; };
+            }
+
+            line
+            {
+                x = 446;
+                y = 32;
+                points = [{ x = 0; y = 0; }, { x = 0; y = 144; }];
+                style = { stroke = "#8191A3"; strokeWidth = 1; };
+            }
+
+            line
+            {
+                x = 374;
+                y = 104;
+                points = [{ x = 0; y = 0; }, { x = 144; y = 0; }];
+                style = { stroke = "#8191A3"; strokeWidth = 1; };
+            }
+
+            text
+            {
+                text = (mirrored ? "S" : "R");
+                x = 374;
+                y = 52;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            text
+            {
+                text = (mirrored ? "R" : "S");
+                x = 446;
+                y = 52;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            text
+            {
+                text = (mirrored ? "P" : "Q");
+                x = 374;
+                y = 124;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            text
+            {
+                text = (mirrored ? "Q" : "P");
+                x = 446;
+                y = 124;
+                width = 72;
+                style = { fontSize = 20; padding = 0; };
+            }
+
+            circle rightMark
+            {
+                x = (390 + (mirrored ? 72 : 0));
+                y = 48;
+                width = 40;
+                style = { fillOpacity = 0; stroke = "#B2945E"; strokeWidth = 3; };
+            }
+
+            line
+            {
+                x = 218;
+                y = 104;
+                points = [{ x = 0; y = 0; }, { x = 104; y = 0; }];
+                style = { stroke = "#8191A3"; strokeWidth = 2; };
+            }
+
+            polyline
+            {
+                x = 306;
+                y = 94;
+                points = [{ x = 0; y = 0; }, { x = 16; y = 10; }, { x = 0; y = 20; }];
+                style = { stroke = "#8191A3"; strokeWidth = 2; };
+            }
+
+            text
+            {
+                text = "Исходный план";
+                x = 0;
+                y = 188;
+                width = 188;
+                style = { fontSize = 14; padding = 0; };
+            }
+
+            text
+            {
+                text = "Преобразованный план";
+                x = 350;
+                y = 188;
+                width = 188;
+                style = { fontSize = 14; padding = 0; };
+            }
         }
-      },
-      {
-        "kind": "line",
-        "x": 218,
-        "y": 104,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 104,
-            "y": 0
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 2
-        }
-      },
-      {
-        "kind": "polyline",
-        "x": 306,
-        "y": 94,
-        "points": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 16,
-            "y": 10
-          },
-          {
-            "x": 0,
-            "y": 20
-          }
-        ],
-        "style": {
-          "stroke": "#8191A3",
-          "strokeWidth": 2
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Исходный план",
-        "x": 0,
-        "y": 188,
-        "width": 188,
-        "style": {
-          "fontSize": 14,
-          "padding": 0
-        }
-      },
-      {
-        "kind": "text",
-        "text": "Преобразованный план",
-        "x": 350,
-        "y": 188,
-        "width": 188,
-        "style": {
-          "fontSize": 14,
-          "padding": 0
-        }
-      }
-    ]
-  }
+
+        text "Горизонтальное отражение переставляет левый и правый столбцы; верхнее направление остаётся прежним.";
+    }
 }
 ```
 

@@ -6,841 +6,585 @@
 
 ## Арифметика и элементарная алгебра
 
-```diagram
+```diagram cvis
+diagram "Арифметика и элементарная алгебра"
 {
-  "title": "Арифметика и элементарная алгебра",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Сложение",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Сложение"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-sum",
-        "title": "Сложение",
-        "latex": "2+3=5",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "2+3=5"
+        {
+            id = "math-sum";
+            title = "Сложение";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Приоритет операций",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Приоритет операций"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-precedence",
-        "title": "Приоритет операций",
-        "latex": "(a+b)\\times(c-d)=ac-ad+bc-bd",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "(a+b)\\times(c-d)=ac-ad+bc-bd"
+        {
+            id = "math-precedence";
+            title = "Приоритет операций";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Теорема Пифагора",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Теорема Пифагора"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-pythagoras",
-        "title": "Теорема Пифагора",
-        "latex": "a^2+b^2=c^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "a^2+b^2=c^2"
+        {
+            id = "math-pythagoras";
+            title = "Теорема Пифагора";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Тождество Эйлера",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Тождество Эйлера"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-euler",
-        "title": "Тождество Эйлера",
-        "latex": "e^{i\\pi}+1=0",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "e^{i\\pi}+1=0"
+        {
+            id = "math-euler";
+            title = "Тождество Эйлера";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Неравенства и знаки",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Неравенства и знаки"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-inequality",
-        "title": "Неравенства и знаки",
-        "latex": "-1\\leq\\sin(\\theta)\\leq1",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "-1\\leq\\sin(\\theta)\\leq1"
+        {
+            id = "math-inequality";
+            title = "Неравенства и знаки";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Индексы, степени и греческие буквы
 
-```diagram
+```diagram cvis
+diagram "Индексы, степени и греческие буквы"
 {
-  "title": "Индексы, степени и греческие буквы",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Парные индексы",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Парные индексы"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-indexed",
-        "title": "Парные индексы",
-        "latex": "x_i^2+y_j^2=r^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x_i^2+y_j^2=r^2"
+        {
+            id = "math-indexed";
+            title = "Парные индексы";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Вложенные степени",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Вложенные степени"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-exponent",
-        "title": "Вложенные степени",
-        "latex": "a^{b^{c^d}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "a^{b^{c^d}}"
+        {
+            id = "math-exponent";
+            title = "Вложенные степени";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Вложенные индексы",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Вложенные индексы"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-subscript",
-        "title": "Вложенные индексы",
-        "latex": "x_{i_{j_k}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x_{i_{j_k}}"
+        {
+            id = "math-subscript";
+            title = "Вложенные индексы";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Греческие буквы",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Греческие буквы"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-greek",
-        "title": "Греческие буквы",
-        "latex": "\\alpha+\\beta+\\gamma+\\delta+\\epsilon+\\theta+\\lambda+\\mu+\\pi+\\rho+\\sigma+\\tau+\\phi+\\omega",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\alpha+\\beta+\\gamma+\\delta+\\epsilon+\\theta+\\lambda+\\mu+\\pi+\\rho+\\sigma+\\tau+\\phi+\\omega"
+        {
+            id = "math-greek";
+            title = "Греческие буквы";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Тензорные индексы",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Тензорные индексы"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-tensor",
-        "title": "Тензорные индексы",
-        "latex": "T^{\\mu\\nu}_{\\alpha\\beta}=g^{\\mu\\rho}g^{\\nu\\sigma}T_{\\rho\\sigma\\alpha\\beta}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "T^{\\mu\\nu}_{\\alpha\\beta}=g^{\\mu\\rho}g^{\\nu\\sigma}T_{\\rho\\sigma\\alpha\\beta}"
+        {
+            id = "math-tensor";
+            title = "Тензорные индексы";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Дроби и цепные дроби
 
-```diagram
+```diagram cvis
+diagram "Дроби и цепные дроби"
 {
-  "title": "Дроби и цепные дроби",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Простая дробь",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Простая дробь"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-fraction",
-        "title": "Простая дробь",
-        "latex": "\\frac{1}{2}+\\frac{1}{3}=\\frac{5}{6}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{1}{2}+\\frac{1}{3}=\\frac{5}{6}"
+        {
+            id = "math-fraction";
+            title = "Простая дробь";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Рациональная функция",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Рациональная функция"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-rational",
-        "title": "Рациональная функция",
-        "latex": "f(x)=\\frac{x^3-2x+1}{x^2+1}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "f(x)=\\frac{x^3-2x+1}{x^2+1}"
+        {
+            id = "math-rational";
+            title = "Рациональная функция";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Разностное отношение",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Разностное отношение"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-difference",
-        "title": "Разностное отношение",
-        "latex": "\\frac{f(x+h)-f(x)}{h}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{f(x+h)-f(x)}{h}"
+        {
+            id = "math-difference";
+            title = "Разностное отношение";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Вложенные числитель и знаменатель",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Вложенные числитель и знаменатель"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-nested",
-        "title": "Вложенные числитель и знаменатель",
-        "latex": "\\frac{\\frac{a+b}{c-d}}{\\frac{e+f}{g-h}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\frac{a+b}{c-d}}{\\frac{e+f}{g-h}}"
+        {
+            id = "math-nested";
+            title = "Вложенные числитель и знаменатель";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Цепная дробь",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Цепная дробь"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-continued",
-        "title": "Цепная дробь",
-        "latex": "x=1+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2}}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x=1+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2+\\frac{1}{2}}}}"
+        {
+            id = "math-continued";
+            title = "Цепная дробь";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Корни и комбинированные выражения
 
-```diagram
+```diagram cvis
+diagram "Корни и комбинированные выражения"
 {
-  "title": "Корни и комбинированные выражения",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Квадратный корень",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Квадратный корень"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-root",
-        "title": "Квадратный корень",
-        "latex": "\\sqrt{a^2+b^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sqrt{a^2+b^2}"
+        {
+            id = "math-root";
+            title = "Квадратный корень";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Формула корней квадратного уравнения",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Формула корней квадратного уравнения"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-quadratic",
-        "title": "Формула корней квадратного уравнения",
-        "latex": "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+        {
+            id = "math-quadratic";
+            title = "Формула корней квадратного уравнения";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Период маятника",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Период маятника"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-pendulum",
-        "title": "Период маятника",
-        "latex": "T\\approx 2\\pi\\sqrt{\\frac{L}{g}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "T\\approx 2\\pi\\sqrt{\\frac{L}{g}}"
+        {
+            id = "math-pendulum";
+            title = "Период маятника";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Комбинированная неопределённость",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Комбинированная неопределённость"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-measurement",
-        "title": "Комбинированная неопределённость",
-        "latex": "u_d=\\sqrt{u_A^2+u_B^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "u_d=\\sqrt{u_A^2+u_B^2}"
+        {
+            id = "math-measurement";
+            title = "Комбинированная неопределённость";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Вложенные корни",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Вложенные корни"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-nested-root",
-        "title": "Вложенные корни",
-        "latex": "\\sqrt{1+\\sqrt{2+\\sqrt{3+\\sqrt{4}}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sqrt{1+\\sqrt{2+\\sqrt{3+\\sqrt{4}}}}"
+        {
+            id = "math-nested-root";
+            title = "Вложенные корни";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Математический анализ и бесконечные ряды
 
-```diagram
+```diagram cvis
+diagram "Математический анализ и бесконечные ряды"
 {
-  "title": "Математический анализ и бесконечные ряды",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Производная",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Производная"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-derivative",
-        "title": "Производная",
-        "latex": "\\frac{d}{dx}\\sin(x)=\\cos(x)",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{d}{dx}\\sin(x)=\\cos(x)"
+        {
+            id = "math-derivative";
+            title = "Производная";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Вторая частная производная",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Вторая частная производная"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-partial",
-        "title": "Вторая частная производная",
-        "latex": "\\frac{\\partial^2 u}{\\partial t^2}=c^2\\frac{\\partial^2 u}{\\partial x^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\partial^2 u}{\\partial t^2}=c^2\\frac{\\partial^2 u}{\\partial x^2}"
+        {
+            id = "math-partial";
+            title = "Вторая частная производная";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Определённый интеграл",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Определённый интеграл"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-integral",
-        "title": "Определённый интеграл",
-        "latex": "\\int_0^1 x^2\\,dx=\\frac{1}{3}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\int_0^1 x^2\\,dx=\\frac{1}{3}"
+        {
+            id = "math-integral";
+            title = "Определённый интеграл";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Геометрический ряд",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Геометрический ряд"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-series",
-        "title": "Геометрический ряд",
-        "latex": "\\sum_{n=0}^{\\infty}r^n=\\frac{1}{1-r},\\;|r|<1",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sum_{n=0}^{\\infty}r^n=\\frac{1}{1-r},\\;|r|<1"
+        {
+            id = "math-series";
+            title = "Геометрический ряд";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Конечное произведение",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Конечное произведение"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-product",
-        "title": "Конечное произведение",
-        "latex": "n!=\\prod_{k=1}^n k",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "n!=\\prod_{k=1}^n k"
+        {
+            id = "math-product";
+            title = "Конечное произведение";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Физика и вероятность
 
-```diagram
+```diagram cvis
+diagram "Физика и вероятность"
 {
-  "title": "Физика и вероятность",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Эквивалентность массы и энергии",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Эквивалентность массы и энергии"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-energy",
-        "title": "Эквивалентность массы и энергии",
-        "latex": "E=mc^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "E=mc^2"
+        {
+            id = "math-energy";
+            title = "Эквивалентность массы и энергии";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Гравитация",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Гравитация"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-gravity",
-        "title": "Гравитация",
-        "latex": "F=G\\frac{m_1m_2}{r^2}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "F=G\\frac{m_1m_2}{r^2}"
+        {
+            id = "math-gravity";
+            title = "Гравитация";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Фактор Лоренца",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Фактор Лоренца"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-lorentz",
-        "title": "Фактор Лоренца",
-        "latex": "\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^2}{c^2}}}"
+        {
+            id = "math-lorentz";
+            title = "Фактор Лоренца";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Плотность нормального распределения",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Плотность нормального распределения"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-gaussian",
-        "title": "Плотность нормального распределения",
-        "latex": "p(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "p(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)"
+        {
+            id = "math-gaussian";
+            title = "Плотность нормального распределения";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Волновое уравнение",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Волновое уравнение"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-wave",
-        "title": "Волновое уравнение",
-        "latex": "\\nabla^2\\phi-\\frac{1}{c^2}\\frac{\\partial^2\\phi}{\\partial t^2}=0",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\nabla^2\\phi-\\frac{1}{c^2}\\frac{\\partial^2\\phi}{\\partial t^2}=0"
+        {
+            id = "math-wave";
+            title = "Волновое уравнение";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Сложные уравнения
 
-```diagram
+```diagram cvis
+diagram "Сложные уравнения"
 {
-  "title": "Сложные уравнения",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Коэффициенты Фурье",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Коэффициенты Фурье"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-fourier",
-        "title": "Коэффициенты Фурье",
-        "latex": "c_n=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}f(x)e^{-inx}\\,dx",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "c_n=\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}f(x)e^{-inx}\\,dx"
+        {
+            id = "math-fourier";
+            title = "Коэффициенты Фурье";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Уравнение теплопроводности в трёх измерениях",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Уравнение теплопроводности в трёх измерениях"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-heat",
-        "title": "Уравнение теплопроводности в трёх измерениях",
-        "latex": "\\frac{\\partial u}{\\partial t}=\\alpha\\left(\\frac{\\partial^2 u}{\\partial x^2}+\\frac{\\partial^2 u}{\\partial y^2}+\\frac{\\partial^2 u}{\\partial z^2}\\right)",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\partial u}{\\partial t}=\\alpha\\left(\\frac{\\partial^2 u}{\\partial x^2}+\\frac{\\partial^2 u}{\\partial y^2}+\\frac{\\partial^2 u}{\\partial z^2}\\right)"
+        {
+            id = "math-heat";
+            title = "Уравнение теплопроводности в трёх измерениях";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Уравнение Эйнштейна",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Уравнение Эйнштейна"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-einstein",
-        "title": "Уравнение Эйнштейна",
-        "latex": "R_{\\mu\\nu}-\\frac{1}{2}Rg_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^4}T_{\\mu\\nu}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "R_{\\mu\\nu}-\\frac{1}{2}Rg_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^4}T_{\\mu\\nu}"
+        {
+            id = "math-einstein";
+            title = "Уравнение Эйнштейна";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Нестационарное уравнение Шрёдингера",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Нестационарное уравнение Шрёдингера"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-schrodinger",
-        "title": "Нестационарное уравнение Шрёдингера",
-        "latex": "iℏ\\frac{\\partial\\psi}{\\partial t}=-\\frac{ℏ^2}{2m}\\nabla^2\\psi+V\\psi",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "iℏ\\frac{\\partial\\psi}{\\partial t}=-\\frac{ℏ^2}{2m}\\nabla^2\\psi+V\\psi"
+        {
+            id = "math-schrodinger";
+            title = "Нестационарное уравнение Шрёдингера";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Повторный интеграл",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Повторный интеграл"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-double-integral",
-        "title": "Повторный интеграл",
-        "latex": "\\int_0^1\\int_0^x\\frac{y^2}{\\sqrt{1+x^2+y^2}}\\,dy\\,dx",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\int_0^1\\int_0^x\\frac{y^2}{\\sqrt{1+x^2+y^2}}\\,dy\\,dx"
+        {
+            id = "math-double-integral";
+            title = "Повторный интеграл";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
 ## Стресс-тесты математической вёрстки
 
-```diagram
+```diagram cvis
+diagram "Стресс-тесты математической вёрстки"
 {
-  "title": "Стресс-тесты математической вёрстки",
-  "width": 620,
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "text",
-        "text": "Высокие дроби внутри корней",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+    column
+    {
+        width = 620;
+        gap = 12;
+
+        text "Высокие дроби внутри корней"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-tall",
-        "title": "Высокие дроби внутри корней",
-        "latex": "\\sqrt{\\frac{1+\\frac{a^2}{b^2}}{1+\\frac{c^2}{d^2}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\sqrt{\\frac{1+\\frac{a^2}{b^2}}{1+\\frac{c^2}{d^2}}}"
+        {
+            id = "math-tall";
+            title = "Высокие дроби внутри корней";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Скобки вокруг высоких выражений",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Скобки вокруг высоких выражений"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-delimiters",
-        "title": "Скобки вокруг высоких выражений",
-        "latex": "\\left(\\frac{\\frac{a}{b}}{\\frac{c}{d}}\\right)^2",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\left(\\frac{\\frac{a}{b}}{\\frac{c}{d}}\\right)^2"
+        {
+            id = "math-delimiters";
+            title = "Скобки вокруг высоких выражений";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Дроби в индексах и степенях",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Дроби в индексах и степенях"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-script-fraction",
-        "title": "Дроби в индексах и степенях",
-        "latex": "x_{\\frac{a}{b}}^{\\frac{c+d}{e-f}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "x_{\\frac{a}{b}}^{\\frac{c+d}{e-f}}"
+        {
+            id = "math-script-fraction";
+            title = "Дроби в индексах и степенях";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Смешанные вложенные дроби и корни",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Смешанные вложенные дроби и корни"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-repeated",
-        "title": "Смешанные вложенные дроби и корни",
-        "latex": "\\frac{\\sqrt{1+\\frac{x^2}{1+x^2}}}{\\sqrt{1-\\frac{y^2}{1+y^2}}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "\\frac{\\sqrt{1+\\frac{x^2}{1+x^2}}}{\\sqrt{1-\\frac{y^2}{1+y^2}}}"
+        {
+            id = "math-repeated";
+            title = "Смешанные вложенные дроби и корни";
+            style = { fontSize = 24; padding = 6; };
         }
-      },
-      {
-        "kind": "text",
-        "text": "Составное выражение для стресс-теста",
-        "style": {
-          "fontSize": 12,
-          "padding": 0
+
+        text "Составное выражение для стресс-теста"
+        {
+            style = { fontSize = 12; padding = 0; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-compound",
-        "title": "Составное выражение для стресс-теста",
-        "latex": "F_{\\alpha\\beta}^{\\mu\\nu}=\\frac{\\sum_{k=1}^{n}\\frac{x_k^2}{1+\\sqrt{1+x_k^2}}}{\\sqrt{\\frac{1}{n}\\sum_{j=1}^{n}(y_j-\\mu)^2}}",
-        "style": {
-          "fontSize": 24,
-          "padding": 6
+
+        math "F_{\\alpha\\beta}^{\\mu\\nu}=\\frac{\\sum_{k=1}^{n}\\frac{x_k^2}{1+\\sqrt{1+x_k^2}}}{\\sqrt{\\frac{1}{n}\\sum_{j=1}^{n}(y_j-\\mu)^2}}"
+        {
+            id = "math-compound";
+            title = "Составное выражение для стресс-теста";
+            style = { fontSize = 24; padding = 6; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -848,76 +592,41 @@
 
 Изменяйте размер шрифта и горизонтальное выравнивание. Обе формулы используют одно состояние; размеры должны перестраиваться без обрезки.
 
-```diagram
+```diagram cvis
+diagram "Размер и выравнивание"
 {
-  "title": "Размер и выравнивание",
-  "width": 620,
-  "controls": [
+    control size "Размер шрифта": slider
     {
-      "kind": "slider",
-      "id": "size",
-      "label": "Размер шрифта",
-      "min": 10,
-      "max": 32,
-      "default": 24
-    },
-    {
-      "kind": "select",
-      "id": "alignment",
-      "label": "Выравнивание",
-      "default": "center",
-      "options": [
-        {
-          "value": "start",
-          "label": "Слева"
-        },
-        {
-          "value": "center",
-          "label": "По центру"
-        },
-        {
-          "value": "end",
-          "label": "Справа"
-        }
-      ]
+        min = 10;
+        max = 32;
+        default = 24;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 10,
-    "children": [
-      {
-        "kind": "math",
-        "id": "math-size",
-        "latex": "T=\\frac{2\\pi}{\\sqrt{\\frac{g}{L}}}",
-        "width": 500,
-        "style": {
-          "fontSize": {
-            "$var": "size"
-          },
-          "textAlign": {
-            "$var": "alignment"
-          },
-          "padding": 10
+
+    control alignment "Выравнивание": select
+    {
+        default = "center";
+        options = [{ value = "start"; label = "Слева"; }, { value = "center"; label = "По центру"; }, { value = "end"; label = "Справа"; }];
+    }
+
+    column
+    {
+        width = 620;
+        gap = 10;
+
+        math mathSize
+        {
+            latex = "T=\\frac{2\\pi}{\\sqrt{\\frac{g}{L}}}";
+            width = 500;
+            style = { fontSize = size; textAlign = alignment; padding = 10; };
         }
-      },
-      {
-        "kind": "math",
-        "id": "math-size-2",
-        "latex": "\\sum_{i=1}^{n}\\frac{a_i^2}{b_i^2}",
-        "width": 500,
-        "style": {
-          "fontSize": {
-            "$var": "size"
-          },
-          "textAlign": {
-            "$var": "alignment"
-          },
-          "padding": 10
+
+        math mathSize2
+        {
+            latex = "\\sum_{i=1}^{n}\\frac{a_i^2}{b_i^2}";
+            width = 500;
+            style = { fontSize = size; textAlign = alignment; padding = 10; };
         }
-      }
-    ]
-  }
+    }
 }
 ```
 
@@ -925,56 +634,34 @@
 
 Вставьте любую формулу в поле ввода. Здесь используется настоящий runtime, Monaco не требуется. Некорректный синтаксис показывает диагностику и сохраняет последний корректный SVG; экспорт недоступен до исправления. Поле ввода ограничено 256 символами (сам элемент math принимает до 512).
 
-```diagram
+```diagram cvis
+diagram "Живой тест LaTeX"
 {
-  "title": "Живой тест LaTeX",
-  "width": 620,
-  "controls": [
+    control latex "Исходник LaTeX": text
     {
-      "kind": "text",
-      "id": "latex",
-      "label": "Исходник LaTeX",
-      "maxLength": 256,
-      "default": "u_d=\\sqrt{u_A^2+u_B^2}"
-    },
+        maxLength = 256;
+        default = "u_d=\\sqrt{u_A^2+u_B^2}";
+    }
+
+    control size "Размер шрифта": slider
     {
-      "kind": "slider",
-      "id": "size",
-      "label": "Размер шрифта",
-      "min": 10,
-      "max": 32,
-      "default": 24
+        min = 10;
+        max = 32;
+        default = 24;
     }
-  ],
-  "actions": [
+
+    action resetMath "Сбросить"
     {
-      "id": "reset",
-      "label": "Сбросить",
-      "updates": [
-        {
-          "target": "latex",
-          "op": "reset"
-        },
-        {
-          "target": "size",
-          "op": "reset"
-        }
-      ]
+        reset latex;
+        reset size;
     }
-  ],
-  "body": {
-    "kind": "math",
-    "id": "math-live",
-    "latex": {
-      "$var": "latex"
-    },
-    "style": {
-      "fontSize": {
-        "$var": "size"
-      },
-      "padding": 12
+
+    math mathLive
+    {
+        width = 620;
+        latex = latex;
+        style = { fontSize = size; padding = 12; };
     }
-  }
 }
 ```
 
