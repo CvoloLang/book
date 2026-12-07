@@ -1,0 +1,56 @@
+name: Validate Cvolo documentation
+on:
+  push:
+    branches: [feature/managed-engine, master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  managed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build documentation with released engine
+        run: |
+          test ! -e src/routes
+          test ! -e packages
+          test ! -e vite.config.ts
+          git ls-files -z src/content config static examples | xargs -0 sha256sum > "$RUNNER_TEMP/content.sha256"
+          BASE_PATH=/book npm run build
+          output="$(npx --no-install book output .)"
+          test -s "$output/index.html"
+          test -s "$output/en/main/docs/book/04-types/4-10-ownership/index.html"
+          test -s "$output/ru/main/docs/book/04-types/4-10-ownership/index.html"
+          test -s "$output/brand/cvolo-logo.png"
+          node --input-type=module - "$output" <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs';
+          import path from 'node:path';
+          const root = process.argv[2];
+          const prefix = '/book';
+          const origin = 'https://example.invalid';
+          for (const route of ['/', '/en/main/docs/book/04-types/4-10-ownership/', '/ru/main/docs/book/04-types/4-10-ownership/']) {
+            const html = readFileSync(path.join(root, route, 'index.html'), 'utf8');
+            const urls = [...html.matchAll(/(?:href|src)=["']([^"']+)["']/g)]
+              .map(match => new URL(match[1], origin + prefix + route));
+            for (const asset of ['/_app/', '/brand/cvolo-logo.png']) {
+              if (!urls.some(url => url.origin === origin && url.pathname.startsWith(prefix + asset) &&
+                existsSync(path.join(root, decodeURIComponent(url.pathname.slice(prefix.length)))))) {
+                throw new Error('Missing prefixed resource: ' + route + ' ' + asset);
+              }
+            }
+          }
+          NODE
+          sha256sum -c "$RUNNER_TEMP/content.sha256"
+          git diff --exit-code
+          echo "site=$output" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: managed-cvolo-site
+          path: ${{ env.site }}
+          if-no-files-found: error

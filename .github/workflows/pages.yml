@@ -2,7 +2,7 @@ name: Deploy documentation to GitHub Pages
 
 on:
   push:
-    branches: [master]
+    branches: [master, feature/managed-engine]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Configure Pages
+        if: github.ref == 'refs/heads/master'
         uses: actions/configure-pages@v5
       - run: npm ci
       - name: Resolve GitHub Pages base path
@@ -37,14 +38,18 @@ jobs:
             echo "BASE_PATH=/${{ github.event.repository.name }}" >> "$GITHUB_ENV"
           fi
       - run: npm run build
+      - name: Locate managed output
+        id: output
+        run: echo "path=$(npx --no-install book output .)" >> "$GITHUB_OUTPUT"
       - name: Write custom domain
         if: vars.DOCS_CUSTOM_DOMAIN != ''
-        run: echo "${{ vars.DOCS_CUSTOM_DOMAIN }}" > build/CNAME
+        run: echo "${{ vars.DOCS_CUSTOM_DOMAIN }}" > "${{ steps.output.outputs.path }}/CNAME"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build
+          path: ${{ steps.output.outputs.path }}
 
   deploy:
+    if: github.ref == 'refs/heads/master'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

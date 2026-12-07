@@ -2,55 +2,15 @@
   "name": "cvolo-docs",
   "private": true,
   "version": "0.1.0",
-  "type": "module",
   "scripts": {
-    "book:core:test": "node --test scripts/tests/book-core.test.mjs",
-    "docs:build": "node scripts/build-content.mjs",
-    "dev": "npm run docs:build && npm run docs:verify && svelte-kit sync && vite dev",
-    "build": "npm run diagrams:test && npm run docs:build && npm run docs:verify && svelte-kit sync && vite build",
-    "preview": "vite preview",
-    "check": "npm run diagrams:test && npm run docs:build && npm run docs:verify && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "prepare": "npm run docs:build && svelte-kit sync",
-    "docs:verify": "node scripts/verify-content.mjs --strict-translations",
-    "diagrams:test": "node --experimental-strip-types --test \"scripts/tests/diagrams/*.test.mjs\"",
-    "diagrams:export": "node --experimental-strip-types scripts/export-diagrams.mjs",
-    "diagrams:html": "node --experimental-strip-types scripts/export-diagram-html.mjs",
-    "diagrams:browser": "playwright test --config scripts/tests/browser/playwright.config.mjs",
-    "visuals:package:test": "node scripts/tests/package/visuals-package.mjs",
-    "visuals:benchmark": "node --experimental-strip-types scripts/benchmark-visuals.mjs",
-    "predev": "node scripts/check-editor-dependencies.mjs",
-    "docs:audit": "npm run docs:build && npm run docs:verify"
+    "dev": "book dev .",
+    "build": "book build .",
+    "preview": "book preview ."
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@sveltejs/adapter-static": "3.0.11",
-    "@sveltejs/kit": "2.70.4",
-    "@sveltejs/vite-plugin-svelte": "^6.2.4",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/node": "^22.18.0",
-    "ajv": "8.20.0",
-    "svelte": "^5.57.1",
-    "svelte-check": "^4.3.3",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.6"
-  },
-  "dependencies": {
-    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-cvis-0.2.2.tgz",
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-visuals-0.2.2.tgz",
-    "@lucide/svelte": "^0.575.0",
-    "@shikijs/monaco": "4.5.0",
-    "bits-ui": "^2.16.1",
-    "i18next": "^26.4.2",
-    "marked": "^18.0.14",
-    "monaco-editor": "0.52.2",
-    "shiki": "^4.5.0",
-    "smol-toml": "1.9.1"
+    "@cvolo/book-engine": "https://github.com/CvoloLang/book-engine/releases/download/v0.1.0/cvolo-book-engine-0.1.0.tgz"
   },
   "engines": {
     "node": ">=22.12"
-  },
-  "overrides": {
-    "lodash-es": "4.18.1"
   }
 }
