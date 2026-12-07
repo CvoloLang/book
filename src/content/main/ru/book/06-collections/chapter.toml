@@ -1,2 +1,2 @@
 order = 6
-pages = ["6-1-slices","6-2-dynamic-arrays","6-3-foreach","6-4-reference-iteration","6-5-custom-enumerators"]
+pages = ["6-1-slices","6-2-dynamic-arrays","6-3-foreach","6-4-reference-iteration","6-5-custom-enumerators","6-6-collection-models"]
