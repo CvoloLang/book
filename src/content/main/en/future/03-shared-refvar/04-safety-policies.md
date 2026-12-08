@@ -15,103 +15,35 @@ In REVIEW v5.2 unbound is a limited construction and rewiring tier. It does not 
 An ordinary write to an already initialized reference field with a proved singleton target and valid lifetime should be legal in safe. U2 retains all may-target analysis; unbound does not make unknown effects known. U3 permits temporary internal state only, not reading, returning or exposing it to an opaque callback before valid initialization.
 
 
-```diagram
+```diagram cvis
+diagram "Deferred initialization"
 {
-  "title": "Deferred initialization",
-  "width": 660,
-  "controls": [
+    control scenario "Path": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Path",
-      "default": "0",
-      "options": [
-        {
-          "label": "Both branches",
-          "value": "0"
-        },
-        {
-          "label": "Only if",
-          "value": "1"
-        },
-        {
-          "label": "Option.None",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Both branches"; value = "0"; }, { label = "Only if"; value = "1"; }, { label = "Option.None"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Construction",
-            "text": "Required edge not yet assigned",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "if / else",
-            "text": "Valid borrow assigned on each branch",
-            "tone": "write",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Publication",
-            "text": "Allowed after complete initialization proof",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Construction",
-            "text": "Edge not assigned yet",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Join",
-            "text": "One path still lacks an edge",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Read / return",
-            "text": "Reject even inside unbound",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Optional field",
-            "text": "Fully initialized absence",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Meaning",
-            "text": "Not an uninitialized nonnullable reference",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Construction"; text = "Required edge not yet assigned"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "if / else"; text = "Valid borrow assigned on each branch"; tone = "write"; width = 540; },
+                { kind = "node"; title = "Publication"; text = "Allowed after complete initialization proof"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Construction"; text = "Edge not assigned yet"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Join"; text = "One path still lacks an edge"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Read / return"; text = "Reject even inside unbound"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Optional field"; text = "Fully initialized absence"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Meaning"; text = "Not an uninitialized nonnullable reference"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

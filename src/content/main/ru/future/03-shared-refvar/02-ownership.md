@@ -9,83 +9,31 @@
 Рассмотрим временную шкалу из v5.2: владелец x живёт от t0 до t9; r создаётся в t1; копия r записана в holder.edge в t2; последнее использование локального r происходит в t3, но holder.edge ещё используется до t7. Владелец не может закончить жизнь раньше последнего допустимого использования сохранённого borrow.
 
 
-```diagram
+```diagram cvis
+diagram "Последнее использование относится к значению"
 {
-  "title": "Последнее использование относится к значению",
-  "width": 660,
-  "controls": [
+    control scenario "Сценарий": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Сценарий",
-      "default": "0",
-      "options": [
-        {
-          "label": "Drop после t7",
-          "value": "0"
-        },
-        {
-          "label": "Drop в t4",
-          "value": "1"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Drop после t7"; value = "0"; }, { label = "Drop в t4"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "t1–t3",
-            "text": "Локальный r",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t2–t7",
-            "text": "Копия holder.edge",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t9",
-            "text": "Owner drop",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "t3",
-            "text": "Локальное имя больше не используется",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t4",
-            "text": "Owner drop",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t7",
-            "text": "Сохранённый holder.edge ещё нужен — отклонить",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "t1–t3"; text = "Локальный r"; tone = "read"; width = 540; },
+                { kind = "node"; title = "t2–t7"; text = "Копия holder.edge"; tone = "read"; width = 540; },
+                { kind = "node"; title = "t9"; text = "Owner drop"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "t3"; text = "Локальное имя больше не используется"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "t4"; text = "Owner drop"; tone = "error"; width = 540; },
+                { kind = "node"; title = "t7"; text = "Сохранённый holder.edge ещё нужен — отклонить"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -97,137 +45,41 @@
 В исходном INC показан RingOwner, владеющий пулом узлов. Next/Prev — невладеющие связи; цикл не означает цикл владения.
 
 
-```diagram
+```diagram cvis
+diagram "Владеющий корень графа"
 {
-  "title": "Владеющий корень графа",
-  "width": 660,
-  "controls": [
+    control scenario "Действие": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Действие",
-      "default": "0",
-      "options": [
-        {
-          "label": "Граф жив",
-          "value": "0"
-        },
-        {
-          "label": "Перенести root",
-          "value": "1"
-        },
-        {
-          "label": "Вернуть только ref",
-          "value": "2"
-        },
-        {
-          "label": "Drop с внешней ссылкой",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Граф жив"; value = "0"; }, { label = "Перенести root"; value = "1"; }, { label = "Вернуть только ref"; value = "2"; }, { label = "Drop с внешней ссылкой"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "RingOwner",
-            "text": "Владеет Pool и узлами 1, 2, 3",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Borrow links",
-            "text": "1 → 2 → 3 → 1",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Цикл допустим при доказанном lifetime",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Старый owner",
-            "text": "Перемещён",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Новый owner",
-            "text": "Тот же стабильный backing; все обязанности переданы",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Допустимо, если зависимые ссылки остаются valid",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Локальный root",
-            "text": "Не передан",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Option<ref Node> не владеет узлами",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Выход",
-            "text": "Недействительный borrowed return отклоняется",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Внешний borrow",
-            "text": "Будет использован позже",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Root drop",
-            "text": "Инвалидирует зависимый backing",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Отклонить",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "RingOwner"; text = "Владеет Pool и узлами 1, 2, 3"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Borrow links"; text = "1 → 2 → 3 → 1"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Цикл допустим при доказанном lifetime"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Старый owner"; text = "Перемещён"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Новый owner"; text = "Тот же стабильный backing; все обязанности переданы"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Допустимо, если зависимые ссылки остаются valid"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Локальный root"; text = "Не передан"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Option<ref Node> не владеет узлами"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Выход"; text = "Недействительный borrowed return отклоняется"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Внешний borrow"; text = "Будет использован позже"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Root drop"; text = "Инвалидирует зависимый backing"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Отклонить"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

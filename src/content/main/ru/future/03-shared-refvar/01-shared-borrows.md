@@ -18,143 +18,41 @@ second += 5;
 После двух операций health равен 85. reader наблюдает текущее значение, а не снимок: ref означает право только читать через этот путь, а не глобальную неизменяемость объекта.
 
 
-```diagram
+```diagram cvis
+diagram "Три ссылки, одно значение"
 {
-  "title": "Три ссылки, одно значение",
-  "width": 660,
-  "controls": [
+    control health "Health": number
     {
-      "kind": "number",
-      "id": "health",
-      "label": "Health",
-      "default": 100,
-      "min": -1000,
-      "max": 1000,
-      "visibleWhen": false
+        default = 100;
+        min = -1000;
+        max = 1000;
+        visibleWhen = false;
     }
-  ],
-  "actions": [
+
+    action first "first -= 20" when (health > -981)
     {
-      "id": "first",
-      "label": "first -= 20",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "health"
-          },
-          -981
-        ]
-      },
-      "updates": [
-        {
-          "target": "health",
-          "op": "increment",
-          "value": -20
-        }
-      ]
-    },
-    {
-      "id": "second",
-      "label": "second += 5",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "health"
-          },
-          996
-        ]
-      },
-      "updates": [
-        {
-          "target": "health",
-          "op": "increment",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сброс",
-      "updates": [
-        {
-          "target": "health",
-          "op": "reset"
-        }
-      ]
+        health -= 20;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 10,
-        "children": [
-          {
-            "kind": "node",
-            "id": "borrow-0",
-            "title": "first (refvar)",
-            "text": {
-              "$concat": [
-                {
-                  "$var": "health"
-                }
-              ]
-            },
-            "tone": "write",
-            "width": 180
-          },
-          {
-            "kind": "node",
-            "id": "borrow-1",
-            "title": "second (refvar)",
-            "text": {
-              "$concat": [
-                {
-                  "$var": "health"
-                }
-              ]
-            },
-            "tone": "write",
-            "width": 180
-          },
-          {
-            "kind": "node",
-            "id": "borrow-2",
-            "title": "reader (ref)",
-            "text": {
-              "$concat": [
-                {
-                  "$var": "health"
-                }
-              ]
-            },
-            "tone": "read",
-            "width": 180
-          }
-        ]
-      },
-      {
-        "kind": "metric",
-        "title": "health",
-        "code": {
-          "$concat": [
-            {
-              "$var": "health"
-            }
-          ]
-        },
-        "width": 240
-      },
-      {
-        "kind": "text",
-        "text": "reader видит изменения, но сам не записывает."
-      }
-    ]
-  }
+
+    action second "second += 5" when (health < 996)
+    {
+        health += 5;
+    }
+
+    action resetValues "Сброс"
+    {
+        reset health;
+    }
+
+    column
+    {
+        gap = 12;
+        children = [
+            { kind = "row"; gap = 10; children = [{ kind = "node"; id = "borrow-0"; title = "first (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-1"; title = "second (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-2"; title = "reader (ref)"; text = concat(health); tone = "read"; width = 180; }]; },
+            { kind = "metric"; title = "health"; code = concat(health); width = 240; },
+            { kind = "text"; text = "reader видит изменения, но сам не записывает."; }
+        ];
+    }
 }
 ```
 
@@ -193,110 +91,36 @@ enemy.Health -= 10;
 Если RemoveAllEnemies может инвалидировать backing, а ссылка используется позже, код отклоняется. Даже совпадающий адрес после новой allocation не восстанавливает старую ссылку.
 
 
-```diagram
+```diagram cvis
+diagram "Изменение против инвалидирования"
 {
-  "title": "Изменение против инвалидирования",
-  "width": 660,
-  "controls": [
+    control scenario "Операция": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Операция",
-      "default": "0",
-      "options": [
-        {
-          "label": "Stable write",
-          "value": "0"
-        },
-        {
-          "label": "Reallocate",
-          "value": "1"
-        },
-        {
-          "label": "Последнее использование прошло",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Stable write"; value = "0"; }, { label = "Reallocate"; value = "1"; }, { label = "Последнее использование прошло"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Borrow",
-            "text": "refvar на живой слот",
-            "tone": "write",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Меняется скаляр, слот остаётся живым",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Последующее использование допустимо при прочих доказательствах",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Borrow",
-            "text": "Ссылка на старый backing",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Старая allocation заканчивается",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Позднее использование запрещено",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Borrow",
-            "text": "Ни одной живой копии больше нет (доказано)",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Переразмещение",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Не блокируется этой ссылкой",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Borrow"; text = "refvar на живой слот"; tone = "write"; width = 540; },
+                { kind = "node"; title = "Операция"; text = "Меняется скаляр, слот остаётся живым"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Последующее использование допустимо при прочих доказательствах"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Borrow"; text = "Ссылка на старый backing"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Операция"; text = "Старая allocation заканчивается"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Позднее использование запрещено"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Borrow"; text = "Ни одной живой копии больше нет (доказано)"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Операция"; text = "Переразмещение"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Не блокируется этой ссылкой"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

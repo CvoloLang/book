@@ -15,103 +15,35 @@
 Обычная запись в уже initialized reference-поле с доказанной единственной целью и корректным lifetime должна быть допустима в safe. Для U2 сохраняется анализ всех may-targets; unbound не делает неопределённые эффекты известными. U3 допускает только временное внутреннее состояние, которое нельзя прочитать, вернуть или показать opaque callback до законной инициализации.
 
 
-```diagram
+```diagram cvis
+diagram "Отложенная инициализация"
 {
-  "title": "Отложенная инициализация",
-  "width": 660,
-  "controls": [
+    control scenario "Путь": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Путь",
-      "default": "0",
-      "options": [
-        {
-          "label": "Обе ветви",
-          "value": "0"
-        },
-        {
-          "label": "Только if",
-          "value": "1"
-        },
-        {
-          "label": "Option.None",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Обе ветви"; value = "0"; }, { label = "Только if"; value = "1"; }, { label = "Option.None"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Создание",
-            "text": "Обязательная связь ещё не задана",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "if / else",
-            "text": "На каждой ветви задаётся допустимый borrow",
-            "tone": "write",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Публикация",
-            "text": "Допустима после доказательства полной инициализации",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Создание",
-            "text": "Поле ещё не задано",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Join",
-            "text": "На одной ветви связь отсутствует",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Read / return",
-            "text": "Отклонить, даже внутри unbound",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Optional field",
-            "text": "Полностью инициализированное отсутствие",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Смысл",
-            "text": "Не равно uninitialized nonnullable reference",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Создание"; text = "Обязательная связь ещё не задана"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "if / else"; text = "На каждой ветви задаётся допустимый borrow"; tone = "write"; width = 540; },
+                { kind = "node"; title = "Публикация"; text = "Допустима после доказательства полной инициализации"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Создание"; text = "Поле ещё не задано"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Join"; text = "На одной ветви связь отсутствует"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Read / return"; text = "Отклонить, даже внутри unbound"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Optional field"; text = "Полностью инициализированное отсутствие"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Смысл"; text = "Не равно uninitialized nonnullable reference"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

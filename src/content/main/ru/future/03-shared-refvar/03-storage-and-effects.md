@@ -22,110 +22,36 @@
 Важны достижимость и действительные эффекты, а не имя функции. ReadPosition может не затрагивать Health; UpdatePhysics может изменять Position/Velocity без инвалидирования Health. Reserve может уничтожить старый backing; callback может сохранить ссылку дольше вызова. При непрозрачной реализации и достижимой области анализ не вправе предполагать отсутствие эффекта. Если изолированный локальный объект доказанно недостижим для вызова, отсутствие summary само по себе не делает этот объект недействительным.
 
 
-```diagram
+```diagram cvis
+diagram "Что делает вызываемая функция"
 {
-  "title": "Что делает вызываемая функция",
-  "width": 660,
-  "controls": [
+    control scenario "Вызов": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Вызов",
-      "default": "0",
-      "options": [
-        {
-          "label": "UpdatePhysics",
-          "value": "0"
-        },
-        {
-          "label": "Reserve",
-          "value": "1"
-        },
-        {
-          "label": "Opaque call",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "UpdatePhysics"; value = "0"; }, { label = "Reserve"; value = "1"; }, { label = "Opaque call"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Зависимость",
-            "text": "hp → Player.Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Verified effects",
-            "text": "Стабильные записи Position/Velocity, без инвалидирования",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Поздний hp",
-            "text": "Допустим при обычных доказательствах",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Зависимость",
-            "text": "element → buffer.backing",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "May invalidate",
-            "text": "Старая allocation может закончиться",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Поздний element",
-            "text": "Отклонить",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Зависимость",
-            "text": "Достижимая область",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Effects",
-            "text": "Неизвестны; нельзя считать пустыми",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Позднее использование",
-            "text": "Отклонить при отсутствии достаточной гарантии",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Зависимость"; text = "hp → Player.Health"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Verified effects"; text = "Стабильные записи Position/Velocity, без инвалидирования"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Поздний hp"; text = "Допустим при обычных доказательствах"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Зависимость"; text = "element → buffer.backing"; tone = "read"; width = 540; },
+                { kind = "node"; title = "May invalidate"; text = "Старая allocation может закончиться"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Поздний element"; text = "Отклонить"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Зависимость"; text = "Достижимая область"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Effects"; text = "Неизвестны; нельзя считать пустыми"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Позднее использование"; text = "Отклонить при отсутствии достаточной гарантии"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -137,96 +63,34 @@
 В ECS полезно отличать корректность памяти от того, какая сущность сейчас хранится в слоте.
 
 
-```diagram
+```diagram cvis
+diagram "Swap-remove и идентичность"
 {
-  "title": "Swap-remove и идентичность",
-  "width": 660,
-  "controls": [
+    control scenario "Сценарий": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Сценарий",
-      "default": "0",
-      "options": [
-        {
-          "label": "Storage invalidated",
-          "value": "0"
-        },
-        {
-          "label": "Slot stays live",
-          "value": "1"
-        },
-        {
-          "label": "Generation handle",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Storage invalidated"; value = "0"; }, { label = "Slot stays live"; value = "1"; }, { label = "Generation handle"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Slot",
-            "text": "Старый адрес больше недействителен",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "refvar",
-            "text": "Поздний доступ отклоняется",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Slot",
-            "text": "Теперь содержит другую сущность",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "refvar",
-            "text": "Memory safety не гарантирует прежний EntityId",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "API",
-            "text": "Может вводить отдельную epoch policy",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Handle",
-            "text": "Старая generation",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Resolve",
-            "text": "None / ошибка по контракту библиотеки",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Slot"; text = "Старый адрес больше недействителен"; tone = "error"; width = 540; },
+                { kind = "node"; title = "refvar"; text = "Поздний доступ отклоняется"; tone = "error"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Slot"; text = "Теперь содержит другую сущность"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "refvar"; text = "Memory safety не гарантирует прежний EntityId"; tone = "read"; width = 540; },
+                { kind = "node"; title = "API"; text = "Может вводить отдельную epoch policy"; tone = "neutral"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Handle"; text = "Старая generation"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Resolve"; text = "None / ошибка по контракту библиотеки"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

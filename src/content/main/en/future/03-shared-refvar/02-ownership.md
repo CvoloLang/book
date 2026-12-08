@@ -9,83 +9,31 @@ One live move-only resource has one responsibility for destruction. A copied ref
 Consider the v5.2 timeline: owner x lives from t0 to t9; r is created at t1; a copy of r is stored in holder.edge at t2; the last local use of r is t3, but holder.edge remains usable until t7. The owner cannot die before the last legal use of the retained borrow.
 
 
-```diagram
+```diagram cvis
+diagram "Last use belongs to the value"
 {
-  "title": "Last use belongs to the value",
-  "width": 660,
-  "controls": [
+    control scenario "Scenario": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Scenario",
-      "default": "0",
-      "options": [
-        {
-          "label": "Drop after t7",
-          "value": "0"
-        },
-        {
-          "label": "Drop at t4",
-          "value": "1"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Drop after t7"; value = "0"; }, { label = "Drop at t4"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "t1–t3",
-            "text": "Local r",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t2–t7",
-            "text": "Copy holder.edge",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t9",
-            "text": "Owner drop",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "t3",
-            "text": "Local name is no longer used",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t4",
-            "text": "Owner drop",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "t7",
-            "text": "Retained holder.edge still needed — reject",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "t1–t3"; text = "Local r"; tone = "read"; width = 540; },
+                { kind = "node"; title = "t2–t7"; text = "Copy holder.edge"; tone = "read"; width = 540; },
+                { kind = "node"; title = "t9"; text = "Owner drop"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "t3"; text = "Local name is no longer used"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "t4"; text = "Owner drop"; tone = "error"; width = 540; },
+                { kind = "node"; title = "t7"; text = "Retained holder.edge still needed — reject"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -97,137 +45,41 @@ Dependencies survive generic wrappers, Option, unions, captures, callbacks and r
 The source INC shows RingOwner owning a node pool. Next/Prev are non-owning edges; a borrow cycle is not an ownership cycle.
 
 
-```diagram
+```diagram cvis
+diagram "Owning graph root"
 {
-  "title": "Owning graph root",
-  "width": 660,
-  "controls": [
+    control scenario "Action": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Action",
-      "default": "0",
-      "options": [
-        {
-          "label": "Live graph",
-          "value": "0"
-        },
-        {
-          "label": "Move root",
-          "value": "1"
-        },
-        {
-          "label": "Return only ref",
-          "value": "2"
-        },
-        {
-          "label": "Drop with external borrow",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Live graph"; value = "0"; }, { label = "Move root"; value = "1"; }, { label = "Return only ref"; value = "2"; }, { label = "Drop with external borrow"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "RingOwner",
-            "text": "Owns Pool and nodes 1, 2, 3",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Borrow links",
-            "text": "1 → 2 → 3 → 1",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Cycle allowed with proved lifetime",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Old owner",
-            "text": "Moved",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "New owner",
-            "text": "Same stable backing; obligations transferred",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Allowed if dependent references remain valid",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Local root",
-            "text": "Not transferred",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Option<ref Node> does not own nodes",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Exit",
-            "text": "Invalid borrowed return rejected",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "External borrow",
-            "text": "Used later",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Root drop",
-            "text": "Invalidates dependent backing",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Reject",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "RingOwner"; text = "Owns Pool and nodes 1, 2, 3"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Borrow links"; text = "1 → 2 → 3 → 1"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Cycle allowed with proved lifetime"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Old owner"; text = "Moved"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "New owner"; text = "Same stable backing; obligations transferred"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Allowed if dependent references remain valid"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Local root"; text = "Not transferred"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Option<ref Node> does not own nodes"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Exit"; text = "Invalid borrowed return rejected"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "External borrow"; text = "Used later"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Root drop"; text = "Invalidates dependent backing"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Reject"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

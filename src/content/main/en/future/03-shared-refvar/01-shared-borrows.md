@@ -18,143 +18,41 @@ second += 5;
 After both operations health is 85. reader observes the current value, not a snapshot: ref means read-only access through that path, not global immutability.
 
 
-```diagram
+```diagram cvis
+diagram "Three borrows, one value"
 {
-  "title": "Three borrows, one value",
-  "width": 660,
-  "controls": [
+    control health "Health": number
     {
-      "kind": "number",
-      "id": "health",
-      "label": "Health",
-      "default": 100,
-      "min": -1000,
-      "max": 1000,
-      "visibleWhen": false
+        default = 100;
+        min = -1000;
+        max = 1000;
+        visibleWhen = false;
     }
-  ],
-  "actions": [
+
+    action first "first -= 20" when (health > -981)
     {
-      "id": "first",
-      "label": "first -= 20",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "health"
-          },
-          -981
-        ]
-      },
-      "updates": [
-        {
-          "target": "health",
-          "op": "increment",
-          "value": -20
-        }
-      ]
-    },
-    {
-      "id": "second",
-      "label": "second += 5",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "health"
-          },
-          996
-        ]
-      },
-      "updates": [
-        {
-          "target": "health",
-          "op": "increment",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "health",
-          "op": "reset"
-        }
-      ]
+        health -= 20;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 10,
-        "children": [
-          {
-            "kind": "node",
-            "id": "borrow-0",
-            "title": "first (refvar)",
-            "text": {
-              "$concat": [
-                {
-                  "$var": "health"
-                }
-              ]
-            },
-            "tone": "write",
-            "width": 180
-          },
-          {
-            "kind": "node",
-            "id": "borrow-1",
-            "title": "second (refvar)",
-            "text": {
-              "$concat": [
-                {
-                  "$var": "health"
-                }
-              ]
-            },
-            "tone": "write",
-            "width": 180
-          },
-          {
-            "kind": "node",
-            "id": "borrow-2",
-            "title": "reader (ref)",
-            "text": {
-              "$concat": [
-                {
-                  "$var": "health"
-                }
-              ]
-            },
-            "tone": "read",
-            "width": 180
-          }
-        ]
-      },
-      {
-        "kind": "metric",
-        "title": "health",
-        "code": {
-          "$concat": [
-            {
-              "$var": "health"
-            }
-          ]
-        },
-        "width": 240
-      },
-      {
-        "kind": "text",
-        "text": "reader observes updates but cannot write."
-      }
-    ]
-  }
+
+    action second "second += 5" when (health < 996)
+    {
+        health += 5;
+    }
+
+    action resetValues "Reset"
+    {
+        reset health;
+    }
+
+    column
+    {
+        gap = 12;
+        children = [
+            { kind = "row"; gap = 10; children = [{ kind = "node"; id = "borrow-0"; title = "first (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-1"; title = "second (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-2"; title = "reader (ref)"; text = concat(health); tone = "read"; width = 180; }]; },
+            { kind = "metric"; title = "health"; code = concat(health); width = 240; },
+            { kind = "text"; text = "reader observes updates but cannot write."; }
+        ];
+    }
 }
 ```
 
@@ -193,110 +91,36 @@ enemy.Health -= 10;
 If RemoveAllEnemies may invalidate backing and the reference is used later, reject. Reusing the same numeric address in a new allocation does not restore the old reference.
 
 
-```diagram
+```diagram cvis
+diagram "Mutation versus invalidation"
 {
-  "title": "Mutation versus invalidation",
-  "width": 660,
-  "controls": [
+    control scenario "Operation": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Operation",
-      "default": "0",
-      "options": [
-        {
-          "label": "Stable write",
-          "value": "0"
-        },
-        {
-          "label": "Reallocate",
-          "value": "1"
-        },
-        {
-          "label": "Past last use",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Stable write"; value = "0"; }, { label = "Reallocate"; value = "1"; }, { label = "Past last use"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Borrow",
-            "text": "refvar to live slot",
-            "tone": "write",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Scalar changes, slot stays live",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Later use allowed when other proofs hold",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Borrow",
-            "text": "Reference to old backing",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Old allocation ends",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Later use is invalid",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Borrow",
-            "text": "No surviving copy remains usable (proved)",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Relocation",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Not blocked by this borrow",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Borrow"; text = "refvar to live slot"; tone = "write"; width = 540; },
+                { kind = "node"; title = "Operation"; text = "Scalar changes, slot stays live"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Later use allowed when other proofs hold"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Borrow"; text = "Reference to old backing"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Operation"; text = "Old allocation ends"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Later use is invalid"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Borrow"; text = "No surviving copy remains usable (proved)"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Operation"; text = "Relocation"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Not blocked by this borrow"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
