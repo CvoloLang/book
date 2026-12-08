@@ -63,12 +63,29 @@ int main()
 
 В режиме `unbound` компилятор не применяет обычную проверку исключительности заимствования к таким локальным ссылкам. Обе ссылки обращаются к `value`, поэтому изменение через `first` видно при чтении через `second`, и наоборот.
 
-```text
-first  --------+
-               v
-             value: 42
-               ^
-second --------+
+```diagram cvis
+diagram "Две ссылки на одну переменную"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "value = 0"; value = 0; }, { label = "first = 10"; value = 1; }, { label = "second = first + 32"; value = 2; }];
+        default = 0;
+    }
+    edges = [{ from = "firstRef"; to = "sharedValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = stage == 1 ? "write" : "read"; style = { strokeWidth = 2.5; }; }, { from = "secondRef"; to = "sharedValue"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = stage == 2 ? "write" : "read"; style = { strokeWidth = 2.5; }; }];
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 48;
+            node firstRef "first" { code = "refvar int"; width = 128; height = 64; tone = stage == 1 ? "write" : "read"; style = { padding = 6; }; }
+            node sharedValue "value: int" { code = at(["0", "10", "42"], stage); width = 136; height = 64; tone = "success"; style = { padding = 6; }; }
+            node secondRef "second" { code = "refvar int"; width = 128; height = 64; tone = stage == 2 ? "write" : "read"; style = { padding = 6; }; }
+        }
+        code { language = "cvolo"; lineNumbers = false; code = "first = 10;\nsecond = first + 32;"; highlightLines = stage == 0 ? [] : [stage]; width = 380; style = { fontSize = 14; }; }
+    }
+}
 ```
 
 Обратите внимание: это не копирование значений. Изменяемые ссылки сохраняют свою семантику `refvar`. Разработчик отвечает за то, чтобы операции через пересекающиеся пути доступа выполнялись в корректном порядке и не нарушали инварианты структуры данных.
@@ -147,12 +164,23 @@ int main()
 
 Первое присваивание связывает поле `Next` первого узла со вторым узлом. Второе устанавливает обратную связь. При вычислении `forward` получаем `1 + 2 = 3`, а `backward` обращается к первому узлу и возвращает `1`. При этом оба узла остаются локальными значениями функции.
 
-```text
-        Next
-first --------> second
-  ^                |
-  +----------------+
-        Prev
+```diagram cvis
+diagram "Двунаправленная связь"
+{
+    edges = [{ from = "firstNode"; to = "secondNode"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; label = "Next"; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "secondNode"; to = "firstNode"; fromSide = "bottom"; toSide = "bottom"; arrow = true; gap = 3; label = "Prev"; tone = "owner"; style = { strokeWidth = 2.5; }; }];
+    column
+    {
+        width = 660;
+        gap = 60;
+        row
+        {
+            gap = 130;
+            node firstNode "first: Node" { code = "Value = 1"; width = 160; height = 70; style = { padding = 8; }; }
+            node secondNode "second: Node" { code = "Value = 2"; width = 160; height = 70; style = { padding = 8; }; }
+        }
+        code { language = "cvolo"; lineNumbers = false; code = "first.Next = refvar second;\nsecond.Prev = refvar first;"; width = 440; style = { fontSize = 14; }; }
+    }
+}
 ```
 
 В данном ограниченном примере компилятор допускает отложенное заполнение ссылочных полей. Используются только два явно установленных пути доступа: `first.Next` и `second.Prev`. Читать незаполненные `first.Prev` и `second.Next` нельзя. Не следует воспринимать такую инициализацию как способ создать безопасную пустую ссылку.

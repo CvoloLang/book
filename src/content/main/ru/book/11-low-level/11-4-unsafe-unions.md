@@ -38,7 +38,10 @@ diagram "Перекрытие полей unsafe union"
             node "Floating" { code = "4..7"; width = 220; height = 48; tone = "owner"; style = { padding = 5; }; }
         }
         text "unsafe union — 4 байта";
-        node "Integer / Floating" { code = "0..3"; width = 220; height = 52; tone = "read"; style = { padding = 5; }; }
+        cells
+        {
+            node "Integer / Floating" { code = "0..3"; width = 220; height = 48; tone = "read"; style = { padding = 5; }; }
+        }
         text { width = 510; text = "Оба поля union используют одну область памяти; отдельного тега нет."; }
     }
 }
@@ -132,16 +135,23 @@ diagram "Запись в перекрывающиеся поля"
         default = 0;
     }
 
+    edges = [{ from = "codeView"; to = "sharedBytes"; fromSide = "top"; toSide = "bottom"; arrow = true; gap = 3; tone = "read"; }, { from = "sequenceView"; to = "sharedBytes"; fromSide = "top"; toSide = "bottom"; arrow = true; gap = 3; tone = "read"; }];
+
     column
     {
         width = 660;
-        gap = 10;
-        node "MessageValue" { code = selected == 0 ? "42" : "7"; text = "Общие 4 байта"; width = 200; height = 70; tone = "write"; style = { padding = 6; }; }
-        row
+        gap = 12;
+        code { language = "cvolo"; lineNumbers = false; code = "value.Code = 42;\nvalue.Sequence = 7;"; highlightLines = [selected + 1]; width = 380; style = { fontSize = 14; }; }
+        column
         {
-            gap = 12;
-            node "value.Code" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
-            node "value.Sequence" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+            gap = 48;
+            node sharedBytes "MessageValue" { code = selected == 0 ? "42" : "7"; text = "Общие 4 байта"; width = 200; height = 70; tone = "write"; style = { padding = 6; }; }
+            row
+            {
+                gap = 12;
+                node codeView "value.Code" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+                node sequenceView "value.Sequence" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+            }
         }
         text "Два имени поля, одно значение в памяти.";
     }

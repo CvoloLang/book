@@ -63,12 +63,29 @@ int main()
 
 In `unbound`, the compiler does not apply ordinary exclusive borrowing checks to these local references. Both refer to `value`, so a modification through `first` is visible when reading through `second`, and vice versa.
 
-```text
-first  --------+
-               v
-             value: 42
-               ^
-second --------+
+```diagram cvis
+diagram "Two references to one variable"
+{
+    control stage "Step": steps
+    {
+        options = [{ label = "value = 0"; value = 0; }, { label = "first = 10"; value = 1; }, { label = "second = first + 32"; value = 2; }];
+        default = 0;
+    }
+    edges = [{ from = "firstRef"; to = "sharedValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = stage == 1 ? "write" : "read"; style = { strokeWidth = 2.5; }; }, { from = "secondRef"; to = "sharedValue"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = stage == 2 ? "write" : "read"; style = { strokeWidth = 2.5; }; }];
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 48;
+            node firstRef "first" { code = "refvar int"; width = 128; height = 64; tone = stage == 1 ? "write" : "read"; style = { padding = 6; }; }
+            node sharedValue "value: int" { code = at(["0", "10", "42"], stage); width = 136; height = 64; tone = "success"; style = { padding = 6; }; }
+            node secondRef "second" { code = "refvar int"; width = 128; height = 64; tone = stage == 2 ? "write" : "read"; style = { padding = 6; }; }
+        }
+        code { language = "cvolo"; lineNumbers = false; code = "first = 10;\nsecond = first + 32;"; highlightLines = stage == 0 ? [] : [stage]; width = 380; style = { fontSize = 14; }; }
+    }
+}
 ```
 
 Notice that this is not value copying. The mutable references retain their `refvar` semantics. The developer is responsible for ensuring that operations through overlapping access paths occur in the correct order and preserve data structure invariants.
@@ -147,12 +164,23 @@ int main()
 
 The first assignment connects the first node's `Next` field to the second node. The second establishes the reverse connection. Calculating `forward` gives `1 + 2 = 3`, while `backward` refers to the first node and returns `1`. Both nodes remain local values of the function.
 
-```text
-        Next
-first --------> second
-  ^                |
-  +----------------+
-        Prev
+```diagram cvis
+diagram "Bidirectional link"
+{
+    edges = [{ from = "firstNode"; to = "secondNode"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; label = "Next"; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "secondNode"; to = "firstNode"; fromSide = "bottom"; toSide = "bottom"; arrow = true; gap = 3; label = "Prev"; tone = "owner"; style = { strokeWidth = 2.5; }; }];
+    column
+    {
+        width = 660;
+        gap = 60;
+        row
+        {
+            gap = 130;
+            node firstNode "first: Node" { code = "Value = 1"; width = 160; height = 70; style = { padding = 8; }; }
+            node secondNode "second: Node" { code = "Value = 2"; width = 160; height = 70; style = { padding = 8; }; }
+        }
+        code { language = "cvolo"; lineNumbers = false; code = "first.Next = refvar second;\nsecond.Prev = refvar first;"; width = 440; style = { fontSize = 14; }; }
+    }
+}
 ```
 
 In this limited example, the compiler permits deferred initialization of the reference fields. Only two explicitly established access paths are used: `first.Next` and `second.Prev`. The uninitialized `first.Prev` and `second.Next` fields must not be read. Do not treat this initialization pattern as a way to create a safe empty reference.
