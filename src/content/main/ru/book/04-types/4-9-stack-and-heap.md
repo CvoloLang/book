@@ -286,7 +286,7 @@ diagram "Время жизни буфера objectIds"
                 node buffer "heap int[3]" { tone = stage == 1 || stage == 2 ? "owner" : "neutral"; moved = stage == 3; }
                 cells
                 {
-                    children = (stage == 1 || stage == 2 ? range(1, 4).map(item => { kind = "node"; title = stage == 1 ? "?" : formatNumber(item); tone = stage == 1 ? "neutral" : "success"; }) : []);
+                    children = range(1, 4).map(item => { kind = "node"; title = stage == 2 ? formatNumber(item) : (stage == 1 ? "?" : "—"); tone = stage == 2 ? "success" : "neutral"; });
                 }
                 text { text = stage == 0 ? "Буфер ещё не выделен." : stage == 1 ? "Элементы не инициализированы." : stage == 2 ? "Все три элемента записаны." : "Память освобождена: владение не передавалось."; }
             }

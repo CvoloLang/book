@@ -219,14 +219,14 @@ diagram "Тег и содержимое CellValue"
 
     val name = at(["Number", "Text", "Empty"], variant);
 
-    edges = [{ from = (variant == 0 ? "number" : (variant == 1 ? "message" : "empty")); to = "tag"; fromSide = "bottom"; toSide = "top"; }];
+    edges = [{ from = (variant == 0 ? "numberCase" : (variant == 1 ? "message" : "empty")); to = "tag"; fromSide = "bottom"; toSide = "top"; }];
 
     column
     {
         gap = 36;
         row
         {
-            node number "int Number" { tone = variant == 0 ? "success" : "neutral"; }
+            node numberCase "int Number" { tone = variant == 0 ? "success" : "neutral"; }
             node message "string Text" { tone = variant == 1 ? "success" : "neutral"; }
             node empty "void Empty" { tone = variant == 2 ? "success" : "neutral"; }
         }

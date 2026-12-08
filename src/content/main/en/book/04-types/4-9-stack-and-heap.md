@@ -286,7 +286,7 @@ diagram "Lifetime of the objectIds buffer"
                 node buffer "heap int[3]" { tone = stage == 1 || stage == 2 ? "owner" : "neutral"; moved = stage == 3; }
                 cells
                 {
-                    children = (stage == 1 || stage == 2 ? range(1, 4).map(item => { kind = "node"; title = stage == 1 ? "?" : formatNumber(item); tone = stage == 1 ? "neutral" : "success"; }) : []);
+                    children = range(1, 4).map(item => { kind = "node"; title = stage == 2 ? formatNumber(item) : (stage == 1 ? "?" : "—"); tone = stage == 2 ? "success" : "neutral"; });
                 }
                 text { text = stage == 0 ? "Buffer not allocated yet." : stage == 1 ? "Elements are uninitialized." : stage == 2 ? "All three elements have been written." : "Memory released: ownership was not transferred."; }
             }
