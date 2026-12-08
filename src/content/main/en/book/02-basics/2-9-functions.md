@@ -46,6 +46,42 @@ The call `Multiply(3, 4)` passes two numbers to the function. It calculates thei
 
 The `main()` function has a special role: program execution begins there. We introduced this entry point in section [1.1 "Hello World"](../01-introduction/1-1-hello-world.md).
 
+```diagram cvis
+diagram "Passing arguments and returning a value"
+{
+    control stage "Step": steps
+    {
+        options = [{ label = "Arguments"; value = 0; }, { label = "Multiply(3, 4)"; value = 1; }, { label = "return 12"; value = 2; }];
+        default = 0;
+    }
+
+    edges = (stage == 1 ? [{ from = "arguments"; to = "parameters"; fromSide = "bottom"; toSide = "top"; }] : stage == 2 ? [{ from = "result"; to = "first"; fromSide = "top"; toSide = "bottom"; }] : []);
+
+    column
+    {
+        gap = 48;
+        group "main()"
+        {
+            row
+            {
+                node arguments "Multiply(3, 4)" { code = "3, 4"; tone = stage == 1 ? "read" : "neutral"; }
+                node first "first" { code = stage == 2 ? "12" : "—"; tone = stage == 2 ? "success" : "neutral"; }
+            }
+        }
+
+        group "Multiply"
+        {
+            column
+            {
+                node parameters "Parameters" { code = stage == 1 ? "left = 3; right = 4" : "—"; tone = stage == 1 ? "read" : "neutral"; }
+                node result "return left * right" { code = stage == 0 ? "—" : "3 * 4 = 12"; tone = stage == 2 ? "success" : "neutral"; }
+            }
+        }
+        text { text = stage == 0 ? "Before the call, the parameters do not exist yet." : stage == 1 ? "Arguments initialize the call parameters." : "The call has ended and its result is stored in first."; }
+    }
+}
+```
+
 ## Function Parameters and Call Arguments
 
 **Parameters** are the names declared inside the parentheses after a function's name. They let the function receive values to work with. In an ordinary function declaration, each parameter must have an explicitly specified type.

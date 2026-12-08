@@ -22,6 +22,30 @@ var current = start;
 
 Переменная `start` инициализируется значением `10`, а `current` - значением `start`. Компилятор определяет тип обеих переменных как `int`.
 
+```diagram cvis
+diagram "Независимые значения start и current"
+{
+    control current "Новое значение current": slider
+    {
+        min = 0;
+        max = 20;
+        default = 10;
+    }
+
+    column
+    {
+        gap = 16;
+        row
+        {
+            node "val start" { code = "10"; tone = "read"; width = 140; }
+            node "var current" { code = formatNumber(current); tone = "success"; width = 140; }
+        }
+        text { text = concat("current = ", current, ";"); }
+        text "Начальное значение скопировано. Изменение current не затрагивает start; присваивание start запрещено.";
+    }
+}
+```
+
 ## `val` - неизменяемые переменные
 
 Ключевое слово `val` используется для объявления **неизменяемой переменной**. После инициализации ей нельзя присвоить новое значение. Попытка изменить такую переменную приводит к ошибке компиляции.

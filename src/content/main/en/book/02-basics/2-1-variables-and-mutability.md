@@ -22,6 +22,30 @@ var current = start;
 
 The variable `start` is initialized to `10`, while `current` is initialized to the value of `start`. The compiler infers `int` as the type of both variables.
 
+```diagram cvis
+diagram "Independent start and current values"
+{
+    control current "New current value": slider
+    {
+        min = 0;
+        max = 20;
+        default = 10;
+    }
+
+    column
+    {
+        gap = 16;
+        row
+        {
+            node "val start" { code = "10"; tone = "read"; width = 140; }
+            node "var current" { code = formatNumber(current); tone = "success"; width = 140; }
+        }
+        text { text = concat("current = ", current, ";"); }
+        text "The initial integer is copied. Changing current does not affect start; assigning to start is forbidden.";
+    }
+}
+```
+
 ## `val` - Immutable variables
 
 The `val` keyword declares an **immutable variable**. Once initialized, it cannot be assigned a new value. Attempting to reassign it results in a compilation error.

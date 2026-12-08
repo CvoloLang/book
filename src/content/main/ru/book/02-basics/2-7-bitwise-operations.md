@@ -26,6 +26,54 @@
 
 Операторы `&` и `|` встречались и при работе с `bool` в разделе [2.5 «Сравнения и логические выражения»](2-5-comparisons-and-logic.md). Здесь они применяются к целым числам и обрабатывают каждый бит отдельно.
 
+```diagram cvis
+diagram "Побитовые операции над младшими четырьмя битами"
+{
+    control a "A": bits
+    {
+        count = 4;
+        default = 12;
+    }
+
+    control b "B": bits
+    {
+        count = 4;
+        default = 10;
+    }
+
+    control op "Оператор": tabs
+    {
+        options = [{ label = "AND (&)"; value = "and"; }, { label = "OR (|)"; value = "or"; }, { label = "XOR (^)"; value = "xor"; }];
+        default = "and";
+    }
+
+    val left = mask(a, "unsigned");
+    val right = mask(b, "unsigned");
+    val result = (op == "and" ? bitAnd(left, right, 4) : (op == "or" ? bitOr(left, right, 4) : bitXor(left, right, 4)));
+
+    column
+    {
+        gap = 12;
+        text { text = concat("A = ", left); }
+        cells
+        {
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(left, i, 4), 1, 4)); tone = bitAnd(shiftRight(left, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+        }
+        text { text = concat("B = ", right); }
+        cells
+        {
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(right, i, 4), 1, 4)); tone = bitAnd(shiftRight(right, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+        }
+        divider;
+        text { text = concat("A ", op == "and" ? "&" : op == "or" ? "|" : "^", " B = ", result); }
+        cells
+        {
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "success" : "neutral"; });
+        }
+    }
+}
+```
+
 ## Сдвиги битов
 
 Сдвиг перемещает биты числа на указанное количество позиций:
@@ -39,6 +87,49 @@
 Для неотрицательных чисел `>>` и `>>>` часто дают одинаковый результат. Различие видно на отрицательных значениях: `>>` сохраняет знаковый бит, а `>>>` заполняет освободившиеся позиции нулями. Например, для 32-битного `int` выражения `-8 >> 1` и `-8 >>> 1` дают `-4` и `2147483644` соответственно.
 
 Сдвиг `1 << n` особенно удобен для создания маски с единственной единицей в позиции `n`.
+
+```diagram cvis
+diagram "Сдвиг битов"
+{
+    control a "A": bits
+    {
+        count = 4;
+        default = 3;
+    }
+
+    control count "Позиций": slider
+    {
+        min = 0;
+        max = 3;
+        default = 2;
+    }
+
+    control direction "Направление": tabs
+    {
+        options = [{ label = "<<"; value = "left"; }, { label = ">>"; value = "right"; }];
+        default = "left";
+    }
+
+    val value = mask(a, "unsigned");
+    val result = (direction == "left" ? shiftLeft(value, count, 8) : shiftRight(value, count, 8));
+
+    column
+    {
+        gap = 12;
+        text { text = concat("A = ", value); }
+        cells
+        {
+            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(value, i, 8), 1, 8)); tone = bitAnd(shiftRight(value, i, 8), 1, 8) == 1 ? "read" : "neutral"; });
+        }
+        text { text = concat(direction == "left" ? "<<" : ">>", " ", count, " = ", result); }
+        cells
+        {
+            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "success" : "neutral"; });
+        }
+        text "Показаны младшие восемь битов неотрицательных int; старшие биты равны нулю.";
+    }
+}
+```
 
 ## Пример: хранение состояния устройства
 

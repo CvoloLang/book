@@ -56,6 +56,38 @@ prices[1] = 90; // Not allowed: var was not specified
 
 The declarations `int[3] prices = { 120, 80, 160 };` and `val int[3] prices = { 120, 80, 160 };` are **equivalent**: both declare an immutable variable of type `int[3]`. When the type is specified explicitly, `val` can be omitted. As with other variables, an array's type and mutability are independent properties - this rule is explained in section [2.2 "Built-in types"](2-2-primitive-types.md). The array's size remains fixed regardless of its mutability. For more on variable mutability, see section [2.1 "Variables and Mutability"](2-1-variables-and-mutability.md).
 
+```diagram cvis
+diagram "Accessing a fixed-size array"
+{
+    control index "Index": slider
+    {
+        min = 0;
+        max = 2;
+        default = 1;
+    }
+
+    control first "prices[0]": slider { min = 0; max = 200; step = 10; default = 120; }
+    control second "prices[1]": slider { min = 0; max = 200; step = 10; default = 80; }
+    control third "prices[2]": slider { min = 0; max = 200; step = 10; default = 160; }
+
+    val values = [first, second, third];
+
+    column
+    {
+        gap = 16;
+        group "var int[3] prices"
+        {
+            cells
+            {
+                children = [0, 1, 2].map(i => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(at(values, i)); tone = i == index ? "success" : "neutral"; });
+            }
+        }
+        text { text = concat("prices[", index, "] = ", at(values, index)); }
+        text "Three contiguous elements. Changing a value does not change the array length.";
+    }
+}
+```
+
 ## Example: Product Prices
 
 This program stores the prices of three products. It then updates the second product's price and calculates the total using the array elements.

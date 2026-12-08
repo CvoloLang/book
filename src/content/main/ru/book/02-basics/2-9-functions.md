@@ -46,6 +46,42 @@ int main()
 
 Функция `main()` имеет особую роль: с неё начинается выполнение программы. О точке входа мы говорили в разделе [1.1 «Первая программа»](../01-introduction/1-1-hello-world.md).
 
+```diagram cvis
+diagram "Передача аргументов и возврат результата"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "Аргументы"; value = 0; }, { label = "Multiply(3, 4)"; value = 1; }, { label = "return 12"; value = 2; }];
+        default = 0;
+    }
+
+    edges = (stage == 1 ? [{ from = "arguments"; to = "parameters"; fromSide = "bottom"; toSide = "top"; }] : stage == 2 ? [{ from = "result"; to = "first"; fromSide = "top"; toSide = "bottom"; }] : []);
+
+    column
+    {
+        gap = 48;
+        group "main()"
+        {
+            row
+            {
+                node arguments "Multiply(3, 4)" { code = "3, 4"; tone = stage == 1 ? "read" : "neutral"; }
+                node first "first" { code = stage == 2 ? "12" : "—"; tone = stage == 2 ? "success" : "neutral"; }
+            }
+        }
+
+        group "Multiply"
+        {
+            column
+            {
+                node parameters "Параметры" { code = stage == 1 ? "left = 3; right = 4" : "—"; tone = stage == 1 ? "read" : "neutral"; }
+                node result "return left * right" { code = stage == 0 ? "—" : "3 * 4 = 12"; tone = stage == 2 ? "success" : "neutral"; }
+            }
+        }
+        text { text = stage == 0 ? "До вызова параметры ещё не существуют." : stage == 1 ? "Аргументы инициализируют параметры вызова." : "Вызов завершён, результат сохранён в first."; }
+    }
+}
+```
+
 ## Параметры функции и аргументы вызова
 
 **Параметры** - имена, объявленные в круглых скобках после имени функции. Через них функция получает значения для работы. При обычном объявлении каждому параметру необходимо явно указать тип.

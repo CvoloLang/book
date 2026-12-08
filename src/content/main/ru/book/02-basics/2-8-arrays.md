@@ -56,6 +56,38 @@ prices[1] = 90; // Недопустимо: var не указан
 
 Записи `int[3] prices = { 120, 80, 160 };` и `val int[3] prices = { 120, 80, 160 };` **эквивалентны**: обе объявляют неизменяемую переменную типа `int[3]`. Если тип указан явно, `val` можно опустить. Как и у других переменных, тип и изменяемость массива независимы - это правило описано в разделе [2.2 «Встроенные типы»](2-2-primitive-types.md). Размер массива остаётся фиксированным независимо от изменяемости. Подробнее об изменяемости переменных - в разделе [2.1 «Переменные и изменяемость»](2-1-variables-and-mutability.md).
 
+```diagram cvis
+diagram "Доступ к элементам фиксированного массива"
+{
+    control index "Индекс": slider
+    {
+        min = 0;
+        max = 2;
+        default = 1;
+    }
+
+    control first "prices[0]": slider { min = 0; max = 200; step = 10; default = 120; }
+    control second "prices[1]": slider { min = 0; max = 200; step = 10; default = 80; }
+    control third "prices[2]": slider { min = 0; max = 200; step = 10; default = 160; }
+
+    val values = [first, second, third];
+
+    column
+    {
+        gap = 16;
+        group "var int[3] prices"
+        {
+            cells
+            {
+                children = [0, 1, 2].map(i => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(at(values, i)); tone = i == index ? "success" : "neutral"; });
+            }
+        }
+        text { text = concat("prices[", index, "] = ", at(values, index)); }
+        text "Три соседних элемента. Изменение значения не меняет длину массива.";
+    }
+}
+```
+
 ## Пример: цены товаров
 
 В программе хранятся цены трёх товаров. Затем цена второго товара изменяется, а общая стоимость вычисляется по элементам массива.

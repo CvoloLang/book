@@ -26,6 +26,54 @@ The `~` row shows only the eight least significant bits. This operator takes a s
 
 We also encountered `&` and `|` with `bool` values in section [2.5 "Comparisons and Logical Expressions"](2-5-comparisons-and-logic.md). Here, they operate on integers and process each bit separately.
 
+```diagram cvis
+diagram "Bitwise operations on the four low bits"
+{
+    control a "A": bits
+    {
+        count = 4;
+        default = 12;
+    }
+
+    control b "B": bits
+    {
+        count = 4;
+        default = 10;
+    }
+
+    control op "Operator": tabs
+    {
+        options = [{ label = "AND (&)"; value = "and"; }, { label = "OR (|)"; value = "or"; }, { label = "XOR (^)"; value = "xor"; }];
+        default = "and";
+    }
+
+    val left = mask(a, "unsigned");
+    val right = mask(b, "unsigned");
+    val result = (op == "and" ? bitAnd(left, right, 4) : (op == "or" ? bitOr(left, right, 4) : bitXor(left, right, 4)));
+
+    column
+    {
+        gap = 12;
+        text { text = concat("A = ", left); }
+        cells
+        {
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(left, i, 4), 1, 4)); tone = bitAnd(shiftRight(left, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+        }
+        text { text = concat("B = ", right); }
+        cells
+        {
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(right, i, 4), 1, 4)); tone = bitAnd(shiftRight(right, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+        }
+        divider;
+        text { text = concat("A ", op == "and" ? "&" : op == "or" ? "|" : "^", " B = ", result); }
+        cells
+        {
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "success" : "neutral"; });
+        }
+    }
+}
+```
+
 ## Bit Shifts
 
 A shift moves the bits of an integer by a specified number of positions:
@@ -39,6 +87,49 @@ A shift moves the bits of an integer by a specified number of positions:
 For nonnegative integers, `>>` and `>>>` often produce the same result. The difference appears with negative values: `>>` preserves the sign bit, while `>>>` fills the vacated positions with zeros. For example, for a 32-bit `int`, the expressions `-8 >> 1` and `-8 >>> 1` produce `-4` and `2147483644`, respectively.
 
 The expression `1 << n` is especially useful for creating a mask with a single `1` bit at position `n`.
+
+```diagram cvis
+diagram "Bit shifts"
+{
+    control a "A": bits
+    {
+        count = 4;
+        default = 3;
+    }
+
+    control count "Positions": slider
+    {
+        min = 0;
+        max = 3;
+        default = 2;
+    }
+
+    control direction "Direction": tabs
+    {
+        options = [{ label = "<<"; value = "left"; }, { label = ">>"; value = "right"; }];
+        default = "left";
+    }
+
+    val value = mask(a, "unsigned");
+    val result = (direction == "left" ? shiftLeft(value, count, 8) : shiftRight(value, count, 8));
+
+    column
+    {
+        gap = 12;
+        text { text = concat("A = ", value); }
+        cells
+        {
+            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(value, i, 8), 1, 8)); tone = bitAnd(shiftRight(value, i, 8), 1, 8) == 1 ? "read" : "neutral"; });
+        }
+        text { text = concat(direction == "left" ? "<<" : ">>", " ", count, " = ", result); }
+        cells
+        {
+            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "success" : "neutral"; });
+        }
+        text "The eight low bits of nonnegative int values are shown; higher bits are zero.";
+    }
+}
+```
 
 ## Example: Storing Device Status
 
