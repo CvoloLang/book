@@ -42,13 +42,33 @@ Here the fixed-size array stores its elements contiguously. `&samples` obtains t
 
 An `int` element occupies four bytes. If the array's starting address is represented by `A`, the addresses are arranged as follows:
 
-```text
-              samples[0]   samples[1]   samples[2]
-              +----------+ +----------+ +----------+
-Value         | 10       | | 20       | | 30       |
-              +----------+ +----------+ +----------+
-Address       A            A + 4        A + 8
-Expression    start        start + 1    start + 2
+```diagram cvis
+diagram "Offsetting an int* pointer"
+{
+    control selected "i": number { min = 0; max = 2; default = 0; visibleWhen = false; }
+    action choose0 "start + 0" hidden { selected = 0; }
+    action choose1 "start + 1" hidden { selected = 1; }
+    action choose2 "start + 2" hidden { selected = 2; }
+    val values = [10, 20, 30];
+    edges = [{ from = "pointerValue"; to = concat("element-", selected); fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        column
+        {
+            gap = 48;
+            node pointerValue "int* p" { code = concat("start + ", selected); width = 176; height = 52; tone = "read"; style = { padding = 6; }; }
+            cells
+            {
+                children = values.map((item, i) => { kind = "node"; id = concat("element-", i); title = concat("A + ", i * 4); code = formatNumber(item); width = 110; height = 56; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 5; }; });
+            }
+        }
+        node { code = concat("p = start + ", selected, "; // A + ", selected * 4, "\n*p // ", at(values, selected)); width = 390; style = { padding = 8; fontSize = 14; }; }
+        text "One int* step equals sizeof<int>() = 4 bytes.";
+    }
+}
 ```
 
 The expression `start + 1` accounts for the size of `int` automatically. If the pointer were a `byte*`, an offset of one element would correspond to one byte. For a structure, element size is determined by its actual memory layout, including necessary padding.

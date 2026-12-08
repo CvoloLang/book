@@ -101,9 +101,23 @@ struct EventRecord
 
 Поле `Kind` занимает один байт с начала структуры. Для `ObjectId` требуется выравнивание в четыре байта, поэтому его нельзя расположить сразу после `Kind` по смещению `1`. Компилятор оставляет три байта промежутка (padding). После `Flags` добавляется ещё три байта, чтобы следующий экземпляр в массиве также был правильно выровнен.
 
-```text
-Смещения:    0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram cvis
+diagram "Побайтовая раскладка EventRecord"
+{
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord · 12 байтов";
+        cells
+        {
+            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+        }
+
+        text { width = 550; text = "ID = ObjectId; — = padding. Каждая ячейка соответствует одному байту."; }
+
+    }
+}
 ```
 
 Занятый полями объём составляет шесть байтов, но полное представление структуры занимает двенадцать байтов.
@@ -150,14 +164,27 @@ Original array: 120000
 
 На используемой в тестах платформе запись с изменённым порядком полей занимает восемь байтов. Поле `ObjectId` располагается первым, а два байтовых поля следуют за ним:
 
-```text
-Компактное размещение (8 байтов)
-Смещения:    0..3       4       5       6..7
-             ObjectId   Kind    Flags   padding
-
-Исходное размещение (12 байтов)
-Смещения:    0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram cvis
+diagram "Побайтовая раскладка EventRecord"
+{
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord · 12 байтов";
+        cells
+        {
+            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+        }
+        text "CompactEventRecord · 8 байтов";
+        cells
+        {
+            children = ["ObjectId","ObjectId","ObjectId","ObjectId","Kind","Flags","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+        }
+        text { width = 550; text = "ID = ObjectId; — = padding. Каждая ячейка соответствует одному байту."; }
+        text "6 байтов полей; padding: 6 → 2 байта.";
+    }
+}
 ```
 
 Для массива из десяти тысяч записей разница составляет 40 000 байтов. Это экономия памяти, но сама по себе она не гарантирует ускорения алгоритма: на производительность также влияют порядок доступа к данным, особенности процессора и оптимизация кода.

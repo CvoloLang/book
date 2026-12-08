@@ -42,13 +42,33 @@ int main()
 
 Для типа `int` размер элемента составляет 4 байта. Если условно обозначить адрес начала массива как `A`, адреса будут располагаться следующим образом:
 
-```text
-              samples[0]   samples[1]   samples[2]
-              +----------+ +----------+ +----------+
-Значение      | 10       | | 20       | | 30       |
-              +----------+ +----------+ +----------+
-Адрес         A            A + 4        A + 8
-Выражение     start        start + 1    start + 2
+```diagram cvis
+diagram "Смещение указателя int*"
+{
+    control selected "i": number { min = 0; max = 2; default = 0; visibleWhen = false; }
+    action choose0 "start + 0" hidden { selected = 0; }
+    action choose1 "start + 1" hidden { selected = 1; }
+    action choose2 "start + 2" hidden { selected = 2; }
+    val values = [10, 20, 30];
+    edges = [{ from = "pointerValue"; to = concat("element-", selected); fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        column
+        {
+            gap = 48;
+            node pointerValue "int* p" { code = concat("start + ", selected); width = 176; height = 52; tone = "read"; style = { padding = 6; }; }
+            cells
+            {
+                children = values.map((item, i) => { kind = "node"; id = concat("element-", i); title = concat("A + ", i * 4); code = formatNumber(item); width = 110; height = 56; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 5; }; });
+            }
+        }
+        node { code = concat("p = start + ", selected, "; // A + ", selected * 4, "\n*p // ", at(values, selected)); width = 390; style = { padding = 8; fontSize = 14; }; }
+        text "Один шаг int* равен sizeof<int>() = 4 байтам.";
+    }
+}
 ```
 
 Выражение `start + 1` учитывает размер `int` автоматически. Если бы указатель имел тип `byte*`, смещение на один элемент соответствовало бы одному байту. Для структуры размер элемента определяется её фактическим размещением в памяти, включая необходимое выравнивание.

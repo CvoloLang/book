@@ -101,9 +101,23 @@ In release 0.0.21-alpha, fields are laid out in declaration order with natural a
 
 `Kind` occupies the first byte of the structure. `ObjectId` requires four-byte alignment, so it cannot be placed immediately after `Kind` at offset `1`. The compiler leaves three bytes of padding. Another three bytes follow `Flags` so the next instance in an array is also correctly aligned.
 
-```text
-Offsets:      0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram cvis
+diagram "EventRecord byte layout"
+{
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord · 12 bytes";
+        cells
+        {
+            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+        }
+
+        text { width = 550; text = "ID = ObjectId; — = padding. Each cell represents one byte."; }
+
+    }
+}
 ```
 
 The fields occupy six bytes of payload, but the complete structure representation occupies twelve bytes.
@@ -150,14 +164,27 @@ Original array: 120000
 
 On the platform used in the tests, the record with reordered fields occupies eight bytes. `ObjectId` is placed first, followed by the two byte fields:
 
-```text
-Compact layout (8 bytes)
-Offsets:      0..3       4       5       6..7
-             ObjectId   Kind    Flags   padding
-
-Original layout (12 bytes)
-Offsets:      0       1..3      4..7      8       9..11
-             Kind    padding   ObjectId  Flags   padding
+```diagram cvis
+diagram "EventRecord byte layout"
+{
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord · 12 bytes";
+        cells
+        {
+            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+        }
+        text "CompactEventRecord · 8 bytes";
+        cells
+        {
+            children = ["ObjectId","ObjectId","ObjectId","ObjectId","Kind","Flags","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+        }
+        text { width = 550; text = "ID = ObjectId; — = padding. Each cell represents one byte."; }
+        text "6 bytes of fields; padding: 6 → 2 bytes.";
+    }
+}
 ```
 
 For an array of ten thousand records, the difference is 40,000 bytes. This saves memory but does not itself guarantee faster execution: performance also depends on data access patterns, processor characteristics, and code optimization.

@@ -24,21 +24,24 @@ An ordinary structure with the same fields must allocate space for both values. 
 
 For this type on a conventional platform where `int` and `float` each occupy four bytes, the layout is illustrated below:
 
-```text
-Structure with two fields:
-
-offset         0                  4                  8
-               +------------------+------------------+
-               | Integer (4 bytes)| Floating (4 bytes)|
-               +------------------+------------------+
-
-Unsafe union:
-
-offset         0                  4
-               +------------------+
-Integer        | same 4 bytes    |
-Floating       | same 4 bytes    |
-               +------------------+
+```diagram cvis
+diagram "Overlapping unsafe union fields"
+{
+    column
+    {
+        width = 660;
+        gap = 12;
+        text "struct — 8 bytes";
+        cells
+        {
+            node "Integer" { code = "0..3"; width = 220; height = 48; tone = "read"; style = { padding = 5; }; }
+            node "Floating" { code = "4..7"; width = 220; height = 48; tone = "owner"; style = { padding = 5; }; }
+        }
+        text "unsafe union — 4 bytes";
+        node "Integer / Floating" { code = "0..3"; width = 220; height = 52; tone = "read"; style = { padding = 5; }; }
+        text { width = 510; text = "Both union fields share the same storage; there is no separate tag."; }
+    }
+}
 ```
 
 An `unsafe union` has no hidden discriminant identifying the field selected during a write. All fields begin at offset zero.
@@ -119,6 +122,31 @@ int main()
 Both fields have type `int` and occupy the same region. Assigning `value.Sequence = 7` modifies the same bytes used to read `value.Code`.
 
 This example isolates the overlap property. If two fields must simultaneously store independent code and message number values, use `struct` rather than `unsafe union`.
+
+```diagram cvis
+diagram "Writing overlapping fields"
+{
+    control selected "Operation": tabs
+    {
+        options = [{ label = "Code = 42"; value = 0; }, { label = "Sequence = 7"; value = 1; }];
+        default = 0;
+    }
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        node "MessageValue" { code = selected == 0 ? "42" : "7"; text = "Shared 4 bytes"; width = 200; height = 70; tone = "write"; style = { padding = 6; }; }
+        row
+        {
+            gap = 12;
+            node "value.Code" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+            node "value.Sequence" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+        }
+        text "Two field names, one stored value.";
+    }
+}
+```
 
 ## Size and alignment
 

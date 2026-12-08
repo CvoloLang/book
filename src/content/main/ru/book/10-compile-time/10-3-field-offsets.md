@@ -42,11 +42,41 @@ Flags: 8
 
 В примере `Kind` находится в начале структуры. После него расположены три байта выравнивания, поэтому `ObjectId` начинается по смещению `4`. Поле `ObjectId` занимает четыре байта, и `Flags` начинается по смещению `8`.
 
-```text
-          0       1       2       3       4       5       6       7       8       9      10      11
-        +-------+-------+-------+-------+-------------------------------+-------+-------+-------+-------+
-        | Kind  |        padding        |           ObjectId            | Flags |        padding        |
-        +-------+-------+-------+-------+-------------------------------+-------+-------+-------+-------+
+```diagram cvis
+diagram "Смещение поля от начала структуры"
+{
+    control selected "Поле": number { min = 0; max = 2; default = 0; visibleWhen = false; }
+    action choose0 "Kind" hidden { selected = 0; }
+    action choose1 "ObjectId" hidden { selected = 1; }
+    action choose2 "Flags" hidden { selected = 2; }
+    val names = ["Kind","ObjectId","Flags"];
+    val offsets = [0,4,8];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord";
+        cells
+        {
+            children = [
+                { kind = "node"; title = "0"; code = "Kind"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "1"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "2"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "3"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "4"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "5"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "6"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "7"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "8"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "9"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "10"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "11"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; }
+            ];
+        }
+        node { code = concat("offsetof<", "EventRecord", ">(", at(names, selected), ") = ", at(offsets, selected)); width = 530; style = { padding = 8; fontSize = 14; }; }
+    }
+}
 ```
 
 Числа над схемой - позиции отдельных байтов относительно начала экземпляра. Например, `offsetof<EventRecord>(ObjectId)` возвращает `4`, а не `1`, хотя `ObjectId` объявлено вторым полем.
@@ -84,11 +114,37 @@ Flags: 5
 
 Эти результаты соответствуют текущему алгоритму размещения и целевой платформе тестов компилятора. Теперь первым физически располагается `ObjectId`, а за ним следуют `Kind` и `Flags`:
 
-```text
-          0       1       2       3       4       5       6       7
-        +-------------------------------+-------+-------+---------------+
-        |           ObjectId            | Kind  | Flags |    padding    |
-        +-------------------------------+-------+-------+---------------+
+```diagram cvis
+diagram "Смещение поля от начала структуры"
+{
+    control selected "Поле": number { min = 0; max = 2; default = 0; visibleWhen = false; }
+    action choose0 "ObjectId" hidden { selected = 0; }
+    action choose1 "Kind" hidden { selected = 1; }
+    action choose2 "Flags" hidden { selected = 2; }
+    val names = ["ObjectId","Kind","Flags"];
+    val offsets = [0,4,5];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord";
+        cells
+        {
+            children = [
+                { kind = "node"; title = "0"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "1"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "2"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "3"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "4"; code = "Kind"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "5"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "6"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "7"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; }
+            ];
+        }
+        node { code = concat("offsetof<", "EventRecord", ">(", at(names, selected), ") = ", at(offsets, selected)); width = 530; style = { padding = 8; fontSize = 14; }; }
+    }
+}
 ```
 
 | Поле | Компактное размещение | Исходное размещение |

@@ -33,11 +33,26 @@ int main()
 
 Here `sample` contains `42`, and `address` contains the address of that number. The statement `int* address = &sample;` does not allocate another `int` instance or copy its value.
 
-```text
-address                    sample
-+-----------+              +-----------+
-| addr  ----+------------->| 42        |
-+-----------+              +-----------+
+```diagram cvis
+diagram "Address and dereferencing"
+{
+    control changed "Write through pointer": toggle { default = false; }
+    edges = [{ from = "pointerValue"; to = "sampleValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = changed ? "write" : "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 64;
+            node pointerValue "int* address" { code = "0x1000"; width = 156; height = 64; tone = "read"; style = { padding = 6; }; }
+            node sampleValue "sample: int" { code = changed ? "50" : "42"; width = 156; height = 64; tone = changed ? "success" : "neutral"; style = { padding = 6; }; }
+        }
+        node { code = changed ? "*address = *address + 8; // 50" : "int* address = &sample; // 0x1000"; width = 480; style = { padding = 8; fontSize = 14; }; }
+        text "Address is illustrative; the pointer stores an address, not the integer 42.";
+    }
+}
 ```
 
 The diagram is schematic: the numeric address is determined when the program runs.

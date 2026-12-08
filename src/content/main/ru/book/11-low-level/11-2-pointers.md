@@ -33,11 +33,26 @@ int main()
 
 Здесь `sample` содержит число `42`, а `address` содержит адрес этого числа. Инструкция `int* address = &sample;` не выделяет новый экземпляр `int` и не копирует его значение.
 
-```text
-address                    sample
-+-----------+              +-----------+
-| адрес ----+------------->| 42        |
-+-----------+              +-----------+
+```diagram cvis
+diagram "Адрес и разыменование"
+{
+    control changed "Запись через указатель": toggle { default = false; }
+    edges = [{ from = "pointerValue"; to = "sampleValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = changed ? "write" : "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 64;
+            node pointerValue "int* address" { code = "0x1000"; width = 156; height = 64; tone = "read"; style = { padding = 6; }; }
+            node sampleValue "sample: int" { code = changed ? "50" : "42"; width = 156; height = 64; tone = changed ? "success" : "neutral"; style = { padding = 6; }; }
+        }
+        node { code = changed ? "*address = *address + 8; // 50" : "int* address = &sample; // 0x1000"; width = 480; style = { padding = 8; fontSize = 14; }; }
+        text "Адрес условный; указатель хранит адрес, а не число 42.";
+    }
+}
 ```
 
 Схема условная: конкретное числовое значение адреса определяется при выполнении программы.

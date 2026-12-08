@@ -24,21 +24,24 @@ unsafe union SampleBits
 
 Для приведённого типа на обычной платформе, где `int` и `float` занимают по 4 байта, модель размещения выглядит следующим образом:
 
-```text
-Структура с двумя полями:
-
-смещение       0                  4                  8
-               +------------------+------------------+
-               | Integer (4 байта)| Floating (4 байта)|
-               +------------------+------------------+
-
-Небезопасное объединение:
-
-смещение       0                  4
-               +------------------+
-Integer        | те же 4 байта    |
-Floating       | те же 4 байта    |
-               +------------------+
+```diagram cvis
+diagram "Перекрытие полей unsafe union"
+{
+    column
+    {
+        width = 660;
+        gap = 12;
+        text "struct — 8 байтов";
+        cells
+        {
+            node "Integer" { code = "0..3"; width = 220; height = 48; tone = "read"; style = { padding = 5; }; }
+            node "Floating" { code = "4..7"; width = 220; height = 48; tone = "owner"; style = { padding = 5; }; }
+        }
+        text "unsafe union — 4 байта";
+        node "Integer / Floating" { code = "0..3"; width = 220; height = 52; tone = "read"; style = { padding = 5; }; }
+        text { width = 510; text = "Оба поля union используют одну область памяти; отдельного тега нет."; }
+    }
+}
 ```
 
 В `unsafe union` нет скрытого дискриминанта, который сообщал бы, какое поле было выбрано при записи. Все поля начинаются с одного смещения, равного нулю.
@@ -119,6 +122,31 @@ int main()
 Оба поля имеют тип `int` и занимают одну область. При присваивании `value.Sequence = 7` меняются те же байты, которые используются при чтении `value.Code`.
 
 Этот пример изолирует свойство перекрытия. Если два поля должны хранить независимые значения кода и номера сообщения одновременно, необходимо использовать `struct`, а не `unsafe union`.
+
+```diagram cvis
+diagram "Запись в перекрывающиеся поля"
+{
+    control selected "Операция": tabs
+    {
+        options = [{ label = "Code = 42"; value = 0; }, { label = "Sequence = 7"; value = 1; }];
+        default = 0;
+    }
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        node "MessageValue" { code = selected == 0 ? "42" : "7"; text = "Общие 4 байта"; width = 200; height = 70; tone = "write"; style = { padding = 6; }; }
+        row
+        {
+            gap = 12;
+            node "value.Code" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+            node "value.Sequence" { code = selected == 0 ? "42" : "7"; width = 150; height = 50; tone = "read"; style = { padding = 5; }; }
+        }
+        text "Два имени поля, одно значение в памяти.";
+    }
+}
+```
 
 ## Размер и выравнивание
 

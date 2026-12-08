@@ -42,11 +42,41 @@ The result has type `nuint`. The operator is evaluated at compile time. No `Even
 
 Here `Kind` is at the start of the structure. It is followed by three padding bytes, so `ObjectId` starts at offset `4`. `ObjectId` occupies four bytes, and `Flags` begins at offset `8`.
 
-```text
-          0       1       2       3       4       5       6       7       8       9      10      11
-        +-------+-------+-------+-------+-------------------------------+-------+-------+-------+-------+
-        | Kind  |        padding        |           ObjectId            | Flags |        padding        |
-        +-------+-------+-------+-------+-------------------------------+-------+-------+-------+-------+
+```diagram cvis
+diagram "Field offset from structure start"
+{
+    control selected "Field": number { min = 0; max = 2; default = 0; visibleWhen = false; }
+    action choose0 "Kind" hidden { selected = 0; }
+    action choose1 "ObjectId" hidden { selected = 1; }
+    action choose2 "Flags" hidden { selected = 2; }
+    val names = ["Kind","ObjectId","Flags"];
+    val offsets = [0,4,8];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord";
+        cells
+        {
+            children = [
+                { kind = "node"; title = "0"; code = "Kind"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "1"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "2"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "3"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "4"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "5"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "6"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "7"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "8"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "9"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "10"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "11"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; }
+            ];
+        }
+        node { code = concat("offsetof<", "EventRecord", ">(", at(names, selected), ") = ", at(offsets, selected)); width = 530; style = { padding = 8; fontSize = 14; }; }
+    }
+}
 ```
 
 The numbers above the diagram are byte positions relative to the start of the instance. For example, `offsetof<EventRecord>(ObjectId)` returns `4`, not `1`, even though `ObjectId` is the second declared field.
@@ -84,11 +114,37 @@ Flags: 5
 
 These results correspond to the current layout algorithm and the compiler tests' target platform. `ObjectId` is now physically first, followed by `Kind` and `Flags`:
 
-```text
-          0       1       2       3       4       5       6       7
-        +-------------------------------+-------+-------+---------------+
-        |           ObjectId            | Kind  | Flags |    padding    |
-        +-------------------------------+-------+-------+---------------+
+```diagram cvis
+diagram "Field offset from structure start"
+{
+    control selected "Field": number { min = 0; max = 2; default = 0; visibleWhen = false; }
+    action choose0 "ObjectId" hidden { selected = 0; }
+    action choose1 "Kind" hidden { selected = 1; }
+    action choose2 "Flags" hidden { selected = 2; }
+    val names = ["ObjectId","Kind","Flags"];
+    val offsets = [0,4,5];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "EventRecord";
+        cells
+        {
+            children = [
+                { kind = "node"; title = "0"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "1"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "2"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "3"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "4"; code = "Kind"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "5"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "6"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; title = "7"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; }
+            ];
+        }
+        node { code = concat("offsetof<", "EventRecord", ">(", at(names, selected), ") = ", at(offsets, selected)); width = 530; style = { padding = 8; fontSize = 14; }; }
+    }
+}
 ```
 
 | Field | Compact layout | Original layout |
