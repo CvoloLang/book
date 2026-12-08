@@ -65,7 +65,7 @@ diagram "Последнее использование относится к з�
     ownerStart.right -> ownerEnd.left { mode = "straight"; tone = "owner"; }
     localStart.right -> localEnd.left { mode = "straight"; tone = "read"; }
     retainedStart.right -> retainedEnd.left { mode = "straight"; tone = dropAt == 9 ? "read" : "error"; }
-    localStart.bottom -> retainedStart.top { mode = "rounded"; tone = "read"; }
+    localStart.bottom -> retainedStart.top { mode = "straight"; tone = "read"; }
 }
 ```
 
