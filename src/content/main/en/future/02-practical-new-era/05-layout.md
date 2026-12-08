@@ -35,103 +35,20 @@ void Upload<T>(ref T[] vertices)
 IVertex and Vertex are educational definitions for the Upload signature in the INC. Exact where predicate syntax remains open. Assuming four-byte float/uint and sequential placement, the shown Vertex has illustrative offsets 0, 4, 8, 12 and size 16. This is a chosen teaching model, not verified Cvolo layout on every target.
 
 
-```diagram
+```diagram cvis
+diagram "Logical shape and physical representation"
 {
-  "title": "Logical shape and physical representation",
-  "width": 660,
-  "controls": [
+    control scenario "Variant": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Variant",
-      "default": "0",
-      "options": [
-        {
-          "label": "Matches",
-          "value": "0"
-        },
-        {
-          "label": "Reordered",
-          "value": "1"
-        },
-        {
-          "label": "Wrong type",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Matches"; value = "0"; }, { label = "Reordered"; value = "1"; }, { label = "Wrong type"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "IVertex",
-            "text": "X, Y, Z, Color match",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Teaching layout",
-            "text": "X@0 · Y@4 · Z@8 · Color@12 · size=16",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Predicates",
-            "text": "Size and Color offset pass",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "IVertex",
-            "text": "Same fields and types",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Teaching layout",
-            "text": "Color@0 · X@4 · Y@8 · Z@12 · size=16",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Predicates",
-            "text": "Color offset fails",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "IVertex",
-            "text": "Color has another type",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Layout",
-            "text": "Equal size cannot repair the contract",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "IVertex"; text = "X, Y, Z, Color match"; tone = "success"; width = 540; }, { kind = "node"; title = "Teaching layout"; text = "X@0 · Y@4 · Z@8 · Color@12 · size=16"; tone = "read"; width = 540; }, { kind = "node"; title = "Predicates"; text = "Size and Color offset pass"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "IVertex"; text = "Same fields and types"; tone = "success"; width = 540; }, { kind = "node"; title = "Teaching layout"; text = "Color@0 · X@4 · Y@8 · Z@12 · size=16"; tone = "read"; width = 540; }, { kind = "node"; title = "Predicates"; text = "Color offset fails"; tone = "error"; width = 540; }] : [{ kind = "node"; title = "IVertex"; text = "Color has another type"; tone = "error"; width = 540; }, { kind = "node"; title = "Layout"; text = "Equal size cannot repair the contract"; tone = "neutral"; width = 540; }]));
     }
-  }
 }
 ```
 

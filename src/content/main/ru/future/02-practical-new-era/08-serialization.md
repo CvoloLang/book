@@ -21,119 +21,21 @@ void WriteFields<T>(ref T value, refvar Writer writer)
 Это пример из Compile-time Reflection Core. Writer — условный тип библиотечного writer, а ToDescriptors и Get — кандидаты. Последовательность дескрипторов не равна пакету имён и типов: она должна сохранять идентичность реального поля и доступ. Для Player с доступными Id, Name и Health модель раскрытия соответствует вызовам Write для каждого поля в определённом статическом порядке.
 
 
-```diagram
+```diagram cvis
+diagram "От дескриптора к вызову"
 {
-  "title": "От дескриптора к вызову",
-  "width": 660,
-  "controls": [
+    control scenario "Этап": steps
     {
-      "kind": "steps",
-      "id": "scenario",
-      "label": "Этап",
-      "default": "0",
-      "options": [
-        {
-          "label": "Компиляция",
-          "value": "0"
-        },
-        {
-          "label": "Runtime 1",
-          "value": "1"
-        },
-        {
-          "label": "Runtime 2",
-          "value": "2"
-        },
-        {
-          "label": "Runtime 3",
-          "value": "3"
-        }
-      ],
-      "playback": {
-        "interval": 1500
-      }
+        default = "0";
+        options = [{ label = "Компиляция"; value = "0"; }, { label = "Runtime 1"; value = "1"; }, { label = "Runtime 2"; value = "2"; }, { label = "Runtime 3"; value = "3"; }];
+        playback = { interval = 1500; };
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Type descriptor",
-            "text": "Player",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Fields",
-            "text": "Id · Name · Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Проверка",
-            "text": "Доступ, конкретные типы, подходящие Write",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Write #1",
-            "text": "value.Id",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Остальные",
-            "text": "Ещё не записаны",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Write #2",
-            "text": "value.Name",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Следующий",
-            "text": "value.Health",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Write #3",
-            "text": "value.Health",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Итог",
-            "text": "Три обычных операции; формат задаёт библиотека",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "Type descriptor"; text = "Player"; tone = "read"; width = 540; }, { kind = "node"; title = "Fields"; text = "Id · Name · Health"; tone = "read"; width = 540; }, { kind = "node"; title = "Проверка"; text = "Доступ, конкретные типы, подходящие Write"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Write #1"; text = "value.Id"; tone = "owner"; width = 540; }, { kind = "node"; title = "Остальные"; text = "Ещё не записаны"; tone = "neutral"; width = 540; }] : (scenario == "2" ? [{ kind = "node"; title = "Write #2"; text = "value.Name"; tone = "owner"; width = 540; }, { kind = "node"; title = "Следующий"; text = "value.Health"; tone = "neutral"; width = 540; }] : [{ kind = "node"; title = "Write #3"; text = "value.Health"; tone = "owner"; width = 540; }, { kind = "node"; title = "Итог"; text = "Три обычных операции; формат задаёт библиотека"; tone = "success"; width = 540; }])));
     }
-  }
 }
 ```
 

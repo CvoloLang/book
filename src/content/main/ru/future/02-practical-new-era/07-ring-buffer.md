@@ -9,468 +9,52 @@
 Для учебной ёмкости 4, head=3 и count=2 живы позиции 3 и 0. Tail=(head+count) mod 4 равен 1. Enqueue и Take меняют реальное состояние живости; их кнопки недоступны при полном и пустом буфере соответственно. Модель не задаёт публичный синтаксис RingBuffer или реализацию allocator.
 
 
-```diagram
+```diagram cvis
+diagram "Кольцевой буфер: живость и порядок"
 {
-  "title": "Кольцевой буфер: живость и порядок",
-  "caption": "Четыре слота. Моделируются только head/count и живость, не содержимое и не borrow.",
-  "width": 660,
-  "controls": [
+    control head "Head": number
     {
-      "kind": "number",
-      "id": "head",
-      "label": "Head",
-      "min": 0,
-      "max": 3,
-      "default": 3,
-      "visibleWhen": false
-    },
-    {
-      "kind": "number",
-      "id": "count",
-      "label": "Count",
-      "min": 0,
-      "max": 4,
-      "default": 2,
-      "visibleWhen": false
+        min = 0;
+        max = 3;
+        default = 3;
+        visibleWhen = false;
     }
-  ],
-  "actions": [
+
+    control count "Count": number
     {
-      "id": "push",
-      "label": "Enqueue",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "count"
-          },
-          4
-        ]
-      },
-      "updates": [
-        {
-          "target": "count",
-          "op": "increment"
-        }
-      ]
-    },
-    {
-      "id": "pop",
-      "label": "Take",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  1
-                ]
-              },
-              4
-            ]
-          }
-        },
-        {
-          "target": "count",
-          "op": "increment",
-          "value": -1
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сброс",
-      "updates": [
-        {
-          "target": "head",
-          "op": "reset"
-        },
-        {
-          "target": "count",
-          "op": "reset"
-        }
-      ]
+        min = 0;
+        max = 4;
+        default = 2;
+        visibleWhen = false;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 10,
-        "children": [
-          {
-            "kind": "metric",
-            "title": "Head",
-            "code": {
-              "$concat": [
-                {
-                  "$var": "head"
-                }
-              ]
-            },
-            "width": 150
-          },
-          {
-            "kind": "metric",
-            "title": "Count",
-            "code": {
-              "$concat": [
-                {
-                  "$var": "count"
-                }
-              ]
-            },
-            "width": 150
-          },
-          {
-            "kind": "metric",
-            "title": "Tail",
-            "code": {
-              "$concat": [
-                {
-                  "$op": "mod",
-                  "args": [
-                    {
-                      "$op": "add",
-                      "args": [
-                        {
-                          "$var": "head"
-                        },
-                        {
-                          "$var": "count"
-                        }
-                      ]
-                    },
-                    4
-                  ]
-                }
-              ]
-            },
-            "width": 150
-          }
-        ]
-      },
-      {
-        "kind": "row",
-        "gap": 8,
-        "children": [
-          {
-            "kind": "node",
-            "id": "ring-0",
-            "title": "[0]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              0,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              0,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "ring-1",
-            "title": "[1]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              1,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              1,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "ring-2",
-            "title": "[2]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              2,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              2,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "ring-3",
-            "title": "[3]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              3,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$op": "sub",
-                            "args": [
-                              3,
-                              {
-                                "$var": "head"
-                              }
-                            ]
-                          },
-                          4
-                        ]
-                      },
-                      4
-                    ]
-                  },
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          }
-        ]
-      },
-      {
-        "kind": "node",
-        "title": "Распределение",
-        "text": "Все четыре слота остаются выделенными.",
-        "tone": "read",
-        "width": 540
-      }
-    ]
-  }
+
+    action push "Enqueue" when (count < 4)
+    {
+        count += 1;
+    }
+
+    action pop "Take" when (count > 0)
+    {
+        head = ((head + 1) % 4);
+        count -= 1;
+    }
+
+    action resetValues "Сброс"
+    {
+        reset head;
+        reset count;
+    }
+
+    column
+    {
+        gap = 12;
+        children = [
+            { kind = "row"; gap = 10; children = [{ kind = "metric"; title = "Head"; code = concat(head); width = 150; }, { kind = "metric"; title = "Count"; code = concat(count); width = 150; }, { kind = "metric"; title = "Tail"; code = concat(((head + count) % 4)); width = 150; }]; },
+            { kind = "row"; gap = 8; children = [{ kind = "node"; id = "ring-0"; title = "[0]"; text = (((((0 - head) + 4) % 4) < count) ? "Живой" : "Свободен"); tone = (((((0 - head) + 4) % 4) < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "ring-1"; title = "[1]"; text = (((((1 - head) + 4) % 4) < count) ? "Живой" : "Свободен"); tone = (((((1 - head) + 4) % 4) < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "ring-2"; title = "[2]"; text = (((((2 - head) + 4) % 4) < count) ? "Живой" : "Свободен"); tone = (((((2 - head) + 4) % 4) < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "ring-3"; title = "[3]"; text = (((((3 - head) + 4) % 4) < count) ? "Живой" : "Свободен"); tone = (((((3 - head) + 4) % 4) < count) ? "owner" : "neutral"); width = 135; }]; },
+            { kind = "node"; title = "Распределение"; text = "Все четыре слота остаются выделенными."; tone = "read"; width = 540; },
+            { kind = "text"; text = "Четыре слота. Моделируются только head/count и живость, не содержимое и не borrow."; }
+        ];
+    }
 }
 ```
 

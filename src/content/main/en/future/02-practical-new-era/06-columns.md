@@ -31,117 +31,20 @@ alias ParticleColumns = Columns<..ParticleFields>;
 This educational use of elementwise ..N[] creates X, Y and Speed fields with ordinary array types if their formation and use are legal. Reflection may eventually replace the handwritten alias by selecting static descriptors, but filtering and ToPack APIs are candidates. No particular array ownership or allocator is assumed.
 
 
-```diagram
+```diagram cvis
+diagram "Two ways to organize particles"
 {
-  "title": "Two ways to organize particles",
-  "width": 660,
-  "controls": [
+    control scenario "Representation": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Representation",
-      "default": "0",
-      "options": [
-        {
-          "label": "AoS",
-          "value": "0"
-        },
-        {
-          "label": "SoA",
-          "value": "1"
-        },
-        {
-          "label": "Select i=1",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "AoS"; value = "0"; }, { label = "SoA"; value = "1"; }, { label = "Select i=1"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Particle[0]",
-            "text": "X=1 · Y=4 · Speed=2",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Particle[1]",
-            "text": "X=2 · Y=5 · Speed=3",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Particle[2]",
-            "text": "X=3 · Y=6 · Speed=4",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "X",
-            "text": "1 · 2 · 3",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Y",
-            "text": "4 · 5 · 6",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Speed",
-            "text": "2 · 3 · 4",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "X[1]",
-            "text": "2",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Y[1]",
-            "text": "5",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Speed[1]",
-            "text": "3",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Particle",
-            "text": "Separate borrows or a value; not ref Particle",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "Particle[0]"; text = "X=1 · Y=4 · Speed=2"; tone = "owner"; width = 540; }, { kind = "node"; title = "Particle[1]"; text = "X=2 · Y=5 · Speed=3"; tone = "owner"; width = 540; }, { kind = "node"; title = "Particle[2]"; text = "X=3 · Y=6 · Speed=4"; tone = "owner"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "X"; text = "1 · 2 · 3"; tone = "read"; width = 540; }, { kind = "node"; title = "Y"; text = "4 · 5 · 6"; tone = "read"; width = 540; }, { kind = "node"; title = "Speed"; text = "2 · 3 · 4"; tone = "read"; width = 540; }] : [{ kind = "node"; title = "X[1]"; text = "2"; tone = "read"; width = 540; }, { kind = "node"; title = "Y[1]"; text = "5"; tone = "read"; width = 540; }, { kind = "node"; title = "Speed[1]"; text = "3"; tone = "read"; width = 540; }, { kind = "node"; title = "Particle"; text = "Separate borrows or a value; not ref Particle"; tone = "neutral"; width = 540; }]));
     }
-  }
 }
 ```
 

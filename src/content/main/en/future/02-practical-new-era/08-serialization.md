@@ -21,119 +21,21 @@ void WriteFields<T>(ref T value, refvar Writer writer)
 This example comes from Compile-time Reflection Core. Writer is an illustrative library type, and ToDescriptors and Get are candidates. A descriptor sequence is not a named type pack: it must preserve actual field identity and access. For Player with accessible Id, Name and Health, the expansion model produces Write calls for each field in a defined static order.
 
 
-```diagram
+```diagram cvis
+diagram "From descriptor to call"
 {
-  "title": "From descriptor to call",
-  "width": 660,
-  "controls": [
+    control scenario "Stage": steps
     {
-      "kind": "steps",
-      "id": "scenario",
-      "label": "Stage",
-      "default": "0",
-      "options": [
-        {
-          "label": "Compilation",
-          "value": "0"
-        },
-        {
-          "label": "Runtime 1",
-          "value": "1"
-        },
-        {
-          "label": "Runtime 2",
-          "value": "2"
-        },
-        {
-          "label": "Runtime 3",
-          "value": "3"
-        }
-      ],
-      "playback": {
-        "interval": 1500
-      }
+        default = "0";
+        options = [{ label = "Compilation"; value = "0"; }, { label = "Runtime 1"; value = "1"; }, { label = "Runtime 2"; value = "2"; }, { label = "Runtime 3"; value = "3"; }];
+        playback = { interval = 1500; };
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Type descriptor",
-            "text": "Player",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Fields",
-            "text": "Id · Name · Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Checks",
-            "text": "Access, concrete types, suitable Write overloads",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Write #1",
-            "text": "value.Id",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Others",
-            "text": "Not written yet",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Write #2",
-            "text": "value.Name",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Next",
-            "text": "value.Health",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Write #3",
-            "text": "value.Health",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Three ordinary operations; library defines format",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "Type descriptor"; text = "Player"; tone = "read"; width = 540; }, { kind = "node"; title = "Fields"; text = "Id · Name · Health"; tone = "read"; width = 540; }, { kind = "node"; title = "Checks"; text = "Access, concrete types, suitable Write overloads"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Write #1"; text = "value.Id"; tone = "owner"; width = 540; }, { kind = "node"; title = "Others"; text = "Not written yet"; tone = "neutral"; width = 540; }] : (scenario == "2" ? [{ kind = "node"; title = "Write #2"; text = "value.Name"; tone = "owner"; width = 540; }, { kind = "node"; title = "Next"; text = "value.Health"; tone = "neutral"; width = 540; }] : [{ kind = "node"; title = "Write #3"; text = "value.Health"; tone = "owner"; width = 540; }, { kind = "node"; title = "Result"; text = "Three ordinary operations; library defines format"; tone = "success"; width = 540; }])));
     }
-  }
 }
 ```
 

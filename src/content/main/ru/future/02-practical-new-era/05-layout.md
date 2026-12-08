@@ -35,103 +35,20 @@ void Upload<T>(ref T[] vertices)
 IVertex и Vertex — учебное определение для сигнатуры Upload из INC. Точный синтаксис предикатов where ещё не заморожен. При допущении четырёхбайтовых float/uint и последовательного размещения показанный Vertex имеет ожидаемые offsets 0, 4, 8, 12 и размер 16. Это иллюстрация выбранной модели, не проверенный layout Cvolo на всех целях.
 
 
-```diagram
+```diagram cvis
+diagram "Логическая форма и физическое представление"
 {
-  "title": "Логическая форма и физическое представление",
-  "width": 660,
-  "controls": [
+    control scenario "Вариант": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Вариант",
-      "default": "0",
-      "options": [
-        {
-          "label": "Совпадает",
-          "value": "0"
-        },
-        {
-          "label": "Другой порядок",
-          "value": "1"
-        },
-        {
-          "label": "Другой тип",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Совпадает"; value = "0"; }, { label = "Другой порядок"; value = "1"; }, { label = "Другой тип"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "IVertex",
-            "text": "X, Y, Z, Color совпадают",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Учебный layout",
-            "text": "X@0 · Y@4 · Z@8 · Color@12 · size=16",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Предикаты",
-            "text": "Размер и Color offset проходят",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "IVertex",
-            "text": "Те же поля и типы",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Учебный layout",
-            "text": "Color@0 · X@4 · Y@8 · Z@12 · size=16",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Предикаты",
-            "text": "Color offset не проходит",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "IVertex",
-            "text": "Color имеет другой тип",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Layout",
-            "text": "Одинаковый размер не исправляет контракт",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "IVertex"; text = "X, Y, Z, Color совпадают"; tone = "success"; width = 540; }, { kind = "node"; title = "Учебный layout"; text = "X@0 · Y@4 · Z@8 · Color@12 · size=16"; tone = "read"; width = 540; }, { kind = "node"; title = "Предикаты"; text = "Размер и Color offset проходят"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "IVertex"; text = "Те же поля и типы"; tone = "success"; width = 540; }, { kind = "node"; title = "Учебный layout"; text = "Color@0 · X@4 · Y@8 · Z@12 · size=16"; tone = "read"; width = 540; }, { kind = "node"; title = "Предикаты"; text = "Color offset не проходит"; tone = "error"; width = 540; }] : [{ kind = "node"; title = "IVertex"; text = "Color имеет другой тип"; tone = "error"; width = 540; }, { kind = "node"; title = "Layout"; text = "Одинаковый размер не исправляет контракт"; tone = "neutral"; width = 540; }]));
     }
-  }
 }
 ```
 
