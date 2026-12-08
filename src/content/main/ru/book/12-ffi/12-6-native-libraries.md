@@ -21,7 +21,7 @@
 
 Создадим два файла в одном каталоге:
 
-```text
+```files
 native-demo/
 ├── game.c
 └── Main.cvl

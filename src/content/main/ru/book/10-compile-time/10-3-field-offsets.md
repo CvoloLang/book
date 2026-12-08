@@ -54,27 +54,30 @@ diagram "Смещение поля от начала структуры"
 
     column
     {
-        width = 590;
+        width = 600;
         gap = 10;
         text "EventRecord";
         cells
         {
             children = [
-                { kind = "node"; id = "byte-0"; title = "0"; code = "Kind"; width = 48; height = 60; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "1"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "2"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "3"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-4"; title = "4"; code = "ID"; width = 48; height = 60; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-5"; title = "5"; code = "ID"; width = 48; height = 60; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-6"; title = "6"; code = "ID"; width = 48; height = 60; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-7"; title = "7"; code = "ID"; width = 48; height = 60; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-8"; title = "8"; code = "Flags"; width = 48; height = 60; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "9"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "10"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "11"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; }
+                { kind = "node"; id = "byte-0"; title = "0"; code = "Kind"; width = 48; height = 72; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "1"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "2"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "3"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-4"; title = "4"; code = "ID"; width = 48; height = 72; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-5"; title = "5"; code = "ID"; width = 48; height = 72; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-6"; title = "6"; code = "ID"; width = 48; height = 72; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-7"; title = "7"; code = "ID"; width = 48; height = 72; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-8"; title = "8"; code = "Flags"; width = 48; height = 72; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "9"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "10"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "11"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; }
             ];
         }
-        node { code = concat("offsetof<", "EventRecord", ">(", at(names, selected), ") = ", at(offsets, selected)); width = 530; style = { padding = 8; fontSize = 14; }; }
+        column
+        {
+            children = [at([{ kind = "code"; language = "cvolo"; lineNumbers = false; code = "offsetof<EventRecord>(Kind) // 0"; width = 570; style = { fontSize = 16; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "offsetof<EventRecord>(ObjectId) // 4"; width = 570; style = { fontSize = 16; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "offsetof<EventRecord>(Flags) // 8"; width = 570; style = { fontSize = 16; }; }], selected)];
+        }
     }
 }
 ```
@@ -126,23 +129,26 @@ diagram "Смещение поля от начала структуры"
 
     column
     {
-        width = 590;
+        width = 600;
         gap = 10;
         text "EventRecord";
         cells
         {
             children = [
-                { kind = "node"; id = "byte-0"; title = "0"; code = "ID"; width = 48; height = 60; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-1"; title = "1"; code = "ID"; width = 48; height = 60; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-2"; title = "2"; code = "ID"; width = 48; height = 60; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-3"; title = "3"; code = "ID"; width = 48; height = 60; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-4"; title = "4"; code = "Kind"; width = 48; height = 60; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; id = "byte-5"; title = "5"; code = "Flags"; width = 48; height = 60; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "6"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
-                { kind = "node"; title = "7"; code = "—"; width = 48; height = 60; tone = "neutral";  style = { padding = 3; fontSize = 14; }; }
+                { kind = "node"; id = "byte-0"; title = "0"; code = "ID"; width = 48; height = 72; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-1"; title = "1"; code = "ID"; width = 48; height = 72; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-2"; title = "2"; code = "ID"; width = 48; height = 72; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-3"; title = "3"; code = "ID"; width = 48; height = 72; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-4"; title = "4"; code = "Kind"; width = 48; height = 72; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; id = "byte-5"; title = "5"; code = "Flags"; width = 48; height = 72; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "6"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; },
+                { kind = "node"; title = "7"; code = "—"; width = 48; height = 72; tone = "neutral";  style = { padding = 3; fontSize = 14; }; }
             ];
         }
-        node { code = concat("offsetof<", "EventRecord", ">(", at(names, selected), ") = ", at(offsets, selected)); width = 530; style = { padding = 8; fontSize = 14; }; }
+        column
+        {
+            children = [at([{ kind = "code"; language = "cvolo"; lineNumbers = false; code = "offsetof<EventRecord>(ObjectId) // 0"; width = 570; style = { fontSize = 16; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "offsetof<EventRecord>(Kind) // 4"; width = 570; style = { fontSize = 16; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "offsetof<EventRecord>(Flags) // 5"; width = 570; style = { fontSize = 16; }; }], selected)];
+        }
     }
 }
 ```
@@ -205,8 +211,9 @@ diagram "Смещения вложенных полей Packet"
 {
     column
     {
-        width = 660;
+        width = 600;
         gap = 10;
+        code { language = "cvolo"; lineNumbers = false; code = "struct Header\n{\n    byte Version;\n    int Length;\n}\n\nstruct Packet\n{\n    byte Kind;\n    Header Header;\n}"; width = 576; style = { fontSize = 16; }; }
         text "Packet";
         row
         {
@@ -216,15 +223,15 @@ diagram "Смещения вложенных полей Packet"
         }
         cells
         {
-            children = ["Kind", "—", "—", "—", "Version", "—", "—", "—", "Length", "Length", "Length", "Length"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "Version" ? "Ver." : (item == "Length" ? "Len." : item); width = 48; height = 56; tone = item == "—" ? "neutral" : (i < 4 ? "success" : "read"); style = { padding = 3; fontSize = 14; }; });
+            children = ["Kind", "—", "—", "—", "Version", "—", "—", "—", "Length", "Length", "Length", "Length"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "Version" ? "Ver." : (item == "Length" ? "Len." : item); width = 48; height = 72; tone = item == "—" ? "neutral" : (i < 4 ? "success" : "read"); style = { padding = 3; fontSize = 14; }; });
         }
         code
         {
             language = "cvolo";
             lineNumbers = false;
             code = "offsetof<Packet>(Header) // 4\noffsetof<Header>(Length) // 4\noffsetof<Packet>(Header.Length) // 8";
-            width = 440;
-            style = { fontSize = 14; };
+            width = 576;
+            style = { fontSize = 16; };
         }
         text { width = 560; text = "Len. = Length; Ver. = Version; — = padding."; }
     }

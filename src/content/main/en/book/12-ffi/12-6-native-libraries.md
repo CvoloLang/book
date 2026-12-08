@@ -21,7 +21,7 @@ An object file is convenient for learning FFI because a simple example does not 
 
 Create two files in one directory:
 
-```text
+```files
 native-demo/
 ├── game.c
 └── Main.cvl

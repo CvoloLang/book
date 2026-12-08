@@ -10,7 +10,7 @@ In this article, organize a small game-state simulator without graphics or exter
 
 For this example, an ordinary source directory is sufficient. Create `GameDemo` with the following structure:
 
-```text
+```files
 GameDemo/
 ├── Main.cvl
 ├── Position.cvl
@@ -251,14 +251,26 @@ We passed the directory to the compiler, not only `Main.cvl`: all five source fi
 
 In the resulting program, dependencies point from the high-level scenario to the types and operations it uses:
 
-```text
-Main.cvl
-├── PlayerState.cvl
-│   └── Position.cvl
-├── Combat.cvl
-│   └── PlayerState.cvl
-└── Status.cvl
-    └── PlayerState.cvl
+```diagram cvis
+diagram "Source file dependencies"
+{
+    edges = [{ from = "entryFile"; to = "playerFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "entryFile"; to = "combatFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "entryFile"; to = "statusFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "combatFile"; to = "playerFile"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "statusFile"; to = "playerFile"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "playerFile"; to = "positionFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 56;
+        node entryFile "Main.cvl" { width = 145; height = 48; tone = "owner"; }
+        row
+        {
+            gap = 48;
+            node combatFile "Combat.cvl" { width = 134; height = 48; }
+            node playerFile "PlayerState.cvl" { width = 154; height = 48; tone = "read"; }
+            node statusFile "Status.cvl" { width = 134; height = 48; }
+        }
+        node positionFile "Position.cvl" { width = 145; height = 48; tone = "read"; }
+    }
+}
 ```
 
 This is a diagram of conceptual dependencies, not a list of file inclusion directives. For example, `Status.cvl` also uses `System`, but the diagram only shows files within the project.

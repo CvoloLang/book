@@ -10,7 +10,7 @@
 
 Для примера достаточно обычного каталога исходных файлов. Создадим `GameDemo` со следующей структурой:
 
-```text
+```files
 GameDemo/
 ├── Main.cvl
 ├── Position.cvl
@@ -251,14 +251,26 @@ Position: 15, 18; Health: 0/100
 
 В получившейся программе зависимости направлены от высокоуровневого сценария к типам и операциям, которые он использует:
 
-```text
-Main.cvl
-├── PlayerState.cvl
-│   └── Position.cvl
-├── Combat.cvl
-│   └── PlayerState.cvl
-└── Status.cvl
-    └── PlayerState.cvl
+```diagram cvis
+diagram "Зависимости исходных файлов"
+{
+    edges = [{ from = "entryFile"; to = "playerFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "entryFile"; to = "combatFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "entryFile"; to = "statusFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "combatFile"; to = "playerFile"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "statusFile"; to = "playerFile"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "playerFile"; to = "positionFile"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 56;
+        node entryFile "Main.cvl" { width = 145; height = 48; tone = "owner"; }
+        row
+        {
+            gap = 48;
+            node combatFile "Combat.cvl" { width = 134; height = 48; }
+            node playerFile "PlayerState.cvl" { width = 154; height = 48; tone = "read"; }
+            node statusFile "Status.cvl" { width = 134; height = 48; }
+        }
+        node positionFile "Position.cvl" { width = 145; height = 48; tone = "read"; }
+    }
+}
 ```
 
 Это схема смысловых зависимостей, а не список директив подключения файлов. Например, `Status.cvl` также использует `System`, но на схеме показаны только файлы самого проекта.
