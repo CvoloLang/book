@@ -47,22 +47,22 @@ diagram "Побитовые операции над младшими четыр�
         default = "and";
     }
 
-    val left = mask(a, "unsigned");
-    val right = mask(b, "unsigned");
-    val result = (op == "and" ? bitAnd(left, right, 4) : (op == "or" ? bitOr(left, right, 4) : bitXor(left, right, 4)));
+    val leftValue = mask(a, "unsigned");
+    val rightValue = mask(b, "unsigned");
+    val result = (op == "and" ? bitAnd(leftValue, rightValue, 4) : (op == "or" ? bitOr(leftValue, rightValue, 4) : bitXor(leftValue, rightValue, 4)));
 
     column
     {
         gap = 12;
-        text { text = concat("A = ", left); }
+        text { text = concat("A = ", leftValue); }
         cells
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(left, i, 4), 1, 4)); tone = bitAnd(shiftRight(left, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(leftValue, i, 4), 1, 4)); tone = bitAnd(shiftRight(leftValue, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
         }
-        text { text = concat("B = ", right); }
+        text { text = concat("B = ", rightValue); }
         cells
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(right, i, 4), 1, 4)); tone = bitAnd(shiftRight(right, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(rightValue, i, 4), 1, 4)); tone = bitAnd(shiftRight(rightValue, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
         }
         divider;
         text { text = concat("A ", op == "and" ? "&" : op == "or" ? "|" : "^", " B = ", result); }

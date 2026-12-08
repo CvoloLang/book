@@ -1,7 +1,7 @@
 name: Validate Cvolo documentation
 on:
   push:
-    branches: [feature/managed-engine, history/clean-december, feature/cvis-diagrams, feature/cvis-final-migration, master]
+    branches: [feature/managed-engine, history/clean-december, feature/cvis-diagrams, feature/cvis-final-migration, feature/educational-visuals, master]
   pull_request:
   workflow_dispatch:
 permissions:
