@@ -208,6 +208,41 @@ After the assignment, `Text` is active instead of `Number`. Unlike reading an in
 
 > **Important:** Active-variant information applies to a particular point in the program. If different branches select different variants, or a function receives the union by mutable reference, the previous proof may be lost. Check the variant again before reading it. This rule also applies when taking a reference to variant data.
 
+```diagram cvis
+diagram "CellValue tag and payload"
+{
+    control variant "Active variant": tabs
+    {
+        options = [{ label = "Number"; value = 0; }, { label = "Text"; value = 1; }, { label = "Empty"; value = 2; }];
+        default = 0;
+    }
+
+    val name = at(["Number", "Text", "Empty"], variant);
+
+    edges = [{ from = (variant == 0 ? "number" : (variant == 1 ? "message" : "empty")); to = "tag"; fromSide = "bottom"; toSide = "top"; }];
+
+    column
+    {
+        gap = 36;
+        row
+        {
+            node number "int Number" { tone = variant == 0 ? "success" : "neutral"; }
+            node message "string Text" { tone = variant == 1 ? "success" : "neutral"; }
+            node empty "void Empty" { tone = variant == 2 ? "success" : "neutral"; }
+        }
+        group "cell: CellValue"
+        {
+            row
+            {
+                node tag "Tag" { code = name; tone = "read"; width = 130; }
+                node "Active payload" { code = variant == 0 ? "42" : (variant == 1 ? "\"Hello\"" : "—"); tone = variant == 2 ? "neutral" : "success"; width = 180; }
+            }
+        }
+        text "Logical model: only one variant is active at a time. Sizes and offsets are not shown.";
+    }
+}
+```
+
 ## Differences Between Structures, Enumerations, and Unions
 
 We've now seen three ways to describe user-defined types:

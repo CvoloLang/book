@@ -76,6 +76,41 @@ segment.Start.X = 15;
 
 The starting point's `X` coordinate is now `15`. We covered the basic mutability rules in the structures article; we'll discuss passing and copying compound values separately.
 
+```diagram cvis
+diagram "Nested fields of Segment"
+{
+    control x "segment.Start.X": slider { min = 0; max = 50; default = 10; }
+
+    column
+    {
+        group "segment: Segment"
+        {
+            row
+            {
+                group "Start: Point"
+                {
+                    cells
+                    {
+                        node "X" { code = formatNumber(x); tone = "success"; }
+                        node "Y" { code = "20"; }
+                    }
+                }
+                group "End: Point"
+                {
+                    cells
+                    {
+                        node "X" { code = "30"; }
+                        node "Y" { code = "40"; }
+                    }
+                }
+            }
+        }
+        text { text = concat("segment.Start.X = ", x, ";"); }
+        text "Start and End are nested values, not references to separate objects.";
+    }
+}
+```
+
 ## Enums and Unions as Structure Fields
 
 A structure field can also have an `enum` or `union` type. For example, we can describe a table cell with a position, contents, and a visual style.

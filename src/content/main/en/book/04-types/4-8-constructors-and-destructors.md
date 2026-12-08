@@ -234,6 +234,40 @@ When execution leaves the inner block, `second` is destroyed, while `first` rema
 
 In general, destruction depends not only on lexical scope but also on ownership transfers. [Section 4.10, "Ownership, Copying, and Moving"](4-10-ownership.md) discusses these rules in detail.
 
+```diagram cvis
+diagram "Lifetime in nested blocks"
+{
+    control stage "Step": steps
+    {
+        options = [{ label = "RenderPass(1)"; value = 0; }, { label = "RenderPass(2)"; value = 1; }, { label = "Work"; value = 2; }, { label = "~RenderPass(2)"; value = 3; }, { label = "~RenderPass(1)"; value = 4; }];
+        default = 0;
+    }
+
+    column
+    {
+        group "Outer block"
+        {
+            column
+            {
+                node "first: RenderPass(1)" { tone = stage < 4 ? "owner" : "neutral"; moved = stage == 4; }
+                group "Inner block"
+                {
+                    node "second: RenderPass(2)" { tone = stage >= 1 && stage < 3 ? "owner" : "neutral"; moved = stage >= 3; code = stage == 0 ? "Not created" : (stage >= 3 ? "Destroyed" : "Alive"); }
+                }
+            }
+        }
+        group "Operation order"
+        {
+            cells
+            {
+                children = [0, 1, 2, 3, 4].map(i => { kind = "node"; title = at(["+1", "+2", "Work", "-2", "-1"], i); tone = i == stage ? "success" : "neutral"; style = { fillOpacity = i <= stage ? 0.16 : 0.03; }; });
+            }
+        }
+        text "+ means construction, − means destruction. On leaving the inner block, first remains alive.";
+    }
+}
+```
+
 ## What's next
 
 [Section 4.9, "Stack and Heap"](4-9-stack-and-heap.md) explains where instances are stored and how to allocate memory for data whose size is determined at runtime.

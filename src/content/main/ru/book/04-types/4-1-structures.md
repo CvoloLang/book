@@ -136,6 +136,28 @@ origin.X = 30; // Ошибка: изменение поля через val за�
 
 Подробнее о передаче значений, изменяемости и ссылках рассказывается в разделах [4.10 «Владение, копирование и перемещение»](4-10-ownership.md) и [4.6 «Ссылки»](4-6-references.md).
 
+```diagram cvis
+diagram "Поля экземпляра Point"
+{
+    control x "point.X": slider { min = 0; max = 40; default = 15; }
+    control y "point.Y": slider { min = 0; max = 40; default = 25; }
+
+    column
+    {
+        group "point: Point"
+        {
+            cells
+            {
+                node "X" { code = formatNumber(x); tone = "read"; }
+                node "Y" { code = formatNumber(y); tone = "success"; }
+            }
+        }
+        text { text = concat("point.X = ", x, "; point.Y = ", y, ";"); }
+        text "Оба поля принадлежат одному экземпляру; изменение одного не заменяет другое.";
+    }
+}
+```
+
 ## Что дальше
 
 Теперь мы умеем объявлять структуры, создавать их экземпляры и обращаться к полям. В следующей статье познакомимся с перечислениями (`enum`).

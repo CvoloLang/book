@@ -136,6 +136,28 @@ origin.X = 30; // Error: modifying a field through val is forbidden.
 
 Value passing, mutability, and references are covered in [Section 4.10, “Ownership, Copying, and Moving”](4-10-ownership.md) and [Section 4.6, “References”](4-6-references.md).
 
+```diagram cvis
+diagram "Fields of a Point instance"
+{
+    control x "point.X": slider { min = 0; max = 40; default = 15; }
+    control y "point.Y": slider { min = 0; max = 40; default = 25; }
+
+    column
+    {
+        group "point: Point"
+        {
+            cells
+            {
+                node "X" { code = formatNumber(x); tone = "read"; }
+                node "Y" { code = formatNumber(y); tone = "success"; }
+            }
+        }
+        text { text = concat("point.X = ", x, "; point.Y = ", y, ";"); }
+        text "Both fields belong to one instance; changing one does not replace the other.";
+    }
+}
+```
+
 ## What's Next
 
 Now we know how to declare structures, create their instances, and access their fields. In the next article, we'll introduce enumerations (`enum`).

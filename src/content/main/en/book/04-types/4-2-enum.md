@@ -142,6 +142,33 @@ Both forms define a fallback branch. They also let you avoid listing every varia
 
 For more about `switch`, see [Section 3.4, "The `switch` Statement"](../03-control-flow/3-4-switch.md).
 
+```diagram cvis
+diagram "Selecting a switch branch"
+{
+    control state "TaskState": tabs
+    {
+        options = [{ label = "Pending"; value = 0; }, { label = "Running"; value = 1; }, { label = "Completed"; value = 2; }];
+        default = 0;
+    }
+
+    edges = [{ from = "selection"; to = (state == 0 ? "pending" : (state == 1 ? "running" : "completed")); fromSide = "bottom"; toSide = "top"; }];
+
+    column
+    {
+        gap = 40;
+        node selection "switch (state)" { code = at(["Pending", "Running", "Completed"], state); tone = "read"; }
+        row
+        {
+            node pending "case Pending" { tone = state == 0 ? "success" : "neutral"; }
+            node running "case Running" { tone = state == 1 ? "success" : "neutral"; }
+            node completed "case Completed" { tone = state == 2 ? "success" : "neutral"; }
+        }
+        text { text = concat("Output: ", at(["Pending", "Running", "Completed"], state)); }
+        text "Only the selected branch executes, without falling through to the next one.";
+    }
+}
+```
+
 ## Enumeration Information
 
 The compiler provides several built-in ways to inspect an enumeration. For example:

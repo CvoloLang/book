@@ -142,6 +142,33 @@ switch (state)
 
 Подробнее о конструкции `switch` можно прочитать в [разделе 3.4 «Конструкция `switch`»](../03-control-flow/3-4-switch.md).
 
+```diagram cvis
+diagram "Выбор ветви switch"
+{
+    control state "TaskState": tabs
+    {
+        options = [{ label = "Pending"; value = 0; }, { label = "Running"; value = 1; }, { label = "Completed"; value = 2; }];
+        default = 0;
+    }
+
+    edges = [{ from = "selection"; to = (state == 0 ? "pending" : (state == 1 ? "running" : "completed")); fromSide = "bottom"; toSide = "top"; }];
+
+    column
+    {
+        gap = 40;
+        node selection "switch (state)" { code = at(["Pending", "Running", "Completed"], state); tone = "read"; }
+        row
+        {
+            node pending "case Pending" { tone = state == 0 ? "success" : "neutral"; }
+            node running "case Running" { tone = state == 1 ? "success" : "neutral"; }
+            node completed "case Completed" { tone = state == 2 ? "success" : "neutral"; }
+        }
+        text { text = concat("Вывод: ", at(["Ожидает запуска", "Выполняется", "Завершена"], state)); }
+        text "Выполняется только выбранная ветвь, без перехода к следующей.";
+    }
+}
+```
+
 ## Сведения о перечислении
 
 Компилятор предоставляет несколько встроенных способов получить сведения о перечислении. Например:

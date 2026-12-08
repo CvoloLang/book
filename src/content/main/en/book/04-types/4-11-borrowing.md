@@ -128,40 +128,32 @@ This analysis enables different operations to be performed sequentially on one i
 With branches and loops, the compiler considers possible subsequent uses. In particular, access to a reference on the next iteration can keep a borrow active. Do not assume a borrow has ended just because there are no further textual uses before the end of the current iteration.
 
 ```diagram cvis
-diagram "Last use of a reference"
+diagram "Overlapping active borrows"
 {
-    control laterUse "Use combatState again after displayState": toggle
+    control laterUse "Later use of combatState": toggle
     {
         default = false;
     }
 
     column
     {
-        node "1"
+        gap = 12;
+        cells
         {
-            code = "refvar combatState = refvar player;";
+            children = [1, 2, 3, 4, 5].map(i => { kind = "node"; title = formatNumber(i); width = 75; });
         }
-
-        node "2"
+        text "combatState: refvar";
+        cells
         {
-            code = "combatState.Health -= 30;";
+            children = [1, 2, 3, 4, 5].map(i => { kind = "node"; title = i <= 2 || laterUse ? "refvar" : "—"; tone = i <= 2 || laterUse ? "owner" : "neutral"; width = 75; });
         }
-
-        node "3"
+        text "displayState: ref";
+        cells
         {
-            code = "ref displayState = ref player;";
-            text = laterUse ? "Conflict: first borrow is still active." : "First borrow has ended.";
+            children = [1, 2, 3, 4, 5].map(i => { kind = "node"; title = i == 3 || i == 4 ? "ref" : "—"; tone = i == 3 || i == 4 ? "read" : "neutral"; width = 75; });
         }
-
-        node "4"
-        {
-            code = "Console.WriteLine(displayState.Health);";
-        }
-
-        node "5"
-        {
-            code = laterUse ? "Console.WriteLine(combatState.Health);" : "No further use";
-        }
+        text { text = laterUse ? "Conflict at line 3: the first borrow remains active through line 5." : "Allowed: the first borrow ends after line 2."; }
+        text "1 — create combatState; 2 — modify Health; 3 — create displayState; 4 — read displayState; 5 — optional read of combatState.";
     }
 }
 ```

@@ -128,40 +128,32 @@ Console.WriteLine(displayState.Health);
 При наличии ветвлений и циклов компилятор учитывает возможные последующие использования. В частности, обращение к ссылке на следующей итерации может удерживать заимствование активным. Нельзя считать ссылку завершённой только потому, что до конца текущей итерации в тексте нет ещё одного обращения к ней.
 
 ```diagram cvis
-diagram "Последнее использование ссылки"
+diagram "Пересечение активных заимствований"
 {
-    control laterUse "Повторное обращение к combatState после displayState": toggle
+    control laterUse "Повторное чтение combatState": toggle
     {
         default = false;
     }
 
     column
     {
-        node "1"
+        gap = 12;
+        cells
         {
-            code = "refvar combatState = refvar player;";
+            children = [1, 2, 3, 4, 5].map(i => { kind = "node"; title = formatNumber(i); width = 75; });
         }
-
-        node "2"
+        text "combatState: refvar";
+        cells
         {
-            code = "combatState.Health -= 30;";
+            children = [1, 2, 3, 4, 5].map(i => { kind = "node"; title = i <= 2 || laterUse ? "refvar" : "—"; tone = i <= 2 || laterUse ? "owner" : "neutral"; width = 75; });
         }
-
-        node "3"
+        text "displayState: ref";
+        cells
         {
-            code = "ref displayState = ref player;";
-            text = laterUse ? "Конфликт: первое заимствование ещё активно." : "Первое заимствование завершилось.";
+            children = [1, 2, 3, 4, 5].map(i => { kind = "node"; title = i == 3 || i == 4 ? "ref" : "—"; tone = i == 3 || i == 4 ? "read" : "neutral"; width = 75; });
         }
-
-        node "4"
-        {
-            code = "Console.WriteLine(displayState.Health);";
-        }
-
-        node "5"
-        {
-            code = laterUse ? "Console.WriteLine(combatState.Health);" : "Нет дальнейших обращений";
-        }
+        text { text = laterUse ? "Конфликт на строке 3: первое заимствование остаётся активным до строки 5." : "Допустимо: первое заимствование заканчивается после строки 2."; }
+        text "1 — создание combatState; 2 — изменение Health; 3 — создание displayState; 4 — чтение displayState; 5 — необязательное чтение combatState.";
     }
 }
 ```

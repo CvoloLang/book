@@ -208,6 +208,41 @@ Console.WriteLine(cell.Text);
 
 > **Важно:** Сведения об активном варианте относятся к конкретному участку программы. Если разные ветви устанавливают разные варианты или объединение передаётся по изменяемой ссылке в функцию, прежнее доказательство может быть утрачено. Перед последующим чтением необходимо снова проверить вариант. Правило распространяется и на получение ссылки на содержимое варианта.
 
+```diagram cvis
+diagram "Тег и содержимое CellValue"
+{
+    control variant "Активный вариант": tabs
+    {
+        options = [{ label = "Number"; value = 0; }, { label = "Text"; value = 1; }, { label = "Empty"; value = 2; }];
+        default = 0;
+    }
+
+    val name = at(["Number", "Text", "Empty"], variant);
+
+    edges = [{ from = (variant == 0 ? "number" : (variant == 1 ? "message" : "empty")); to = "tag"; fromSide = "bottom"; toSide = "top"; }];
+
+    column
+    {
+        gap = 36;
+        row
+        {
+            node number "int Number" { tone = variant == 0 ? "success" : "neutral"; }
+            node message "string Text" { tone = variant == 1 ? "success" : "neutral"; }
+            node empty "void Empty" { tone = variant == 2 ? "success" : "neutral"; }
+        }
+        group "cell: CellValue"
+        {
+            row
+            {
+                node tag "Тег" { code = name; tone = "read"; width = 130; }
+                node "Данные активного варианта" { code = variant == 0 ? "42" : (variant == 1 ? "\"Привет\"" : "—"); tone = variant == 2 ? "neutral" : "success"; width = 180; }
+            }
+        }
+        text "Логическая модель: одновременно существует только один активный вариант. Размеры и смещения не показаны.";
+    }
+}
+```
+
 ## Отличие от структур и перечислений
 
 Мы познакомились с тремя способами описывать пользовательские типы:

@@ -234,6 +234,40 @@ int main()
 
 В общем случае момент уничтожения зависит не только от области видимости, но и от передачи владения значением. Эти правила подробно рассмотрим в [разделе 4.10 «Владение, копирование и перемещение»](4-10-ownership.md).
 
+```diagram cvis
+diagram "Время жизни во вложенных блоках"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "RenderPass(1)"; value = 0; }, { label = "RenderPass(2)"; value = 1; }, { label = "Работа"; value = 2; }, { label = "~RenderPass(2)"; value = 3; }, { label = "~RenderPass(1)"; value = 4; }];
+        default = 0;
+    }
+
+    column
+    {
+        group "Внешний блок"
+        {
+            column
+            {
+                node "first: RenderPass(1)" { tone = stage < 4 ? "owner" : "neutral"; moved = stage == 4; }
+                group "Внутренний блок"
+                {
+                    node "second: RenderPass(2)" { tone = stage >= 1 && stage < 3 ? "owner" : "neutral"; moved = stage >= 3; code = stage == 0 ? "Не создан" : (stage >= 3 ? "Уничтожен" : "Существует"); }
+                }
+            }
+        }
+        group "Порядок операций"
+        {
+            cells
+            {
+                children = [0, 1, 2, 3, 4].map(i => { kind = "node"; title = at(["+1", "+2", "Work", "-2", "-1"], i); tone = i == stage ? "success" : "neutral"; style = { fillOpacity = i <= stage ? 0.16 : 0.03; }; });
+            }
+        }
+        text "+ — создание, − — уничтожение. При выходе из внутреннего блока first остаётся живым.";
+    }
+}
+```
+
 ## Что дальше
 
 В следующей статье рассмотрим [4.9 «Стек и куча»](4-9-stack-and-heap.md): где хранятся экземпляры и как выделять память для данных, размер которых определяется во время выполнения программы.
