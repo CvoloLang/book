@@ -95,7 +95,7 @@ On a typical supported platform, `int` requires four-byte alignment. The compile
 ```diagram cvis
 diagram "Matching EventHeader layout"
 {
-    val fields = ["Kind", "—", "—", "—", "Id", "Id", "Id", "Id"];
+    val byteFields = ["Kind", "—", "—", "—", "Id", "Id", "Id", "Id"];
     column
     {
         width = 660;
@@ -103,12 +103,12 @@ diagram "Matching EventHeader layout"
         text "Cvolo: EventHeader";
         cells
         {
-            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+            children = byteFields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
         }
         text "C: struct EventHeader";
         cells
         {
-            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+            children = byteFields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
         }
         text "8 bytes · Kind: 0 · Id: 4 · padding: 3 bytes";
     }

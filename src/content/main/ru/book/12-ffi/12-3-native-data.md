@@ -95,7 +95,7 @@ struct event_header
 ```diagram cvis
 diagram "Одинаковая раскладка EventHeader"
 {
-    val fields = ["Kind", "—", "—", "—", "Id", "Id", "Id", "Id"];
+    val byteFields = ["Kind", "—", "—", "—", "Id", "Id", "Id", "Id"];
     column
     {
         width = 660;
@@ -103,12 +103,12 @@ diagram "Одинаковая раскладка EventHeader"
         text "Cvolo: EventHeader";
         cells
         {
-            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+            children = byteFields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
         }
         text "C: struct EventHeader";
         cells
         {
-            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+            children = byteFields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
         }
         text "8 байтов · Kind: 0 · Id: 4 · padding: 3 байта";
     }
