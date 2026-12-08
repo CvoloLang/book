@@ -92,19 +92,22 @@ diagram "Nested structure fields"
     column
     {
         width = 660;
-        gap = 8;
+        gap = 12;
         text "segment: Segment";
         row
         {
             gap = 0;
-            text { text = "Start: Point"; width = 208; }
-            text { text = "End: Point"; width = 208; }
+            text { text = "Start: Point"; width = 208; style = { padding = 4; }; }
+            text { text = "End: Point"; width = 208; style = { padding = 4; }; }
         }
         cells
         {
             children = values.map((item, i) => { kind = "node"; id = concat("field-", i); title = at(["X","Y","X","Y"], i); code = formatNumber(item); width = 104; height = 54; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 6; }; });
         }
-        node { code = concat("val value = segment.", at(["Start.X","Start.Y","End.X","End.Y"], selected), "; // ", at(values, selected)); width = 440; style = { padding = 8; textAlign = "start"; fillOpacity = 0.02; }; }
+        column
+        {
+            children = [at([{ kind = "code"; language = "cvolo"; lineNumbers = false; code = "val value = segment.Start.X; // 10"; width = 440; style = { fontSize = 14; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "val value = segment.Start.Y; // 20"; width = 440; style = { fontSize = 14; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "val value = segment.End.X; // 30"; width = 440; style = { fontSize = 14; }; }, { kind = "code"; language = "cvolo"; lineNumbers = false; code = "val value = segment.End.Y; // 40"; width = 440; style = { fontSize = 14; }; }], selected)];
+        }
     }
 }
 ```

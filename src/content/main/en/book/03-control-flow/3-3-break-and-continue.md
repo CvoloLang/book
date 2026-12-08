@@ -89,7 +89,7 @@ diagram "Which iterations execute"
 
     control stage "Step": steps
     {
-        options = [{ label = "i = 0"; value = 0; }, { label = "i = 1"; value = 1; }, { label = "i = 2"; value = 2; }, { label = "i = 3"; value = 3; }, { label = "i = 4"; value = 4; }, { label = "i = 5"; value = 5; }, { label = "End"; value = 6; }];
+        options = [{ label = "Position 0"; value = 0; }, { label = "Position 1"; value = 1; }, { label = "Position 2"; value = 2; }, { label = "Position 3"; value = 3; }, { label = "Position 4"; value = 4; }, { label = "Position 5"; value = 5; }, { label = "End"; value = 6; }];
         default = 0;
     }
 
@@ -109,7 +109,7 @@ diagram "Which iterations execute"
             }
         }
 
-        group "Accumulated numeric output"
+        group "Printed numbers"
         {
             cells
             {

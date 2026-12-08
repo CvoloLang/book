@@ -250,10 +250,10 @@ diagram "Время жизни во вложенных блоках"
         {
             column
             {
-                node "first: RenderPass(1)" { tone = stage < 4 ? "owner" : "neutral"; moved = stage == 4; }
+                node "first: RenderPass(1)" { tone = stage < 4 ? "success" : "error"; code = stage == 4 ? "Уничтожен" : "Существует"; }
                 group "Внутренний блок"
                 {
-                    node "second: RenderPass(2)" { tone = stage >= 1 && stage < 3 ? "owner" : "neutral"; moved = stage >= 3; code = stage == 0 ? "Не создан" : (stage >= 3 ? "Уничтожен" : "Существует"); }
+                    node "second: RenderPass(2)" { tone = stage >= 3 ? "error" : (stage >= 1 ? "success" : "neutral"); code = stage == 0 ? "Не создан" : (stage >= 3 ? "Уничтожен" : "Существует"); }
                 }
             }
         }
@@ -261,10 +261,9 @@ diagram "Время жизни во вложенных блоках"
         {
             cells
             {
-                children = [0, 1, 2, 3, 4].map(i => { kind = "node"; title = at(["+1", "+2", "Work", "-2", "-1"], i); tone = i == stage ? "success" : "neutral"; style = { fillOpacity = i <= stage ? 0.16 : 0.03; }; });
+                children = [0, 1, 2, 3, 4].map(i => { kind = "node"; title = at(["Создать first","Создать second","Работа","Уничтожить second","Уничтожить first"], i); tone = i > stage ? "neutral" : (i >= 3 ? "error" : "success"); style = { fillOpacity = i <= stage ? 0.16 : 0.03; }; });
             }
         }
-        text "+ — создание, − — уничтожение. При выходе из внутреннего блока first остаётся живым.";
     }
 }
 ```

@@ -151,12 +151,12 @@ diagram "Selecting a switch branch"
         default = 0;
     }
 
-    edges = [{ from = "selection"; to = (state == 0 ? "pending" : (state == 1 ? "running" : "completed")); fromSide = "bottom"; toSide = "top"; }];
+    edges = [{ from = "selection"; to = (state == 0 ? "pending" : (state == 1 ? "running" : "completed")); fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }];
 
     column
     {
         width = 660;
-        gap = 20;
+        gap = 48;
         node selection "switch (state)" { code = at(["Pending", "Running", "Completed"], state); tone = "read"; }
         row
         {

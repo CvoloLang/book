@@ -71,7 +71,7 @@ diagram "Tracing a for loop"
     val printed = (stage < 2 ? 0 : (stage < 5 ? 1 : (stage < 8 ? 2 : 3)));
     val phase = (stage == 0 ? 0 : (stage == 11 ? 4 : ((stage % 3) == 1 ? 1 : ((stage % 3) == 2 ? 2 : 3))));
 
-    edges = (phase == 0 ? [{ from = "init"; to = "check"; fromSide = "bottom"; toSide = "top"; }] : (phase == 1 ? (counter < 3 ? [{ from = "check"; to = "body"; fromSide = "bottom"; toSide = "top"; }] : [{ from = "check"; to = "done"; fromSide = "right"; toSide = "top"; }]) : (phase == 2 ? [{ from = "body"; to = "increment"; fromSide = "bottom"; toSide = "top"; }] : (phase == 3 ? [{ from = "increment"; to = "check"; fromSide = "left"; toSide = "left"; }] : []))));
+    edges = (phase == 0 ? [{ from = "init"; to = "check"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }] : (phase == 1 ? (counter < 3 ? [{ from = "check"; to = "body"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }] : [{ from = "check"; to = "done"; fromSide = "right"; toSide = "top"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }]) : (phase == 2 ? [{ from = "body"; to = "increment"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }] : (phase == 3 ? [{ from = "increment"; to = "check"; fromSide = "left"; toSide = "left"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }] : []))));
 
     column
     {
@@ -80,12 +80,12 @@ diagram "Tracing a for loop"
         metric "i" { code = stage == 11 ? "—" : formatNumber(counter); style = { valueSize = 20; }; }
         column
         {
-            gap = 20;
+            gap = 48;
             node init "var i = 0" { tone = phase == 0 ? "success" : "neutral"; width = 160; height = 44; style = { padding = 6; fontSize = 14; }; }
             node check "i < 3" { code = phase == 1 ? (counter < 3 ? "true" : "false") : "—"; tone = phase == 1 ? "read" : "neutral"; width = 160; height = 44; style = { padding = 6; fontSize = 14; }; }
             row
             {
-                gap = 20;
+                gap = 28;
                 node body "Console.WriteLine(i)" { tone = phase == 2 ? "success" : "neutral"; width = 180; height = 44; style = { padding = 6; fontSize = 14; }; }
                 node done "Console.WriteLine(\"Done\")" { tone = phase == 4 ? "success" : "neutral"; width = 180; height = 44; style = { padding = 6; fontSize = 14; }; }
             }

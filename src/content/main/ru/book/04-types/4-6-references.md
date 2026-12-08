@@ -141,13 +141,13 @@ diagram "Изменение исходного экземпляра"
         default = 0;
     }
 
-    edges = [{ from = "parameter"; to = "playerInstance"; fromSide = "bottom"; toSide = "top"; label = stage == 0 ? "ref" : "refvar"; }];
+    edges = [{ from = "parameter"; to = "playerInstance"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; style = { strokeWidth = 2.8; }; }];
 
     column
     {
         width = 660;
-        gap = 20;
-        node parameter "player" { code = stage == 0 ? "ref PlayerState" : "refvar PlayerState"; tone = stage == 0 ? "read" : "owner"; }
+        gap = 48;
+        node parameter "player" { code = stage == 0 ? "ref PlayerState" : "refvar PlayerState"; tone = stage == 0 ? "read" : "owner"; style = { padding = 8; }; }
 
         group playerInstance "main: player"
         {
