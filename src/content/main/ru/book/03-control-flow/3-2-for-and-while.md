@@ -75,20 +75,21 @@ diagram "Трассировка цикла for"
 
     column
     {
+        width = 660;
         gap = 18;
-        metric "i" { code = stage == 11 ? "—" : formatNumber(counter); }
+        metric "i" { code = stage == 11 ? "—" : formatNumber(counter); style = { valueSize = 20; }; }
         column
         {
-            gap = 28;
-            node init "var i = 0" { tone = phase == 0 ? "success" : "neutral"; width = 160; }
-            node check "i < 3" { code = phase == 1 ? (counter < 3 ? "true" : "false") : "—"; tone = phase == 1 ? "read" : "neutral"; width = 160; }
+            gap = 20;
+            node init "var i = 0" { tone = phase == 0 ? "success" : "neutral"; width = 160; height = 44; style = { padding = 6; fontSize = 14; }; }
+            node check "i < 3" { code = phase == 1 ? (counter < 3 ? "true" : "false") : "—"; tone = phase == 1 ? "read" : "neutral"; width = 160; height = 44; style = { padding = 6; fontSize = 14; }; }
             row
             {
-                gap = 36;
-                node body "Console.WriteLine(i)" { tone = phase == 2 ? "success" : "neutral"; width = 180; }
-                node done "Console.WriteLine(\"Done\")" { tone = phase == 4 ? "success" : "neutral"; width = 180; }
+                gap = 20;
+                node body "Console.WriteLine(i)" { tone = phase == 2 ? "success" : "neutral"; width = 180; height = 44; style = { padding = 6; fontSize = 14; }; }
+                node done "Console.WriteLine(\"Done\")" { tone = phase == 4 ? "success" : "neutral"; width = 180; height = 44; style = { padding = 6; fontSize = 14; }; }
             }
-            node increment "i++" { tone = phase == 3 ? "success" : "neutral"; width = 160; }
+            node increment "i++" { tone = phase == 3 ? "success" : "neutral"; width = 160; height = 44; style = { padding = 6; fontSize = 14; }; }
         }
 
         group "Вывод программы"

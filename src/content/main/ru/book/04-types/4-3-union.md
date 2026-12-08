@@ -209,7 +209,7 @@ Console.WriteLine(cell.Text);
 > **Важно:** Сведения об активном варианте относятся к конкретному участку программы. Если разные ветви устанавливают разные варианты или объединение передаётся по изменяемой ссылке в функцию, прежнее доказательство может быть утрачено. Перед последующим чтением необходимо снова проверить вариант. Правило распространяется и на получение ссылки на содержимое варианта.
 
 ```diagram cvis
-diagram "Тег и содержимое CellValue"
+diagram "Тег и данные CellValue"
 {
     control variant "Активный вариант": tabs
     {
@@ -217,31 +217,22 @@ diagram "Тег и содержимое CellValue"
         default = 0;
     }
 
-    val name = at(["Number", "Text", "Empty"], variant);
-
-    edges = [{ from = (variant == 0 ? "numberCase" : (variant == 1 ? "message" : "empty")); to = "tag"; fromSide = "bottom"; toSide = "top"; }];
-
     column
     {
-        gap = 36;
-        row
+        width = 660;
+        gap = 10;
+        text "cell: CellValue";
+        cells
         {
-            node numberCase "int Number" { tone = variant == 0 ? "success" : "neutral"; }
-            node message "string Text" { tone = variant == 1 ? "success" : "neutral"; }
-            node empty "void Empty" { tone = variant == 2 ? "success" : "neutral"; }
+            node "Тег" { code = at(["Number", "Text", "Empty"], variant); width = 132; height = 64; tone = "read"; style = { padding = 6; }; }
+            node "Содержимое" { code = at(["42", "\"Привет\"", "—"], variant); text = at(["int", "string", "void"], variant); width = 200; height = 64; tone = variant == 2 ? "neutral" : "success"; style = { padding = 6; }; }
         }
-        group "cell: CellValue"
-        {
-            row
-            {
-                node tag "Тег" { code = name; tone = "read"; width = 130; }
-                node "Данные активного варианта" { code = variant == 0 ? "42" : (variant == 1 ? "\"Привет\"" : "—"); tone = variant == 2 ? "neutral" : "success"; width = 180; }
-            }
-        }
-        text "Логическая модель: одновременно существует только один активный вариант. Размеры и смещения не показаны.";
+        text { width = 470; text = variant == 2 ? "Empty не содержит данных." : "Только выбранный вариант содержит данные."; }
     }
 }
 ```
+
+Схема показывает логическое представление объединения, а не его физические размеры и смещения.
 
 ## Отличие от структур и перечислений
 

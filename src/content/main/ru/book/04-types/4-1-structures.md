@@ -136,24 +136,28 @@ origin.X = 30; // Ошибка: изменение поля через val за�
 
 Подробнее о передаче значений, изменяемости и ссылках рассказывается в разделах [4.10 «Владение, копирование и перемещение»](4-10-ownership.md) и [4.6 «Ссылки»](4-6-references.md).
 
+Нажмите на поле, чтобы увидеть выражение доступа к нему.
+
 ```diagram cvis
-diagram "Поля экземпляра Point"
+diagram "Поля структуры"
 {
-    control x "point.X": slider { min = 0; max = 40; default = 15; }
-    control y "point.Y": slider { min = 0; max = 40; default = 25; }
+    control selected "Field": number { min = 0; max = 1; default = 0; visibleWhen = false; }
+    val values = [15, 25];
+
+    action choose0 "point.X" hidden { selected = 0; }
+    action choose1 "point.Y" hidden { selected = 1; }
 
     column
     {
-        group "point: Point"
+        width = 660;
+        gap = 8;
+        text "point: Point";
+
+        cells
         {
-            cells
-            {
-                node "X" { code = formatNumber(x); tone = "read"; }
-                node "Y" { code = formatNumber(y); tone = "success"; }
-            }
+            children = values.map((item, i) => { kind = "node"; id = concat("field-", i); title = at(["X","Y"], i); code = formatNumber(item); width = 104; height = 54; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 6; }; });
         }
-        text { text = concat("point.X = ", x, "; point.Y = ", y, ";"); }
-        text "Оба поля принадлежат одному экземпляру; изменение одного не заменяет другое.";
+        node { code = concat("val value = point.", at(["X","Y"], selected), "; // ", at(values, selected)); width = 440; style = { padding = 8; textAlign = "start"; fillOpacity = 0.02; }; }
     }
 }
 ```

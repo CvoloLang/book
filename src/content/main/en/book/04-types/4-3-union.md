@@ -217,31 +217,22 @@ diagram "CellValue tag and payload"
         default = 0;
     }
 
-    val name = at(["Number", "Text", "Empty"], variant);
-
-    edges = [{ from = (variant == 0 ? "numberCase" : (variant == 1 ? "message" : "empty")); to = "tag"; fromSide = "bottom"; toSide = "top"; }];
-
     column
     {
-        gap = 36;
-        row
+        width = 660;
+        gap = 10;
+        text "cell: CellValue";
+        cells
         {
-            node numberCase "int Number" { tone = variant == 0 ? "success" : "neutral"; }
-            node message "string Text" { tone = variant == 1 ? "success" : "neutral"; }
-            node empty "void Empty" { tone = variant == 2 ? "success" : "neutral"; }
+            node "Tag" { code = at(["Number", "Text", "Empty"], variant); width = 132; height = 64; tone = "read"; style = { padding = 6; }; }
+            node "Payload" { code = at(["42", "\"Hello\"", "—"], variant); text = at(["int", "string", "void"], variant); width = 200; height = 64; tone = variant == 2 ? "neutral" : "success"; style = { padding = 6; }; }
         }
-        group "cell: CellValue"
-        {
-            row
-            {
-                node tag "Tag" { code = name; tone = "read"; width = 130; }
-                node "Active payload" { code = variant == 0 ? "42" : (variant == 1 ? "\"Hello\"" : "—"); tone = variant == 2 ? "neutral" : "success"; width = 180; }
-            }
-        }
-        text "Logical model: only one variant is active at a time. Sizes and offsets are not shown.";
+        text { width = 470; text = variant == 2 ? "Empty carries no data." : "Only the selected variant carries data."; }
     }
 }
 ```
+
+The diagram shows the logical representation of a union, not physical sizes or offsets.
 
 ## Differences Between Structures, Enumerations, and Unions
 

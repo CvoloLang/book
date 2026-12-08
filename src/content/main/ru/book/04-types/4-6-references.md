@@ -141,22 +141,20 @@ diagram "Изменение исходного экземпляра"
         default = 0;
     }
 
-    edges = [{ from = "parameter"; to = "health"; fromSide = "bottom"; toSide = "top"; label = stage == 0 ? "ref" : "refvar"; }];
+    edges = [{ from = "parameter"; to = "playerInstance"; fromSide = "bottom"; toSide = "top"; label = stage == 0 ? "ref" : "refvar"; }];
 
     column
     {
-        gap = 44;
-        group "Параметр функции"
-        {
-            node parameter "player" { code = stage == 0 ? "ref PlayerState" : "refvar PlayerState"; tone = stage == 0 ? "read" : "owner"; }
-        }
+        width = 660;
+        gap = 20;
+        node parameter "player" { code = stage == 0 ? "ref PlayerState" : "refvar PlayerState"; tone = stage == 0 ? "read" : "owner"; }
 
-        group "main: player"
+        group playerInstance "main: player"
         {
             row
             {
-                node "Position.X" { code = "10"; }
-                node "Position.Y" { code = "20"; }
+                node "Position.X" { code = "10"; width = 110; style = { padding = 6; }; }
+                node "Position.Y" { code = "20"; width = 110; style = { padding = 6; }; }
                 node health "Health" { code = formatNumber(stage == 0 ? 100 : stage == 1 ? 70 : 0); tone = stage == 0 ? "read" : "success"; }
             }
         }

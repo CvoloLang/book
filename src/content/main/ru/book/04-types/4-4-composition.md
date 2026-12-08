@@ -76,37 +76,35 @@ segment.Start.X = 15;
 
 Теперь координата `X` начальной точки равна `15`. Подробные правила изменяемости мы уже рассматривали в статье о структурах; передачу и копирование составных значений изучим отдельно.
 
+Нажмите на поле, чтобы увидеть выражение доступа к нему.
+
 ```diagram cvis
-diagram "Вложенные поля Segment"
+diagram "Поля вложенных структур"
 {
-    control x "segment.Start.X": slider { min = 0; max = 50; default = 10; }
+    control selected "Field": number { min = 0; max = 3; default = 0; visibleWhen = false; }
+    val values = [10, 20, 30, 40];
+
+    action choose0 "segment.Start.X" hidden { selected = 0; }
+    action choose1 "segment.Start.Y" hidden { selected = 1; }
+    action choose2 "segment.End.X" hidden { selected = 2; }
+    action choose3 "segment.End.Y" hidden { selected = 3; }
 
     column
     {
-        group "segment: Segment"
+        width = 660;
+        gap = 8;
+        text "segment: Segment";
+        row
         {
-            row
-            {
-                group "Start: Point"
-                {
-                    cells
-                    {
-                        node "X" { code = formatNumber(x); tone = "success"; }
-                        node "Y" { code = "20"; }
-                    }
-                }
-                group "End: Point"
-                {
-                    cells
-                    {
-                        node "X" { code = "30"; }
-                        node "Y" { code = "40"; }
-                    }
-                }
-            }
+            gap = 0;
+            text { text = "Start: Point"; width = 208; }
+            text { text = "End: Point"; width = 208; }
         }
-        text { text = concat("segment.Start.X = ", x, ";"); }
-        text "Start и End — вложенные значения, а не ссылки на отдельные объекты.";
+        cells
+        {
+            children = values.map((item, i) => { kind = "node"; id = concat("field-", i); title = at(["X","Y","X","Y"], i); code = formatNumber(item); width = 104; height = 54; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 6; }; });
+        }
+        node { code = concat("val value = segment.", at(["Start.X","Start.Y","End.X","End.Y"], selected), "; // ", at(values, selected)); width = 440; style = { padding = 8; textAlign = "start"; fillOpacity = 0.02; }; }
     }
 }
 ```

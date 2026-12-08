@@ -136,24 +136,28 @@ origin.X = 30; // Error: modifying a field through val is forbidden.
 
 Value passing, mutability, and references are covered in [Section 4.10, “Ownership, Copying, and Moving”](4-10-ownership.md) and [Section 4.6, “References”](4-6-references.md).
 
+Click a field to see its access expression.
+
 ```diagram cvis
-diagram "Fields of a Point instance"
+diagram "Structure fields"
 {
-    control x "point.X": slider { min = 0; max = 40; default = 15; }
-    control y "point.Y": slider { min = 0; max = 40; default = 25; }
+    control selected "Field": number { min = 0; max = 1; default = 0; visibleWhen = false; }
+    val values = [15, 25];
+
+    action choose0 "point.X" hidden { selected = 0; }
+    action choose1 "point.Y" hidden { selected = 1; }
 
     column
     {
-        group "point: Point"
+        width = 660;
+        gap = 8;
+        text "point: Point";
+
+        cells
         {
-            cells
-            {
-                node "X" { code = formatNumber(x); tone = "read"; }
-                node "Y" { code = formatNumber(y); tone = "success"; }
-            }
+            children = values.map((item, i) => { kind = "node"; id = concat("field-", i); title = at(["X","Y"], i); code = formatNumber(item); width = 104; height = 54; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 6; }; });
         }
-        text { text = concat("point.X = ", x, "; point.Y = ", y, ";"); }
-        text "Both fields belong to one instance; changing one does not replace the other.";
+        node { code = concat("val value = point.", at(["X","Y"], selected), "; // ", at(values, selected)); width = 440; style = { padding = 8; textAlign = "start"; fillOpacity = 0.02; }; }
     }
 }
 ```
