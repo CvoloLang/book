@@ -71,149 +71,41 @@ A struct protocol requires accessible real stored fields with exact names and ca
 
 Choose a concrete owner to see what the call checks.
 
-```diagram
+```diagram cvis
+diagram "IHealth contract"
 {
-  "title": "IHealth contract",
-  "width": 660,
-  "controls": [
+    control scenario "Concrete type": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Concrete type",
-      "options": [
-        {
-          "label": "Player",
-          "value": "0"
-        },
-        {
-          "label": "Other owner",
-          "value": "1"
-        },
-        {
-          "label": "Wrong type",
-          "value": "2"
-        },
-        {
-          "label": "Inaccessible",
-          "value": "3"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Player"; value = "0"; }, { label = "Other owner"; value = "1"; }, { label = "Wrong type"; value = "2"; }, { label = "Inaccessible"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Player",
-            "text": "int Health; uint Id;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Matches",
-            "text": "Select the real Player.Health field",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Enemy",
-            "text": "uint Id; int Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Matches",
-            "text": "Field order is irrelevant",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Other",
-            "text": "float Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Rejected",
-            "text": "No implicit conversion",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Other",
-            "text": "private int Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Rejected",
-            "text": "A contract does not grant access",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Player"; text = "int Health; uint Id;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Matches"; text = "Select the real Player.Health field"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Enemy"; text = "uint Id; int Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Matches"; text = "Field order is irrelevant"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Other"; text = "float Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Rejected"; text = "No implicit conversion"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Other"; text = "private int Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Rejected"; text = "A contract does not grant access"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -422,110 +314,36 @@ struct protocol IOptionalRecord<..N>
 IRecord<Health: int, Name: string> requires two fields; IOptionalRecord with the same arguments requires their corresponding Option types. This is conditional integration after Variadic Generics, not a new independent pack rule. Labels are required, nested Option is preserved, and requirements create no storage. Grouped requirement syntax ..N Items; is not introduced. The full original variadic INC is still missing.
 
 
-```diagram
+```diagram cvis
+diagram "Generating requirements"
 {
-  "title": "Generating requirements",
-  "width": 660,
-  "controls": [
+    control scenario "Contract": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Contract",
-      "default": "0",
-      "options": [
-        {
-          "label": "IRecord",
-          "value": "0"
-        },
-        {
-          "label": "IOptionalRecord",
-          "value": "1"
-        },
-        {
-          "label": "Group",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "IRecord"; value = "0"; }, { label = "IOptionalRecord"; value = "1"; }, { label = "Group"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Pack",
-            "text": "Health: int · Name: string",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Requirements",
-            "text": "int Health; string Name;",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "No physical protocol object",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Pack",
-            "text": "Health: int · Name: string",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Requirements",
-            "text": "int? Health; string? Name;",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "No physical protocol object",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Owner",
-            "text": "Items.Health",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Direct requirement",
-            "text": "Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Rejected",
-            "text": "A group does not promote a direct name",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Pack"; text = "Health: int · Name: string"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Requirements"; text = "int Health; string Name;"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "No physical protocol object"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Pack"; text = "Health: int · Name: string"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Requirements"; text = "int? Health; string? Name;"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "No physical protocol object"; tone = "neutral"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Owner"; text = "Items.Health"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Direct requirement"; text = "Health"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Rejected"; text = "A group does not promote a direct name"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -674,110 +492,36 @@ interface IBook<T> : IReader<T> for ITagged<T>
 IBook<int> inherits IReader<int> specifically and requires ITagged<int>. These are different relationships: inheritance forms interface requirements while for checks a prerequisite contract. Each source's generic parameters are substituted according to its own declaration, not by matching names or owner parameter count.
 
 
-```diagram
+```diagram cvis
+diagram "Independent contracts"
 {
-  "title": "Independent contracts",
-  "width": 660,
-  "controls": [
+    control scenario "Scenario": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Scenario",
-      "default": "0",
-      "options": [
-        {
-          "label": "Both satisfied",
-          "value": "0"
-        },
-        {
-          "label": "Wrong Tag",
-          "value": "1"
-        },
-        {
-          "label": "Signatures only",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Both satisfied"; value = "0"; }, { label = "Wrong Tag"; value = "1"; }, { label = "Signatures only"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "IBook<int>",
-            "text": "Inherits IReader<int>",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Prerequisite",
-            "text": "ITagged<int> satisfied",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Valid evidence if all other requirements hold",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "IBook<int>",
-            "text": "Inherits IReader<int>",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Prerequisite",
-            "text": "ITagged<bool> instead of ITagged<int>",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "A matching name cannot replace exact specialization",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Owner",
-            "text": "Read and Tag signatures match",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "IBook<int>",
-            "text": "No explicit nominal conformance",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Does not automatically implement the interface",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "IBook<int>"; text = "Inherits IReader<int>"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Prerequisite"; text = "ITagged<int> satisfied"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Valid evidence if all other requirements hold"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "IBook<int>"; text = "Inherits IReader<int>"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Prerequisite"; text = "ITagged<bool> instead of ITagged<int>"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "A matching name cannot replace exact specialization"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Owner"; text = "Read and Tag signatures match"; tone = "read"; width = 540; },
+                { kind = "node"; title = "IBook<int>"; text = "No explicit nominal conformance"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Does not automatically implement the interface"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

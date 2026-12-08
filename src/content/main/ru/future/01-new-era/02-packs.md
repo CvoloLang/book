@@ -53,117 +53,37 @@ struct Partial<..N>
 
 Формы `..N[]` и `..N?` поэлементно образуют массивы и Option, сохраняя имена. Вложенный Option не схлопывается автоматически. Например, отсутствие поля в обновлении и явная установка None — разные состояния. Это генерация объявления, не изменение значений.
 
-```diagram
+```diagram cvis
+diagram "Пакет → реальные поля"
 {
-  "title": "Пакет → реальные поля",
-  "width": 660,
-  "controls": [
+    control scenario "Раскрытие": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Раскрытие",
-      "options": [
-        {
-          "label": "Обычное",
-          "value": "0"
-        },
-        {
-          "label": "Option",
-          "value": "1"
-        },
-        {
-          "label": "Повтор типа",
-          "value": "2"
-        },
-        {
-          "label": "Повтор имени",
-          "value": "3"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Обычное"; value = "0"; }, { label = "Option"; value = "1"; }, { label = "Повтор типа"; value = "2"; }, { label = "Повтор имени"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "Count: int, Enabled: bool",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Data",
-            "text": "int Count; bool Enabled;",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "Count: int, Enabled: bool",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Partial",
-            "text": "int? Count; bool? Enabled;",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "X: int, Y: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Data",
-            "text": "Два независимых поля",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "X: int, X: bool",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Data",
-            "text": "Конфликт имён; нет итогового типа",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "Count: int, Enabled: bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Data"; text = "int Count; bool Enabled;"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "Count: int, Enabled: bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Partial"; text = "int? Count; bool? Enabled;"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "X: int, Y: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Data"; text = "Два независимых поля"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "X: int, X: bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Data"; text = "Конфликт имён; нет итогового типа"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -174,103 +94,35 @@ struct Partial<..N>
 В восстановленной модели один pack может находиться между фиксированными параметрами. Рассмотрим схему привязки, а не новый вариант синтаксиса декларации. Если слева и справа требуется по одному типу, первый и последний аргументы связываются с ними, остальные — с пакетом. При двух аргументах середина пуста; при одном аргументе не хватает обязательной позиции. Точные правила default и inference ещё следует восстановить по оригиналу.
 
 
-```diagram
+```diagram cvis
+diagram "Распределение generic-аргументов"
 {
-  "title": "Распределение generic-аргументов",
-  "width": 660,
-  "controls": [
+    control scenario "Аргументы": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Аргументы",
-      "default": "0",
-      "options": [
-        {
-          "label": "A, B, C, D",
-          "value": "0"
-        },
-        {
-          "label": "A, D",
-          "value": "1"
-        },
-        {
-          "label": "A",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "A, B, C, D"; value = "0"; }, { label = "A, D"; value = "1"; }, { label = "A"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Фиксированный слева",
-            "text": "A",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Pack",
-            "text": "B, C",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Фиксированный справа",
-            "text": "D",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Фиксированный слева",
-            "text": "A",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Pack",
-            "text": "Пустой",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Фиксированный справа",
-            "text": "D",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Обязательные позиции",
-            "text": "Недостаточно аргументов",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Нельзя изобрести недостающий тип",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Фиксированный слева"; text = "A"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Pack"; text = "B, C"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Фиксированный справа"; text = "D"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Фиксированный слева"; text = "A"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Pack"; text = "Пустой"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Фиксированный справа"; text = "D"; tone = "read"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Обязательные позиции"; text = "Недостаточно аргументов"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Нельзя изобрести недостающий тип"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -280,89 +132,33 @@ struct Partial<..N>
 Плоские поля могут быть доступны через логическую группу, но адресуемый объект остаётся одним физическим слотом. Для пакета Count:int, Limit:int, Enabled:bool выбор по int неоднозначен; именованный выбор Count и Limit различает поля. Выбор bool в этой модели однозначен. Точное написание селекторов не восстановлено, поэтому в схеме намеренно нет нового Cvolo-синтаксиса.
 
 
-```diagram
+```diagram cvis
+diagram "Логическая группа Items"
 {
-  "title": "Логическая группа Items",
-  "width": 660,
-  "controls": [
+    control scenario "Выбор": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Выбор",
-      "default": "0",
-      "options": [
-        {
-          "label": "По имени Count",
-          "value": "0"
-        },
-        {
-          "label": "По типу int",
-          "value": "1"
-        },
-        {
-          "label": "По типу bool",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "По имени Count"; value = "0"; }, { label = "По типу int"; value = "1"; }, { label = "По типу bool"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Items",
-            "text": "Count:int · Limit:int · Enabled:bool",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Конкретный слот Count",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Items",
-            "text": "Count:int · Limit:int · Enabled:bool",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Два кандидата, требуется однозначный выбор",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Items",
-            "text": "Count:int · Limit:int · Enabled:bool",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Единственный подходящий слот Enabled",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Items"; text = "Count:int · Limit:int · Enabled:bool"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Конкретный слот Count"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Items"; text = "Count:int · Limit:int · Enabled:bool"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Два кандидата, требуется однозначный выбор"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Items"; text = "Count:int · Limit:int · Enabled:bool"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Единственный подходящий слот Enabled"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

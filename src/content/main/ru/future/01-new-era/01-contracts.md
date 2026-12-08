@@ -72,149 +72,41 @@ void KillGeneric<T>(refvar T value) where T : IHealth
 
 Выберите владельца: схема показывает, что проверяется при вызове.
 
-```diagram
+```diagram cvis
+diagram "Контракт IHealth"
 {
-  "title": "Контракт IHealth",
-  "width": 660,
-  "controls": [
+    control scenario "Конкретный тип": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Конкретный тип",
-      "options": [
-        {
-          "label": "Player",
-          "value": "0"
-        },
-        {
-          "label": "Другой тип",
-          "value": "1"
-        },
-        {
-          "label": "Неверный тип",
-          "value": "2"
-        },
-        {
-          "label": "Недоступное поле",
-          "value": "3"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Player"; value = "0"; }, { label = "Другой тип"; value = "1"; }, { label = "Неверный тип"; value = "2"; }, { label = "Недоступное поле"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Player",
-            "text": "int Health; uint Id;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Подходит",
-            "text": "Выбрано реальное поле Player.Health",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Enemy",
-            "text": "uint Id; int Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Подходит",
-            "text": "Порядок полей не имеет значения",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Other",
-            "text": "float Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Не подходит",
-            "text": "Неявное преобразование не используется",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "int Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Other",
-            "text": "private int Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Не подходит",
-            "text": "Контракт не предоставляет доступ",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Player"; text = "int Health; uint Id;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Подходит"; text = "Выбрано реальное поле Player.Health"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Enemy"; text = "uint Id; int Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Подходит"; text = "Порядок полей не имеет значения"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Other"; text = "float Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Не подходит"; text = "Неявное преобразование не используется"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "int Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Other"; text = "private int Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Не подходит"; text = "Контракт не предоставляет доступ"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -423,110 +315,36 @@ struct protocol IOptionalRecord<..N>
 IRecord<Health: int, Name: string> требует два поля, а IOptionalRecord с теми же аргументами — соответствующие Option-типы. Это условная интеграция после Variadic Generics, не самостоятельное новое правило pack. Имена обязательны, вложенный Option сохраняется; требования не создают storage. Групповая форма требований ..N Items; не введена. Точный оригинальный variadic INC всё ещё отсутствует.
 
 
-```diagram
+```diagram cvis
+diagram "Генерация требований"
 {
-  "title": "Генерация требований",
-  "width": 660,
-  "controls": [
+    control scenario "Контракт": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Контракт",
-      "default": "0",
-      "options": [
-        {
-          "label": "IRecord",
-          "value": "0"
-        },
-        {
-          "label": "IOptionalRecord",
-          "value": "1"
-        },
-        {
-          "label": "Группа",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "IRecord"; value = "0"; }, { label = "IOptionalRecord"; value = "1"; }, { label = "Группа"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Пакет",
-            "text": "Health: int · Name: string",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Требования",
-            "text": "int Health; string Name;",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "Нет физического объекта протокола",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Пакет",
-            "text": "Health: int · Name: string",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Требования",
-            "text": "int? Health; string? Name;",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "Нет физического объекта протокола",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Владелец",
-            "text": "Items.Health",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Прямое требование",
-            "text": "Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Не подходит",
-            "text": "Группа не раскрывается в прямое имя",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Пакет"; text = "Health: int · Name: string"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Требования"; text = "int Health; string Name;"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "Нет физического объекта протокола"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Пакет"; text = "Health: int · Name: string"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Требования"; text = "int? Health; string? Name;"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "Нет физического объекта протокола"; tone = "neutral"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Владелец"; text = "Items.Health"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Прямое требование"; text = "Health"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Не подходит"; text = "Группа не раскрывается в прямое имя"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -675,110 +493,36 @@ interface IBook<T> : IReader<T> for ITagged<T>
 IBook<int> наследует именно IReader<int> и требует соответствующий ITagged<int>. Это разные отношения: наследование формирует требования интерфейса, for проверяет предварительный контракт. Generic-параметры каждого источника подставляются по его собственной декларации, а не по совпадению имён или числа параметров владельца.
 
 
-```diagram
+```diagram cvis
+diagram "Два независимых контракта"
 {
-  "title": "Два независимых контракта",
-  "width": 660,
-  "controls": [
+    control scenario "Сценарий": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Сценарий",
-      "default": "0",
-      "options": [
-        {
-          "label": "Оба выполнены",
-          "value": "0"
-        },
-        {
-          "label": "Неверный Tag",
-          "value": "1"
-        },
-        {
-          "label": "Только сигнатуры",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Оба выполнены"; value = "0"; }, { label = "Неверный Tag"; value = "1"; }, { label = "Только сигнатуры"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "IBook<int>",
-            "text": "Наследует IReader<int>",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Prerequisite",
-            "text": "ITagged<int> выполнен",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Допустимое свидетельство при выполнении всех остальных требований",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "IBook<int>",
-            "text": "Наследует IReader<int>",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Prerequisite",
-            "text": "ITagged<bool> вместо ITagged<int>",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Совпадение имени не заменяет точную специализацию",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Владелец",
-            "text": "Read и Tag совпадают по сигнатуре",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "IBook<int>",
-            "text": "Нет явной nominal conformance",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Не становится реализацией интерфейса автоматически",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "IBook<int>"; text = "Наследует IReader<int>"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Prerequisite"; text = "ITagged<int> выполнен"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Допустимое свидетельство при выполнении всех остальных требований"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "IBook<int>"; text = "Наследует IReader<int>"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Prerequisite"; text = "ITagged<bool> вместо ITagged<int>"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Совпадение имени не заменяет точную специализацию"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Владелец"; text = "Read и Tag совпадают по сигнатуре"; tone = "read"; width = 540; },
+                { kind = "node"; title = "IBook<int>"; text = "Нет явной nominal conformance"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Не становится реализацией интерфейса автоматически"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

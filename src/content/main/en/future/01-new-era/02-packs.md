@@ -53,117 +53,37 @@ struct Partial<..N>
 
 The forms ..N[] and ..N? produce arrays and Option elementwise while preserving labels. Nested Option is not implicitly flattened. For example, an absent patch field and an explicit assignment of None are distinct states. This generates declarations, not modified values.
 
-```diagram
+```diagram cvis
+diagram "Pack → real fields"
 {
-  "title": "Pack → real fields",
-  "width": 660,
-  "controls": [
+    control scenario "Expansion": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Expansion",
-      "options": [
-        {
-          "label": "Plain",
-          "value": "0"
-        },
-        {
-          "label": "Option",
-          "value": "1"
-        },
-        {
-          "label": "Repeated type",
-          "value": "2"
-        },
-        {
-          "label": "Repeated name",
-          "value": "3"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Plain"; value = "0"; }, { label = "Option"; value = "1"; }, { label = "Repeated type"; value = "2"; }, { label = "Repeated name"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "Count: int, Enabled: bool",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Data",
-            "text": "int Count; bool Enabled;",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "Count: int, Enabled: bool",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Partial",
-            "text": "int? Count; bool? Enabled;",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "X: int, Y: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Data",
-            "text": "Two independent fields",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "N",
-            "text": "X: int, X: bool",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Data",
-            "text": "Name collision; no resulting type",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "Count: int, Enabled: bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Data"; text = "int Count; bool Enabled;"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "Count: int, Enabled: bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Partial"; text = "int? Count; bool? Enabled;"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "X: int, Y: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Data"; text = "Two independent fields"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "N"; text = "X: int, X: bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Data"; text = "Name collision; no resulting type"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -174,103 +94,35 @@ Memory size and placement follow the ordinary layout of the concrete type, not p
 In the reconstructed model one pack may occur between fixed parameters. Consider a binding diagram, not a new declaration syntax. When one type is required on each side, the first and last arguments bind to them and the remaining arguments bind to the pack. With two arguments the middle is empty; one argument leaves a required position missing. Exact default and inference rules still need recovery.
 
 
-```diagram
+```diagram cvis
+diagram "Generic argument distribution"
 {
-  "title": "Generic argument distribution",
-  "width": 660,
-  "controls": [
+    control scenario "Arguments": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Arguments",
-      "default": "0",
-      "options": [
-        {
-          "label": "A, B, C, D",
-          "value": "0"
-        },
-        {
-          "label": "A, D",
-          "value": "1"
-        },
-        {
-          "label": "A",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "A, B, C, D"; value = "0"; }, { label = "A, D"; value = "1"; }, { label = "A"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Leading fixed",
-            "text": "A",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Pack",
-            "text": "B, C",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Trailing fixed",
-            "text": "D",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Leading fixed",
-            "text": "A",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Pack",
-            "text": "Empty",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Trailing fixed",
-            "text": "D",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Required positions",
-            "text": "Insufficient arguments",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Cannot invent a missing type",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Leading fixed"; text = "A"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Pack"; text = "B, C"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Trailing fixed"; text = "D"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Leading fixed"; text = "A"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Pack"; text = "Empty"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Trailing fixed"; text = "D"; tone = "read"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Required positions"; text = "Insufficient arguments"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Cannot invent a missing type"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -280,89 +132,33 @@ In the reconstructed model one pack may occur between fixed parameters. Consider
 Flat fields may be accessible through a logical group, but the addressed object is still a single physical slot. For Count:int, Limit:int, Enabled:bool, selection by int is ambiguous; named Count and Limit distinguish fields. Selecting bool is unambiguous in this model. Exact selector spelling has not been recovered, so the figure deliberately introduces no new Cvolo syntax.
 
 
-```diagram
+```diagram cvis
+diagram "Logical Items group"
 {
-  "title": "Logical Items group",
-  "width": 660,
-  "controls": [
+    control scenario "Selection": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Selection",
-      "default": "0",
-      "options": [
-        {
-          "label": "By name Count",
-          "value": "0"
-        },
-        {
-          "label": "By type int",
-          "value": "1"
-        },
-        {
-          "label": "By type bool",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "By name Count"; value = "0"; }, { label = "By type int"; value = "1"; }, { label = "By type bool"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Items",
-            "text": "Count:int · Limit:int · Enabled:bool",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Concrete Count slot",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Items",
-            "text": "Count:int · Limit:int · Enabled:bool",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Two candidates; require unambiguous selection",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Items",
-            "text": "Count:int · Limit:int · Enabled:bool",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Single matching Enabled slot",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Items"; text = "Count:int · Limit:int · Enabled:bool"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Concrete Count slot"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Items"; text = "Count:int · Limit:int · Enabled:bool"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Two candidates; require unambiguous selection"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Items"; text = "Count:int · Limit:int · Enabled:bool"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Single matching Enabled slot"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
