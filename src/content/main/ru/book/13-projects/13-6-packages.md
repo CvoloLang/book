@@ -43,7 +43,7 @@ cvolo pack GameRules --output Feed/GameRules.1.0.0.cvlib
 
 Теперь рабочая область будет содержать:
 
-```text
+```files
 Workspace/
 ├── GameDemo/
 │   ├── GameDemo.cvlproj
@@ -166,10 +166,20 @@ Score: 400
 
 Если `GameDemo` непосредственно объявляет `GameRules`, это прямая зависимость. Если в будущем `GameRules` будет зависеть от пакета `GameMath`, то для приложения `GameMath` станет транзитивной зависимостью:
 
-```text
-GameDemo
-└── GameRules 1.0.0
-    └── GameMath
+```diagram cvis
+diagram "Транзитивные зависимости пакетов"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "math"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    row
+    {
+        width = 660;
+        gap = 48;
+        node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+        node rules "GameRules" { code = "1.0.0"; width = 145; height = 64; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        node math "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+    }
+}
 ```
 
 Информация о зависимостях библиотеки входит в её пакетные метаданные. Менеджер учитывает их при построении графа, даже если `GameDemo` не содержит отдельной прямой ссылки на `GameMath`.

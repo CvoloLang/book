@@ -43,7 +43,7 @@ cvolo pack GameRules --output Feed/GameRules.1.0.0.cvlib
 
 The workspace now contains:
 
-```text
+```files
 Workspace/
 ├── GameDemo/
 │   ├── GameDemo.cvlproj
@@ -166,10 +166,20 @@ An exact version is convenient when first using a library. A range is useful if 
 
 If `GameDemo` declares `GameRules` directly, that is a direct dependency. If `GameRules` later depends on `GameMath`, `GameMath` becomes a transitive dependency of the application:
 
-```text
-GameDemo
-└── GameRules 1.0.0
-    └── GameMath
+```diagram cvis
+diagram "Transitive package dependencies"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "math"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    row
+    {
+        width = 660;
+        gap = 48;
+        node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+        node rules "GameRules" { code = "1.0.0"; width = 145; height = 64; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        node math "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+    }
+}
 ```
 
 The library's dependency information is included in its package metadata. The manager considers it when constructing the graph even if `GameDemo` has no separate direct `GameMath` reference.

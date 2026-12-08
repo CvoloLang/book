@@ -8,7 +8,7 @@ Reusable code can instead be moved into a separate library project. Applications
 
 Create `GameRules` beside `GameDemo`. The parent directory now contains two projects:
 
-```text
+```files
 Workspace/
 ├── GameDemo/
 │   ├── GameDemo.cvlproj
@@ -141,26 +141,76 @@ This is an ordinary library development artifact. It differs from a distributabl
 
 Suppose the workspace later gains a second consumer, `GameTools`. Both the application and tools use `GameRules`:
 
-```text
-GameDemo ─────┐
-              ├──> GameRules
-GameTools ────┘
+```diagram cvis
+diagram "Shared library"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "tools"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 64;
+            column
+            {
+                gap = 26;
+                node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+                node tools "GameTools" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            }
+            node rules "GameRules" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+    }
+}
 ```
 
 Arrows point from consumers to their dependency. The library does not depend on which application invokes its functions.
 
 Libraries can also depend on other libraries. If `GameRules` uses `GameMath`, the application has a dependency chain:
 
-```text
-GameDemo -> GameRules -> GameMath
+```diagram cvis
+diagram "Dependency chain"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "math"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 48;
+            node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            node rules "GameRules" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+            node math "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+    }
+}
 ```
 
 When building the graph, `GameMath` is processed before `GameRules`, and `GameRules` before `GameDemo`. If several graph paths reach the same project file, the loader treats it as one node.
 
 Direct or indirect cyclic dependencies are prohibited:
 
-```text
-GameDemo -> GameRules -> GameDemo
+```diagram cvis
+diagram "Cyclic dependency"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "error"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "demo"; fromSide = "bottom"; toSide = "bottom"; arrow = true; gap = 3; tone = "error"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 100;
+            node demo "GameDemo" { width = 145; height = 52; tone = "error"; style = { padding = 7; fontSize = 14; }; }
+            node rules "GameRules" { width = 145; height = 52; tone = "error"; style = { padding = 7; fontSize = 14; }; }
+        }
+        text "Error: dependency cycle";
+    }
+}
 ```
 
 The loader rejects such a graph. This usually indicates that the library contains logic that should be separated from the particular application. If rules depend on application data, consider passing the required data as parameters instead of adding a reverse project reference.

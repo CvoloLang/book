@@ -38,27 +38,37 @@ cvolo build GameDemo
 
 При обычной сборке компилятор загружает проект, проверяет программу, формирует промежуточное представление и с помощью нативной инструментальной цепочки создаёт исполняемый файл.
 
-```text
-Main.cvl + Score.cvl + зависимости
-                 |
-                 v
-       Разбор и семантический анализ
-                 |
-                 v
-       LLVM IR и генерация кода
-                 |
-                 v
-        Нативная линковка
-                 |
-                 v
-          GameDemo(.exe)
+```diagram cvis
+diagram "Этапы сборки"
+{
+    edges = [{ from = "sources"; to = "analysis"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "analysis"; to = "irCode"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "irCode"; to = "linking"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "owner"; style = { strokeWidth = 2.5; }; }, { from = "linking"; to = "executable"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = "success"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 42;
+            node sources "Исходники" { code = "Main.cvl\nScore.cvl"; text = "Зависимости"; width = 144; height = 86; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            node analysis "Разбор и анализ" { width = 165; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            node irCode "LLVM IR и код" { width = 165; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+        row
+        {
+            gap = 42;
+            node executable "GameDemo(.exe)" { width = 165; height = 52; tone = "success"; style = { padding = 7; fontSize = 14; }; }
+            node linking "Линковка" { width = 165; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+    }
+}
 ```
 
 Схема показывает этапы преобразования программы. Это не процессы, которые приложение должно выполнять при каждом запуске: после успешной сборки уже существует готовый исполняемый файл.
 
 Для обычного проекта структура результатов на Windows выглядит следующим образом (показаны основные артефакты):
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Main.cvl

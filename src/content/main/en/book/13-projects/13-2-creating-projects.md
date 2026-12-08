@@ -16,7 +16,7 @@ The command creates a new directory. If a directory with that name already exist
 
 In version 0.0.21, the template has the following structure:
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Geometry.cvl
@@ -61,7 +61,7 @@ Our application counts points for completed game actions: defeating enemies gran
 
 The directory becomes:
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Main.cvl
@@ -137,7 +137,7 @@ Files in the root project's generated directories `bin`, `obj`, and `.cvolo` are
 
 There is no need to enumerate every new source in the manifest. For example, `Score.cvl` can be moved into a `Scoring` subdirectory:
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Main.cvl

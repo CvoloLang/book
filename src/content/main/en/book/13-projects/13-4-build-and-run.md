@@ -38,27 +38,37 @@ cvolo build GameDemo
 
 During an ordinary build, the compiler loads the project, checks the program, creates an intermediate representation, and uses the native toolchain to produce an executable.
 
-```text
-Main.cvl + Score.cvl + dependencies
-                 |
-                 v
-       Parsing and semantic analysis
-                 |
-                 v
-       LLVM IR and code generation
-                 |
-                 v
-        Native linking
-                 |
-                 v
-          GameDemo(.exe)
+```diagram cvis
+diagram "Native build pipeline"
+{
+    edges = [{ from = "sources"; to = "analysis"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "analysis"; to = "irCode"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "irCode"; to = "linking"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "owner"; style = { strokeWidth = 2.5; }; }, { from = "linking"; to = "executable"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = "success"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 42;
+            node sources "Sources" { code = "Main.cvl\nScore.cvl"; text = "Dependencies"; width = 144; height = 86; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            node analysis "Parsing and analysis" { width = 165; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            node irCode "LLVM IR and code" { width = 165; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+        row
+        {
+            gap = 42;
+            node executable "GameDemo(.exe)" { width = 165; height = 52; tone = "success"; style = { padding = 7; fontSize = 14; }; }
+            node linking "Native linking" { width = 165; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+    }
+}
 ```
 
 The diagram shows the program transformation stages. These are not processes the application must perform each time it runs: a successful build already produces a ready executable.
 
 For an ordinary project on Windows, the result structure looks like this (main artifacts shown):
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Main.cvl

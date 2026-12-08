@@ -8,7 +8,7 @@
 
 Создадим каталог `GameRules` рядом с `GameDemo`. В результате родительский каталог будет содержать два проекта:
 
-```text
+```files
 Workspace/
 ├── GameDemo/
 │   ├── GameDemo.cvlproj
@@ -141,26 +141,76 @@ GameRules/bin/Debug/x86_64-pc-windows-msvc/GameRules.cvlib
 
 Представим, что в дальнейшем в рабочей области появится второй потребитель `GameTools`. И приложение, и инструменты используют `GameRules`:
 
-```text
-GameDemo ─────┐
-              ├──> GameRules
-GameTools ────┘
+```diagram cvis
+diagram "Общая библиотека"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "tools"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 64;
+            column
+            {
+                gap = 26;
+                node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+                node tools "GameTools" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            }
+            node rules "GameRules" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+    }
+}
 ```
 
 Стрелки направлены от потребителя к его зависимости. Библиотека при этом не зависит от того, какое приложение вызывает её функции.
 
 Библиотеки также могут зависеть от других библиотек. Если `GameRules` использует `GameMath`, приложение получает цепочку зависимостей:
 
-```text
-GameDemo -> GameRules -> GameMath
+```diagram cvis
+diagram "Цепочка зависимостей"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "math"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 48;
+            node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
+            node rules "GameRules" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+            node math "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        }
+    }
+}
 ```
 
 При построении графа `GameMath` обрабатывается раньше `GameRules`, а `GameRules` - раньше `GameDemo`. Если несколько путей графа приводят к одному и тому же файлу проекта, загрузчик учитывает его как один узел.
 
 Прямая или косвенная циклическая зависимость не допускается:
 
-```text
-GameDemo -> GameRules -> GameDemo
+```diagram cvis
+diagram "Циклическая зависимость"
+{
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "error"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "demo"; fromSide = "bottom"; toSide = "bottom"; arrow = true; gap = 3; tone = "error"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 48;
+        row
+        {
+            gap = 100;
+            node demo "GameDemo" { width = 145; height = 52; tone = "error"; style = { padding = 7; fontSize = 14; }; }
+            node rules "GameRules" { width = 145; height = 52; tone = "error"; style = { padding = 7; fontSize = 14; }; }
+        }
+        text "Ошибка: цикл зависимостей";
+    }
+}
 ```
 
 Загрузчик отклонит такой граф. Обычно это означает, что библиотека содержит логику, которую необходимо отделить от конкретного приложения. Если правила зависят от данных приложения, рассмотрите возможность передать необходимые данные в параметры функций вместо добавления обратной проектной ссылки.

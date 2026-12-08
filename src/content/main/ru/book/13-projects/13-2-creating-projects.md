@@ -16,7 +16,7 @@ cvolo new GameDemo
 
 В версии 0.0.21 шаблон имеет следующую структуру:
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Geometry.cvl
@@ -61,7 +61,7 @@ Point coords: X = 10, Y = 20
 
 Структура каталога станет такой:
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Main.cvl
@@ -137,7 +137,7 @@ cvolo run GameDemo
 
 Нет необходимости перечислять каждый новый файл в манифесте. Например, можно переместить `Score.cvl` в подкаталог `Scoring`:
 
-```text
+```files
 GameDemo/
 ├── GameDemo.cvlproj
 ├── Main.cvl
