@@ -93,7 +93,7 @@ Allocation, slot, live object and resource are different things. Even if zero-si
 | Known owner | No overlapping borrow exists |
 | Declared predicate | Its assertion is correct |
 
-Safe access needs relevant bounds, alignment, provenance, allocation lifetime and capability. Known invalid operations are compile-time errors; permitted dynamic uncertainty needs sufficient checking before access using evaluated operands without repeating evaluation. If no sufficient check or proof exists, safe code is rejected. Verified contracts and trusted unsafe assumptions are distinct.
+Safe access needs relevant bounds, alignment, provenance, allocation lifetime and capability. Known invalid operations are compile-time errors; sufficient dynamic checking is a retained design direction, with exact supported proof/check policy deferred by Q108. If no sufficient check or proof exists, safe code is rejected. Verified contracts and trusted unsafe assumptions are distinct.
 
 
 ```diagram cvis
@@ -131,6 +131,48 @@ diagram "Slot access"
 ```
 
 
+### Inferred and declared liveness
+
+Q104–106 prioritize inference and verified optional contracts. This model does not settle the deferred proof/check or unsafe trust policy (Q108).
+
+```diagram cvis
+diagram "Custom liveness predicate is not an assertion"
+{
+    control scenario "Case": steps
+    {
+        default = "0";
+        options = [{ label = "Inferred"; value = "0"; }, { label = "Declared"; value = "1"; }, { label = "False claim"; value = "2"; }, { label = "Outside domain"; value = "3"; }, { label = "Mutation"; value = "4"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "List representation"; text = "count ≤ capacity; exactly the prefix is live, proven from code"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Compiler"; text = "Use inferred facts; no redundant mandatory annotation"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "IsElementLive(index)"; text = "Pure predicate over initialized count; valid domain required"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Compiler"; text = "Verify correspondence to actual lifetime state"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Predicate always returns true"; text = "An unavailable slot is not made live by a bool"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "No proof by annotation or predicate assertion"; tone = "error"; width = 540; }
+            ] :
+            scenario == "3" ? [
+                { kind = "node"; id = "slot-0"; title = "index ≥ capacity"; text = "False does not establish a valid vacant slot"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Bounds and allocation lifetime are independent"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "count or dependent representation changes"; text = "Previously derived liveness evidence may be stale"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Compiler"; text = "Invalidate affected proof; establish it again"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
+
 ## Success and failure have different effects
 
 Some on extraction transfers an object from a valid live slot without destroying the transferred resource. None when no extraction occurred must not inherit successful Take effects. If an argument was consumed on both paths, failure does not automatically restore it. Ok/Err similarly require the actual described effects. Exact outcome clauses for annotations remain open.
@@ -165,7 +207,7 @@ diagram "Conditional Take"
 ```
 
 
-Temporary invariant violations during internal mutation require tracking actual lifetime transitions and restoring the invariant at required observation boundaries. A callback or destructor must not observe count claiming a live object that has already moved. Changing a counter or tag does not itself create or restore an object. No new panic-unwinding policy is introduced.
+Q107 recommendation (not approved): temporary invariant violations during internal mutation would require tracking actual lifetime transitions and restoring the invariant at required observation boundaries. A callback or destructor must not observe count claiming a live object that has already moved. Changing a counter or tag does not itself create or restore an object. No new panic-unwinding policy is introduced.
 
 ## Different containers, shared operation semantics
 

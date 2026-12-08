@@ -87,6 +87,44 @@ diagram "A + B state"
 
 This is logical slot identity, not byte order. Hidden fields remain part of the declared layout regardless of method reachability.
 
+### A compatible owning field
+
+Assume both public Name declarations have proven compatible canonical type, initialization and cleanup obligations. The move and reinitialization are ordinary legal operations; this model does not permit partial moves from destructor-bearing ancestors.
+
+```diagram cvis
+diagram "One owning slot, multiple origin paths"
+{
+    control scenario "Operation": steps
+    {
+        default = "0";
+        options = [{ label = "Form"; value = "0"; }, { label = "Move"; value = "1"; }, { label = "Reinitialize"; value = "2"; }, { label = "Exit"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Identity.Name / Network.Name"; text = "Both paths resolve to one compatible owning slot"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Obligation"; text = "One live resource; one cleanup obligation"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Name"; text = "Legal move transfers the resource to a new owner"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Both paths"; text = "Unavailable; cannot read or move again"; tone = "error"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Name"; text = "Ordinary legal initialization establishes a new live value"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Both paths"; text = "Available again; still one slot"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Actual owner"; text = "Clean up the live slot once"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Origins"; text = "No automatic origin destructors or duplicate drop"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
+
 ## Visibility and method origins
 
 ```cvolo
@@ -135,13 +173,51 @@ struct Position2D
     public float Y;
 }
 
-// Candidate syntax:
-var projected = Position2D(position);
+// Proposed 0.0.22 syntax:
+val projected = Position2D { ..position };
 ```
 
-The candidate Position2D(position) form creates a new value by satisfying every destination field by accessible name and exact type; Z is unnecessary. Missing target fields are errors even with defaults. No implicit numeric conversion, private bypass or ref cast. Copyable fields are copied; resources move only when ordinary partial-move rules permit. Projection syntax and whole-source consuming conversion remain open.
+The approved explicit Position2D { ..position } form creates a new value by satisfying every destination field by accessible name and exact type; Z is unnecessary. Missing target fields are errors even with defaults. No implicit numeric conversion, private bypass or ref cast. Copyable fields are copied; resources move only when ordinary partial-move rules permit. The typed-braced projection form is approved; parser evidence remains pending. No implicit whole-source consumption.
 
-Evaluate the source once. Source reads and destination initialization must be legal. Merely having a constructor does not prohibit projection if direct construction is legal. Candidate Target(source) must not ambiguously capture an existing constructor overload; an arbitrary constructor is not a fallback for field mismatch. Ordinary cleanup rules apply to partial initialization. Resource extraction is not allowed if it leaves any enclosing aggregate with a user destructor partially live; embedding and merged slots do not bypass this restriction. Methods and nominal evidence are not transferred.
+Evaluate the source once. Source reads and destination initialization must be legal. Merely having a constructor does not prohibit projection if direct construction is legal. Target(source) retains ordinary constructor resolution; an arbitrary constructor is not a fallback for field mismatch. Ordinary cleanup rules apply to partial initialization. Resource extraction is not allowed if it leaves any enclosing aggregate with a user destructor partially live; embedding and merged slots do not bypass this restriction. Methods and nominal evidence are not transferred.
+
+### Selecting fields from multiple sources
+
+Explicit fields come first, then the projection sources. Evaluate each expression once in written order. Overridden fields are not implicitly read or moved. The model assumes ordinary legal Copy fields and an unmarked target.
+
+```diagram cvis
+diagram "Projection with explicit fields and multiple sources"
+{
+    control scenario "Case": steps
+    {
+        default = "0";
+        options = [{ label = "Unique sources"; value = "0"; }, { label = "Conflict"; value = "1"; }, { label = "Explicit override"; value = "2"; }, { label = "Missing field"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Player { ..position, ..identity }"; text = "position: X,Y; identity: Id; target: X,Y,Id"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Result"; text = "X,Y,Id; each selected field has one source"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Player { ..position, ..other, ..identity }"; text = "position: X,Y; other: X; identity: Id"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Two eligible X sources; no first/last winner"; tone = "error"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Player { X = 100, ..position, ..other, ..identity }"; text = "Explicit X overrides both projected X fields"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Result"; text = "X=100, Y from position, Id from identity; other evaluated once with unused-source warning"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Player { ..position }"; text = "No eligible Id source"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "No default/zero fallback for missing Id"; tone = "error"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Controlled construction
 
@@ -163,7 +239,49 @@ extension Percentage
 
 The candidate attribute requires an authorized construction path: direct aggregate initialization or projection cannot bypass it. It is not readonly; valid objects can be transferred, returned and modified under ordinary rules. The example caps the upper value, not a lifetime percentage invariant. Default, arrays, nested formation and embed cannot silently bypass construction; exact lifecycle and constructor authority remain open.
 
-Transfer of an already valid value is not construction: copy/move/borrow/return need not invoke the constructor again. Unmarked types preserve ordinary legal construction. A union may receive a valid marked payload but may not manufacture it by bypassing the attribute. Embed does not waive origin requirements. Default/zero-init, generic default, delegation, unsafe and authority remain review items; unsupported safe construction paths are rejected.
+Transfer of an already valid value is not construction: copy/move/borrow/return need not invoke the constructor again. Unmarked types preserve ordinary legal construction. A union may receive a valid marked payload but may not manufacture it by bypassing the attribute. Q16: RequireConstructor does not propagate through embed; real nested marked values still require legal formation or transfer. Implicit default/zero formation of a marked type is rejected even with a parameterless constructor; explicit legal calls are valid. Delegation, unsafe and exact authority remain review gates; unsupported safe construction paths are rejected.
+
+### Formation is not transfer
+
+The examples distinguish Q15/Q16 formation rules. The constructor and subsequent mutation cases assume ordinary legal authority. Attribute recognition and exact constructor grammar still need compiler verification.
+
+```diagram cvis
+diagram "RequireConstructor: formation versus transfer"
+{
+    control scenario "Case": steps
+    {
+        default = "0";
+        options = [{ label = "Implicit default"; value = "0"; }, { label = "Explicit constructor"; value = "1"; }, { label = "Ordinary mutation"; value = "2"; }, { label = "Embed"; value = "3"; }, { label = "Nested field"; value = "4"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Percentage value;"; text = "No explicit authorized constructor invocation"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Even if a parameterless constructor exists"; tone = "error"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Percentage(150)"; text = "Authorized constructor caps Value at 100"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Live value"; text = "Value = 100"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "value.Value = 150"; text = "Assume a mutable binding and ordinary legal access"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Live value"; text = "Value = 150; not a readonly or permanent invariant"; tone = "success"; width = 540; }
+            ] :
+            scenario == "3" ? [
+                { kind = "node"; id = "slot-0"; title = "Player embed Health"; text = "Marked origin is not a nested Health object"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Formation"; text = "Player follows its own policy; actual fields still checked"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Entity with a Health field"; text = "A real marked Health value must be formed or transferred legally"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Unauthorized aggregate construction of Health"; tone = "error"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Bodyless declarations
 
