@@ -60,6 +60,51 @@ for (var i = 0; i < 4; i += 1)
 
 Если индекс не нужен для вычислений, первый вариант обычно читается проще. Если требуется обращаться к соседним элементам или выбирать произвольный шаг, обычный индексный цикл может быть удобнее.
 
+```diagram cvis
+diagram "Перебор damageEvents"
+{
+    control processed "Обработано элементов": slider
+    {
+        min = 0;
+        max = 4;
+        default = 0;
+    }
+
+    val values = [15, 20, 10, 5];
+
+    action advance "Следующий элемент" when processed < 4
+    {
+        processed += 1;
+    }
+
+    action restart "Сначала"
+    {
+        reset processed;
+    }
+
+    edges = (processed == 0 ? [] : [{ from = concat("item-", processed - 1); to = "damage"; fromSide = "bottom"; toSide = "top"; }]);
+
+    column
+    {
+        gap = 32;
+        group "damageEvents: int[4]"
+        {
+            cells
+            {
+                children = values.map((item, i) => { kind = "node"; id = concat("item-", i); title = formatNumber(item); code = concat("[", i, "]"); tone = i == processed - 1 ? "owner" : (i < processed ? "success" : "neutral"); });
+            }
+        }
+
+        row
+        {
+            node damage "val damage" { code = processed == 0 ? "—" : formatNumber(at(values, processed - 1)); tone = processed == 0 ? "neutral" : "read"; }
+            metric "total" { code = formatNumber(sum(slice(values, 0, processed))); }
+        }
+        text "Показано состояние последней обработанной итерации. Массив остаётся неизменным.";
+    }
+}
+```
+
 ## Тип переменной цикла
 
 Тип элемента можно указать явно. Обе записи ниже эквивалентны для массива `int`:

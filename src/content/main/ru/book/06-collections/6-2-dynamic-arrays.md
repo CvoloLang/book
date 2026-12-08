@@ -175,37 +175,36 @@ Console.WriteLine(buffer[0]); // Ошибка: владение передано
 Подробнее правила перемещения рассмотрены в [разделе 4.10 «Владение, копирование и перемещение»](../04-types/4-10-ownership.md).
 
 ```diagram cvis
-diagram "Время жизни владеющего буфера"
+diagram "Передача владеющего буфера"
 {
     control phase "Этап": steps
     {
-        options = [
-            { label = "Выделение"; value = 0; },
-            { label = "Передача"; value = 1; },
-            { label = "Возврат"; value = 2; }
-        ];
+        options = [{ label = "Выделение и запись"; value = 0; }, { label = "ConsumeBuffer(buffer)"; value = 1; }, { label = "Возврат"; value = 2; }];
         default = 0;
     }
 
+    edges = (phase == 0 ? [{ from = "buffer"; to = "storage"; fromSide = "bottom"; toSide = "top"; }] : (phase == 1 ? [{ from = "data"; to = "storage"; fromSide = "bottom"; toSide = "top"; }] : []));
+
     column
     {
+        gap = 40;
         row
         {
-            node "buffer"
-            {
-                code = phase == 0 ? "int[]" : "Перемещено";
-            }
-
-            node "data"
-            {
-                code = phase == 0 ? "Не создан" : phase == 1 ? "int[]" : "Время жизни завершено";
-            }
+            node buffer "buffer: int[]" { code = phase == 0 ? "Length = 3" : "Перемещено"; tone = phase == 0 ? "owner" : "neutral"; moved = phase != 0; }
+            node data "data: int[]" { code = phase == 0 ? "—" : (phase == 1 ? "Length = 3" : "Уничтожен"); tone = phase == 1 ? "owner" : "neutral"; moved = phase == 2; }
         }
-
-        node "heap"
+        group "heap"
         {
-            text = phase == 2 ? "Освобождён" : "Выделено: 3 целых числа";
+            column
+            {
+                node storage "int[3]" { tone = phase == 2 ? "neutral" : "owner"; moved = phase == 2; }
+                cells
+                {
+                    children = [0, 1, 2].map(i => { kind = "node"; title = concat("[", i, "]"); code = phase == 2 ? "—" : (i == 0 ? "10" : "?"); tone = phase == 2 ? "neutral" : (i == 0 ? "success" : "neutral"); });
+                }
+            }
         }
+        text { text = phase == 2 ? "Память освобождена при выходе из ConsumeBuffer." : "Один буфер, один владелец. ? — элемент не инициализирован."; }
     }
 }
 ```

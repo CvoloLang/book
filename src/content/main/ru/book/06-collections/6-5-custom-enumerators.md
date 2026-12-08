@@ -149,6 +149,46 @@ int main()
 
 Каждый новый вызов `GetEnumerator()` создаёт новое состояние обхода. Поэтому последовательность можно перебрать повторно, не сохраняя позицию предыдущего перечислителя внутри `Range`.
 
+```diagram cvis
+diagram "Состояние RangeEnumerator"
+{
+    control stage "Операция": steps
+    {
+        options = [{ label = "GetEnumerator()"; value = 0; }, { label = "MoveNext() → true"; value = 1; }, { label = "Current() → 2"; value = 2; }, { label = "MoveNext() → true"; value = 3; }, { label = "Current() → 3"; value = 4; }, { label = "MoveNext() → true"; value = 5; }, { label = "Current() → 4"; value = 6; }, { label = "MoveNext() → false"; value = 7; }];
+        default = 0;
+    }
+
+    val value = (stage == 0 ? 1 : (stage < 3 ? 2 : (stage < 5 ? 3 : (stage < 7 ? 4 : 5))));
+    val current = (stage > 0 && stage < 7 && stage % 2 == 0);
+
+    column
+    {
+        gap = 20;
+        group "RangeEnumerator"
+        {
+            cells
+            {
+                node "Value" { code = formatNumber(value); tone = "read"; }
+                node "End" { code = "4"; }
+            }
+        }
+        row
+        {
+            node "MoveNext()" { code = stage == 0 || current ? "—" : (stage == 7 ? "false" : "true"); tone = stage > 0 && !current ? "owner" : "neutral"; }
+            node "Current()" { code = current ? formatNumber(value) : "—"; tone = current ? "success" : "neutral"; }
+        }
+        group "Накопленный вывод"
+        {
+            cells
+            {
+                children = [2, 3, 4].map((item, i) => { kind = "node"; title = stage >= (i + 1) * 2 ? formatNumber(item) : "—"; tone = stage >= (i + 1) * 2 ? "success" : "neutral"; });
+            }
+        }
+        text { text = stage == 7 ? "MoveNext вернул false: Current больше не вызывается." : "MoveNext изменяет Value; Current читает его после успешной проверки."; }
+    }
+}
+```
+
 ## Возвращение значения или ссылки
 
 В нашем диапазоне `Current()` возвращает `int` по значению. Число вычисляется перечислителем, поэтому у нас нет отдельного элемента коллекции, который нужно изменить через ссылку.

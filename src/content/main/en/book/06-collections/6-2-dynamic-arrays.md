@@ -175,37 +175,36 @@ After ownership has been transferred, the previous variable can no longer be use
 [Section 4.10, "Ownership, Copying, and Moving"](../04-types/4-10-ownership.md) explains move semantics in more detail.
 
 ```diagram cvis
-diagram "Owning buffer lifetime"
+diagram "Moving an owning buffer"
 {
     control phase "Stage": steps
     {
-        options = [
-            { label = "Allocate"; value = 0; },
-            { label = "Transfer"; value = 1; },
-            { label = "Return"; value = 2; }
-        ];
+        options = [{ label = "Allocate and write"; value = 0; }, { label = "ConsumeBuffer(buffer)"; value = 1; }, { label = "Return"; value = 2; }];
         default = 0;
     }
 
+    edges = (phase == 0 ? [{ from = "buffer"; to = "storage"; fromSide = "bottom"; toSide = "top"; }] : (phase == 1 ? [{ from = "data"; to = "storage"; fromSide = "bottom"; toSide = "top"; }] : []));
+
     column
     {
+        gap = 40;
         row
         {
-            node "buffer"
-            {
-                code = phase == 0 ? "int[]" : "Moved";
-            }
-
-            node "data"
-            {
-                code = phase == 0 ? "Not created" : phase == 1 ? "int[]" : "Lifetime ended";
-            }
+            node buffer "buffer: int[]" { code = phase == 0 ? "Length = 3" : "Moved"; tone = phase == 0 ? "owner" : "neutral"; moved = phase != 0; }
+            node data "data: int[]" { code = phase == 0 ? "—" : (phase == 1 ? "Length = 3" : "Destroyed"); tone = phase == 1 ? "owner" : "neutral"; moved = phase == 2; }
         }
-
-        node "heap"
+        group "heap"
         {
-            text = phase == 2 ? "Released" : "Allocated: 3 integers";
+            column
+            {
+                node storage "int[3]" { tone = phase == 2 ? "neutral" : "owner"; moved = phase == 2; }
+                cells
+                {
+                    children = [0, 1, 2].map(i => { kind = "node"; title = concat("[", i, "]"); code = phase == 2 ? "—" : (i == 0 ? "10" : "?"); tone = phase == 2 ? "neutral" : (i == 0 ? "success" : "neutral"); });
+                }
+            }
         }
+        text { text = phase == 2 ? "Memory is released on leaving ConsumeBuffer." : "One buffer, one owner. ? denotes an uninitialized element."; }
     }
 }
 ```

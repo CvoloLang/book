@@ -69,6 +69,42 @@ Console.WriteLine(values[0]); // 10
 
 In the first tab, the loop variable refers to the current element. In the second, it contains a separate value. The difference is not just permission to write, but also where the written result goes.
 
+```diagram cvis
+diagram "Copy or reference to an element"
+{
+    control mode "Mode": tabs
+    {
+        options = [{ label = "var"; value = "copy"; }, { label = "refvar"; value = "reference"; }];
+        default = "reference";
+    }
+
+    control stage "Iteration": steps
+    {
+        options = [{ label = "Before loop"; value = 0; }, { label = "[0]"; value = 1; }, { label = "[1]"; value = 2; }, { label = "[2]"; value = 3; }, { label = "After loop"; value = 4; }];
+        default = 0;
+    }
+
+    val active = (stage > 0 && stage < 4);
+    val values = [10, 20, 30];
+
+    edges = (active ? (mode == "reference" ? [{ from = "local"; to = concat("item-", stage - 1); fromSide = "bottom"; toSide = "top"; label = "refvar"; }] : [{ from = concat("item-", stage - 1); to = "local"; fromSide = "top"; toSide = "bottom"; label = "Copy"; }]) : []);
+
+    column
+    {
+        gap = 38;
+        node local "value *= 2" { code = active ? concat(mode == "reference" ? "refvar: " : "var: ", at(values, stage - 1) * 2) : "—"; tone = active ? "read" : "neutral"; }
+        group "values: int[3]"
+        {
+            cells
+            {
+                children = values.map((item, i) => { kind = "node"; id = concat("item-", i); title = formatNumber(mode == "reference" && i < stage ? item * 2 : item); code = concat("[", i, "]"); tone = active && i == stage - 1 ? "owner" : (mode == "reference" && i < stage ? "success" : "neutral"); });
+            }
+        }
+        text { text = mode == "reference" ? "Writing through the reference changes the array element." : "Only the local copy changes; the array retains its original values."; }
+    }
+}
+```
+
 ## Iterating over structures
 
 Mutable references are particularly useful for arrays of structures. For example, update object positions in a plane using the familiar `Point` type:
