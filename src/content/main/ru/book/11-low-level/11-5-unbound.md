@@ -83,7 +83,7 @@ diagram "Две ссылки на одну переменную"
             node sharedValue "value: int" { code = at(["0", "10", "42"], stage); width = 136; height = 64; tone = "success"; style = { padding = 6; }; }
             node secondRef "second" { code = "refvar int"; width = 128; height = 64; tone = stage == 2 ? "write" : "read"; style = { padding = 6; }; }
         }
-        code { language = "cvolo"; lineNumbers = false; code = "first = 10;\nsecond = first + 32;"; highlightLines = stage == 0 ? [] : [stage]; width = 380; style = { fontSize = 14; }; }
+        code { language = "cvolo"; lineNumbers = false; code = "first = 10;\nsecond = first + 32;"; width = 380; style = { fontSize = 14; }; }
     }
 }
 ```

@@ -49,7 +49,7 @@ diagram "Адрес и разыменование"
             node pointerValue "int* address" { code = "0x1000"; width = 156; height = 64; tone = "read"; style = { padding = 6; }; }
             node sampleValue "sample: int" { text = "0x1000"; code = changed ? "50" : "42"; width = 156; height = 64; tone = changed ? "success" : "neutral"; style = { padding = 6; }; }
         }
-        code { language = "cvolo"; lineNumbers = false; code = "int* address = &sample;\n*address = *address + 8;"; highlightLines = changed ? [2] : [1]; width = 480; style = { fontSize = 14; }; }
+        code { language = "cvolo"; lineNumbers = false; code = "int* address = &sample;\n*address = *address + 8;"; width = 480; style = { fontSize = 14; }; }
         text { width = 520; text = "0x1000 — условный адрес переменной sample."; }
     }
 }

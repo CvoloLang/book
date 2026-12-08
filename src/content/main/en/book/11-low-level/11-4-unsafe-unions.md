@@ -141,7 +141,7 @@ diagram "Writing overlapping fields"
     {
         width = 660;
         gap = 12;
-        code { language = "cvolo"; lineNumbers = false; code = "value.Code = 42;\nvalue.Sequence = 7;"; highlightLines = [selected + 1]; width = 380; style = { fontSize = 14; }; }
+        code { language = "cvolo"; lineNumbers = false; code = "value.Code = 42;\nvalue.Sequence = 7;"; width = 380; style = { fontSize = 14; }; }
         column
         {
             gap = 48;

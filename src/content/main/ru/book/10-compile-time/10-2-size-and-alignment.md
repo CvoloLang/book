@@ -106,12 +106,12 @@ diagram "Побайтовая раскладка EventRecord"
 {
     column
     {
-        width = 660;
+        width = 590;
         gap = 10;
         text "EventRecord · 12 байтов";
         cells
         {
-            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 48; height = 60; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 14; }; });
         }
 
         text { width = 550; text = "ID = ObjectId; — = padding. Каждая ячейка соответствует одному байту."; }
@@ -169,17 +169,17 @@ diagram "Побайтовая раскладка EventRecord"
 {
     column
     {
-        width = 660;
+        width = 590;
         gap = 10;
         text "EventRecord · 12 байтов";
         cells
         {
-            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+            children = ["Kind","padding","padding","padding","ObjectId","ObjectId","ObjectId","ObjectId","Flags","padding","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 48; height = 60; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 14; }; });
         }
         text "CompactEventRecord · 8 байтов";
         cells
         {
-            children = ["ObjectId","ObjectId","ObjectId","ObjectId","Kind","Flags","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 46; height = 48; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 12; }; });
+            children = ["ObjectId","ObjectId","ObjectId","ObjectId","Kind","Flags","padding","padding"].map((item, i) => { kind = "node"; title = formatNumber(i); code = item == "ObjectId" ? "ID" : (item == "padding" ? "—" : item); width = 48; height = 60; tone = item == "padding" ? "neutral" : (item == "ObjectId" ? "read" : "success"); style = { padding = 3; fontSize = 14; }; });
         }
         text { width = 550; text = "ID = ObjectId; — = padding. Каждая ячейка соответствует одному байту."; }
         text "6 байтов полей; padding: 6 → 2 байта.";
