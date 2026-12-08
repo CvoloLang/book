@@ -41,7 +41,7 @@ diagram "Live elements and allocated storage"
         visibleWhen = false;
     }
 
-    action append "Initialize" when (count < 4)
+    action appendItem "Initialize" when (count < 4)
     {
         count += 1;
     }

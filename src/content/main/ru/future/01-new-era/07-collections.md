@@ -41,7 +41,7 @@ diagram "Живые элементы и выделенная память"
         visibleWhen = false;
     }
 
-    action append "Инициализировать" when (count < 4)
+    action appendItem "Инициализировать" when (count < 4)
     {
         count += 1;
     }
