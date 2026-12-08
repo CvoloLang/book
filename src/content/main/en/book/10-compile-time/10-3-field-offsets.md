@@ -60,15 +60,15 @@ diagram "Field offset from structure start"
         cells
         {
             children = [
-                { kind = "node"; title = "0"; code = "Kind"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-0"; title = "0"; code = "Kind"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "1"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "2"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "3"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "4"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "5"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "6"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "7"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "8"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-4"; title = "4"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-5"; title = "5"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-6"; title = "6"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-7"; title = "7"; code = "ID"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-8"; title = "8"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "9"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "10"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "11"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; }
@@ -132,12 +132,12 @@ diagram "Field offset from structure start"
         cells
         {
             children = [
-                { kind = "node"; title = "0"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "1"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "2"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "3"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "4"; code = "Kind"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
-                { kind = "node"; title = "5"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-0"; title = "0"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-1"; title = "1"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-2"; title = "2"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-3"; title = "3"; code = "ID"; width = 46; height = 48; tone = selected == 0 ? "success" : "neutral"; action = "choose0"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-4"; title = "4"; code = "Kind"; width = 46; height = 48; tone = selected == 1 ? "success" : "neutral"; action = "choose1"; style = { padding = 3; fontSize = 12; }; },
+                { kind = "node"; id = "byte-5"; title = "5"; code = "Flags"; width = 46; height = 48; tone = selected == 2 ? "success" : "neutral"; action = "choose2"; style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "6"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; },
                 { kind = "node"; title = "7"; code = "—"; width = 46; height = 48; tone = "neutral";  style = { padding = 3; fontSize = 12; }; }
             ];

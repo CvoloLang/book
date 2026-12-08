@@ -92,11 +92,27 @@ struct event_header
 
 На типичной поддерживаемой платформе `int` требует выравнивания по четырём байтам. После `Kind` компилятор оставляет три байта заполнения (padding), поэтому `Id` начинается с позиции 4:
 
-```text
-Смещение:  0    1    2    3    4    5    6    7
-           +----+----+----+----+-------------------+
-           |Kind|   padding   |        Id         |
-           +----+----+----+----+-------------------+
+```diagram cvis
+diagram "Одинаковая раскладка EventHeader"
+{
+    val fields = ["Kind", "—", "—", "—", "Id", "Id", "Id", "Id"];
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "Cvolo: EventHeader";
+        cells
+        {
+            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+        }
+        text "C: struct EventHeader";
+        cells
+        {
+            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+        }
+        text "8 байтов · Kind: 0 · Id: 4 · padding: 3 байта";
+    }
+}
 ```
 
 Размер структуры составляет 8, а не 5 байт. Порядок объявления полей не означает плотную упаковку без заполнения: требования естественного выравнивания по-прежнему действуют.

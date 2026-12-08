@@ -92,11 +92,27 @@ struct event_header
 
 On a typical supported platform, `int` requires four-byte alignment. The compiler leaves three padding bytes after `Kind`, so `Id` begins at offset 4:
 
-```text
-Offset:    0    1    2    3    4    5    6    7
-           +----+----+----+----+-------------------+
-           |Kind|   padding   |        Id         |
-           +----+----+----+----+-------------------+
+```diagram cvis
+diagram "Matching EventHeader layout"
+{
+    val fields = ["Kind", "—", "—", "—", "Id", "Id", "Id", "Id"];
+    column
+    {
+        width = 660;
+        gap = 10;
+        text "Cvolo: EventHeader";
+        cells
+        {
+            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+        }
+        text "C: struct EventHeader";
+        cells
+        {
+            children = fields.map((item, i) => { kind = "node"; title = formatNumber(i); code = item; width = 60; height = 48; tone = item == "—" ? "neutral" : "read"; style = { padding = 4; }; });
+        }
+        text "8 bytes · Kind: 0 · Id: 4 · padding: 3 bytes";
+    }
+}
 ```
 
 The structure occupies eight bytes, not five. Field declaration order does not imply tightly packed storage without padding: natural alignment requirements still apply.

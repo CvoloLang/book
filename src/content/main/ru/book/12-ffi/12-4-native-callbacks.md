@@ -135,24 +135,33 @@ int main()
 
 Последовательность передачи управления выглядит так:
 
-```text
-Cvolo main
-    |
-    | ResolveDamage(armor, 30)
-    v
-C game_resolve_damage
-    |
-    | modifier(30)
-    v
-Cvolo HalfDamage
-    |
-    | 15
-    v
-C game_resolve_damage
-    |
-    | 15
-    v
-Cvolo main
+```diagram cvis
+diagram "Вызов Cvolo → C → Cvolo"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "ResolveDamage(armor, 30)"; value = 0; }, { label = "modifier(30)"; value = 1; }, { label = "HalfDamage: return 15"; value = 2; }, { label = "game_resolve_damage: return 15"; value = 3; }];
+        default = 0;
+    }
+
+    edges = [
+        { from = at(["caller", "nativeCall", "callbackCall", "nativeCall"], stage); to = at(["nativeCall", "callbackCall", "nativeCall", "caller"], stage); fromSide = stage < 2 ? "right" : "left"; toSide = stage < 2 ? "left" : "right"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }
+    ];
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 48;
+            node caller "Cvolo: main" { code = stage == 3 ? "15" : "30"; width = 126; height = 62; tone = stage == 0 || stage == 3 ? "success" : "neutral"; style = { padding = 6; fontSize = 14; }; }
+            node nativeCall "C" { code = "ResolveDamage"; width = 150; height = 62; tone = stage == 1 || stage == 3 ? "success" : "neutral"; style = { padding = 6; fontSize = 14; }; }
+            node callbackCall "Cvolo" { code = "HalfDamage"; width = 128; height = 62; tone = stage == 2 ? "success" : "neutral"; style = { padding = 6; fontSize = 14; }; }
+        }
+        node { code = at(["ResolveDamage(armor, 30)", "modifier(30)", "return 30 / 2; // 15", "return 15;"], stage); width = 420; style = { padding = 8; fontSize = 14; }; }
+    }
+}
 ```
 
 ## Получение указателя от внешней библиотеки
