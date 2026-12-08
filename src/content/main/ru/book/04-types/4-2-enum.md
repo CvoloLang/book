@@ -155,7 +155,8 @@ diagram "Выбор ветви switch"
 
     column
     {
-        gap = 40;
+        width = 660;
+        gap = 20;
         node selection "switch (state)" { code = at(["Pending", "Running", "Completed"], state); tone = "read"; }
         row
         {

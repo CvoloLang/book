@@ -245,6 +245,7 @@ diagram "Lifetime in nested blocks"
 
     column
     {
+        width = 660;
         group "Outer block"
         {
             column

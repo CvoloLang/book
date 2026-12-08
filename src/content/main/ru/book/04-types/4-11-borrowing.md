@@ -76,6 +76,7 @@ diagram "Независимые активные заимствования"
 
     column
     {
+        width = 660;
         row
         {
             node firstRef "combatState"
@@ -137,6 +138,7 @@ diagram "Пересечение активных заимствований"
 
     column
     {
+        width = 660;
         gap = 12;
         cells
         {
@@ -252,6 +254,7 @@ diagram "Заимствование ограничивает передачу в
 
     column
     {
+        width = 660;
         row
         {
             node resource "pass"

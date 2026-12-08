@@ -77,6 +77,7 @@ diagram "Независимые копии"
 
     column
     {
+        width = 660;
         row
         {
             node original "current"
@@ -176,7 +177,8 @@ diagram "Передача владения"
 
     column
     {
-        gap = 48;
+        width = 660;
+        gap = 20;
         row
         {
             node caller "main: pass" { code = stage == 0 ? "Владелец" : "Перемещено"; tone = stage == 0 ? "owner" : "neutral"; moved = stage != 0; }
@@ -283,6 +285,7 @@ diagram "Частичное перемещение"
 
     column
     {
+        width = 660;
         group "frame"
         {
             row

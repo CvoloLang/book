@@ -121,7 +121,8 @@ diagram "Массив и срез"
 
     column
     {
-        gap = 24;
+        width = 660;
+        gap = 20;
 
         group "Стек"
         {
@@ -206,7 +207,8 @@ diagram "Размещение Point"
 
     column
     {
-        gap = 24;
+        width = 660;
+        gap = 20;
         group "Стек"
         {
             row
@@ -270,7 +272,8 @@ diagram "Время жизни буфера objectIds"
 
     column
     {
-        gap = 36;
+        width = 660;
+        gap = 20;
         group "Стек"
         {
             column

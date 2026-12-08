@@ -245,6 +245,7 @@ diagram "Время жизни во вложенных блоках"
 
     column
     {
+        width = 660;
         group "Внешний блок"
         {
             column

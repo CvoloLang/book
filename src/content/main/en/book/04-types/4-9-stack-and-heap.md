@@ -121,7 +121,8 @@ diagram "Array and slice"
 
     column
     {
-        gap = 24;
+        width = 660;
+        gap = 20;
 
         group "Stack"
         {
@@ -206,7 +207,8 @@ diagram "Point storage"
 
     column
     {
-        gap = 24;
+        width = 660;
+        gap = 20;
         group "Stack"
         {
             row
@@ -270,7 +272,8 @@ diagram "Lifetime of the objectIds buffer"
 
     column
     {
-        gap = 36;
+        width = 660;
+        gap = 20;
         group "Stack"
         {
             column

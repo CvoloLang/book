@@ -98,6 +98,7 @@ diagram "Which iterations execute"
 
     column
     {
+        width = 660;
         gap = 14;
         text { text = mode == "break" ? "if (i == 3) break;" : "if (i % 2 == 0) continue;"; }
         group "Iterations"

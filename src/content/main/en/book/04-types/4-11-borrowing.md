@@ -76,6 +76,7 @@ diagram "Independent active borrows"
 
     column
     {
+        width = 660;
         row
         {
             node firstRef "combatState"
@@ -137,6 +138,7 @@ diagram "Overlapping active borrows"
 
     column
     {
+        width = 660;
         gap = 12;
         cells
         {
@@ -252,6 +254,7 @@ diagram "Borrowing blocks ownership transfer"
 
     column
     {
+        width = 660;
         row
         {
             node resource "pass"
