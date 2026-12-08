@@ -132,6 +132,40 @@ IsAlive(ref player);
 ApplyDamage(refvar player, 30); // Ошибка: player объявлен через val.
 ```
 
+```diagram cvis
+diagram "Изменение исходного экземпляра"
+{
+    control stage "Операция": steps
+    {
+        options = [{ label = "IsAlive(ref player)"; value = 0; }, { label = "ApplyDamage(refvar player, 30)"; value = 1; }, { label = "ApplyDamage(refvar player, 80)"; value = 2; }];
+        default = 0;
+    }
+
+    edges = [{ from = "parameter"; to = "health"; fromSide = "bottom"; toSide = "top"; label = stage == 0 ? "ref" : "refvar"; }];
+
+    column
+    {
+        gap = 44;
+        group "Параметр функции"
+        {
+            node parameter "player" { code = stage == 0 ? "ref PlayerState" : "refvar PlayerState"; tone = stage == 0 ? "read" : "owner"; }
+        }
+
+        group "main: player"
+        {
+            row
+            {
+                node "Position.X" { code = "10"; }
+                node "Position.Y" { code = "20"; }
+                node health "Health" { code = formatNumber(stage == 0 ? 100 : stage == 1 ? 70 : 0); tone = stage == 0 ? "read" : "success"; }
+            }
+        }
+
+        text { text = stage == 0 ? "Чтение: здоровье не меняется." : "Изменено поле исходного экземпляра; копия не создаётся."; }
+    }
+}
+```
+
 ## Локальные ссылки
 
 Ссылку необязательно сразу передавать в функцию. Её можно сохранить в локальной переменной, например для работы с отдельным полем сложной структуры.

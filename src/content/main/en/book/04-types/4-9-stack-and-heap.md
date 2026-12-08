@@ -257,6 +257,46 @@ For a single structure instance created with `heap`, the compiler calls its dest
 
 Heap allocation does not make a value live indefinitely: its lifetime is governed by ownership rules, not by the mere use of `heap`.
 
+```diagram cvis
+diagram "Lifetime of the objectIds buffer"
+{
+    control stage "Step": steps
+    {
+        options = [{ label = "Enter function"; value = 0; }, { label = "heap int[3]"; value = 1; }, { label = "Initialize"; value = 2; }, { label = "Return"; value = 3; }];
+        default = 0;
+    }
+
+    edges = (stage == 1 || stage == 2 ? [{ from = "owner"; to = "buffer"; fromSide = "bottom"; toSide = "top"; }] : []);
+
+    column
+    {
+        gap = 36;
+        group "Stack"
+        {
+            column
+            {
+                children = [{ kind = "node"; title = "main()"; }, { kind = "node"; title = "ProcessVisibleObjects(3)"; tone = stage == 3 ? "neutral" : "read"; moved = stage == 3; }, { kind = "node"; id = "owner"; title = "objectIds"; code = stage == 0 ? "Not created" : stage == 3 ? "Lifetime ended" : "int[] / Length = 3"; tone = stage == 1 || stage == 2 ? "owner" : "neutral"; }];
+            }
+        }
+
+        group "Heap"
+        {
+            column
+            {
+                node buffer "heap int[3]" { tone = stage == 1 || stage == 2 ? "owner" : "neutral"; moved = stage == 3; }
+                cells
+                {
+                    children = (stage == 1 || stage == 2 ? range(1, 4).map(item => { kind = "node"; title = stage == 1 ? "?" : formatNumber(item); tone = stage == 1 ? "neutral" : "success"; }) : []);
+                }
+                text { text = stage == 0 ? "Buffer not allocated yet." : stage == 1 ? "Elements are uninitialized." : stage == 2 ? "All three elements have been written." : "Memory released: ownership was not transferred."; }
+            }
+        }
+    }
+}
+```
+
+The diagram shows conceptual memory regions, not mandatory physical storage of local variables.
+
 ## When should you use the stack or heap?
 
 | Property | Stack | Heap |

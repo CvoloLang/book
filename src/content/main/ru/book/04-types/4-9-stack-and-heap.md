@@ -257,6 +257,46 @@ var player = heap PlayerState(10, 20, 100);
 
 При этом выделение в куче не делает значение бессрочным: его время жизни определяется правилами владения, а не самим фактом использования `heap`.
 
+```diagram cvis
+diagram "Время жизни буфера objectIds"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "Вход в функцию"; value = 0; }, { label = "heap int[3]"; value = 1; }, { label = "Заполнение"; value = 2; }, { label = "Выход"; value = 3; }];
+        default = 0;
+    }
+
+    edges = (stage == 1 || stage == 2 ? [{ from = "owner"; to = "buffer"; fromSide = "bottom"; toSide = "top"; }] : []);
+
+    column
+    {
+        gap = 36;
+        group "Стек"
+        {
+            column
+            {
+                children = [{ kind = "node"; title = "main()"; }, { kind = "node"; title = "ProcessVisibleObjects(3)"; tone = stage == 3 ? "neutral" : "read"; moved = stage == 3; }, { kind = "node"; id = "owner"; title = "objectIds"; code = stage == 0 ? "Не создан" : stage == 3 ? "Время жизни завершено" : "int[] / Length = 3"; tone = stage == 1 || stage == 2 ? "owner" : "neutral"; }];
+            }
+        }
+
+        group "Куча"
+        {
+            column
+            {
+                node buffer "heap int[3]" { tone = stage == 1 || stage == 2 ? "owner" : "neutral"; moved = stage == 3; }
+                cells
+                {
+                    children = (stage == 1 || stage == 2 ? range(1, 4).map(item => { kind = "node"; title = stage == 1 ? "?" : formatNumber(item); tone = stage == 1 ? "neutral" : "success"; }) : []);
+                }
+                text { text = stage == 0 ? "Буфер ещё не выделен." : stage == 1 ? "Элементы не инициализированы." : stage == 2 ? "Все три элемента записаны." : "Память освобождена: владение не передавалось."; }
+            }
+        }
+    }
+}
+```
+
+Схема показывает условные области памяти, а не обязательное физическое размещение локальных переменных.
+
 ## Когда использовать стек и кучу?
 
 | Особенность | Стек | Куча |

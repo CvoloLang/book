@@ -168,39 +168,25 @@ diagram "Передача владения"
 {
     control stage "Шаг": steps
     {
-        options =
-        [
-            { label = "Создание"; value = 0; },
-            { label = "Передача"; value = 1; },
-            { label = "Уничтожение"; value = 2; }
-        ];
+        options = [{ label = "Создание"; value = 0; }, { label = "FinishPass(pass)"; value = 1; }, { label = "Уничтожение"; value = 2; }];
         default = 0;
     }
 
+    edges = (stage == 0 ? [{ from = "caller"; to = "instance"; fromSide = "bottom"; toSide = "top"; }] : stage == 1 ? [{ from = "callee"; to = "instance"; fromSide = "bottom"; toSide = "top"; }] : []);
+
     column
     {
+        gap = 48;
         row
         {
-            node caller "main: pass"
-            {
-                code = stage == 0 ? "RenderPass(1)" : "Перемещено";
-            }
-
-            node callee "FinishPass: pass"
-            {
-                code = stage == 0 ? "Нет экземпляра" : stage == 1 ? "RenderPass(1)" : "Уничтожено";
-            }
+            node caller "main: pass" { code = stage == 0 ? "Владелец" : "Перемещено"; tone = stage == 0 ? "owner" : "neutral"; moved = stage != 0; }
+            node callee "FinishPass: pass" { code = stage == 0 ? "Нет параметра" : stage == 1 ? "Владелец" : "Уничтожено"; tone = stage == 1 ? "owner" : "neutral"; moved = stage == 2; }
         }
 
-        metric "Вызовы деструктора"
-        {
-            code = formatNumber(stage == 2 ? 1 : 0);
-        }
+        node instance "RenderPass(1)" { tone = stage == 2 ? "neutral" : "owner"; moved = stage == 2; }
 
-        text
-        {
-            text = stage == 0 ? "Владелец — main." : stage == 1 ? "Владение перешло параметру." : "Ресурс освобождён один раз.";
-        }
+        metric "Вызовы деструктора" { code = formatNumber(stage == 2 ? 1 : 0); }
+        text { text = "Стрелка обозначает логическое владение, а не физический адрес экземпляра."; }
     }
 }
 ```

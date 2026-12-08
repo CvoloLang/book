@@ -168,39 +168,25 @@ diagram "Ownership transfer"
 {
     control stage "Step": steps
     {
-        options =
-        [
-            { label = "Create"; value = 0; },
-            { label = "Move"; value = 1; },
-            { label = "Destroy"; value = 2; }
-        ];
+        options = [{ label = "Create"; value = 0; }, { label = "FinishPass(pass)"; value = 1; }, { label = "Destroy"; value = 2; }];
         default = 0;
     }
 
+    edges = (stage == 0 ? [{ from = "caller"; to = "instance"; fromSide = "bottom"; toSide = "top"; }] : stage == 1 ? [{ from = "callee"; to = "instance"; fromSide = "bottom"; toSide = "top"; }] : []);
+
     column
     {
+        gap = 48;
         row
         {
-            node caller "main: pass"
-            {
-                code = stage == 0 ? "RenderPass(1)" : "Moved";
-            }
-
-            node callee "FinishPass: pass"
-            {
-                code = stage == 0 ? "No instance" : stage == 1 ? "RenderPass(1)" : "Destroyed";
-            }
+            node caller "main: pass" { code = stage == 0 ? "Owner" : "Moved"; tone = stage == 0 ? "owner" : "neutral"; moved = stage != 0; }
+            node callee "FinishPass: pass" { code = stage == 0 ? "No parameter" : stage == 1 ? "Owner" : "Destroyed"; tone = stage == 1 ? "owner" : "neutral"; moved = stage == 2; }
         }
 
-        metric "Destructor calls"
-        {
-            code = formatNumber(stage == 2 ? 1 : 0);
-        }
+        node instance "RenderPass(1)" { tone = stage == 2 ? "neutral" : "owner"; moved = stage == 2; }
 
-        text
-        {
-            text = stage == 0 ? "main owns the value." : stage == 1 ? "The parameter owns the value." : "The resource is released once.";
-        }
+        metric "Destructor calls" { code = formatNumber(stage == 2 ? 1 : 0); }
+        text { text = "The arrow denotes logical ownership, not the physical address of the instance."; }
     }
 }
 ```

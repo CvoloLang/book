@@ -132,6 +132,40 @@ IsAlive(ref player);
 ApplyDamage(refvar player, 30); // Error: player is declared with val.
 ```
 
+```diagram cvis
+diagram "Modifying the original instance"
+{
+    control stage "Operation": steps
+    {
+        options = [{ label = "IsAlive(ref player)"; value = 0; }, { label = "ApplyDamage(refvar player, 30)"; value = 1; }, { label = "ApplyDamage(refvar player, 80)"; value = 2; }];
+        default = 0;
+    }
+
+    edges = [{ from = "parameter"; to = "health"; fromSide = "bottom"; toSide = "top"; label = stage == 0 ? "ref" : "refvar"; }];
+
+    column
+    {
+        gap = 44;
+        group "Function parameter"
+        {
+            node parameter "player" { code = stage == 0 ? "ref PlayerState" : "refvar PlayerState"; tone = stage == 0 ? "read" : "owner"; }
+        }
+
+        group "main: player"
+        {
+            row
+            {
+                node "Position.X" { code = "10"; }
+                node "Position.Y" { code = "20"; }
+                node health "Health" { code = formatNumber(stage == 0 ? 100 : stage == 1 ? 70 : 0); tone = stage == 0 ? "read" : "success"; }
+            }
+        }
+
+        text { text = stage == 0 ? "Read: health is unchanged." : "The original field changes; no copy is created."; }
+    }
+}
+```
+
 ## Local references
 
 A reference does not have to be passed immediately to a function. It can be stored in a local variable, for instance to work with a particular field of a complex structure.
