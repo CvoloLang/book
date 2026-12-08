@@ -18,30 +18,48 @@ For a concrete pack containing Id, X and Health, the editor could show virtual f
 ```diagram cvis
 diagram "Type Expansion View"
 {
-    control scenario "Detail": tabs
+    control detail "Detail": tabs
     {
-        options = [{ label = "Source"; value = "0"; }, { label = "Expansion"; value = "1"; }, { label = "Layout"; value = "2"; }];
-        default = "0";
+        default = "source";
+        options = [{ label = "Source"; value = "source"; }, { label = "Expansion"; value = "expanded"; }, { label = "Layout"; value = "layout"; }];
     }
 
     column
     {
         gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "PlayerState"; text = "public ..Fields;"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Source file"; text = "Unchanged"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Fields"; text = "Id: uint · X: float · Health: int"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "PlayerState"; text = "uint Id; float X; int Health;"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-2"; title = "Origins"; text = "Each field has a source description"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Concrete specialization"; text = "Size, alignment, offsets are target facts"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Open generic"; text = "Unknown layout stays unknown"; tone = "neutral"; width = 540; }
-            ]
-        );
+
+        code source
+        {
+            language = "cvolo";
+            code = "struct PlayerState\n{\n    public ..Fields;\n}";
+            highlightLines = [3];
+            width = 540;
+        }
+
+        column
+        {
+            gap = 4;
+            children = detail == "source" ? [
+                { kind = "text"; text = "Virtual region collapsed; source unchanged."; }
+            ] : [
+                { kind = "node"; id = "id"; code = "public uint Id;"; text = "Player.Id"; width = 540; tone = "read"; style = { textAlign = "start"; }; link = "id"; },
+                { kind = "node"; id = "x"; code = "public float X;"; text = "Player.X"; width = 540; tone = "read"; style = { textAlign = "start"; }; link = "x"; },
+                { kind = "node"; id = "health"; code = "public int Health;"; text = "Player.Health"; width = 540; tone = "read"; style = { textAlign = "start"; }; link = "health"; }
+            ];
+        }
+
+        column
+        {
+            gap = 12;
+            children = detail == "layout" ? [
+                { kind = "text"; text = "Target facts only; no byte offsets assigned in this model."; },
+                { kind = "row"; gap = 8; children = [
+                    { kind = "node"; id = "layout-id"; title = "Id"; text = "offset ?"; width = 150; tone = "owner"; link = "id"; },
+                    { kind = "node"; id = "layout-x"; title = "X"; text = "offset ?"; width = 150; tone = "owner"; link = "x"; },
+                    { kind = "node"; id = "layout-health"; title = "Health"; text = "offset ?"; width = 150; tone = "owner"; link = "health"; }
+                ]; }
+            ] : [{ kind = "text"; text = "No source edits."; }];
+        }
     }
 }
 ```
@@ -77,37 +95,42 @@ This illustrates three four-byte fields, not a universal target layout promise. 
 ```diagram cvis
 diagram "Effective representation"
 {
-    control scenario "Category": tabs
+    control category "Category": tabs
     {
-        default = "0";
-        options = [{ label = "Struct"; value = "0"; }, { label = "Merged embed"; value = "1"; }, { label = "Union"; value = "2"; }, { label = "Enum"; value = "3"; }, { label = "Open generic"; value = "4"; }];
+        default = "struct";
+        options = [{ label = "Struct"; value = "struct"; }, { label = "Merged embed"; value = "merged"; }, { label = "Union"; value = "union"; }, { label = "Enum"; value = "enum"; }, { label = "Open generic"; value = "open"; }];
     }
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "PlayerState"; text = "Id · X · Health"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Layout"; text = "Size / alignment / offsets from compiler"; tone = "read"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Current"; text = "One physical slot"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Origins"; text = "Health.Current · Energy.Current"; tone = "read"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; title = "Discriminator"; text = "Active alternative"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Payload"; text = "Overlapping variant storage"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "3" ? [
-                { kind = "node"; title = "Constants"; text = "Names and numbers"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Storage"; text = "One integral value"; tone = "owner"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Known"; text = "Declared requirements"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Layout"; text = "Unknown sizes and offsets are not displayed"; tone = "neutral"; width = 540; }
-            ]
-        );
+        gap = 16;
+
+        code
+        {
+            language = "cvolo";
+            width = 540;
+            code = category == "struct" ? "struct PlayerState\n{\n    public ..Fields;\n}" : category == "merged" ? "struct Player embed Health, Energy;" : category == "union" ? "union Value\n{\n    int Code;\n    long Position;\n}" : category == "enum" ? "enum Failure : int\n{\n    None = 0,\n    Unexpected = 3\n}" : "struct Box<T>\n{\n    public T Value;\n}";
+        }
+
+        column
+        {
+            gap = 8;
+            children = category == "struct" ? [
+                { kind = "memory-layout"; id = "layout"; title = "Example target facts"; width = 500; scale = 32; segments = [{ id = "id"; name = "Id"; bytes = 4; tone = "read"; }, { id = "x"; name = "X"; bytes = 4; tone = "read"; }, { id = "health"; name = "Health"; bytes = 4; tone = "read"; }]; }
+            ] : category == "merged" ? [
+                { kind = "node"; id = "merged"; code = "public int Current;"; text = "Health.Current · Energy.Current"; tone = "owner"; width = 500; }
+            ] : category == "union" ? [
+                { kind = "node"; id = "payload"; title = "Shared payload area"; text = "Code | Position"; tone = "owner"; width = 500; },
+                { kind = "node"; id = "tag"; title = "Discriminator"; text = "Target-dependent encoding"; tone = "read"; width = 500; }
+            ] : category == "enum" ? [
+                { kind = "row"; gap = 12; children = [{ kind = "node"; id = "none"; title = "None"; code = "0"; width = 150; tone = "read"; }, { kind = "node"; id = "unexpected"; title = "Unexpected"; code = "3"; width = 150; tone = "read"; }]; },
+                { kind = "node"; id = "value"; title = "One integral value"; code = "int"; width = 500; tone = "owner"; }
+            ] : [
+                { kind = "node"; id = "open"; code = "public T Value;"; text = "Size / offset / alignment unknown"; width = 500; tone = "neutral"; }
+            ];
+        }
+
+        text "Only the struct example supplies illustrative concrete sizes. All actual IDE facts must come from the compiler.";
     }
 }
 ```

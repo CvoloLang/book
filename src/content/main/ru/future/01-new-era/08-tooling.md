@@ -19,30 +19,48 @@ struct PlayerState
 ```diagram cvis
 diagram "Type Expansion View"
 {
-    control scenario "Уровень детализации": tabs
+    control detail "Детализация": tabs
     {
-        options = [{ label = "Исходник"; value = "0"; }, { label = "Раскрытие"; value = "1"; }, { label = "Layout"; value = "2"; }];
-        default = "0";
+        default = "source";
+        options = [{ label = "Исходник"; value = "source"; }, { label = "Раскрытие"; value = "expanded"; }, { label = "Layout"; value = "layout"; }];
     }
 
     column
     {
         gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "PlayerState"; text = "public ..Fields;"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Исходный файл"; text = "Не изменяется"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Fields"; text = "Id: uint · X: float · Health: int"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "PlayerState"; text = "uint Id; float X; int Health;"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-2"; title = "Происхождение"; text = "Каждое поле имеет исходное описание"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Конкретная специализация"; text = "Размер, align, offsets — факты выбранной платформы"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Open generic"; text = "Неизвестный layout остаётся неизвестным"; tone = "neutral"; width = 540; }
-            ]
-        );
+
+        code source
+        {
+            language = "cvolo";
+            code = "struct PlayerState\n{\n    public ..Fields;\n}";
+            highlightLines = [3];
+            width = 540;
+        }
+
+        column
+        {
+            gap = 4;
+            children = detail == "source" ? [
+                { kind = "text"; text = "Виртуальная область свёрнута; исходник не изменён."; }
+            ] : [
+                { kind = "node"; id = "id"; code = "public uint Id;"; text = "Player.Id"; width = 540; tone = "read"; style = { textAlign = "start"; }; link = "id"; },
+                { kind = "node"; id = "x"; code = "public float X;"; text = "Player.X"; width = 540; tone = "read"; style = { textAlign = "start"; }; link = "x"; },
+                { kind = "node"; id = "health"; code = "public int Health;"; text = "Player.Health"; width = 540; tone = "read"; style = { textAlign = "start"; }; link = "health"; }
+            ];
+        }
+
+        column
+        {
+            gap = 12;
+            children = detail == "layout" ? [
+                { kind = "text"; text = "Только факты target layout; модель не назначает байтовые смещения."; },
+                { kind = "row"; gap = 8; children = [
+                    { kind = "node"; id = "layout-id"; title = "Id"; text = "offset ?"; width = 150; tone = "owner"; link = "id"; },
+                    { kind = "node"; id = "layout-x"; title = "X"; text = "offset ?"; width = 150; tone = "owner"; link = "x"; },
+                    { kind = "node"; id = "layout-health"; title = "Health"; text = "offset ?"; width = 150; tone = "owner"; link = "health"; }
+                ]; }
+            ] : [{ kind = "text"; text = "Без изменений исходника."; }];
+        }
     }
 }
 ```
@@ -78,37 +96,42 @@ struct PlayerState
 ```diagram cvis
 diagram "Эффективное представление"
 {
-    control scenario "Категория": tabs
+    control category "Категория": tabs
     {
-        default = "0";
-        options = [{ label = "Struct"; value = "0"; }, { label = "Merged embed"; value = "1"; }, { label = "Union"; value = "2"; }, { label = "Enum"; value = "3"; }, { label = "Open generic"; value = "4"; }];
+        default = "struct";
+        options = [{ label = "Struct"; value = "struct"; }, { label = "Merged embed"; value = "merged"; }, { label = "Union"; value = "union"; }, { label = "Enum"; value = "enum"; }, { label = "Open generic"; value = "open"; }];
     }
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "PlayerState"; text = "Id · X · Health"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Layout"; text = "Size / alignment / offsets из компилятора"; tone = "read"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Current"; text = "Один физический слот"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Origins"; text = "Health.Current · Energy.Current"; tone = "read"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; title = "Discriminator"; text = "Активная альтернатива"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Payload"; text = "Перекрывающееся хранение вариантов"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "3" ? [
-                { kind = "node"; title = "Constants"; text = "Имена и числа"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Storage"; text = "Одно интегральное значение"; tone = "owner"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Known"; text = "Объявленные требования"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Layout"; text = "Неизвестные размеры и offsets не показываются"; tone = "neutral"; width = 540; }
-            ]
-        );
+        gap = 16;
+
+        code
+        {
+            language = "cvolo";
+            width = 540;
+            code = category == "struct" ? "struct PlayerState\n{\n    public ..Fields;\n}" : category == "merged" ? "struct Player embed Health, Energy;" : category == "union" ? "union Value\n{\n    int Code;\n    long Position;\n}" : category == "enum" ? "enum Failure : int\n{\n    None = 0,\n    Unexpected = 3\n}" : "struct Box<T>\n{\n    public T Value;\n}";
+        }
+
+        column
+        {
+            gap = 8;
+            children = category == "struct" ? [
+                { kind = "memory-layout"; id = "layout"; title = "Пример target layout"; width = 500; scale = 32; segments = [{ id = "id"; name = "Id"; bytes = 4; tone = "read"; }, { id = "x"; name = "X"; bytes = 4; tone = "read"; }, { id = "health"; name = "Health"; bytes = 4; tone = "read"; }]; }
+            ] : category == "merged" ? [
+                { kind = "node"; id = "merged"; code = "public int Current;"; text = "Health.Current · Energy.Current"; tone = "owner"; width = 500; }
+            ] : category == "union" ? [
+                { kind = "node"; id = "payload"; title = "Общая область payload"; text = "Code | Position"; tone = "owner"; width = 500; },
+                { kind = "node"; id = "tag"; title = "Discriminator"; text = "Кодирование зависит от target"; tone = "read"; width = 500; }
+            ] : category == "enum" ? [
+                { kind = "row"; gap = 12; children = [{ kind = "node"; id = "none"; title = "None"; code = "0"; width = 150; tone = "read"; }, { kind = "node"; id = "unexpected"; title = "Unexpected"; code = "3"; width = 150; tone = "read"; }]; },
+                { kind = "node"; id = "value"; title = "Одно целое значение"; code = "int"; width = 500; tone = "owner"; }
+            ] : [
+                { kind = "node"; id = "open"; code = "public T Value;"; text = "Размер / offset / alignment неизвестны"; width = 500; tone = "neutral"; }
+            ];
+        }
+
+        text "Только пример struct содержит условные конкретные размеры. Все реальные сведения IDE получает от компилятора.";
     }
 }
 ```

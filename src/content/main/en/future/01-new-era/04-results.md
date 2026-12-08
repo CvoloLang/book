@@ -113,6 +113,69 @@ diagram "Union generation versus composition"
 }
 ```
 
+### One shared payload area
+
+Choose an active alternative in an independent teaching union. This is a schematic payload view, not a complete ABI layout. The discriminator is shown separately, without assigning it an offset or numeric value.
+
+```diagram cvis
+diagram "Active payload and shared storage"
+{
+    control active "Active alternative": tabs
+    {
+        default = "code";
+        options = [{ label = "Code"; value = "code"; }, { label = "Position"; value = "position"; }, { label = "Empty"; value = "empty"; }];
+    }
+
+    column
+    {
+        gap = 16;
+
+        code
+        {
+            language = "cvolo";
+            code = "union Value\n{\n    int Code;\n    long Position;\n    void Empty;\n}";
+            highlightLines = active == "code" ? [3] : active == "position" ? [4] : [5];
+            width = 520;
+        }
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "node"; id = "code"; title = "Code"; text = "int"; width = 150; tone = active == "code" ? "owner" : "neutral"; link = "code"; },
+                { kind = "node"; id = "position"; title = "Position"; text = "long"; width = 150; tone = active == "position" ? "owner" : "neutral"; link = "position"; },
+                { kind = "node"; id = "empty"; title = "Empty"; text = "void"; width = 150; tone = active == "empty" ? "owner" : "neutral"; link = "empty"; }
+            ];
+        }
+
+        memoryLayout storage
+        {
+            title = "Illustrative shared payload area";
+            width = 520;
+            scale = 40;
+            segments = active == "code" ? [
+                { id = "live"; name = "Code"; bytes = 4; tone = "owner"; link = "code"; },
+                { id = "unused"; name = "Unused"; bytes = 4; tone = "neutral"; }
+            ] : active == "position" ? [
+                { id = "live"; name = "Position"; bytes = 8; tone = "owner"; link = "position"; }
+            ] : [
+                { id = "unused"; name = "No live payload"; bytes = 8; tone = "neutral"; link = "empty"; }
+            ];
+        }
+
+        node discriminator
+        {
+            title = "Discriminator";
+            text = active == "code" ? "Code" : active == "position" ? "Position" : "Empty";
+            width = 300;
+            tone = "read";
+        }
+
+        text "Illustrative 4/8-byte payload sizes only. Tag location, size, padding and encoding depend on the verified target representation.";
+    }
+}
+```
+
 ## Enums
 
 ```cvolo

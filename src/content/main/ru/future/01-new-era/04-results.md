@@ -115,6 +115,69 @@ diagram "Генерация вариантов и композиция union"
 }
 ```
 
+### Одна общая область payload
+
+Выберите активный вариант отдельного учебного union. Это схема payload, не полный ABI layout. Дискриминатор показан отдельно, без назначения смещения или числового значения.
+
+```diagram cvis
+diagram "Активный payload и общая память"
+{
+    control active "Активный вариант": tabs
+    {
+        default = "code";
+        options = [{ label = "Code"; value = "code"; }, { label = "Position"; value = "position"; }, { label = "Empty"; value = "empty"; }];
+    }
+
+    column
+    {
+        gap = 16;
+
+        code
+        {
+            language = "cvolo";
+            code = "union Value\n{\n    int Code;\n    long Position;\n    void Empty;\n}";
+            highlightLines = active == "code" ? [3] : active == "position" ? [4] : [5];
+            width = 520;
+        }
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "node"; id = "code"; title = "Code"; text = "int"; width = 150; tone = active == "code" ? "owner" : "neutral"; link = "code"; },
+                { kind = "node"; id = "position"; title = "Position"; text = "long"; width = 150; tone = active == "position" ? "owner" : "neutral"; link = "position"; },
+                { kind = "node"; id = "empty"; title = "Empty"; text = "void"; width = 150; tone = active == "empty" ? "owner" : "neutral"; link = "empty"; }
+            ];
+        }
+
+        memoryLayout storage
+        {
+            title = "Условная общая область payload";
+            width = 520;
+            scale = 40;
+            segments = active == "code" ? [
+                { id = "live"; name = "Code"; bytes = 4; tone = "owner"; link = "code"; },
+                { id = "unused"; name = "Не используется"; bytes = 4; tone = "neutral"; }
+            ] : active == "position" ? [
+                { id = "live"; name = "Position"; bytes = 8; tone = "owner"; link = "position"; }
+            ] : [
+                { id = "unused"; name = "Нет живого payload"; bytes = 8; tone = "neutral"; link = "empty"; }
+            ];
+        }
+
+        node discriminator
+        {
+            title = "Discriminator";
+            text = active == "code" ? "Code" : active == "position" ? "Position" : "Empty";
+            width = 300;
+            tone = "read";
+        }
+
+        text "Условные размеры payload 4/8 байт. Положение, размер и кодирование тега, padding определяются проверенным target layout.";
+    }
+}
+```
+
 ## Перечисления
 
 ```cvolo

@@ -60,34 +60,44 @@ The static typeof<T>() form and explicit ToPack() semantics are approved; exact 
 ```diagram cvis
 diagram "From Player to PlayerDto"
 {
-    control scenario "Stage": steps
+    control stage "Stage": steps
     {
         default = "0";
-        options = [{ label = "Source type"; value = "0"; }, { label = "Filter"; value = "1"; }, { label = "Pack"; value = "2"; }, { label = "Concrete DTO"; value = "3"; }];
-        playback = { interval = 1500; };
+        options = [{ label = "Descriptors"; value = "0"; }, { label = "Filter"; value = "1"; }, { label = "ToPack"; value = "2"; }, { label = "DTO"; value = "3"; }];
     }
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Player"; text = "Id · Name · Current · Maximum · SessionToken"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Descriptors"; text = "Origins, types and attributes"; tone = "read"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Selected"; text = "Id · Name · Current · Maximum"; tone = "success"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Excluded"; text = "SessionToken: no Serializable marker"; tone = "neutral"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "SerializableFields<Player>"; text = "Id: uint · Name: string · Current: int · Maximum: int"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Dto<..N>"; text = "Expand ordinary fields"; tone = "owner"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "PlayerDto"; text = "Id · Name · Current · Maximum"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Layout"; text = "New slots; offsets calculated again"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 18;
+
+        tree
+        {
+            levelGap = 40;
+            siblingGap = 12;
+            root = {
+                node = { kind = "node"; id = "player"; title = "typeof<Player>()"; width = 200; tone = "owner"; };
+                children = [
+                    { node = { kind = "node"; id = "identity"; title = "Identity"; width = 140; tone = "read"; }; children = [
+                        { node = { kind = "node"; id = "id"; title = "Id"; text = "uint"; width = 95; tone = stage == "0" ? "read" : "success"; link = "id"; }; },
+                        { node = { kind = "node"; id = "name"; title = "Name"; text = "string"; width = 95; tone = stage == "0" ? "read" : "success"; link = "name"; }; }
+                    ]; },
+                    { node = { kind = "node"; id = "health"; title = "Health"; width = 140; tone = "read"; }; children = [
+                        { node = { kind = "node"; id = "current"; title = "Current"; text = "int"; width = 95; tone = stage == "0" ? "read" : "success"; link = "current"; }; },
+                        { node = { kind = "node"; id = "maximum"; title = "Maximum"; text = "int"; width = 95; tone = stage == "0" ? "read" : "success"; link = "maximum"; }; }
+                    ]; },
+                    { node = { kind = "node"; id = "session"; title = "SessionToken"; text = stage == "0" ? "uint" : "Excluded"; width = 140; tone = stage == "0" ? "read" : "neutral"; }; }
+                ];
+            };
+        }
+
+        code
+        {
+            language = "cvolo";
+            width = 580;
+            code = stage == "0" ? "typeof<Player>().Fields" : stage == "1" ? ".Where(field => field.IsPublic)\n.Where(field => field.HasAttribute<SerializableAttribute>())" : stage == "2" ? ".ToPack()\n// Id: uint, Name: string, Current: int, Maximum: int" : "struct PlayerDto\n{\n    public uint Id;\n    public string Name;\n    public int Current;\n    public int Maximum;\n}";
+        }
+
+        text "The tree groups descriptors by origin for inspection; these are not nested physical objects. The final code is an effective shape, not rewritten source.";
     }
 }
 ```
