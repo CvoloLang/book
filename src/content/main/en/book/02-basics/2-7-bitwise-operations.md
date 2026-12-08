@@ -100,30 +100,30 @@ diagram "Bitwise operations"
         text "Click the bits in A and B";
         row
         {
-            gap = 8;
-            text { text = concat("A = ", a); width = 122; style = { textAlign = "end"; }; }
+            gap = 12;
+            text { text = concat("A = ", a); width = 158; style = { textAlign = "end"; }; }
             cells
             {
-                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("a-", i); title = formatNumber(bitAnd(shiftRight(a, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(a, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipA", i); });
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("a-", i); title = formatNumber(bitAnd(shiftRight(a, i, 4), 1, 4)); width = 64; height = 46; tone = bitAnd(shiftRight(a, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipA", i); });
             }
         }
         row
         {
-            gap = 8;
-            text { text = concat("B = ", b); width = 122; style = { textAlign = "end"; }; }
+            gap = 12;
+            text { text = concat("B = ", b); width = 158; style = { textAlign = "end"; }; }
             cells
             {
-                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("b-", i); title = formatNumber(bitAnd(shiftRight(b, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(b, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipB", i); });
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("b-", i); title = formatNumber(bitAnd(shiftRight(b, i, 4), 1, 4)); width = 64; height = 46; tone = bitAnd(shiftRight(b, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipB", i); });
             }
         }
-        divider { width = 320; height = 4; }
+        divider { width = 422; height = 4; }
         row
         {
-            gap = 8;
-            text { text = concat("Result = ", result); width = 122; style = { textAlign = "end"; }; }
+            gap = 12;
+            text { text = concat("Result = ", result); width = 158; style = { textAlign = "end"; }; }
             cells
             {
-                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("result-", i); title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "read" : "neutral"; style = { padding = 4; fontSize = 16; };  });
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("result-", i); title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); width = 64; height = 46; tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "read" : "neutral"; style = { padding = 4; fontSize = 16; };  });
             }
         }
         text { text = concat(a, " ", op == "and" ? "&" : (op == "or" ? "|" : "^"), " ", b, " = ", result); }
@@ -198,29 +198,29 @@ diagram "Bit shifts"
         gap = 8;
         row
         {
-            gap = 8;
-            text { text = concat("A = ", a); width = 104; style = { textAlign = "end"; }; }
+            gap = 12;
+            text { text = concat("A = ", a); width = 158; style = { textAlign = "end"; }; }
             cells
             {
                 children = [
-                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
-                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
-                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
-                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
-                    { kind = "node"; id = "a-3"; title = formatNumber(bitAnd(shiftRight(a, 3, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 3, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA3"; style = { padding = 4; }; },
-                    { kind = "node"; id = "a-2"; title = formatNumber(bitAnd(shiftRight(a, 2, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 2, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA2"; style = { padding = 4; }; },
-                    { kind = "node"; id = "a-1"; title = formatNumber(bitAnd(shiftRight(a, 1, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 1, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA1"; style = { padding = 4; }; },
-                    { kind = "node"; id = "a-0"; title = formatNumber(bitAnd(shiftRight(a, 0, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 0, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA0"; style = { padding = 4; }; }
+                    { kind = "node"; title = "0"; width = 50; height = 44; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 50; height = 44; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 50; height = 44; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 50; height = 44; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-3"; title = formatNumber(bitAnd(shiftRight(a, 3, 4), 1, 4)); width = 50; height = 44; tone = bitAnd(shiftRight(a, 3, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA3"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-2"; title = formatNumber(bitAnd(shiftRight(a, 2, 4), 1, 4)); width = 50; height = 44; tone = bitAnd(shiftRight(a, 2, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA2"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-1"; title = formatNumber(bitAnd(shiftRight(a, 1, 4), 1, 4)); width = 50; height = 44; tone = bitAnd(shiftRight(a, 1, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA1"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-0"; title = formatNumber(bitAnd(shiftRight(a, 0, 4), 1, 4)); width = 50; height = 44; tone = bitAnd(shiftRight(a, 0, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA0"; style = { padding = 4; }; }
                 ];
             }
         }
         row
         {
-            gap = 8;
-            text { text = concat("Result = ", result); width = 104; style = { textAlign = "end"; }; }
+            gap = 12;
+            text { text = concat("Result = ", result); width = 158; style = { textAlign = "end"; }; }
             cells
             {
-                children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); width = 42; height = 38; tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "read" : "neutral"; style = { padding = 4; }; });
+                children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); width = 50; height = 44; tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "read" : "neutral"; style = { padding = 4; }; });
             }
         }
         text { text = concat(a, direction == "left" ? " << " : " >> ", count, " = ", result); }

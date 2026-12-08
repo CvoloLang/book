@@ -49,25 +49,36 @@ int main()
 Пройдите четыре шага: аргументы инициализируют параметры, функция вычисляет произведение, результат сохраняется в `first`.
 
 ```diagram cvis
-diagram "Выполнение Multiply(3, 4)"
+diagram "Как функция возвращает значение"
 {
     control stage "Шаг": steps
     {
-        options = [{ label = "Вызов"; value = 0; }, { label = "Параметры"; value = 1; }, { label = "Вычисление"; value = 2; }, { label = "Возврат результата"; value = 3; }];
+        options = [{ label = "Вызов"; value = 0; }, { label = "Передача аргументов"; value = 1; }, { label = "Вычисление"; value = 2; }, { label = "Возврат"; value = 3; }];
         default = 0;
     }
 
-    row
+    column
     {
         width = 660;
-        gap = 10;
-        node "Multiply" { code = "3, 4"; tone = stage == 0 ? "success" : "neutral"; width = 110; height = 64; style = { padding = 6; }; }
-        text "→";
-        node "Параметры" { code = stage >= 1 && stage < 3 ? "left = 3\nright = 4" : "—"; tone = stage == 1 ? "success" : "neutral"; width = 125; height = 64; style = { padding = 6; }; }
-        text "→";
-        node "left * right" { code = stage >= 2 ? "3 * 4 = 12" : "—"; tone = stage == 2 ? "success" : "neutral"; width = 125; height = 64; style = { padding = 6; }; }
-        text "→";
-        node "first" { code = stage == 3 ? "12" : "—"; tone = stage == 3 ? "success" : "neutral"; width = 92; height = 64; style = { padding = 6; }; }
+        gap = 12;
+
+        row
+        {
+            gap = 8;
+            node "Вызов" { code = "Multiply(3, 4)"; width = 160; height = 88; tone = stage == 0 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+            text "→";
+            node "Параметры" { code = stage >= 1 ? "left = 3\nright = 4" : "—\n—"; width = 146; height = 88; tone = stage == 1 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+            text "→";
+            node "Вычисление" { code = stage >= 2 ? "3 * 4 = 12" : "left * right"; width = 146; height = 88; tone = stage == 2 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+            text "→";
+            node "Результат" { code = stage == 3 ? "first = 12" : "first = ..."; width = 130; height = 88; tone = stage == 3 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+        }
+
+        text
+        {
+            width = 620;
+            text = at(["main вызывает Multiply с аргументами 3 и 4.", "Аргументы становятся значениями параметров left и right.", "Функция вычисляет произведение 3 * 4.", "return передаёт 12 вызывающему коду; first получает результат."], stage);
+        }
     }
 }
 ```

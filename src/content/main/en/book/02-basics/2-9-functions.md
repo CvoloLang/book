@@ -49,25 +49,36 @@ The `main()` function has a special role: program execution begins there. We int
 Follow four steps: arguments initialize parameters, the function calculates the product, and the result is stored in `first`.
 
 ```diagram cvis
-diagram "Executing Multiply(3, 4)"
+diagram "How a function returns a value"
 {
     control stage "Step": steps
     {
-        options = [{ label = "Call"; value = 0; }, { label = "Parameters"; value = 1; }, { label = "Calculate"; value = 2; }, { label = "Return result"; value = 3; }];
+        options = [{ label = "Call"; value = 0; }, { label = "Pass arguments"; value = 1; }, { label = "Calculate"; value = 2; }, { label = "Return"; value = 3; }];
         default = 0;
     }
 
-    row
+    column
     {
         width = 660;
-        gap = 10;
-        node "Multiply" { code = "3, 4"; tone = stage == 0 ? "success" : "neutral"; width = 110; height = 64; style = { padding = 6; }; }
-        text "→";
-        node "Parameters" { code = stage >= 1 && stage < 3 ? "left = 3\nright = 4" : "—"; tone = stage == 1 ? "success" : "neutral"; width = 125; height = 64; style = { padding = 6; }; }
-        text "→";
-        node "left * right" { code = stage >= 2 ? "3 * 4 = 12" : "—"; tone = stage == 2 ? "success" : "neutral"; width = 125; height = 64; style = { padding = 6; }; }
-        text "→";
-        node "first" { code = stage == 3 ? "12" : "—"; tone = stage == 3 ? "success" : "neutral"; width = 92; height = 64; style = { padding = 6; }; }
+        gap = 12;
+
+        row
+        {
+            gap = 8;
+            node "Call" { code = "Multiply(3, 4)"; width = 160; height = 88; tone = stage == 0 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+            text "→";
+            node "Parameters" { code = stage >= 1 ? "left = 3\nright = 4" : "—\n—"; width = 146; height = 88; tone = stage == 1 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+            text "→";
+            node "Calculation" { code = stage >= 2 ? "3 * 4 = 12" : "left * right"; width = 146; height = 88; tone = stage == 2 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+            text "→";
+            node "Result" { code = stage == 3 ? "first = 12" : "first = ..."; width = 130; height = 88; tone = stage == 3 ? "success" : "neutral"; style = { padding = 7; fontSize = 14; }; }
+        }
+
+        text
+        {
+            width = 620;
+            text = at(["main calls Multiply with arguments 3 and 4.", "The arguments initialize the parameters left and right.", "The function calculates the product 3 * 4.", "return sends 12 to the caller; first receives the result."], stage);
+        }
     }
 }
 ```

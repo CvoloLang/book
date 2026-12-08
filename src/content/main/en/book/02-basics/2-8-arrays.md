@@ -37,6 +37,62 @@ val lastPrice = prices[2];   // 160
 
 An index can be more than a number written directly in the code: it can also be an expression that produces an integer value. This lets a program select an element at runtime.
 
+Click an array element to see how its index is used in an expression.
+
+```diagram cvis
+diagram "Array indexes"
+{
+    control selected "i": number
+    {
+        min = 0;
+        max = 2;
+        default = 0;
+        visibleWhen = false;
+    }
+
+    action choose0 "prices[0]" hidden
+    {
+        selected = 0;
+    }
+
+    action choose1 "prices[1]" hidden
+    {
+        selected = 1;
+    }
+
+    action choose2 "prices[2]" hidden
+    {
+        selected = 2;
+    }
+
+    val prices = [120, 80, 160];
+
+    column
+    {
+        width = 660;
+        gap = 8;
+
+        text "int[3] prices";
+        row
+        {
+            gap = 0;
+            children = prices.map((item, i) => { kind = "node"; id = concat("element-", i); title = formatNumber(item); width = 112; height = 48; tone = i == selected ? "success" : "neutral"; action = concat("choose", i); style = { padding = 5; radius = 0; }; });
+        }
+        row
+        {
+            gap = 0;
+            children = [0, 1, 2].map(i => { kind = "text"; text = concat("[", i, "]"); width = 112; style = { textAlign = "center"; }; });
+        }
+        node
+        {
+            code = concat("val i = ", selected, ";\nval price = prices[i]; // ", at(prices, selected));
+            width = 336;
+            style = { textAlign = "start"; padding = 8; fillOpacity = 0.02; strokeOpacity = 0.25; };
+        }
+    }
+}
+```
+
 ## Array Mutability
 
 Like an ordinary variable, an array can be mutable or immutable. **An array is immutable by default unless it is declared with `var`.** This also applies to its elements:
@@ -59,7 +115,7 @@ The declarations `int[3] prices = { 120, 80, 160 };` and `val int[3] prices = { 
 Click a cell to select its index. Enter a new value and write it to the selected element. The array length stays fixed.
 
 ```diagram cvis
-diagram "Reading and editing an array"
+diagram "Writing to an array element"
 {
     control values "prices": list
     {
@@ -114,9 +170,9 @@ diagram "Reading and editing an array"
         text "var int[3] prices";
         cells
         {
-            children = values.map((item, i) => { kind = "node"; id = concat("price-", i); title = concat("[", i, "]"); code = formatNumber(item); width = 82; height = 50; tone = i == selected ? "success" : "neutral"; action = concat("select", i); style = { padding = 5; }; });
+            children = values.map((item, i) => { kind = "node"; id = concat("price-", i); title = concat("[", i, "]"); code = formatNumber(item); width = 112; height = 54; tone = i == selected ? "success" : "neutral"; action = concat("select", i); style = { padding = 5; }; });
         }
-        text { text = concat("prices[", selected, "] = ", at(values, selected)); }
+        node { code = concat("prices[", selected, "] = ", at(values, selected), ";"); width = 336; style = { textAlign = "start"; padding = 8; fillOpacity = 0.02; strokeOpacity = 0.25; }; }
     }
 }
 ```
