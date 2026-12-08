@@ -42,182 +42,54 @@ void Move(refvar IPosition value, float dx, float dy)
 
 This educational combination uses attested embed, pack and structural-contract forms. Player and Projectile are different closed Entity specializations; aliases do not create extra nominal types. Both contain X, Y and Id; only Player has Current and Maximum. Move accepts either without nominal IPosition conformance.
 
-```diagram
+```diagram cvis
+diagram "One algorithm, different owners"
 {
-  "title": "One algorithm, different owners",
-  "caption": "Teaching coordinates, not a borrow checker simulation.",
-  "width": 660,
-  "controls": [
+    control owner "Type": tabs
     {
-      "kind": "tabs",
-      "id": "owner",
-      "label": "Type",
-      "default": "player",
-      "options": [
-        {
-          "label": "Player",
-          "value": "player"
-        },
-        {
-          "label": "Projectile",
-          "value": "projectile"
-        }
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "x",
-      "label": "X",
-      "min": -100,
-      "max": 100,
-      "default": 10,
-      "visibleWhen": false
-    },
-    {
-      "kind": "number",
-      "id": "y",
-      "label": "Y",
-      "min": -100,
-      "max": 100,
-      "default": 20,
-      "visibleWhen": false
+        default = "player";
+        options = [{ label = "Player"; value = "player"; }, { label = "Projectile"; value = "projectile"; }];
     }
-  ],
-  "actions": [
+
+    control x "X": number
     {
-      "id": "move",
-      "label": "Move(+1, +2)",
-      "enabledWhen": {
-        "$op": "and",
-        "args": [
-          {
-            "$op": "lt",
-            "args": [
-              {
-                "$var": "x"
-              },
-              100
-            ]
-          },
-          {
-            "$op": "lt",
-            "args": [
-              {
-                "$var": "y"
-              },
-              99
-            ]
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "x",
-          "op": "increment"
-        },
-        {
-          "target": "y",
-          "op": "increment",
-          "value": 2
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "x",
-          "op": "reset"
-        },
-        {
-          "target": "y",
-          "op": "reset"
-        }
-      ]
+        min = -100;
+        max = 100;
+        default = 10;
+        visibleWhen = false;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "node",
-        "title": "IPosition",
-        "text": "float X; float Y;",
-        "tone": "read",
-        "width": 540
-      },
-      {
-        "kind": "row",
-        "gap": 8,
-        "children": [
-          {
-            "kind": "metric",
-            "title": "X",
-            "code": {
-              "$concat": [
-                {
-                  "$var": "x"
-                }
-              ]
-            },
-            "width": 150
-          },
-          {
-            "kind": "metric",
-            "title": "Y",
-            "code": {
-              "$concat": [
-                {
-                  "$var": "y"
-                }
-              ]
-            },
-            "width": 150
-          }
-        ]
-      },
-      {
-        "kind": "node",
-        "title": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "owner"
-              },
-              "player"
-            ]
-          },
-          "then": "Player",
-          "else": "Projectile"
-        },
-        "text": {
-          "$if": {
-            "$op": "eq",
-            "args": [
-              {
-                "$var": "owner"
-              },
-              "player"
-            ]
-          },
-          "then": "X, Y, Current, Maximum, Id",
-          "else": "X, Y, Id"
-        },
-        "tone": "owner",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Result",
-        "text": "Only coordinates change; the owner retains its type.",
-        "tone": "success",
-        "width": 540
-      }
-    ]
-  }
+
+    control y "Y": number
+    {
+        min = -100;
+        max = 100;
+        default = 20;
+        visibleWhen = false;
+    }
+
+    action move "Move(+1, +2)" when ((x < 100) && (y < 99))
+    {
+        x += 1;
+        y += 2;
+    }
+
+    action resetValues "Reset"
+    {
+        reset x;
+        reset y;
+    }
+
+    column
+    {
+        gap = 12;
+        children = [
+            { kind = "node"; title = "IPosition"; text = "float X; float Y;"; tone = "read"; width = 540; },
+            { kind = "row"; gap = 8; children = [{ kind = "metric"; title = "X"; code = concat(x); width = 150; }, { kind = "metric"; title = "Y"; code = concat(y); width = 150; }]; },
+            { kind = "node"; title = ((owner == "player") ? "Player" : "Projectile"); text = ((owner == "player") ? "X, Y, Current, Maximum, Id" : "X, Y, Id"); tone = "owner"; width = 540; },
+            { kind = "node"; title = "Result"; text = "Only coordinates change; the owner retains its type."; tone = "success"; width = 540; },
+            { kind = "text"; text = "Teaching coordinates, not a borrow checker simulation."; }
+        ];
+    }
 }
 ```
 

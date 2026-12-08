@@ -23,89 +23,20 @@ alias SettingsPatch = Partial<..SettingsFields>;
 Это учебная комбинация именованного pack и поэлементного образования Option из INC. Volume получает int?, Timeout — вложенный Option над int?. Обёртка не должна автоматически схлопываться. Здесь отсутствует предполагаемый универсальный Apply: способ применения обновления остаётся прикладным кодом.
 
 
-```diagram
+```diagram cvis
+diagram "Три состояния Timeout"
 {
-  "title": "Три состояния Timeout",
-  "width": 660,
-  "controls": [
+    control scenario "Обновление": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Обновление",
-      "default": "0",
-      "options": [
-        {
-          "label": "Не менять",
-          "value": "0"
-        },
-        {
-          "label": "Очистить",
-          "value": "1"
-        },
-        {
-          "label": "Установить 30",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Не менять"; value = "0"; }, { label = "Очистить"; value = "1"; }, { label = "Установить 30"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Внешний Option",
-            "text": "None",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Старый Timeout остаётся как был",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Внешний Option",
-            "text": "Some(внутренний None)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Timeout становится None",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Внешний Option",
-            "text": "Some(внутренний Some(30))",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Timeout становится Some(30)",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "Внешний Option"; text = "None"; tone = "neutral"; width = 540; }, { kind = "node"; title = "Результат"; text = "Старый Timeout остаётся как был"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Внешний Option"; text = "Some(внутренний None)"; tone = "read"; width = 540; }, { kind = "node"; title = "Результат"; text = "Timeout становится None"; tone = "success"; width = 540; }] : [{ kind = "node"; title = "Внешний Option"; text = "Some(внутренний Some(30))"; tone = "owner"; width = 540; }, { kind = "node"; title = "Результат"; text = "Timeout становится Some(30)"; tone = "success"; width = 540; }]));
     }
-  }
 }
 ```
 

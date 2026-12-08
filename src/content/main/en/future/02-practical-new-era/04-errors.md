@@ -41,110 +41,20 @@ union GeneratedHealthUnion<T, U> embed T, U;
 For Enemy, Enemy, named HealthUnion retains First and Second because they have distinct result meanings. GeneratedHealthUnion has one generated Enemy alternative; its generic identity still contains two arguments.
 
 
-```diagram
+```diagram cvis
+diagram "Alternatives and active payload"
 {
-  "title": "Alternatives and active payload",
-  "width": 660,
-  "controls": [
+    control scenario "Scenario": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Scenario",
-      "default": "0",
-      "options": [
-        {
-          "label": "File error",
-          "value": "0"
-        },
-        {
-          "label": "Network error",
-          "value": "1"
-        },
-        {
-          "label": "Same type",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "File error"; value = "0"; }, { label = "Network error"; value = "1"; }, { label = "Same type"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "RequestError",
-            "text": "Code · NotFound · Message · Timeout · Unknown",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Active variant",
-            "text": "NotFound (void)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Others",
-            "text": "Not live payloads",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "RequestError",
-            "text": "Code · NotFound · Message · Timeout · Unknown",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Active variant",
-            "text": "Message: string",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Cleanup",
-            "text": "Only the live active resource",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "HealthUnion<Enemy, Enemy>",
-            "text": "First · Second",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "GeneratedHealthUnion<Enemy, Enemy>",
-            "text": "Enemy",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Type",
-            "text": "Two nominal declarations",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "RequestError"; text = "Code · NotFound · Message · Timeout · Unknown"; tone = "owner"; width = 540; }, { kind = "node"; title = "Active variant"; text = "NotFound (void)"; tone = "read"; width = 540; }, { kind = "node"; title = "Others"; text = "Not live payloads"; tone = "neutral"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "RequestError"; text = "Code · NotFound · Message · Timeout · Unknown"; tone = "owner"; width = 540; }, { kind = "node"; title = "Active variant"; text = "Message: string"; tone = "read"; width = 540; }, { kind = "node"; title = "Cleanup"; text = "Only the live active resource"; tone = "success"; width = 540; }] : [{ kind = "node"; title = "HealthUnion<Enemy, Enemy>"; text = "First · Second"; tone = "owner"; width = 540; }, { kind = "node"; title = "GeneratedHealthUnion<Enemy, Enemy>"; text = "Enemy"; tone = "read"; width = 540; }, { kind = "node"; title = "Type"; text = "Two nominal declarations"; tone = "neutral"; width = 540; }]));
     }
-  }
 }
 ```
 

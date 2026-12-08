@@ -33,78 +33,26 @@ alias PlayerDto = Dto<..SerializableFields<Player>>;
 
 Serializable — пользовательская метка; API typeof<T>(), Where, HasAttribute и ToPack остаются кандидатами. Для показанного набора PlayerDto соответствует Dto<Id: uint, Health: int>. Изменение метки меняет статическую схему, не значение уже работающего объекта.
 
-```diagram
+```diagram cvis
+diagram "Выбор полей DTO"
 {
-  "title": "Выбор полей DTO",
-  "caption": "Переключатель моделирует изменение исходной метки и новую компиляцию.",
-  "width": 660,
-  "controls": [
+    control markHealth "Пометить Health": toggle
     {
-      "kind": "toggle",
-      "id": "markHealth",
-      "label": "Пометить Health",
-      "default": true
+        default = true;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 10,
-    "children": [
-      {
-        "kind": "node",
-        "title": "Player",
-        "text": "Id: uint · Health: int · SessionToken: uint",
-        "tone": "owner",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Выбрано",
-        "text": {
-          "$if": {
-            "$var": "markHealth"
-          },
-          "then": "Id · Health",
-          "else": "Id"
-        },
-        "tone": "read",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Исключено",
-        "text": {
-          "$if": {
-            "$var": "markHealth"
-          },
-          "then": "SessionToken",
-          "else": "Health · SessionToken"
-        },
-        "tone": "neutral",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "PlayerDto",
-        "text": {
-          "$if": {
-            "$var": "markHealth"
-          },
-          "then": "uint Id; int Health;",
-          "else": "uint Id;"
-        },
-        "tone": "success",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Обратная проекция",
-        "text": "Нет SessionToken — не хватает обязательного поля.",
-        "tone": "error",
-        "width": 540
-      }
-    ]
-  }
+
+    column
+    {
+        gap = 10;
+        children = [
+            { kind = "node"; title = "Player"; text = "Id: uint · Health: int · SessionToken: uint"; tone = "owner"; width = 540; },
+            { kind = "node"; title = "Выбрано"; text = (markHealth ? "Id · Health" : "Id"); tone = "read"; width = 540; },
+            { kind = "node"; title = "Исключено"; text = (markHealth ? "SessionToken" : "Health · SessionToken"); tone = "neutral"; width = 540; },
+            { kind = "node"; title = "PlayerDto"; text = (markHealth ? "uint Id; int Health;" : "uint Id;"); tone = "success"; width = 540; },
+            { kind = "node"; title = "Обратная проекция"; text = "Нет SessionToken — не хватает обязательного поля."; tone = "error"; width = 540; },
+            { kind = "text"; text = "Переключатель моделирует изменение исходной метки и новую компиляцию."; }
+        ];
+    }
 }
 ```
 

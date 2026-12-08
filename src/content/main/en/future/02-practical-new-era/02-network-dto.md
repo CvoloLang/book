@@ -33,78 +33,26 @@ alias PlayerDto = Dto<..SerializableFields<Player>>;
 
 Serializable is a user-defined marker; typeof<T>(), Where, HasAttribute and ToPack remain candidate APIs. For the shown selection PlayerDto corresponds to Dto<Id: uint, Health: int>. Editing a marker changes the static schema, not a running object's value.
 
-```diagram
+```diagram cvis
+diagram "Selecting DTO fields"
 {
-  "title": "Selecting DTO fields",
-  "caption": "The toggle models editing a source marker and recompiling.",
-  "width": 660,
-  "controls": [
+    control markHealth "Mark Health": toggle
     {
-      "kind": "toggle",
-      "id": "markHealth",
-      "label": "Mark Health",
-      "default": true
+        default = true;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 10,
-    "children": [
-      {
-        "kind": "node",
-        "title": "Player",
-        "text": "Id: uint · Health: int · SessionToken: uint",
-        "tone": "owner",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Selected",
-        "text": {
-          "$if": {
-            "$var": "markHealth"
-          },
-          "then": "Id · Health",
-          "else": "Id"
-        },
-        "tone": "read",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Excluded",
-        "text": {
-          "$if": {
-            "$var": "markHealth"
-          },
-          "then": "SessionToken",
-          "else": "Health · SessionToken"
-        },
-        "tone": "neutral",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "PlayerDto",
-        "text": {
-          "$if": {
-            "$var": "markHealth"
-          },
-          "then": "uint Id; int Health;",
-          "else": "uint Id;"
-        },
-        "tone": "success",
-        "width": 540
-      },
-      {
-        "kind": "node",
-        "title": "Reverse projection",
-        "text": "Missing SessionToken — required field absent.",
-        "tone": "error",
-        "width": 540
-      }
-    ]
-  }
+
+    column
+    {
+        gap = 10;
+        children = [
+            { kind = "node"; title = "Player"; text = "Id: uint · Health: int · SessionToken: uint"; tone = "owner"; width = 540; },
+            { kind = "node"; title = "Selected"; text = (markHealth ? "Id · Health" : "Id"); tone = "read"; width = 540; },
+            { kind = "node"; title = "Excluded"; text = (markHealth ? "SessionToken" : "Health · SessionToken"); tone = "neutral"; width = 540; },
+            { kind = "node"; title = "PlayerDto"; text = (markHealth ? "uint Id; int Health;" : "uint Id;"); tone = "success"; width = 540; },
+            { kind = "node"; title = "Reverse projection"; text = "Missing SessionToken — required field absent."; tone = "error"; width = 540; },
+            { kind = "text"; text = "The toggle models editing a source marker and recompiling."; }
+        ];
+    }
 }
 ```
 

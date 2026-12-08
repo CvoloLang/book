@@ -41,110 +41,20 @@ union GeneratedHealthUnion<T, U> embed T, U;
 Для Enemy, Enemy именованный HealthUnion сохраняет First и Second, поскольку это разные значения контракта результата. GeneratedHealthUnion имеет один генерируемый вариант Enemy; его generic identity всё равно содержит два аргумента.
 
 
-```diagram
+```diagram cvis
+diagram "Альтернативы и активный payload"
 {
-  "title": "Альтернативы и активный payload",
-  "width": 660,
-  "controls": [
+    control scenario "Сценарий": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Сценарий",
-      "default": "0",
-      "options": [
-        {
-          "label": "Ошибка файла",
-          "value": "0"
-        },
-        {
-          "label": "Ошибка сети",
-          "value": "1"
-        },
-        {
-          "label": "Одинаковый тип",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Ошибка файла"; value = "0"; }, { label = "Ошибка сети"; value = "1"; }, { label = "Одинаковый тип"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "RequestError",
-            "text": "Code · NotFound · Message · Timeout · Unknown",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Активный вариант",
-            "text": "NotFound (void)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Остальные",
-            "text": "Не являются живыми payload",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "RequestError",
-            "text": "Code · NotFound · Message · Timeout · Unknown",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Активный вариант",
-            "text": "Message: string",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Cleanup",
-            "text": "Только живой активный ресурс",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "HealthUnion<Enemy, Enemy>",
-            "text": "First · Second",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "GeneratedHealthUnion<Enemy, Enemy>",
-            "text": "Enemy",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Тип",
-            "text": "Две номинальные декларации",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "RequestError"; text = "Code · NotFound · Message · Timeout · Unknown"; tone = "owner"; width = 540; }, { kind = "node"; title = "Активный вариант"; text = "NotFound (void)"; tone = "read"; width = 540; }, { kind = "node"; title = "Остальные"; text = "Не являются живыми payload"; tone = "neutral"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "RequestError"; text = "Code · NotFound · Message · Timeout · Unknown"; tone = "owner"; width = 540; }, { kind = "node"; title = "Активный вариант"; text = "Message: string"; tone = "read"; width = 540; }, { kind = "node"; title = "Cleanup"; text = "Только живой активный ресурс"; tone = "success"; width = 540; }] : [{ kind = "node"; title = "HealthUnion<Enemy, Enemy>"; text = "First · Second"; tone = "owner"; width = 540; }, { kind = "node"; title = "GeneratedHealthUnion<Enemy, Enemy>"; text = "Enemy"; tone = "read"; width = 540; }, { kind = "node"; title = "Тип"; text = "Две номинальные декларации"; tone = "neutral"; width = 540; }]));
     }
-  }
 }
 ```
 

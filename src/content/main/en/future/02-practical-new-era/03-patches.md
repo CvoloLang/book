@@ -23,89 +23,20 @@ alias SettingsPatch = Partial<..SettingsFields>;
 This educational combination uses named packs and elementwise Option formation from the INC. Volume becomes int?; Timeout becomes an Option over int?. The nested wrapper must not be implicitly flattened. There is no assumed universal Apply function: applying changes remains application code.
 
 
-```diagram
+```diagram cvis
+diagram "Three Timeout states"
 {
-  "title": "Three Timeout states",
-  "width": 660,
-  "controls": [
+    control scenario "Update": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Update",
-      "default": "0",
-      "options": [
-        {
-          "label": "Keep",
-          "value": "0"
-        },
-        {
-          "label": "Clear",
-          "value": "1"
-        },
-        {
-          "label": "Set 30",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Keep"; value = "0"; }, { label = "Clear"; value = "1"; }, { label = "Set 30"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Outer Option",
-            "text": "None",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Old Timeout is unchanged",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Outer Option",
-            "text": "Some(inner None)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Timeout becomes None",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Outer Option",
-            "text": "Some(inner Some(30))",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Timeout becomes Some(30)",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (scenario == "0" ? [{ kind = "node"; title = "Outer Option"; text = "None"; tone = "neutral"; width = 540; }, { kind = "node"; title = "Result"; text = "Old Timeout is unchanged"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Outer Option"; text = "Some(inner None)"; tone = "read"; width = 540; }, { kind = "node"; title = "Result"; text = "Timeout becomes None"; tone = "success"; width = 540; }] : [{ kind = "node"; title = "Outer Option"; text = "Some(inner Some(30))"; tone = "owner"; width = 540; }, { kind = "node"; title = "Result"; text = "Timeout becomes Some(30)"; tone = "success"; width = 540; }]));
     }
-  }
 }
 ```
 
