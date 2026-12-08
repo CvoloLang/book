@@ -211,7 +211,7 @@ enum Permissions : uint embed BasePermissions
 }
 ```
 
-Flags should preserve masks and validate destination attributes, occupied bits and composites. NonExhaustive and cross-package evolution remain separate questions.
+Flags should preserve masks and validate destination attributes, occupied bits and composites. NonExhaustive must be explicit in the destination when required by a source; cross-package evolution does not imply binary compatibility.
 
 > **Release boundary:** two payload-read failures were reported with `=`. The `:` forms are control cases, not confirmed failures. This regression is independent of New Era; fix status is unverified.
 
@@ -300,7 +300,7 @@ diagram "Shared constants and origins"
 ```
 
 
-The previous INC also requires existing Min/Max/Count/Name/Values metadata to agree with the effective set wherever available under current rules. Compatible merging of independent same-name same-value constants, aliases, implicit numbering, flags and NonExhaustive remain design questions. Enum embed establishes neither nominal where relationships nor method promotion.
+The previous INC also requires existing Min/Max/Count/Name/Values metadata to agree with the effective set wherever available under current rules. Q70–78 settle composition, alias, numbering, Flags and NonExhaustive rules. Exact ordinary metadata behavior for equal-value aliases remains a verification gate. Enum embed establishes neither nominal where relationships nor method promotion.
 
 Source: [Enum Embed Composition — previous detailed INC](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Previous-Detailed/Inc%20-%20Enum%20Embed%20Composition.md).
 

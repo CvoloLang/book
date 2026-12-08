@@ -178,7 +178,7 @@ int main()
 
 This is the original prospective example, not a verified program. Http and Json are illustrative APIs, Serializable is a user marker; error handling and dependencies were omitted in the source. Strings and other fields obey existing Copy/Move classification: no claim is made that every transfer of Name leaves the source fully available. Actual initialization and resource use must be checked before turning this into an executable test.
 
-SessionToken is deliberately absent in the DTO and formed locally. Deserialization does not construct new types from runtime JSON. Changing Current and Maximum does not change the DTO shape. The example does not introduce automatic projection: both directions of value formation are explicit. This preserves the motivation for type generation without depending on the unresolved structural conversion syntax.
+SessionToken is deliberately absent in the DTO and formed locally. Deserialization does not construct new types from runtime JSON. Changing Current and Maximum does not change the DTO shape. The example does not introduce automatic projection: both directions of value formation are explicit. This preserves the motivation for type generation without depending on the implementation of the approved structural projection form.
 
 See [reflection](../01-new-era/05-reflection.md) and [projection](../01-new-era/03-composition.md).
 

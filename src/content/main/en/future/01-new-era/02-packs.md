@@ -134,7 +134,7 @@ diagram "Pack → real fields"
 }
 ```
 
-Memory size and placement follow the ordinary layout of the concrete type, not pack order as byte offsets. Initialization, ownership, moves and destruction operate on real fields. See [guarantees and evaluation](06-guarantees.md) for static foreach. The full original Variadic Generics INC is unavailable; group selectors, argument/default details and control flow are not frozen.
+Memory size and placement follow the ordinary layout of the concrete type, not pack order as byte offsets. Initialization, ownership, moves and destruction operate on real fields. See [guarantees and evaluation](06-guarantees.md) for static foreach. The full original Variadic Generics INC is unavailable; the original grammar and exact inference implementation remain verification gates; the author decisions on grouping, defaults and control flow apply.
 
 ## Fixed arguments around a pack
 

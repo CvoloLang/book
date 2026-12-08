@@ -66,7 +66,7 @@ diagram "From descriptor to call"
 }
 ```
 
-The compiler does not write data during static expansion. Get does not imply a hidden resource copy: access must honor Copy/Move, receiver, borrow and lifetime rules. Inaccessible fields or missing legal Write overloads cannot be bypassed with runtime strings. Open decisions include static descriptor binding, errors, control flow, defer and evaluation restrictions.
+The compiler does not write data during static expansion. Get does not imply a hidden resource copy: access must honor Copy/Move, receiver, borrow and lifetime rules. Inaccessible fields or missing legal Write overloads cannot be bypassed with runtime strings. Q95–98 approve restricted static evaluation, ordinary bindings and control flow including defer; exact operation signatures and implementation remain gates.
 
 This is not a complete universal serializer. Order and format, writer failures, schema versions, input security and explicit selection of serialized fields remain library responsibilities. Runtime reflection serves different tasks, such as an inspector receiving a field name after launch.
 

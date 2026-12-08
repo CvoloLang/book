@@ -12,7 +12,7 @@ var size = typeof<Player>().Size;
 var count = typeof<Player>().Fields.Length;
 ```
 
-The distinct static typeof<T>() form is approved: the historically inspected typeof(T) produces Type, while sizeof<T>(), alignof<T>(), offsetof<T>(Member) already provide layout information. A richer static descriptor identifies types and real fields, names, attributes, origins and accessibility; size and offset are known only for a resolved layout on the active target. A merged embed slot appears once. An open generic need not have a concrete size. A descriptor is not runtime FieldInfo and does not grant private access.
+The distinct static typeof<T>() form is approved: the historically inspected typeof(T) produces Type, while sizeof<T>(), alignof<T>(), offsetof<T>(Member) already provide layout information. A richer static descriptor identifies types and real fields, names, attributes, origins and accessibility; size and offset are known only for a resolved layout on the active target. A merged embed slot appears once. An open generic need not have a concrete size. A static descriptor is not runtime FieldInfo. Q45 exposes full metadata of accessible types, including private members; reflective value operations have separate restrictions and safety checks.
 
 ## From description to concrete type
 
@@ -149,11 +149,12 @@ var name = Console.ReadLine();
 var field = type.GetField(name);
 ```
 
-An inspector or editor can receive a field name after the program starts. This calls for a separate opt-in API with metadata only for requested/registered types. This is a runtime loop, not static expansion. API names and result types are open; missing lookup needs an explicit Option/Result contract.
+An inspector or editor can receive a field name after the program starts. This calls for a separate opt-in API with metadata only for requested/registered types. This is a runtime loop, not static expansion. Exact API signatures remain candidates. Lookup returns Option; typed operations return Result.
 
 ```cvolo
 var name = Console.ReadLine();
-int? result = Reflection.ReadField<Player, int>(ref player, name);
+// Candidate signature; typed access returns Result, not Option.
+val result = Reflection.ReadField<Player, int>(ref player, name);
 ```
 
 Lookup returns Option; typed value operations return Result for type, owner or restriction failures. Exact signatures remain candidates. A resource field cannot be silently copied; borrowing/writing requires lifetime, capabilities and access checks. Reflection can bypass ordinary visibility subject to ReflectionRestriction and all ownership/lifetime rules; it does not grant arbitrary invocation, boxing or static type generation from a string. Runtime schemas use dynamic data or precompiled choices. No JIT or Reflection.Emit is implied.
@@ -168,7 +169,7 @@ The existing Type contains id and name but does not itself enumerate all fields.
 | Named pack | Ordered names and types of future members | Yes, via pack expansion |
 | Runtime metadata | Name lookup after launch, inspectors and editors | No |
 
-A Field descriptor identifies a concrete slot of its owner, not merely the type of a field with a particular name. ToPack deliberately changes the meaning: future members acquire their own identity and layout. A merged embed slot has one descriptor and potentially multiple origins. Independently hidden fields retain distinct identities without becoming accessible to outside code.
+A Field descriptor identifies a concrete slot of its owner, not merely the type of a field with a particular name. ToPack deliberately changes the meaning: future members acquire their own identity and layout. A merged embed slot has one descriptor and potentially multiple origins. Independently hidden fields retain distinct identities and ordinary lexical access rules. Reflective operations are governed separately by Q45 and ReflectionRestriction.
 
 Name, count and size may materialize as scalar constants without a full runtime table. That does not permit storing an arbitrary static descriptor in a runtime variable. Initial coverage is types and fields; parameters, methods, union variants, enum constants and attributes need category-specific rules. Ordinary val/var static bindings are approved; exact sequence representation remains open.
 

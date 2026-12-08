@@ -33,7 +33,7 @@ where T : IHealth || IEnergy
 where T : (IHealth || IEnergy) && IIdentity
 ```
 
-AND combines evidence. OR accepts either branch but the body can use only guarantees shared by every valid branch. If only IHealth has Health, IHealth || IEnergy does not permit Health access without additional proof. Matching member names across branches are insufficient: compatible guarantees and unambiguous access evidence are required. Exact grammar and requirement intersection remain open.
+AND combines evidence. OR accepts either branch but the body can use only guarantees shared by every valid branch. If only IHealth has Health, IHealth || IEnergy does not permit Health access without additional proof. Matching member names across branches are insufficient: compatible guarantees and unambiguous access evidence are required. Q100 approves logical composition and common evidence; exact grammar integration and evidence intersection implementation remain verification gates.
 
 ```diagram cvis
 diagram "Generic body guarantees"
@@ -73,7 +73,7 @@ alias NetworkEntity<T> = where
     T : IIdentity && NetworkData<T>;
 ```
 
-Where templates are candidates: they must transport evidence, not merely a boolean. Ordinary predicates may reject a type but cannot create safety evidence. Thread capabilities and a general concurrency model are deferred.
+Q101 approves reusable constraint aliases alongside where blocks, not in place of them. Exact grammar remains a gate; aliases transport evidence, not merely a boolean. Ordinary predicates may reject a type but cannot create safety evidence. Thread capabilities and a general concurrency model are deferred.
 
 ```cvolo
 struct Storage<..N> where ..N : Copyable
@@ -93,7 +93,7 @@ foreach (val field in fields)
 }
 ```
 
-fields is a static descriptor sequence; the semantic domain determines expansion. For Id, Name and Health the model yields three concrete runtime writer.Write calls. Ordinary foreach remains a runtime loop. The compiler does not execute writer effects.
+fields is a static descriptor sequence; the semantic domain determines expansion. For Id, Name and Health the model yields three concrete runtime writer.Write calls. Ordinary foreach over a runtime sequence remains a runtime loop; the static sequence uses the same syntax. The compiler does not execute writer effects.
 
 ```diagram cvis
 diagram "Static loop"

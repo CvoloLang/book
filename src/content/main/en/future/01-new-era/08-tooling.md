@@ -68,7 +68,7 @@ The figure deliberately assigns no byte offsets. The IDE must obtain them from a
 
 ## Why this matters
 
-Navigate to a conflicting field's origin, inspect excluded accessible filter candidates, and see only shared guarantees for OR constraints. Do not expose inaccessible private package data. Hover, inlay hints, virtual documents and panels are possible implementations; editors with limited capabilities need readable fallbacks. This is an IDE proposal, not extra runtime API.
+Navigate to a conflicting field's origin, inspect excluded accessible filter candidates, and see only shared guarantees for OR constraints. Q45 permits full metadata of accessible types, including private fields; inaccessible type definitions must not be exposed. Hover, inlay hints, virtual documents and panels are possible implementations; editors with limited capabilities need readable fallbacks. This is an IDE proposal, not extra runtime API.
 
 ## Preferred view: virtual fields in the editor
 
