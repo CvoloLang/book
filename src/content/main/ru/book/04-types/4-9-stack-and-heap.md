@@ -110,50 +110,52 @@ int main()
 Сравним фиксированный массив `damageEvents` из раздела о стеке с буфером `objectIds` после заполнения при вызове `ProcessVisibleObjects(3)`. На схеме эти два независимых примера показаны рядом для сравнения:
 
 ```diagram cvis
-diagram "Массив и срез"
+diagram "Фиксированный массив и буфер в куче"
 {
-    control visibleCount "Количество элементов": slider
+    control visibleCount "Элементов в новом буфере": slider
     {
         min = 1;
         max = 5;
         default = 3;
     }
 
+    edges = [{ from = "descriptor"; to = "buffer"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "owner"; style = { strokeWidth = 2.5; }; }];
+
     column
     {
         width = 660;
-        gap = 20;
+        gap = 14;
 
-        group "Стек"
+        text "Фиксированный массив — локальные данные";
+        text "int[4] damageEvents";
+        cells
         {
-            column
+            children = [15, 20, 10, 5].map((item, i) => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(item); width = 76; height = 46; tone = "read"; style = { padding = 4; }; });
+        }
+        divider { width = 510; height = 6; }
+        text "Динамический буфер — отдельный пример";
+        column
+        {
+            gap = 46;
+            group descriptor "objectIds: int[]"
             {
-                node "int[4] damageEvents";
-                cells
-                {
-                    children = [15, 20, 10, 5].map(item => { kind = "node"; title = formatNumber(item); });
-                }
+                style = { padding = 8; fontSize = 14; };
                 row
                 {
-                    node dataAddress "Адрес данных" { code = "objectIds"; }
-                    metric "Длина" { code = formatNumber(visibleCount); }
+                    gap = 8;
+                    node "Адрес" { code = "0x1000"; width = 106; height = 48; tone = "owner"; style = { padding = 5; }; }
+                    node "Length" { code = formatNumber(visibleCount); width = 106; height = 48; style = { padding = 5; }; }
                 }
             }
-        }
-
-        group "Куча"
-        {
-            column
+            group buffer "Куча · 0x1000"
             {
-                node buffer "heap int[visibleCount]";
+                style = { padding = 8; fontSize = 14; };
                 cells
                 {
-                    children = range(1, visibleCount + 1).map(item => { kind = "node"; title = formatNumber(item); });
+                    children = range(0, visibleCount).map(i => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(i + 1); width = 76; height = 46; tone = "owner"; style = { padding = 4; }; });
                 }
             }
         }
-
-        dataAddress.bottom -> buffer.top;
     }
 }
 ```

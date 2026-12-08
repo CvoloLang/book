@@ -61,46 +61,41 @@ Console.WriteLine(displayState.Health);
 
 Это правило относится именно к одновременному заимствованию. Последовательно получать доступ для чтения и изменения можно.
 
-```diagram cvis
-diagram "Независимые активные заимствования"
-{
-    control firstMutable "Первая ссылка изменяемая": toggle
-    {
-        default = false;
-    }
+Нажмите на ссылку, чтобы переключить её между `ref` и `refvar`. Красные связи обозначают конфликт двух одновременно активных заимствований одного значения.
 
-    control secondMutable "Вторая ссылка изменяемая": toggle
-    {
-        default = false;
-    }
+```diagram cvis
+diagram "Совместный и исключительный доступ"
+{
+    control firstMutable "combatState": toggle { default = false; visibleWhen = false; }
+    control secondMutable "displayState": toggle { default = false; visibleWhen = false; }
+
+    action changeFirst "Изменить тип combatState" hidden { toggle firstMutable; }
+    action changeSecond "Изменить тип displayState" hidden { toggle secondMutable; }
+
+    val conflict = (firstMutable || secondMutable);
+
+    edges = [
+        { from = "firstRef"; to = "playerValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = conflict ? "error" : "read"; style = { strokeWidth = 2.5; }; },
+        { from = "secondRef"; to = "playerValue"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = conflict ? "error" : "read"; style = { strokeWidth = 2.5; }; }
+    ];
 
     column
     {
         width = 660;
+        gap = 12;
         row
         {
-            node firstRef "combatState"
-            {
-                code = firstMutable ? "refvar" : "ref";
-            }
-            node secondRef "displayState"
-            {
-                code = secondMutable ? "refvar" : "ref";
-            }
+            gap = 48;
+            node firstRef "combatState" { code = firstMutable ? "refvar" : "ref"; action = "changeFirst"; width = 130; height = 68; tone = firstMutable ? "write" : "read"; style = { padding = 6; }; }
+            node playerValue "player" { code = "PlayerState"; width = 132; height = 68; tone = conflict ? "error" : "neutral"; style = { padding = 6; }; }
+            node secondRef "displayState" { code = secondMutable ? "refvar" : "ref"; action = "changeSecond"; width = 130; height = 68; tone = secondMutable ? "write" : "read"; style = { padding = 6; }; }
         }
-
-        node playerValue "player"
+        node
         {
-            code = "PlayerState";
-        }
-
-        firstRef.bottom -> playerValue.top;
-        secondRef.bottom -> playerValue.top;
-
-        node verdict
-        {
-            title = firstMutable || secondMutable ? "Конфликт" : "Допустимо";
-            text = firstMutable || secondMutable ? "Изменяемый доступ должен быть исключительным." : "Обе активные ссылки предназначены для чтения.";
+            title = conflict ? "Ошибка: конфликт доступа" : "Допустимо: совместное чтение";
+            tone = conflict ? "error" : "success";
+            width = 420;
+            style = { padding = 6; fontSize = 14; };
         }
     }
 }

@@ -61,46 +61,41 @@ Line 2 creates a read-only reference even though the mutable reference will be u
 
 This rule concerns simultaneous borrowing. Obtaining read-only and mutable access sequentially is allowed.
 
-```diagram cvis
-diagram "Independent active borrows"
-{
-    control firstMutable "First reference is mutable": toggle
-    {
-        default = false;
-    }
+Click a reference to switch between `ref` and `refvar`. Red connections indicate conflicting simultaneous borrows of the same value.
 
-    control secondMutable "Second reference is mutable": toggle
-    {
-        default = false;
-    }
+```diagram cvis
+diagram "Shared and exclusive access"
+{
+    control firstMutable "combatState": toggle { default = false; visibleWhen = false; }
+    control secondMutable "displayState": toggle { default = false; visibleWhen = false; }
+
+    action changeFirst "Change combatState access" hidden { toggle firstMutable; }
+    action changeSecond "Change displayState access" hidden { toggle secondMutable; }
+
+    val conflict = (firstMutable || secondMutable);
+
+    edges = [
+        { from = "firstRef"; to = "playerValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = conflict ? "error" : "read"; style = { strokeWidth = 2.5; }; },
+        { from = "secondRef"; to = "playerValue"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = conflict ? "error" : "read"; style = { strokeWidth = 2.5; }; }
+    ];
 
     column
     {
         width = 660;
+        gap = 12;
         row
         {
-            node firstRef "combatState"
-            {
-                code = firstMutable ? "refvar" : "ref";
-            }
-            node secondRef "displayState"
-            {
-                code = secondMutable ? "refvar" : "ref";
-            }
+            gap = 48;
+            node firstRef "combatState" { code = firstMutable ? "refvar" : "ref"; action = "changeFirst"; width = 130; height = 68; tone = firstMutable ? "write" : "read"; style = { padding = 6; }; }
+            node playerValue "player" { code = "PlayerState"; width = 132; height = 68; tone = conflict ? "error" : "neutral"; style = { padding = 6; }; }
+            node secondRef "displayState" { code = secondMutable ? "refvar" : "ref"; action = "changeSecond"; width = 130; height = 68; tone = secondMutable ? "write" : "read"; style = { padding = 6; }; }
         }
-
-        node playerValue "player"
+        node
         {
-            code = "PlayerState";
-        }
-
-        firstRef.bottom -> playerValue.top;
-        secondRef.bottom -> playerValue.top;
-
-        node verdict
-        {
-            title = firstMutable || secondMutable ? "Conflict" : "Allowed";
-            text = firstMutable || secondMutable ? "Mutable access must be exclusive." : "Both active references are read-only.";
+            title = conflict ? "Error: conflicting access" : "Allowed: shared reads";
+            tone = conflict ? "error" : "success";
+            width = 420;
+            style = { padding = 6; fontSize = 14; };
         }
     }
 }

@@ -110,50 +110,52 @@ The variable `objectIds` has type `int[]`, a slice through which the allocated e
 Compare the fixed-size `damageEvents` array from the stack section with `objectIds` after initialization during `ProcessVisibleObjects(3)`. The diagram places these two independent examples side by side:
 
 ```diagram cvis
-diagram "Array and slice"
+diagram "Fixed array and heap buffer"
 {
-    control visibleCount "Element count": slider
+    control visibleCount "Elements in new buffer": slider
     {
         min = 1;
         max = 5;
         default = 3;
     }
 
+    edges = [{ from = "descriptor"; to = "buffer"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "owner"; style = { strokeWidth = 2.5; }; }];
+
     column
     {
         width = 660;
-        gap = 20;
+        gap = 14;
 
-        group "Stack"
+        text "Fixed array — local data";
+        text "int[4] damageEvents";
+        cells
         {
-            column
+            children = [15, 20, 10, 5].map((item, i) => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(item); width = 76; height = 46; tone = "read"; style = { padding = 4; }; });
+        }
+        divider { width = 510; height = 6; }
+        text "Dynamic buffer — separate example";
+        column
+        {
+            gap = 46;
+            group descriptor "objectIds: int[]"
             {
-                node "int[4] damageEvents";
-                cells
-                {
-                    children = [15, 20, 10, 5].map(item => { kind = "node"; title = formatNumber(item); });
-                }
+                style = { padding = 8; fontSize = 14; };
                 row
                 {
-                    node dataAddress "Data address" { code = "objectIds"; }
-                    metric "Length" { code = formatNumber(visibleCount); }
+                    gap = 8;
+                    node "Address" { code = "0x1000"; width = 106; height = 48; tone = "owner"; style = { padding = 5; }; }
+                    node "Length" { code = formatNumber(visibleCount); width = 106; height = 48; style = { padding = 5; }; }
                 }
             }
-        }
-
-        group "Heap"
-        {
-            column
+            group buffer "Heap · 0x1000"
             {
-                node buffer "heap int[visibleCount]";
+                style = { padding = 8; fontSize = 14; };
                 cells
                 {
-                    children = range(1, visibleCount + 1).map(item => { kind = "node"; title = formatNumber(item); });
+                    children = range(0, visibleCount).map(i => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(i + 1); width = 76; height = 46; tone = "owner"; style = { padding = 4; }; });
                 }
             }
         }
-
-        dataAddress.bottom -> buffer.top;
     }
 }
 ```
