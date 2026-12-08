@@ -76,6 +76,51 @@ int main()
 
 **Важно:** в цикле `for` после `continue;` выполняется часть заголовка, отвечающая за изменение счётчика (`i++`), и только затем снова проверяется условие. Поэтому в этом примере цикл не застревает на чётных числах.
 
+Сравните два предыдущих примера. После `break` шаги с большими индексами обозначают недостигнутые итерации, а не продолжение выполнения.
+
+```diagram cvis
+diagram "Какие итерации выполняются"
+{
+    control mode "Инструкция": tabs
+    {
+        options = [{ label = "break"; value = "break"; }, { label = "continue"; value = "continue"; }];
+        default = "break";
+    }
+
+    control stage "Шаг": steps
+    {
+        options = [{ label = "i = 0"; value = 0; }, { label = "i = 1"; value = 1; }, { label = "i = 2"; value = 2; }, { label = "i = 3"; value = 3; }, { label = "i = 4"; value = 4; }, { label = "i = 5"; value = 5; }, { label = "Конец"; value = 6; }];
+        default = 0;
+    }
+
+    val ended = (stage == 6 || (mode == "break" && stage >= 3));
+    val skipped = (mode == "continue" && stage < 6 && stage % 2 == 0);
+
+    column
+    {
+        gap = 14;
+        text { text = mode == "break" ? "if (i == 3) break;" : "if (i % 2 == 0) continue;"; }
+        group "Итерации"
+        {
+            cells
+            {
+                children = range(0, 6).map(i => { kind = "node"; title = formatNumber(i); text = (mode == "break" && i > 3 ? "Не достигнута" : (i > stage ? "—" : (mode == "break" && i == 3 ? "break" : (mode == "continue" && i % 2 == 0 ? "continue" : "Вывод")))); tone = (mode == "break" && i > 3 ? "neutral" : (i > stage ? "neutral" : (mode == "break" && i == 3 ? "owner" : (mode == "continue" && i % 2 == 0 ? "read" : "success")))); });
+            }
+        }
+
+        group "Накопленный вывод чисел"
+        {
+            cells
+            {
+                children = (mode == "break" ? [0, 1, 2] : [1, 3, 5]).map(i => { kind = "node"; title = i <= stage ? formatNumber(i) : "—"; tone = i <= stage ? "success" : "neutral"; });
+            }
+        }
+
+        text { text = ended ? (mode == "break" ? "Цикл завершён на i = 3; следующих итераций нет." : "Условие i < 6 стало ложным.") : (skipped ? "Вывод пропущен; i++ всё равно выполняется." : "Число выводится, затем выполняется i++."); }
+    }
+}
+```
+
 ### `continue` в цикле `while`
 
 В `while` нет отдельной части заголовка для изменения счётчика. Поэтому необходимо учитывать, где находится `continue;`.

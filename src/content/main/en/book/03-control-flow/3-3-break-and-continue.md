@@ -76,6 +76,51 @@ The expression `i % 2` gives the remainder after division by `2`. If the remaind
 
 **Important:** in a `for` loop, `continue;` still executes the increment expression (`i++`) before the condition is checked again. That is why this loop does not get stuck on an even number.
 
+Compare the preceding two examples. After `break`, steps with higher indexes represent unreached iterations, not continued execution.
+
+```diagram cvis
+diagram "Which iterations execute"
+{
+    control mode "Statement": tabs
+    {
+        options = [{ label = "break"; value = "break"; }, { label = "continue"; value = "continue"; }];
+        default = "break";
+    }
+
+    control stage "Step": steps
+    {
+        options = [{ label = "i = 0"; value = 0; }, { label = "i = 1"; value = 1; }, { label = "i = 2"; value = 2; }, { label = "i = 3"; value = 3; }, { label = "i = 4"; value = 4; }, { label = "i = 5"; value = 5; }, { label = "End"; value = 6; }];
+        default = 0;
+    }
+
+    val ended = (stage == 6 || (mode == "break" && stage >= 3));
+    val skipped = (mode == "continue" && stage < 6 && stage % 2 == 0);
+
+    column
+    {
+        gap = 14;
+        text { text = mode == "break" ? "if (i == 3) break;" : "if (i % 2 == 0) continue;"; }
+        group "Iterations"
+        {
+            cells
+            {
+                children = range(0, 6).map(i => { kind = "node"; title = formatNumber(i); text = (mode == "break" && i > 3 ? "Not reached" : (i > stage ? "—" : (mode == "break" && i == 3 ? "break" : (mode == "continue" && i % 2 == 0 ? "continue" : "Print")))); tone = (mode == "break" && i > 3 ? "neutral" : (i > stage ? "neutral" : (mode == "break" && i == 3 ? "owner" : (mode == "continue" && i % 2 == 0 ? "read" : "success")))); });
+            }
+        }
+
+        group "Accumulated numeric output"
+        {
+            cells
+            {
+                children = (mode == "break" ? [0, 1, 2] : [1, 3, 5]).map(i => { kind = "node"; title = i <= stage ? formatNumber(i) : "—"; tone = i <= stage ? "success" : "neutral"; });
+            }
+        }
+
+        text { text = ended ? (mode == "break" ? "The loop ends at i = 3; there are no further iterations." : "The condition i < 6 is now false.") : (skipped ? "Printing is skipped; i++ still executes." : "The number is printed, then i++ executes."); }
+    }
+}
+```
+
 ### `continue` in a `while` Loop
 
 Unlike `for`, a `while` loop has no separate increment expression in its header. Therefore, the position of `continue;` matters.

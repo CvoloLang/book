@@ -56,6 +56,53 @@ Notice that the loop prints `0`, `1`, and `2`, **but not `3`**. The `<` operator
 
 We use `var` for the counter because its value changes. The expression `i++` increases `i` by one. The `++` and `--` operators are covered in detail in section [2.6 "Assignment and Updating Values"](../02-basics/2-6-assignment.md).
 
+Step through the trace: the diagram shows the counter after the selected operation and accumulated output. The arrow indicates the next transition.
+
+```diagram cvis
+diagram "Tracing a for loop"
+{
+    control stage "Step": steps
+    {
+        options = [{ label = "Initialize"; value = 0; }, { label = "Check 0 < 3"; value = 1; }, { label = "Print 0"; value = 2; }, { label = "i++ → 1"; value = 3; }, { label = "Check 1 < 3"; value = 4; }, { label = "Print 1"; value = 5; }, { label = "i++ → 2"; value = 6; }, { label = "Check 2 < 3"; value = 7; }, { label = "Print 2"; value = 8; }, { label = "i++ → 3"; value = 9; }, { label = "Check 3 < 3"; value = 10; }, { label = "After loop"; value = 11; }];
+        default = 0;
+    }
+
+    val counter = (stage < 3 ? 0 : (stage < 6 ? 1 : (stage < 9 ? 2 : 3)));
+    val printed = (stage < 2 ? 0 : (stage < 5 ? 1 : (stage < 8 ? 2 : 3)));
+    val phase = (stage == 0 ? 0 : (stage == 11 ? 4 : ((stage % 3) == 1 ? 1 : ((stage % 3) == 2 ? 2 : 3))));
+
+    edges = (phase == 0 ? [{ from = "init"; to = "check"; fromSide = "bottom"; toSide = "top"; }] : (phase == 1 ? (counter < 3 ? [{ from = "check"; to = "body"; fromSide = "bottom"; toSide = "top"; }] : [{ from = "check"; to = "done"; fromSide = "right"; toSide = "top"; }]) : (phase == 2 ? [{ from = "body"; to = "increment"; fromSide = "bottom"; toSide = "top"; }] : (phase == 3 ? [{ from = "increment"; to = "check"; fromSide = "left"; toSide = "left"; }] : []))));
+
+    column
+    {
+        gap = 18;
+        metric "i" { code = stage == 11 ? "—" : formatNumber(counter); }
+        column
+        {
+            gap = 28;
+            node init "var i = 0" { tone = phase == 0 ? "success" : "neutral"; width = 160; }
+            node check "i < 3" { code = phase == 1 ? (counter < 3 ? "true" : "false") : "—"; tone = phase == 1 ? "read" : "neutral"; width = 160; }
+            row
+            {
+                gap = 36;
+                node body "Console.WriteLine(i)" { tone = phase == 2 ? "success" : "neutral"; width = 180; }
+                node done "Console.WriteLine(\"Done\")" { tone = phase == 4 ? "success" : "neutral"; width = 180; }
+            }
+            node increment "i++" { tone = phase == 3 ? "success" : "neutral"; width = 160; }
+        }
+
+        group "Program output"
+        {
+            cells
+            {
+                children = [0, 1, 2].map(i => { kind = "node"; title = i < printed ? formatNumber(i) : "—"; tone = i < printed ? "success" : "neutral"; });
+            }
+            text { text = stage == 11 ? "Done" : " "; }
+        }
+    }
+}
+```
+
 ## The `while` Loop
 
 A `while` loop executes a block of code **as long as its condition is true**. Unlike `for`, the parentheses after `while` contain only the condition. If you need a counter, you declare and update it separately.

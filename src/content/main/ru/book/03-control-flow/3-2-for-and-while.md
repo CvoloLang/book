@@ -56,6 +56,53 @@ Done
 
 Для счётчика используется `var`, поскольку его значение изменяется. Запись `i++` увеличивает `i` на единицу. Операторы `++` и `--` подробно рассмотрены в разделе [2.6 «Присваивание и изменение значения»](../02-basics/2-6-assignment.md).
 
+Переключайте шаги: схема показывает состояние счётчика после выбранной операции и накопленный вывод. Стрелка указывает следующий переход.
+
+```diagram cvis
+diagram "Трассировка цикла for"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "Инициализация"; value = 0; }, { label = "Проверка 0 < 3"; value = 1; }, { label = "Вывод 0"; value = 2; }, { label = "i++ → 1"; value = 3; }, { label = "Проверка 1 < 3"; value = 4; }, { label = "Вывод 1"; value = 5; }, { label = "i++ → 2"; value = 6; }, { label = "Проверка 2 < 3"; value = 7; }, { label = "Вывод 2"; value = 8; }, { label = "i++ → 3"; value = 9; }, { label = "Проверка 3 < 3"; value = 10; }, { label = "После цикла"; value = 11; }];
+        default = 0;
+    }
+
+    val counter = (stage < 3 ? 0 : (stage < 6 ? 1 : (stage < 9 ? 2 : 3)));
+    val printed = (stage < 2 ? 0 : (stage < 5 ? 1 : (stage < 8 ? 2 : 3)));
+    val phase = (stage == 0 ? 0 : (stage == 11 ? 4 : ((stage % 3) == 1 ? 1 : ((stage % 3) == 2 ? 2 : 3))));
+
+    edges = (phase == 0 ? [{ from = "init"; to = "check"; fromSide = "bottom"; toSide = "top"; }] : (phase == 1 ? (counter < 3 ? [{ from = "check"; to = "body"; fromSide = "bottom"; toSide = "top"; }] : [{ from = "check"; to = "done"; fromSide = "right"; toSide = "top"; }]) : (phase == 2 ? [{ from = "body"; to = "increment"; fromSide = "bottom"; toSide = "top"; }] : (phase == 3 ? [{ from = "increment"; to = "check"; fromSide = "left"; toSide = "left"; }] : []))));
+
+    column
+    {
+        gap = 18;
+        metric "i" { code = stage == 11 ? "—" : formatNumber(counter); }
+        column
+        {
+            gap = 28;
+            node init "var i = 0" { tone = phase == 0 ? "success" : "neutral"; width = 160; }
+            node check "i < 3" { code = phase == 1 ? (counter < 3 ? "true" : "false") : "—"; tone = phase == 1 ? "read" : "neutral"; width = 160; }
+            row
+            {
+                gap = 36;
+                node body "Console.WriteLine(i)" { tone = phase == 2 ? "success" : "neutral"; width = 180; }
+                node done "Console.WriteLine(\"Done\")" { tone = phase == 4 ? "success" : "neutral"; width = 180; }
+            }
+            node increment "i++" { tone = phase == 3 ? "success" : "neutral"; width = 160; }
+        }
+
+        group "Вывод программы"
+        {
+            cells
+            {
+                children = [0, 1, 2].map(i => { kind = "node"; title = i < printed ? formatNumber(i) : "—"; tone = i < printed ? "success" : "neutral"; });
+            }
+            text { text = stage == 11 ? "Done" : " "; }
+        }
+    }
+}
+```
+
 ## Цикл `while`
 
 Цикл `while` выполняет блок кода **пока условие истинно**. В отличие от `for`, в круглых скобках после `while` записывается только условие. Если нужен счётчик, его объявление и изменение указывают отдельно.
