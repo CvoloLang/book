@@ -28,43 +28,107 @@ public extension List<T>
 
 This is candidate API syntax and a prefix description, **not a complete safe List**. Capacity slots are allocated but only the first count contain live objects. IsElementLive cannot prove its own count <= capacity invariant, allocation ownership, bounds or lifetime. The compiler must verify the contract or account for an explicit trusted unsafe boundary. Attributes do not themselves move or destroy resources.
 
-Try initializing a slot and taking the last element. Capacity is fixed to four here; growth and payload are intentionally not modeled.
+Try initializing a slot and taking the last element. Capacity is fixed to four; resource identities are symbolic, growth and actual payload are not modeled. Compare Take with Destroy.
 
 ```diagram cvis
 diagram "Live elements and allocated storage"
 {
-    control count "Count": number
+    control items "Live resources": list
     {
-        min = 0;
-        max = 4;
-        default = 2;
+        itemType = "number";
+        maxLength = 4;
+        default = [1, 2];
+    }
+
+    control nextId "Next resource": number
+    {
+        min = 3;
+        max = 999;
+        default = 3;
         visibleWhen = false;
     }
 
-    action appendItem "Initialize" when (count < 4)
+    control taken "Transferred": list
     {
-        count += 1;
+        itemType = "number";
+        maxLength = 16;
+        default = [];
     }
 
-    action take "Take last" when (count > 0)
+    control destroyed "Destroyed": number
     {
-        count -= 1;
+        min = 0;
+        max = 999;
+        default = 0;
+        visibleWhen = false;
     }
 
-    action resetValues "Reset"
+    val count = length(items);
+
+    action initialize "Initialize" when (count < 4 && nextId < 999)
     {
-        reset count;
+        append items(nextId);
+        nextId += 1;
+    }
+
+    action take "Take last" when (count > 0 && length(taken) < 16)
+    {
+        append taken(at(items, count - 1));
+        remove items;
+    }
+
+    action destroy "Destroy last" when (count > 0 && destroyed < 999)
+    {
+        remove items;
+        destroyed += 1;
+    }
+
+    action resetValues "Reset model"
+    {
+        reset items;
+        reset nextId;
+        reset taken;
+        reset destroyed;
     }
 
     column
     {
-        gap = 12;
-        children = [
-            { kind = "metric"; title = "Count / Capacity"; code = concat(count, " / 4"); width = 200; },
-            { kind = "row"; gap = 8; children = [{ kind = "node"; id = "slot-0"; title = "[0]"; text = ((0 < count) ? "Live" : "Vacant"); tone = ((0 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-1"; title = "[1]"; text = ((1 < count) ? "Live" : "Vacant"); tone = ((1 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-2"; title = "[2]"; text = ((2 < count) ? "Live" : "Vacant"); tone = ((2 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-3"; title = "[3]"; text = ((3 < count) ? "Live" : "Vacant"); tone = ((3 < count) ? "owner" : "neutral"); width = 135; }]; },
-            { kind = "text"; text = "Allocation remains; slot liveness changes."; },
-            { kind = "text"; text = "Teaching model of a four-slot prefix, not a List<T> implementation."; }
-        ];
+        gap = 16;
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "metric"; title = "Count / Capacity"; code = concat(count, " / 4"); width = 165; },
+                { kind = "metric"; title = "Transferred"; code = formatNumber(length(taken)); width = 150; },
+                { kind = "metric"; title = "Destroyed"; code = formatNumber(destroyed); width = 150; }
+            ];
+        }
+
+        row
+        {
+            gap = 8;
+            children = [0, 1, 2, 3].map(index => {
+                kind = "node";
+                id = concat("slot-", index);
+                title = concat("[", index, "]");
+                text = index < count ? concat("R", at(items, index)) : "Vacant";
+                tone = index < count ? "owner" : "neutral";
+                width = 115;
+            });
+        }
+
+        text "Transferred resources remain owned by the receiver:";
+
+        column
+        {
+            gap = 6;
+            children = length(taken) == 0 ? [{ kind = "node"; title = "—"; width = 160; tone = "neutral"; }] : [
+                { kind = "node"; title = "Last received"; code = concat("R", at(taken, length(taken) - 1)); width = 250; tone = "success"; }
+            ];
+        }
+
+        text "Take does not increment Destroyed. The allocation remains in both cases. Receiver cleanup is outside this bounded teaching model.";
     }
 }
 ```

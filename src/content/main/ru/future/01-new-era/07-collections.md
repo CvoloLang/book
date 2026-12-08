@@ -33,38 +33,102 @@ public extension List<T>
 ```diagram cvis
 diagram "Живые элементы и выделенная память"
 {
-    control count "Count": number
+    control items "Живые ресурсы": list
     {
-        min = 0;
-        max = 4;
-        default = 2;
+        itemType = "number";
+        maxLength = 4;
+        default = [1, 2];
+    }
+
+    control nextId "Next resource": number
+    {
+        min = 3;
+        max = 999;
+        default = 3;
         visibleWhen = false;
     }
 
-    action appendItem "Инициализировать" when (count < 4)
+    control taken "Переданные": list
     {
-        count += 1;
+        itemType = "number";
+        maxLength = 16;
+        default = [];
     }
 
-    action take "Извлечь последний" when (count > 0)
+    control destroyed "Destroyed": number
     {
-        count -= 1;
+        min = 0;
+        max = 999;
+        default = 0;
+        visibleWhen = false;
     }
 
-    action resetValues "Сброс"
+    val count = length(items);
+
+    action initialize "Инициализировать" when (count < 4 && nextId < 999)
     {
-        reset count;
+        append items(nextId);
+        nextId += 1;
+    }
+
+    action take "Извлечь последний" when (count > 0 && length(taken) < 16)
+    {
+        append taken(at(items, count - 1));
+        remove items;
+    }
+
+    action destroy "Уничтожить последний" when (count > 0 && destroyed < 999)
+    {
+        remove items;
+        destroyed += 1;
+    }
+
+    action resetValues "Сброс модели"
+    {
+        reset items;
+        reset nextId;
+        reset taken;
+        reset destroyed;
     }
 
     column
     {
-        gap = 12;
-        children = [
-            { kind = "metric"; title = "Count / Capacity"; code = concat(count, " / 4"); width = 200; },
-            { kind = "row"; gap = 8; children = [{ kind = "node"; id = "slot-0"; title = "[0]"; text = ((0 < count) ? "Живой" : "Свободен"); tone = ((0 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-1"; title = "[1]"; text = ((1 < count) ? "Живой" : "Свободен"); tone = ((1 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-2"; title = "[2]"; text = ((2 < count) ? "Живой" : "Свободен"); tone = ((2 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-3"; title = "[3]"; text = ((3 < count) ? "Живой" : "Свободен"); tone = ((3 < count) ? "owner" : "neutral"); width = 135; }]; },
-            { kind = "text"; text = "Память остаётся выделенной; меняется живость слота."; },
-            { kind = "text"; text = "Учебный префикс из четырёх слотов, не реализация List<T>."; }
-        ];
+        gap = 16;
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "metric"; title = "Count / Capacity"; code = concat(count, " / 4"); width = 165; },
+                { kind = "metric"; title = "Передано"; code = formatNumber(length(taken)); width = 150; },
+                { kind = "metric"; title = "Уничтожено"; code = formatNumber(destroyed); width = 150; }
+            ];
+        }
+
+        row
+        {
+            gap = 8;
+            children = [0, 1, 2, 3].map(index => {
+                kind = "node";
+                id = concat("slot-", index);
+                title = concat("[", index, "]");
+                text = index < count ? concat("R", at(items, index)) : "Свободен";
+                tone = index < count ? "owner" : "neutral";
+                width = 115;
+            });
+        }
+
+        text "Переданные ресурсы остаются у получателя:";
+
+        column
+        {
+            gap = 6;
+            children = length(taken) == 0 ? [{ kind = "node"; title = "—"; width = 160; tone = "neutral"; }] : [
+                { kind = "node"; title = "Последний полученный"; code = concat("R", at(taken, length(taken) - 1)); width = 250; tone = "success"; }
+            ];
+        }
+
+        text "Take не увеличивает Destroyed. В обоих случаях память остаётся выделенной. Очистка у получателя вне этой ограниченной учебной модели.";
     }
 }
 ```

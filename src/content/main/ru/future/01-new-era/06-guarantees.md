@@ -129,29 +129,81 @@ Val не является признаком фазы. Q95 утверждает 
 
 ### Runtime-управление при статическом раскрытии
 
-В модели ветвление происходит перед записью Name, после активации локального defer. Каждый путь сохраняет обычную очистку; статическая форма не меняется.
+В модели ветвление происходит перед записью Name, после активации локального defer. Выберите ветку до исполнения; при её изменении нажмите «Начать заново» для независимого исполнения. Каждый шаг моделирует целую итерацию с очисткой; статическая форма не меняется.
 
 ```diagram cvis
 diagram "Статический foreach: управление выполнением"
 {
-    control scenario "Выполнение": tabs
+    control branch "Ветка на Name": tabs
     {
-        default = "0";
-        options = [{ label = "Normal"; value = "0"; }, { label = "Continue"; value = "1"; }, { label = "Break"; value = "2"; }, { label = "Return"; value = "3"; }];
+        default = "normal";
+        options = [{ label = "Normal"; value = "normal"; }, { label = "Continue"; value = "continue"; }, { label = "Break"; value = "break"; }, { label = "Return"; value = "return"; }];
     }
 
-    edges = (scenario == "0" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "name"; to = "health"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "d3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
-        scenario == "1" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "name"; to = "health"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "d3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
-        scenario == "2" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
-        [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+    control cursor "Выполненные итерации": number
+    {
+        min = 0;
+        max = 3;
+        default = 0;
+        visibleWhen = false;
+    }
+
+    val limit = branch == "break" || branch == "return" ? 2 : 3;
+    val completed = min(cursor, limit);
+
+    action step "Следующая итерация" when cursor < limit
+    {
+        cursor += 1;
+    }
+
+    action restart "Начать заново"
+    {
+        reset cursor;
+    }
 
     column
     {
-        gap = 20;
-        children = (scenario == "0" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // normal\n    writer.Write(field);\n}"; highlightLines = [1, 2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Запись"; tone = "success"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "✓"; tone = "success"; width = 140; }]; }] :
-        scenario == "1" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // continue\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "continue"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Запись"; tone = "success"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "✓"; tone = "success"; width = 140; }]; }] :
-        scenario == "2" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // break\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "break"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Нет входа"; tone = "neutral"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "—"; tone = "neutral"; width = 140; }]; }] :
-        [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // return\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "return"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Нет входа"; tone = "neutral"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "—"; tone = "neutral"; width = 140; }]; }]);
+        gap = 16;
+
+        text "Статическое раскрытие: все три операции существуют до исполнения.";
+
+        row
+        {
+            gap = 12;
+            children = ["Id", "Name", "Health"].map((field, index) => {
+                kind = "node";
+                id = concat("iteration-", index);
+                title = field;
+                text = index >= limit ? "Нет входа" : index < completed ? (index == 1 && branch != "normal" ? branch : "Write") : "Ожидает";
+                tone = index >= limit ? "neutral" : index < completed ? "success" : "read";
+                width = 150;
+            });
+        }
+
+        row
+        {
+            gap = 12;
+            children = ["Id", "Name", "Health"].map((field, index) => {
+                kind = "node";
+                id = concat("cleanup-", index);
+                title = concat("defer ", field);
+                text = index < completed ? "Выполнен" : "Не активирован";
+                tone = index < completed ? "success" : "neutral";
+                width = 150;
+            });
+        }
+
+        metric
+        {
+            title = "Записи";
+            code = formatNumber(completed - (completed >= 2 && branch != "normal" ? 1 : 0));
+            width = 200;
+        }
+
+        text
+        {
+            text = completed < limit ? "Выполните следующую итерацию." : branch == "return" ? "Return выходит из функции; внешняя очистка по P02." : "Раскрытый цикл завершён.";
+        }
     }
 }
 ```
