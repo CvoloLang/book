@@ -10,422 +10,75 @@ A list allows indexed access, appending, insertion and removal at arbitrary posi
 
 A list implemented on a contiguous buffer must distinguish the number of occupied elements from allocated capacity. When no space remains, growth requires a new buffer and moving or copying elements according to their types.
 
-```diagram
+```diagram cvis
+diagram "List"
 {
-  "title": "List",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Value",
-      "min": -999,
-      "max": 999,
-      "default": 40
-    },
-    {
-      "kind": "number",
-      "id": "index",
-      "label": "Index",
-      "min": 0,
-      "max": 5,
-      "default": 1
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Value": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    control index "Index": number
     {
-      "id": "add",
-      "label": "Add",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "insert",
-      "label": "Insert",
-      "enabledWhen": {
-        "$op": "and",
-        "args": [
-          {
-            "$op": "lt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              6
-            ]
-          },
-          {
-            "$op": "lte",
-            "args": [
-              {
-                "$var": "index"
-              },
-              {
-                "$ref": "count"
-              }
-            ]
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        },
-        {
-          "target": "items",
-          "op": "set",
-          "value": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  {
-                    "$var": "index"
-                  }
-                ]
-              },
-              "then": {
-                "$var": "entry"
-              },
-              "else": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    {
-                      "$var": "index"
-                    }
-                  ]
-                },
-                "then": {
-                  "$var": "value"
-                },
-                "else": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "replace",
-      "label": "Set at index",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "index"
-          },
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "$if": {
-                "$op": "eq",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  {
-                    "$var": "index"
-                  }
-                ]
-              },
-              "then": {
-                "$var": "value"
-              },
-              "else": {
-                "$var": "entry"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "remove",
-      "label": "RemoveAt",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "index"
-          },
-          {
-            "$ref": "count"
-          }
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove",
-          "index": {
-            "$var": "index"
-          }
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        },
-        {
-          "target": "index",
-          "op": "reset"
-        }
-      ]
+        min = 0;
+        max = 5;
+        default = 1;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Count",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Limit",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "At index",
-            "code": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$var": "index"
-                  },
-                  {
-                    "$ref": "count"
-                  }
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$var": "index"
-                    }
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Indexed elements"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "slot-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    {
-                      "$var": "index"
-                    }
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
-            {
-              "kind": "node",
-              "title": "Empty collection",
-              "width": 250
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "caption": "Integer values; six slots for this example. The limit is not an implementation capacity."
+
+    val count = length(items);
+
+    action add "Add" when (count < 6)
+    {
+        append items(value);
+    }
+
+    action insert "Insert" when ((count < 6) && (index <= count))
+    {
+        append items(value);
+        items = (items).map((entry, position) => ((position < index) ? entry : ((position == index) ? value : items[(position - 1)])));
+    }
+
+    action replace "Set at index" when (index < count)
+    {
+        items = (items).map((entry, position) => ((position == index) ? value : entry));
+    }
+
+    action removeAt "RemoveAt" when (index < count)
+    {
+        remove items(index);
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        items = [];
+    }
+
+    action resetValues "Reset"
+    {
+        reset items;
+        reset value;
+        reset index;
+    }
+
+    column
+    {
+        gap = 14;
+        children = [
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Count"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Limit"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "At index"; code = ((index < count) ? formatNumber(items[index]) : "—"); width = 145; }]; },
+            { kind = "text"; text = "Indexed elements"; },
+            { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == index) ? "owner" : "read"); }) : [{ kind = "node"; title = "Empty collection"; width = 250; }]); },
+            { kind = "text"; text = "Integer values; six slots for this example. The limit is not an implementation capacity."; }
+        ];
+    }
 }
 ```
 
@@ -433,270 +86,56 @@ A list implemented on a contiguous buffer must distinguish the number of occupie
 
 A stack removes the last inserted element first. `Push` places a value on top; `Pop` removes the top. A stack can represent undo history, for example. An empty stack has no top; the model disables removal.
 
-```diagram
+```diagram cvis
+diagram "Stack (LIFO)"
 {
-  "title": "Stack (LIFO)",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Value",
-      "min": -999,
-      "max": 999,
-      "default": 40
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Value": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    val count = length(items);
+
+    action push "Push" when (count < 6)
     {
-      "id": "push",
-      "label": "Push",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "pop",
-      "label": "Pop",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove"
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        append items(value);
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Count",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Limit",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Top",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$ref": "count"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Bottom → top"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "slot-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$ref": "count"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
-            {
-              "kind": "node",
-              "title": "Empty collection",
-              "width": 250
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "caption": "Integer values; six slots for this example. The limit is not an implementation capacity."
+
+    action pop "Pop" when (count > 0)
+    {
+        remove items;
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        items = [];
+    }
+
+    action resetValues "Reset"
+    {
+        reset items;
+        reset value;
+    }
+
+    column
+    {
+        gap = 14;
+        children = [
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Count"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Limit"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "Top"; code = ((count > 0) ? formatNumber(items[(count - 1)]) : "—"); width = 145; }]; },
+            { kind = "text"; text = "Bottom → top"; },
+            { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == (count - 1)) ? "owner" : "read"); }) : [{ kind = "node"; title = "Empty collection"; width = 250; }]); },
+            { kind = "text"; text = "Integer values; six slots for this example. The limit is not an implementation capacity."; }
+        ];
+    }
 }
 ```
 
@@ -704,339 +143,67 @@ A stack removes the last inserted element first. `Push` places a value on top; `
 
 A queue removes the earliest inserted element first. `Enqueue` appends a value; `Dequeue` removes the front. A queue can hold pending events, for example. A ring-buffer implementation need not shift data on each removal.
 
-```diagram
+```diagram cvis
+diagram "Queue (FIFO)"
 {
-  "title": "Queue (FIFO)",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Value",
-      "min": -999,
-      "max": 999,
-      "default": 40
-    },
-    {
-      "kind": "number",
-      "id": "head",
-      "label": "Head identity",
-      "min": 0,
-      "max": 999999,
-      "default": 0,
-      "visibleWhen": false
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Value": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    control head "Head identity": number
     {
-      "id": "enqueue",
-      "label": "Enqueue",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "dequeue",
-      "label": "Dequeue",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove",
-          "index": 0
-        },
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  1
-                ]
-              },
-              1000000
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  {
-                    "$ref": "count"
-                  }
-                ]
-              },
-              1000000
-            ]
-          }
-        },
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "head",
-          "op": "set",
-          "value": {
-            "$op": "mod",
-            "args": [
-              {
-                "$op": "add",
-                "args": [
-                  {
-                    "$var": "head"
-                  },
-                  {
-                    "$ref": "count"
-                  }
-                ]
-              },
-              1000000
-            ]
-          }
-        },
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        min = 0;
+        max = 999999;
+        default = 0;
+        visibleWhen = false;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Count",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Limit",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Front",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    0
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Front → back"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "queue-",
-                  {
-                    "$op": "mod",
-                    "args": [
-                      {
-                        "$op": "add",
-                        "args": [
-                          {
-                            "$var": "head"
-                          },
-                          {
-                            "$var": "position"
-                          }
-                        ]
-                      },
-                      1000000
-                    ]
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    0
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
-            {
-              "kind": "node",
-              "title": "Empty collection",
-              "width": 250
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "caption": "Integer values; six slots for this example. The limit is not an implementation capacity."
+
+    val count = length(items);
+
+    action enqueue "Enqueue" when (count < 6)
+    {
+        append items(value);
+    }
+
+    action dequeue "Dequeue" when (count > 0)
+    {
+        remove items(0);
+        head = ((head + 1) % 1000000);
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        head = ((head + count) % 1000000);
+        items = [];
+    }
+
+    action resetValues "Reset"
+    {
+        head = ((head + count) % 1000000);
+        reset items;
+        reset value;
+    }
+
+    column
+    {
+        gap = 14;
+        children = [
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Count"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Limit"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "Front"; code = ((count > 0) ? formatNumber(items[0]) : "—"); width = 145; }]; },
+            { kind = "text"; text = "Front → back"; },
+            { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("queue-", ((head + position) % 1000000)); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == 0) ? "owner" : "read"); }) : [{ kind = "node"; title = "Empty collection"; width = 250; }]); },
+            { kind = "text"; text = "Integer values; six slots for this example. The limit is not an implementation capacity."; }
+        ];
+    }
 }
 ```
 
@@ -1044,412 +211,67 @@ A queue removes the earliest inserted element first. `Enqueue` appends a value; 
 
 A deque allows insertion and removal at both ends. Try `PushFront`, `PushBack`, `PopFront` and `PopBack` to inspect their effect on the sequence. A deque can implement stack or queue behavior depending on the operations selected.
 
-```diagram
+```diagram cvis
+diagram "Deque"
 {
-  "title": "Deque",
-  "width": 740,
-  "controls": [
+    control items "Items": list
     {
-      "kind": "list",
-      "id": "items",
-      "label": "Items",
-      "itemType": "number",
-      "maxLength": 6,
-      "default": [
-        10,
-        20,
-        30
-      ]
-    },
-    {
-      "kind": "number",
-      "id": "value",
-      "label": "Value",
-      "min": -999,
-      "max": 999,
-      "default": 40
+        itemType = "number";
+        maxLength = 6;
+        default = [10, 20, 30];
     }
-  ],
-  "data": {
-    "count": {
-      "$op": "length",
-      "args": [
-        {
-          "$var": "items"
-        }
-      ]
+
+    control value "Value": number
+    {
+        min = -999;
+        max = 999;
+        default = 40;
     }
-  },
-  "actions": [
+
+    val count = length(items);
+
+    action pushFront "PushFront" when (count < 6)
     {
-      "id": "pushFront",
-      "label": "PushFront",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        },
-        {
-          "target": "items",
-          "op": "set",
-          "value": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  {
-                    "$var": "position"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$var": "entry"
-              },
-              "else": {
-                "$if": {
-                  "$op": "eq",
-                  "args": [
-                    {
-                      "$var": "position"
-                    },
-                    0
-                  ]
-                },
-                "then": {
-                  "$var": "value"
-                },
-                "else": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "pushBack",
-      "label": "PushBack",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          6
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "append",
-          "value": {
-            "$var": "value"
-          }
-        }
-      ]
-    },
-    {
-      "id": "popFront",
-      "label": "PopFront",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove",
-          "index": 0
-        }
-      ]
-    },
-    {
-      "id": "popBack",
-      "label": "PopBack",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "remove"
-        }
-      ]
-    },
-    {
-      "id": "clear",
-      "label": "Clear",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$ref": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "items",
-          "op": "set",
-          "value": []
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "items",
-          "op": "reset"
-        },
-        {
-          "target": "value",
-          "op": "reset"
-        }
-      ]
+        append items(value);
+        items = (items).map((entry, position) => ((position < 0) ? entry : ((position == 0) ? value : items[(position - 1)])));
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 14,
-    "children": [
-      {
-        "kind": "row",
-        "gap": 12,
-        "children": [
-          {
-            "kind": "metric",
-            "id": "metric-1",
-            "title": "Count",
-            "code": {
-              "$format": "number",
-              "value": {
-                "$ref": "count"
-              }
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-2",
-            "title": "Limit",
-            "code": "6",
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-3",
-            "title": "Front",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    0
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          },
-          {
-            "kind": "metric",
-            "id": "metric-4",
-            "title": "Back",
-            "code": {
-              "$if": {
-                "$op": "gt",
-                "args": [
-                  {
-                    "$ref": "count"
-                  },
-                  0
-                ]
-              },
-              "then": {
-                "$format": "number",
-                "value": {
-                  "$op": "at",
-                  "args": [
-                    {
-                      "$var": "items"
-                    },
-                    {
-                      "$op": "sub",
-                      "args": [
-                        {
-                          "$ref": "count"
-                        },
-                        1
-                      ]
-                    }
-                  ]
-                }
-              },
-              "else": "—"
-            },
-            "width": 145
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Front → back"
-      },
-      {
-        "kind": "row",
-        "gap": 6,
-        "children": {
-          "$if": {
-            "$op": "gt",
-            "args": [
-              {
-                "$ref": "count"
-              },
-              0
-            ]
-          },
-          "then": {
-            "$map": {
-              "$var": "items"
-            },
-            "as": "entry",
-            "index": "position",
-            "template": {
-              "kind": "node",
-              "id": {
-                "$concat": [
-                  "slot-",
-                  {
-                    "$var": "position"
-                  }
-                ]
-              },
-              "title": {
-                "$format": "number",
-                "value": {
-                  "$var": "entry"
-                }
-              },
-              "text": {
-                "$concat": [
-                  "[",
-                  {
-                    "$var": "position"
-                  },
-                  "]"
-                ]
-              },
-              "width": 88,
-              "tone": {
-                "$if": {
-                  "$op": "or",
-                  "args": [
-                    {
-                      "$op": "eq",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        0
-                      ]
-                    },
-                    {
-                      "$op": "eq",
-                      "args": [
-                        {
-                          "$var": "position"
-                        },
-                        {
-                          "$op": "sub",
-                          "args": [
-                            {
-                              "$ref": "count"
-                            },
-                            1
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "then": "owner",
-                "else": "read"
-              }
-            }
-          },
-          "else": [
-            {
-              "kind": "node",
-              "title": "Empty collection",
-              "width": 250
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "caption": "Integer values; six slots for this example. The limit is not an implementation capacity."
+
+    action pushBack "PushBack" when (count < 6)
+    {
+        append items(value);
+    }
+
+    action popFront "PopFront" when (count > 0)
+    {
+        remove items(0);
+    }
+
+    action popBack "PopBack" when (count > 0)
+    {
+        remove items;
+    }
+
+    action clear "Clear" when (count > 0)
+    {
+        items = [];
+    }
+
+    action resetValues "Reset"
+    {
+        reset items;
+        reset value;
+    }
+
+    column
+    {
+        gap = 14;
+        children = [
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Count"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Limit"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "Front"; code = ((count > 0) ? formatNumber(items[0]) : "—"); width = 145; }, { kind = "metric"; id = "metric-4"; title = "Back"; code = ((count > 0) ? formatNumber(items[(count - 1)]) : "—"); width = 145; }]; },
+            { kind = "text"; text = "Front → back"; },
+            { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = (((position == 0) || (position == (count - 1))) ? "owner" : "read"); }) : [{ kind = "node"; title = "Empty collection"; width = 250; }]); },
+            { kind = "text"; text = "Integer values; six slots for this example. The limit is not an implementation capacity."; }
+        ];
+    }
 }
 ```
 
@@ -1457,145 +279,26 @@ A deque allows insertion and removal at both ends. Try `PushFront`, `PushBack`, 
 
 Two elements may contain the same value while representing different objects or events. The following diagram shows that after removing the first request, the second does not become the first object: position changes, but identity does not.
 
-```diagram
+```diagram cvis
+diagram "FIFO: request identity"
 {
-  "title": "FIFO: request identity",
-  "width": 680,
-  "controls": [
+    control phase "Step": steps
     {
-      "kind": "steps",
-      "id": "step",
-      "label": "Step",
-      "options": [
-        {
-          "label": "Queued",
-          "value": 0
-        },
-        {
-          "label": "First request processed",
-          "value": 1
-        }
-      ],
-      "default": 0
+        options = [{ label = "Queued"; value = 0; }, { label = "First request processed"; value = 1; }];
+        default = 0;
     }
-  ],
-  "motion": {
-    "$switch": "step",
-    "cases": {
-      "0": [
-        {
-          "kind": "move",
-          "from": "processed-a",
-          "to": "request-a"
-        }
-      ],
-      "1": [
-        {
-          "kind": "move",
-          "from": "request-a",
-          "to": "processed-a"
-        }
-      ]
+
+    motion = (phase == 0 ? [{ kind = "move"; from = "processed-a"; to = "request-a"; }] : [{ kind = "move"; from = "request-a"; to = "processed-a"; }]);
+
+    column
+    {
+        gap = 34;
+        children = [
+            { kind = "group"; title = "Queue · front on the left"; width = 580; children = [{ kind = "row"; gap = 10; children = (phase == 0 ? [{ kind = "node"; id = "request-a"; title = "A: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "request-b"; title = "B: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "request-c"; title = "C: 9"; width = 114; height = 52; tone = "read"; }] : [{ kind = "node"; id = "request-b"; title = "B: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "request-c"; title = "C: 9"; width = 114; height = 52; tone = "read"; }, { kind = "space"; width = 114; height = 52; }]); }]; },
+            { kind = "group"; title = "Processed"; width = 580; children = [(phase == 0 ? { kind = "node"; title = "No requests"; width = 114; height = 52; } : { kind = "node"; id = "processed-a"; title = "A: 7"; width = 114; height = 52; tone = "success"; })]; },
+            { kind = "text"; text = "A and B carry the same value 7 but have different identities. A leaves; B and C retain their IDs."; }
+        ];
     }
-  },
-  "body": {
-    "kind": "column",
-    "gap": 34,
-    "children": [
-      {
-        "kind": "group",
-        "title": "Queue · front on the left",
-        "width": 580,
-        "children": [
-          {
-            "kind": "row",
-            "gap": 10,
-            "children": {
-              "$switch": "step",
-              "cases": {
-                "0": [
-                  {
-                    "kind": "node",
-                    "id": "request-a",
-                    "title": "A: 7",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "node",
-                    "id": "request-b",
-                    "title": "B: 7",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "node",
-                    "id": "request-c",
-                    "title": "C: 9",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  }
-                ],
-                "1": [
-                  {
-                    "kind": "node",
-                    "id": "request-b",
-                    "title": "B: 7",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "node",
-                    "id": "request-c",
-                    "title": "C: 9",
-                    "width": 114,
-                    "height": 52,
-                    "tone": "read"
-                  },
-                  {
-                    "kind": "space",
-                    "width": 114,
-                    "height": 52
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "kind": "group",
-        "title": "Processed",
-        "width": 580,
-        "children": [
-          {
-            "$switch": "step",
-            "cases": {
-              "0": {
-                "kind": "node",
-                "title": "No requests",
-                "width": 114,
-                "height": 52
-              },
-              "1": {
-                "kind": "node",
-                "id": "processed-a",
-                "title": "A: 7",
-                "width": 114,
-                "height": 52,
-                "tone": "success"
-              }
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "caption": "A and B carry the same value 7 but have different identities. A leaves; B and C retain their IDs."
 }
 ```
 
