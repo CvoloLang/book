@@ -41,17 +41,48 @@ diagram "Выбор полей DTO"
         default = true;
     }
 
+    control healthValue "Health": number
+    {
+        min = 0;
+        max = 100;
+        default = 80;
+    }
+
+    edges = markHealth ? [{ from = "id"; to = "dtoId"; fromSide = "bottom"; toSide = "top"; }, { from = "health"; to = "dtoHealth"; fromSide = "bottom"; toSide = "top"; }] : [{ from = "id"; to = "dtoId"; fromSide = "bottom"; toSide = "top"; }];
+
     column
     {
-        gap = 10;
-        children = [
-            { kind = "node"; title = "Player"; text = "Id: uint · Health: int · SessionToken: uint"; tone = "owner"; width = 540; },
-            { kind = "node"; title = "Выбрано"; text = (markHealth ? "Id · Health" : "Id"); tone = "read"; width = 540; },
-            { kind = "node"; title = "Исключено"; text = (markHealth ? "SessionToken" : "Health · SessionToken"); tone = "neutral"; width = 540; },
-            { kind = "node"; title = "PlayerDto"; text = (markHealth ? "uint Id; int Health;" : "uint Id;"); tone = "success"; width = 540; },
-            { kind = "node"; title = "Обратная проекция"; text = "Нет SessionToken — не хватает обязательного поля."; tone = "error"; width = 540; },
-            { kind = "text"; text = "Переключатель моделирует изменение исходной метки и новую компиляцию."; }
-        ];
+        gap = 20;
+
+        text "Исходное значение (Player)";
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "node"; id = "id"; title = "Id: uint"; text = "42"; width = 150; tone = "owner"; },
+                { kind = "node"; id = "health"; title = "Health: int"; text = formatNumber(healthValue); width = 150; tone = markHealth ? "owner" : "neutral"; },
+                { kind = "node"; id = "secret"; title = "SessionToken"; text = "Только локально"; width = 150; tone = "neutral"; }
+            ];
+        }
+
+        code
+        {
+            language = "cvolo";
+            code = markHealth ? "alias PlayerDto = Dto<Id: uint, Health: int>;" : "alias PlayerDto = Dto<Id: uint>;";
+            width = 540;
+        }
+
+        row
+        {
+            gap = 12;
+            children = markHealth ? [
+                { kind = "node"; id = "dtoId"; title = "Id"; text = "42"; width = 150; tone = "success"; },
+                { kind = "node"; id = "dtoHealth"; title = "Health"; text = formatNumber(healthValue); width = 150; tone = "success"; }
+            ] : [{ kind = "node"; id = "dtoId"; title = "Id"; text = "42"; width = 150; tone = "success"; }];
+        }
+
+        text "Учебная проекция скалярных значений. Изменение метки меняет схему компиляции; Health меняет только значение. SessionToken не передаётся.";
     }
 }
 ```
@@ -59,8 +90,8 @@ diagram "Выбор полей DTO"
 ## Значение на этапе выполнения
 
 ```cvolo
-// Candidate projection syntax:
-var dto = PlayerDto(player);
+// Explicit projection:
+val dto = PlayerDto { ..player };
 ```
 
 Форма вызова кандидата должна создать самостоятельный DTO. Для двух скалярных полей это обычное копирование при соблюдении Copy. Обратная проекция не проходит: Player требует SessionToken, даже если его можно было бы заполнить default. При добавлении владеющего поля следует отдельно проверять законность partial move, а не обещать сохранение источника целиком.

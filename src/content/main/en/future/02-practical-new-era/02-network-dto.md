@@ -41,17 +41,48 @@ diagram "Selecting DTO fields"
         default = true;
     }
 
+    control healthValue "Health": number
+    {
+        min = 0;
+        max = 100;
+        default = 80;
+    }
+
+    edges = markHealth ? [{ from = "id"; to = "dtoId"; fromSide = "bottom"; toSide = "top"; }, { from = "health"; to = "dtoHealth"; fromSide = "bottom"; toSide = "top"; }] : [{ from = "id"; to = "dtoId"; fromSide = "bottom"; toSide = "top"; }];
+
     column
     {
-        gap = 10;
-        children = [
-            { kind = "node"; title = "Player"; text = "Id: uint · Health: int · SessionToken: uint"; tone = "owner"; width = 540; },
-            { kind = "node"; title = "Selected"; text = (markHealth ? "Id · Health" : "Id"); tone = "read"; width = 540; },
-            { kind = "node"; title = "Excluded"; text = (markHealth ? "SessionToken" : "Health · SessionToken"); tone = "neutral"; width = 540; },
-            { kind = "node"; title = "PlayerDto"; text = (markHealth ? "uint Id; int Health;" : "uint Id;"); tone = "success"; width = 540; },
-            { kind = "node"; title = "Reverse projection"; text = "Missing SessionToken — required field absent."; tone = "error"; width = 540; },
-            { kind = "text"; text = "The toggle models editing a source marker and recompiling."; }
-        ];
+        gap = 20;
+
+        text "Source value (Player)";
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "node"; id = "id"; title = "Id: uint"; text = "42"; width = 150; tone = "owner"; },
+                { kind = "node"; id = "health"; title = "Health: int"; text = formatNumber(healthValue); width = 150; tone = markHealth ? "owner" : "neutral"; },
+                { kind = "node"; id = "secret"; title = "SessionToken"; text = "Local only"; width = 150; tone = "neutral"; }
+            ];
+        }
+
+        code
+        {
+            language = "cvolo";
+            code = markHealth ? "alias PlayerDto = Dto<Id: uint, Health: int>;" : "alias PlayerDto = Dto<Id: uint>;";
+            width = 540;
+        }
+
+        row
+        {
+            gap = 12;
+            children = markHealth ? [
+                { kind = "node"; id = "dtoId"; title = "Id"; text = "42"; width = 150; tone = "success"; },
+                { kind = "node"; id = "dtoHealth"; title = "Health"; text = formatNumber(healthValue); width = 150; tone = "success"; }
+            ] : [{ kind = "node"; id = "dtoId"; title = "Id"; text = "42"; width = 150; tone = "success"; }];
+        }
+
+        text "Illustrative projection of scalar values. Marker edits change the compiled schema; changing Health changes only a value. SessionToken is never transmitted.";
     }
 }
 ```
@@ -59,11 +90,11 @@ diagram "Selecting DTO fields"
 ## A runtime value
 
 ```cvolo
-// Candidate projection syntax:
-var dto = PlayerDto(player);
+// Explicit projection:
+val dto = PlayerDto { ..player };
 ```
 
-The candidate call form should produce an independent DTO. For the two scalar fields this is ordinary copying subject to Copy. Reverse projection fails: Player requires SessionToken even if it could have a default. Adding an owning field requires checking whether partial move is legal, not promising that the whole source stays usable.
+The approved typed-braced projection produces an independent DTO; compiler evidence remains pending. For the two scalar fields this is ordinary copying subject to Copy. Reverse projection fails: Player requires SessionToken even if it could have a default. Adding an owning field requires checking whether partial move is legal, not promising that the whole source stays usable.
 
 In the source HTTP/JSON scenario Deserialize<PlayerDto> reads a known type, the application explicitly constructs Player with local SessionToken, updates health and serializes the DTO. It does not construct runtime types from received JSON. Actual HTTP/JSON APIs, error handling and format schemas need library contracts; no new SDK functions are prescribed here.
 

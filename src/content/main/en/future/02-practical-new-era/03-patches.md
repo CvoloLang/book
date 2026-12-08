@@ -26,17 +26,80 @@ This educational combination uses named packs and elementwise Option formation f
 ```diagram cvis
 diagram "Three Timeout states"
 {
-    control scenario "Update": tabs
+    control update "Update": tabs
     {
-        default = "0";
-        options = [{ label = "Keep"; value = "0"; }, { label = "Clear"; value = "1"; }, { label = "Set 30"; value = "2"; }];
+        default = "keep";
+        options = [{ label = "Keep"; value = "keep"; }, { label = "Clear"; value = "clear"; }, { label = "Set"; value = "set"; }];
+    }
+
+    control timeout "Timeout": number
+    {
+        min = 0;
+        max = 120;
+        default = 60;
+    }
+
+    control present "Old value present": toggle
+    {
+        default = true;
+    }
+
+    control replacement "New value": number
+    {
+        min = 0;
+        max = 120;
+        default = 30;
+        visibleWhen = update == "set";
+    }
+
+    action applyPatch "Apply"
+    {
+        timeout = update == "set" ? replacement : timeout;
+        present = update == "keep" ? present : update == "set";
+    }
+
+    action resetPatch "Reset"
+    {
+        reset timeout;
+        reset present;
+        reset update;
+        reset replacement;
     }
 
     column
     {
-        gap = 12;
-        children = (scenario == "0" ? [{ kind = "node"; title = "Outer Option"; text = "None"; tone = "neutral"; width = 540; }, { kind = "node"; title = "Result"; text = "Old Timeout is unchanged"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Outer Option"; text = "Some(inner None)"; tone = "read"; width = 540; }, { kind = "node"; title = "Result"; text = "Timeout becomes None"; tone = "success"; width = 540; }] : [{ kind = "node"; title = "Outer Option"; text = "Some(inner Some(30))"; tone = "owner"; width = 540; }, { kind = "node"; title = "Result"; text = "Timeout becomes Some(30)"; tone = "success"; width = 540; }]));
+        gap = 14;
+
+        row
+        {
+            gap = 16;
+            children = [
+                { kind = "node"; id = "current"; title = "Settings.Timeout"; text = present ? concat("Some(", timeout, ")") : "None"; width = 240; tone = "owner"; },
+                { kind = "node"; id = "outer"; title = "Outer Option"; text = update == "keep" ? "None" : "Some"; width = 240; tone = "read"; }
+            ];
+        }
+
+        node inner
+        {
+            title = "Inner Option";
+            text = update == "keep" ? "Absent" : update == "clear" ? "None" : concat("Some(", replacement, ")");
+            tone = update == "keep" ? "neutral" : "read";
+            width = 240;
+        }
+
+        node result
+        {
+            title = "Result if applied";
+            text = update == "keep" ? (present ? concat("Some(", timeout, ")") : "None") : update == "clear" ? "None" : concat("Some(", replacement, ")");
+            width = 300;
+            tone = "success";
+        }
     }
+
+    outer.bottom -> inner.top;
+    inner.bottom -> result.top;
+    current.bottom -> result.left;
+
 }
 ```
 

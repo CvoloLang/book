@@ -26,17 +26,80 @@ alias SettingsPatch = Partial<..SettingsFields>;
 ```diagram cvis
 diagram "Три состояния Timeout"
 {
-    control scenario "Обновление": tabs
+    control update "Обновление": tabs
     {
-        default = "0";
-        options = [{ label = "Не менять"; value = "0"; }, { label = "Очистить"; value = "1"; }, { label = "Установить 30"; value = "2"; }];
+        default = "keep";
+        options = [{ label = "Сохранить"; value = "keep"; }, { label = "Очистить"; value = "clear"; }, { label = "Установить"; value = "set"; }];
+    }
+
+    control timeout "Timeout": number
+    {
+        min = 0;
+        max = 120;
+        default = 60;
+    }
+
+    control present "Старое значение есть": toggle
+    {
+        default = true;
+    }
+
+    control replacement "Новое значение": number
+    {
+        min = 0;
+        max = 120;
+        default = 30;
+        visibleWhen = update == "set";
+    }
+
+    action applyPatch "Применить"
+    {
+        timeout = update == "set" ? replacement : timeout;
+        present = update == "keep" ? present : update == "set";
+    }
+
+    action resetPatch "Сброс"
+    {
+        reset timeout;
+        reset present;
+        reset update;
+        reset replacement;
     }
 
     column
     {
-        gap = 12;
-        children = (scenario == "0" ? [{ kind = "node"; title = "Внешний Option"; text = "None"; tone = "neutral"; width = 540; }, { kind = "node"; title = "Результат"; text = "Старый Timeout остаётся как был"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Внешний Option"; text = "Some(внутренний None)"; tone = "read"; width = 540; }, { kind = "node"; title = "Результат"; text = "Timeout становится None"; tone = "success"; width = 540; }] : [{ kind = "node"; title = "Внешний Option"; text = "Some(внутренний Some(30))"; tone = "owner"; width = 540; }, { kind = "node"; title = "Результат"; text = "Timeout становится Some(30)"; tone = "success"; width = 540; }]));
+        gap = 14;
+
+        row
+        {
+            gap = 16;
+            children = [
+                { kind = "node"; id = "current"; title = "Settings.Timeout"; text = present ? concat("Some(", timeout, ")") : "None"; width = 240; tone = "owner"; },
+                { kind = "node"; id = "outer"; title = "Outer Option"; text = update == "keep" ? "None" : "Some"; width = 240; tone = "read"; }
+            ];
+        }
+
+        node inner
+        {
+            title = "Inner Option";
+            text = update == "keep" ? "Отсутствует" : update == "clear" ? "None" : concat("Some(", replacement, ")");
+            tone = update == "keep" ? "neutral" : "read";
+            width = 240;
+        }
+
+        node result
+        {
+            title = "Результат применения";
+            text = update == "keep" ? (present ? concat("Some(", timeout, ")") : "None") : update == "clear" ? "None" : concat("Some(", replacement, ")");
+            width = 300;
+            tone = "success";
+        }
     }
+
+    outer.bottom -> inner.top;
+    inner.bottom -> result.top;
+    current.bottom -> result.left;
+
 }
 ```
 

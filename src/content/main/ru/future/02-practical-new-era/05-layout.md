@@ -40,14 +40,39 @@ diagram "Логическая форма и физическое предста�
 {
     control scenario "Вариант": tabs
     {
-        default = "0";
-        options = [{ label = "Совпадает"; value = "0"; }, { label = "Другой порядок"; value = "1"; }, { label = "Другой тип"; value = "2"; }];
+        default = "match";
+        options = [{ label = "Совпадает"; value = "match"; }, { label = "Переставлено"; value = "reorder"; }, { label = "Другой тип"; value = "wrong"; }];
     }
 
     column
     {
-        gap = 12;
-        children = (scenario == "0" ? [{ kind = "node"; title = "IVertex"; text = "X, Y, Z, Color совпадают"; tone = "success"; width = 540; }, { kind = "node"; title = "Учебный layout"; text = "X@0 · Y@4 · Z@8 · Color@12 · size=16"; tone = "read"; width = 540; }, { kind = "node"; title = "Предикаты"; text = "Размер и Color offset проходят"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "IVertex"; text = "Те же поля и типы"; tone = "success"; width = 540; }, { kind = "node"; title = "Учебный layout"; text = "Color@0 · X@4 · Y@8 · Z@12 · size=16"; tone = "read"; width = 540; }, { kind = "node"; title = "Предикаты"; text = "Color offset не проходит"; tone = "error"; width = 540; }] : [{ kind = "node"; title = "IVertex"; text = "Color имеет другой тип"; tone = "error"; width = 540; }, { kind = "node"; title = "Layout"; text = "Одинаковый размер не исправляет контракт"; tone = "neutral"; width = 540; }]));
+        gap = 16;
+
+        memoryLayout expected
+        {
+            title = "Требуемый учебный layout";
+            scale = 28;
+            segments = [{ id = "x"; name = "X"; bytes = 4; tone = "read"; link = "x"; }, { id = "y"; name = "Y"; bytes = 4; tone = "read"; link = "y"; }, { id = "z"; name = "Z"; bytes = 4; tone = "read"; link = "z"; }, { id = "color"; name = "Color"; bytes = 4; tone = "owner"; link = "color"; }];
+        }
+
+        memoryLayout actual
+        {
+            title = "Layout учебного кандидата";
+            scale = 28;
+            segments = scenario == "reorder" ? [{ id = "color"; name = "Color"; bytes = 4; tone = "error"; link = "color"; }, { id = "x"; name = "X"; bytes = 4; tone = "read"; link = "x"; }, { id = "y"; name = "Y"; bytes = 4; tone = "read"; link = "y"; }, { id = "z"; name = "Z"; bytes = 4; tone = "read"; link = "z"; }] : [{ id = "x"; name = "X"; bytes = 4; tone = "read"; link = "x"; }, { id = "y"; name = "Y"; bytes = 4; tone = "read"; link = "y"; }, { id = "z"; name = "Z"; bytes = 4; tone = "read"; link = "z"; }, { id = "color"; name = scenario == "wrong" ? "Color: float" : "Color"; bytes = 4; tone = scenario == "wrong" ? "error" : "owner"; link = "color"; }];
+        }
+
+        row
+        {
+            gap = 8;
+            children = [
+                { kind = "node"; title = "IVertex"; text = scenario == "wrong" ? "Color != uint" : "OK"; tone = scenario == "wrong" ? "error" : "success"; width = 150; },
+                { kind = "node"; title = "sizeof"; text = "16 == 16"; tone = "success"; width = 150; },
+                { kind = "node"; title = "offsetof(Color)"; text = scenario == "reorder" ? "0 != 12" : "12 == 12"; tone = scenario == "reorder" ? "error" : "success"; width = 150; }
+            ];
+        }
+
+        text "Прохождение этих проверок необходимо для примера, но недостаточно для доказательства внешнего ABI.";
     }
 }
 ```

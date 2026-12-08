@@ -9,9 +9,9 @@
 // Prospective descriptor API:
 void WriteFields<T>(ref T value, refvar Writer writer)
 {
-    alias ..Fields = typeof<T>().Fields.ToDescriptors();
+    val fields = typeof<T>().Fields;
 
-    foreach (var field in ..Fields)
+    foreach (val field in fields)
     {
         writer.Write(field.Get(ref value));
     }
@@ -24,17 +24,44 @@ void WriteFields<T>(ref T value, refvar Writer writer)
 ```diagram cvis
 diagram "От дескриптора к вызову"
 {
-    control scenario "Этап": steps
+    control stage "Этап": steps
     {
-        default = "0";
-        options = [{ label = "Компиляция"; value = "0"; }, { label = "Runtime 1"; value = "1"; }, { label = "Runtime 2"; value = "2"; }, { label = "Runtime 3"; value = "3"; }];
-        playback = { interval = 1500; };
+        default = 0;
+        options = [{ label = "Компиляция"; value = 0; }, { label = "Write Id"; value = 1; }, { label = "Write Name"; value = 2; }, { label = "Write Health"; value = 3; }];
     }
 
     column
     {
-        gap = 12;
-        children = (scenario == "0" ? [{ kind = "node"; title = "Type descriptor"; text = "Player"; tone = "read"; width = 540; }, { kind = "node"; title = "Fields"; text = "Id · Name · Health"; tone = "read"; width = 540; }, { kind = "node"; title = "Проверка"; text = "Доступ, конкретные типы, подходящие Write"; tone = "success"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "Write #1"; text = "value.Id"; tone = "owner"; width = 540; }, { kind = "node"; title = "Остальные"; text = "Ещё не записаны"; tone = "neutral"; width = 540; }] : (scenario == "2" ? [{ kind = "node"; title = "Write #2"; text = "value.Name"; tone = "owner"; width = 540; }, { kind = "node"; title = "Следующий"; text = "value.Health"; tone = "neutral"; width = 540; }] : [{ kind = "node"; title = "Write #3"; text = "value.Health"; tone = "owner"; width = 540; }, { kind = "node"; title = "Итог"; text = "Три обычных операции; формат задаёт библиотека"; tone = "success"; width = 540; }])));
+        gap = 14;
+
+        code
+        {
+            language = "cvolo";
+            code = "writer.Write(value.Id);\nwriter.Write(value.Name);\nwriter.Write(value.Health);";
+            highlightLines = stage == 0 ? [] : [stage];
+            width = 540;
+        }
+
+        row
+        {
+            gap = 8;
+            children = ["Id", "Name", "Health"].map((field, index) => {
+                kind = "node";
+                id = concat("call-", index);
+                title = field;
+                text = stage > index ? "Записано" : "Ожидает";
+                tone = stage > index ? "success" : "read";
+                width = 150;
+            });
+        }
+
+        node
+        {
+            title = "Writer";
+            text = stage == 0 ? "Нет runtime-эффектов" : stage == 1 ? "Id" : stage == 2 ? "Id · Name" : "Id · Name · Health";
+            tone = stage == 0 ? "neutral" : "owner";
+            width = 500;
+        }
     }
 }
 ```

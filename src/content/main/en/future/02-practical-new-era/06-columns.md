@@ -34,16 +34,53 @@ This educational use of elementwise ..N[] creates X, Y and Speed fields with ord
 ```diagram cvis
 diagram "Two ways to organize particles"
 {
-    control scenario "Representation": tabs
+    control representation "Representation": tabs
     {
-        default = "0";
-        options = [{ label = "AoS"; value = "0"; }, { label = "SoA"; value = "1"; }, { label = "Select i=1"; value = "2"; }];
+        default = "aos";
+        options = [{ label = "AoS"; value = "aos"; }, { label = "SoA"; value = "soa"; }];
+    }
+
+    control selected "Particle index": number
+    {
+        min = 0;
+        max = 2;
+        default = 1;
     }
 
     column
     {
         gap = 12;
-        children = (scenario == "0" ? [{ kind = "node"; title = "Particle[0]"; text = "X=1 · Y=4 · Speed=2"; tone = "owner"; width = 540; }, { kind = "node"; title = "Particle[1]"; text = "X=2 · Y=5 · Speed=3"; tone = "owner"; width = 540; }, { kind = "node"; title = "Particle[2]"; text = "X=3 · Y=6 · Speed=4"; tone = "owner"; width = 540; }] : (scenario == "1" ? [{ kind = "node"; title = "X"; text = "1 · 2 · 3"; tone = "read"; width = 540; }, { kind = "node"; title = "Y"; text = "4 · 5 · 6"; tone = "read"; width = 540; }, { kind = "node"; title = "Speed"; text = "2 · 3 · 4"; tone = "read"; width = 540; }] : [{ kind = "node"; title = "X[1]"; text = "2"; tone = "read"; width = 540; }, { kind = "node"; title = "Y[1]"; text = "5"; tone = "read"; width = 540; }, { kind = "node"; title = "Speed[1]"; text = "3"; tone = "read"; width = 540; }, { kind = "node"; title = "Particle"; text = "Separate borrows or a value; not ref Particle"; tone = "neutral"; width = 540; }]));
+
+        column
+        {
+            gap = 8;
+            children = representation == "aos" ? [0, 1, 2].map(index => {
+                kind = "row";
+                gap = 8;
+                children = [
+                    { kind = "node"; id = concat("x-", index); title = concat("X=", index + 1); text = concat("Particle[", index, "]"); width = 150; tone = index == selected ? "owner" : "read"; },
+                    { kind = "node"; id = concat("y-", index); title = concat("Y=", index + 4); width = 150; tone = index == selected ? "owner" : "read"; },
+                    { kind = "node"; id = concat("s-", index); title = concat("Speed=", index + 2); width = 150; tone = index == selected ? "owner" : "read"; }
+                ];
+            }) : [
+                { kind = "row"; gap = 8; children = [0, 1, 2].map(index => { kind = "node"; id = concat("x-", index); title = concat("X[", index, "]"); text = formatNumber(index + 1); width = 150; tone = index == selected ? "owner" : "read"; }); },
+                { kind = "row"; gap = 8; children = [0, 1, 2].map(index => { kind = "node"; id = concat("y-", index); title = concat("Y[", index, "]"); text = formatNumber(index + 4); width = 150; tone = index == selected ? "owner" : "read"; }); },
+                { kind = "row"; gap = 8; children = [0, 1, 2].map(index => { kind = "node"; id = concat("s-", index); title = concat("Speed[", index, "]"); text = formatNumber(index + 2); width = 150; tone = index == selected ? "owner" : "read"; }); }
+            ];
+        }
+
+        node
+        {
+            title = concat("Particle[", selected, "]");
+            text = concat("X=", selected + 1, " · Y=", selected + 4, " · Speed=", selected + 2);
+            tone = "success";
+            width = 500;
+        }
+
+        text
+        {
+            text = representation == "aos" ? "One actual struct per element; ordinary reference rules apply." : "Three separate slots; no ref Particle can point to all three.";
+        }
     }
 }
 ```
