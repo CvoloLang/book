@@ -91,7 +91,8 @@ diagram "Копия или ссылка на элемент"
 
     column
     {
-        gap = 38;
+        width = 660;
+        gap = 20;
         node local "value *= 2" { code = active ? concat(mode == "reference" ? "refvar: " : "var: ", at(values, stage - 1) * 2) : "—"; tone = active ? "read" : "neutral"; }
         group "values: int[3]"
         {

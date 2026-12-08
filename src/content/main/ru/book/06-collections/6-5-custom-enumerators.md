@@ -163,6 +163,7 @@ diagram "Состояние RangeEnumerator"
 
     column
     {
+        width = 660;
         gap = 20;
         group "RangeEnumerator"
         {

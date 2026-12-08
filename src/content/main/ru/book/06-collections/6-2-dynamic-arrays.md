@@ -136,6 +136,7 @@ diagram "Накопление суммы работы"
 
     column
     {
+        width = 660;
         cells
         {
             children = workValues.map((item, idx) => { kind = "node"; title = formatNumber(item); style = { fill = idx < processed ? "#0D9488" : "#71717A"; fillOpacity = idx < processed ? 0.22 : 0.06; }; });
@@ -187,7 +188,8 @@ diagram "Передача владеющего буфера"
 
     column
     {
-        gap = 40;
+        width = 660;
+        gap = 20;
         row
         {
             node buffer "buffer: int[]" { code = phase == 0 ? "Length = 3" : "Перемещено"; tone = phase == 0 ? "owner" : "neutral"; moved = phase != 0; }

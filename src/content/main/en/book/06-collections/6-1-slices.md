@@ -110,6 +110,7 @@ diagram "Slice bounds"
 
     column
     {
+        width = 660;
         cells
         {
             children = values.map((item, idx) => { kind = "node"; title = formatNumber(item); code = concat("[", idx, "]"); style = { strokeWidth = idx == selectedIndex ? 3 : 1; }; });
@@ -140,6 +141,7 @@ diagram "Slice representation"
 
     column
     {
+        width = 660;
         group "events: int[]"
         {
             row

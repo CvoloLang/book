@@ -86,7 +86,8 @@ diagram "Iterating over damageEvents"
 
     column
     {
-        gap = 32;
+        width = 660;
+        gap = 20;
         group "damageEvents: int[4]"
         {
             cells

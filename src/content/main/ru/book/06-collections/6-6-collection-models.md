@@ -73,7 +73,7 @@ diagram "List"
     {
         gap = 14;
         children = [
-            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "По индексу"; code = ((index < count) ? formatNumber(items[index]) : "—"); width = 145; }]; },
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 130; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 130; }, { kind = "metric"; id = "metric-3"; title = "По индексу"; code = ((index < count) ? formatNumber(items[index]) : "—"); width = 130; }]; },
             { kind = "text"; text = "Элементы по индексам"; },
             { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == index) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]); },
             { kind = "text"; text = "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."; }
@@ -130,7 +130,7 @@ diagram "Stack (LIFO)"
     {
         gap = 14;
         children = [
-            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "Top"; code = ((count > 0) ? formatNumber(items[(count - 1)]) : "—"); width = 145; }]; },
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 130; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 130; }, { kind = "metric"; id = "metric-3"; title = "Top"; code = ((count > 0) ? formatNumber(items[(count - 1)]) : "—"); width = 130; }]; },
             { kind = "text"; text = "Дно → вершина"; },
             { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == (count - 1)) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]); },
             { kind = "text"; text = "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."; }
@@ -198,7 +198,7 @@ diagram "Queue (FIFO)"
     {
         gap = 14;
         children = [
-            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "Front"; code = ((count > 0) ? formatNumber(items[0]) : "—"); width = 145; }]; },
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 130; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 130; }, { kind = "metric"; id = "metric-3"; title = "Front"; code = ((count > 0) ? formatNumber(items[0]) : "—"); width = 130; }]; },
             { kind = "text"; text = "Начало → конец"; },
             { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("queue-", ((head + position) % 1000000)); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = ((position == 0) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]); },
             { kind = "text"; text = "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."; }
@@ -266,7 +266,7 @@ diagram "Deque"
     {
         gap = 14;
         children = [
-            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 145; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 145; }, { kind = "metric"; id = "metric-3"; title = "Front"; code = ((count > 0) ? formatNumber(items[0]) : "—"); width = 145; }, { kind = "metric"; id = "metric-4"; title = "Back"; code = ((count > 0) ? formatNumber(items[(count - 1)]) : "—"); width = 145; }]; },
+            { kind = "row"; gap = 12; children = [{ kind = "metric"; id = "metric-1"; title = "Количество"; code = formatNumber(count); width = 130; }, { kind = "metric"; id = "metric-2"; title = "Лимит"; code = "6"; width = 130; }, { kind = "metric"; id = "metric-3"; title = "Front"; code = ((count > 0) ? formatNumber(items[0]) : "—"); width = 130; }, { kind = "metric"; id = "metric-4"; title = "Back"; code = ((count > 0) ? formatNumber(items[(count - 1)]) : "—"); width = 130; }]; },
             { kind = "text"; text = "Начало → конец"; },
             { kind = "row"; gap = 6; children = ((count > 0) ? (items).map((entry, position) => { kind = "node"; id = concat("slot-", position); title = formatNumber(entry); text = concat("[", position, "]"); width = 88; tone = (((position == 0) || (position == (count - 1))) ? "owner" : "read"); }) : [{ kind = "node"; title = "Пустая коллекция"; width = 250; }]); },
             { kind = "text"; text = "Целые значения; в этом примере не более шести элементов. Лимит не является ёмкостью реализации."; }
@@ -292,7 +292,7 @@ diagram "FIFO: идентичность запросов"
 
     column
     {
-        gap = 34;
+        gap = 20;
         children = [
             { kind = "group"; title = "Очередь · начало слева"; width = 580; children = [{ kind = "row"; gap = 10; children = (phase == 0 ? [{ kind = "node"; id = "request-a"; title = "A: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "request-b"; title = "B: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "request-c"; title = "C: 9"; width = 114; height = 52; tone = "read"; }] : [{ kind = "node"; id = "request-b"; title = "B: 7"; width = 114; height = 52; tone = "read"; }, { kind = "node"; id = "request-c"; title = "C: 9"; width = 114; height = 52; tone = "read"; }, { kind = "space"; width = 114; height = 52; }]); }]; },
             { kind = "group"; title = "Обработано"; width = 580; children = [(phase == 0 ? { kind = "node"; title = "Нет запросов"; width = 114; height = 52; } : { kind = "node"; id = "processed-a"; title = "A: 7"; width = 114; height = 52; tone = "success"; })]; },
