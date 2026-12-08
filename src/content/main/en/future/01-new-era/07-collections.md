@@ -138,37 +138,26 @@ Q104–106 prioritize inference and verified optional contracts. This model does
 ```diagram cvis
 diagram "Custom liveness predicate is not an assertion"
 {
-    control scenario "Case": steps
+    control scenario "Case": tabs
     {
         default = "0";
-        options = [{ label = "Inferred"; value = "0"; }, { label = "Declared"; value = "1"; }, { label = "False claim"; value = "2"; }, { label = "Outside domain"; value = "3"; }, { label = "Mutation"; value = "4"; }];
+        options = [{ label = "Inferred"; value = "0"; }, { label = "Declared"; value = "1"; }, { label = "False claim"; value = "2"; }, { label = "Out of bounds"; value = "3"; }, { label = "Mutation"; value = "4"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "index"; to = "s1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s1"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "index"; to = "s1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s1"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "index"; to = "s4"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s4"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "3" ? [{ from = "index"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "index"; to = "s1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s1"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "List representation"; text = "count ≤ capacity; exactly the prefix is live, proven from code"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Compiler"; text = "Use inferred facts; no redundant mandatory annotation"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "IsElementLive(index)"; text = "Pure predicate over initialized count; valid domain required"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Compiler"; text = "Verify correspondence to actual lifetime state"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Predicate always returns true"; text = "An unavailable slot is not made live by a bool"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "No proof by annotation or predicate assertion"; tone = "error"; width = 540; }
-            ] :
-            scenario == "3" ? [
-                { kind = "node"; id = "slot-0"; title = "index ≥ capacity"; text = "False does not establish a valid vacant slot"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Bounds and allocation lifetime are independent"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "count or dependent representation changes"; text = "Previously derived liveness evidence may be stale"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Compiler"; text = "Invalidate affected proof; establish it again"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "1"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Proven liveness"; text = "Inferred from code"; tone = "success"; width = 500; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "1"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Proven liveness"; text = "Verified predicate"; tone = "success"; width = 500; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "4"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Rejected"; text = "true ≠ Live"; tone = "error"; width = 500; }] :
+        scenario == "3" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "6"; tone = "error"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Rejected"; text = "No valid slot"; tone = "error"; width = 500; }] :
+        [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "2"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "1"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Revalidate proof"; text = "Dependent facts invalidated"; tone = "owner"; width = 500; }]);
     }
 }
 ```

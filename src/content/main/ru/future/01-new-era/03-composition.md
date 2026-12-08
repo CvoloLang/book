@@ -97,30 +97,21 @@ diagram "Один владеющий слот и несколько путей �
     control scenario "Операция": steps
     {
         default = "0";
-        options = [{ label = "Создание"; value = "0"; }, { label = "Move"; value = "1"; }, { label = "Переинициализация"; value = "2"; }, { label = "Выход"; value = "3"; }];
+        options = [{ label = "Создание"; value = "0"; }, { label = "Move"; value = "1"; }, { label = "Reinit"; value = "2"; }, { label = "Drop"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "slot"; to = "resource"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "newowner"; to = "resource"; fromSide = "left"; toSide = "right"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "slot"; to = "resource"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Identity.Name / Network.Name"; text = "Оба пути ведут к одному совместимому владеющему слоту"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Обязанность"; text = "Один живой ресурс; одна обязанность очистки"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Name"; text = "Законный move передаёт ресурс новому владельцу"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Оба пути"; text = "Недоступны; повторное чтение или move запрещены"; tone = "error"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Name"; text = "Обычная законная инициализация создаёт живое значение"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Оба пути"; text = "Снова доступны; слот по-прежнему один"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Фактический владелец"; text = "Очищает живой слот один раз"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Origins"; text = "Нет автоматических деструкторов источников и двойного drop"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Live"; tone = "owner"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "R1"; tone = "success"; width = 200; }, { kind = "node"; id = "newowner"; title = "Новый владелец"; text = "—"; tone = "neutral"; width = 200; }]; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Moved"; tone = "error"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "R1"; tone = "success"; width = 200; }, { kind = "node"; id = "newowner"; title = "Новый владелец"; text = "R1"; tone = "owner"; width = 200; }]; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Live"; tone = "owner"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "R2"; tone = "success"; width = 200; }, { kind = "node"; id = "newowner"; title = "Новый владелец"; text = "R1"; tone = "owner"; width = 200; }]; }] :
+        [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Destroyed"; tone = "neutral"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "Освобождён"; tone = "neutral"; width = 200; }, { kind = "node"; id = "newowner"; title = "Новый владелец"; text = "R1"; tone = "owner"; width = 200; }]; }]);
     }
 }
 ```
@@ -189,33 +180,24 @@ val projected = Position2D { ..position };
 ```diagram cvis
 diagram "Проекция с явными полями и несколькими источниками"
 {
-    control scenario "Сценарий": steps
+    control scenario "Сценарий": tabs
     {
         default = "0";
-        options = [{ label = "Однозначные источники"; value = "0"; }, { label = "Конфликт"; value = "1"; }, { label = "Явное переопределение"; value = "2"; }, { label = "Недостающее поле"; value = "3"; }];
+        options = [{ label = "Однозначно"; value = "0"; }, { label = "Конфликт"; value = "1"; }, { label = "Переопределение"; value = "2"; }, { label = "Нет поля"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "px"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "id"; to = "tid"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "px"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ox"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "id"; to = "tid"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ox"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "id"; to = "tid"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "px"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Player { ..position, ..identity }"; text = "position: X,Y; identity: Id; назначение: X,Y,Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "X,Y,Id; у каждого выбранного поля один источник"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Player { ..position, ..other, ..identity }"; text = "position: X,Y; other: X; identity: Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Два источника X; нет выбора первого или последнего"; tone = "error"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Player { X = 100, ..position, ..other, ..identity }"; text = "Явный X перекрывает оба проецируемых X"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "X=100, Y из position, Id из identity; other вычисляется один раз с предупреждением"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Player { ..position }"; text = "Нет подходящего источника Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Нет подстановки default/zero для Id"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "other.X"; text = "—"; tone = "neutral"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "uint"; tone = "read"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "2"; tone = "success"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "42"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Допустимая проекция"; text = "Точный тип и единственный источник"; tone = "success"; width = 500; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "other.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "uint"; tone = "read"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "Конфликт"; tone = "error"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "42"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Отказ"; text = "Точный тип и единственный источник"; tone = "error"; width = 500; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "X = 100"; text = "int"; tone = "owner"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "uint"; tone = "read"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "100"; tone = "success"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "42"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Допустимая проекция"; text = "other вычисляется один раз; предупреждение"; tone = "success"; width = 500; }] :
+        [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "other.X"; text = "—"; tone = "neutral"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "—"; tone = "neutral"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "2"; tone = "success"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "?"; tone = "error"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Отказ"; text = "Точный тип и единственный источник"; tone = "error"; width = 500; }]);
     }
 }
 ```
@@ -249,37 +231,26 @@ extension Percentage
 ```diagram cvis
 diagram "RequireConstructor: создание и перенос"
 {
-    control scenario "Сценарий": steps
+    control scenario "Сценарий": tabs
     {
         default = "0";
-        options = [{ label = "Неявный default"; value = "0"; }, { label = "Явный конструктор"; value = "1"; }, { label = "Обычная мутация"; value = "2"; }, { label = "Embed"; value = "3"; }, { label = "Вложенное поле"; value = "4"; }];
+        options = [{ label = "Default"; value = "0"; }, { label = "Конструктор"; value = "1"; }, { label = "Мутация"; value = "2"; }, { label = "Embed"; value = "3"; }, { label = "Вложенное поле"; value = "4"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "3" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Percentage value;"; text = "Нет явного разрешённого вызова конструктора"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Даже при наличии конструктора без параметров"; tone = "error"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Percentage(150)"; text = "Разрешённый конструктор ограничивает Value до 100"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Живое значение"; text = "Value = 100"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "value.Value = 150"; text = "Предполагается изменяемая привязка и допустимый доступ"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Живое значение"; text = "Value = 150; не readonly и не постоянный инвариант"; tone = "success"; width = 540; }
-            ] :
-            scenario == "3" ? [
-                { kind = "node"; id = "slot-0"; title = "Player embed Health"; text = "Маркированный источник не является вложенным объектом Health"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Создание"; text = "У Player собственная политика; реальные поля проверяются"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Entity с полем Health"; text = "Реальное маркированное значение нужно законно создать или перенести"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Неразрешённое агрегатное создание Health"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Percentage value;"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Percentage"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Путь создания"; text = "Неявный"; tone = "error"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Percentage"; text = "Не создан"; tone = "error"; width = 300; }] :
+        scenario == "1" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Percentage(150)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Percentage"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Путь создания"; text = "Явный конструктор"; tone = "success"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Percentage"; text = "Value = 100"; tone = "owner"; width = 300; }] :
+        scenario == "2" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "value.Value = 150"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Percentage"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Путь создания"; text = "Уже живой"; tone = "success"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Percentage"; text = "Value = 150"; tone = "owner"; width = 300; }] :
+        scenario == "3" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Player embed Health"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Health"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Путь создания"; text = "Другой владелец"; tone = "success"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Player"; text = "Собственная политика"; tone = "owner"; width = 300; }] :
+        [{ kind = "code"; id = "src"; language = "cvolo"; code = "Entity.Health"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Health"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Путь создания"; text = "Недопустимый литерал"; tone = "error"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Health"; text = "Не создан"; tone = "error"; width = 300; }]);
     }
 }
 ```

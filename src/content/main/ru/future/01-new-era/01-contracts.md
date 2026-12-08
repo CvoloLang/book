@@ -150,30 +150,21 @@ diagram "Независимые входные вхождения контрак
     control scenario "Сигнатура": tabs
     {
         default = "0";
-        options = [{ label = "Sum"; value = "0"; }, { label = "Один вход"; value = "1"; }, { label = "Два входа"; value = "2"; }, { label = "Явные generics"; value = "3"; }];
+        options = [{ label = "Sum"; value = "0"; }, { label = "Один вход"; value = "1"; }, { label = "Неоднозначно"; value = "2"; }, { label = "Явные generics"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "second"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "second"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Sum(ref IHealth first, ref IHealth second)"; text = "first → Player; second → Enemy"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Допустимо"; text = "Независимые конкретные владельцы; оба подходят IHealth"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "IHealth Restore(IHealth value)"; text = "value → Player; одно подходящее вхождение"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Player со всеми полями"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "IHealth Pick(IHealth first, IHealth second)"; text = "Два подходящих вхождения, даже если оба Player"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Привязка результата неоднозначна"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "T SelectFirst<T,U>(T first, U second)"; text = "T → Player; U → Enemy; оба ограничены IHealth"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Player; T явно задаёт тип результата"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "signature"; language = "cvolo"; code = "int Sum(ref IHealth first, ref IHealth second)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "IHealth"; text = "Player"; tone = "owner"; width = 210; }, { kind = "node"; id = "second"; title = "IHealth"; text = "Enemy"; tone = "read"; width = 210; }]; }, { kind = "node"; id = "result"; title = "int"; text = "Конкретный результат"; tone = "success"; width = 300; }] :
+        scenario == "1" ? [{ kind = "code"; id = "signature"; language = "cvolo"; code = "IHealth Restore(IHealth value)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "IHealth"; text = "Player"; tone = "owner"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Player"; text = "Конкретный результат"; tone = "success"; width = 300; }] :
+        scenario == "2" ? [{ kind = "code"; id = "signature"; language = "cvolo"; code = "IHealth Pick(IHealth first, IHealth second)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "IHealth"; text = "Player"; tone = "owner"; width = 210; }, { kind = "node"; id = "second"; title = "IHealth"; text = "Enemy"; tone = "read"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Неоднозначно"; text = "Два подходящих вхождения"; tone = "error"; width = 300; }] :
+        [{ kind = "code"; id = "signature"; language = "cvolo"; code = "T SelectFirst<T,U>(T first, U second)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "T"; text = "Player"; tone = "owner"; width = 210; }, { kind = "node"; id = "second"; title = "U"; text = "Enemy"; tone = "read"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Player"; text = "Конкретный результат"; tone = "success"; width = 300; }]);
     }
 }
 ```
@@ -260,23 +251,16 @@ diagram "Специализация ограничения отдельного 
         options = [{ label = "int + IntSource"; value = "0"; }, { label = "long + LongSource"; value = "1"; }, { label = "int + LongSource"; value = "2"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "owner"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "arg"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "bound"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "owner"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "arg"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "bound"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "owner"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "arg"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "bound"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<IntSource>"; text = "T=int; U=IntSource; требуется IValue<int>"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Допустимо"; text = "Точное nominal evidence; значение 42"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Container<long>.Assign<LongSource>"; text = "T=long; U=LongSource; требуется IValue<long>"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Допустимо"; text = "Точное nominal evidence; значение 77"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<LongSource>"; text = "Требуется IValue<int>; есть IValue<long>"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Числовая конвертируемость не даёт свидетельства интерфейса"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 64; children = [{ kind = "node"; id = "owner"; title = "Container<int>"; text = "T = int"; tone = "owner"; width = 220; }, { kind = "node"; id = "arg"; title = "IntSource"; text = "IValue<int>"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "bound"; title = "U : IValue<int>"; text = "Подставленное ограничение"; tone = "success"; width = 300; }, { kind = "node"; id = "result"; title = "Допустимо"; text = "Value = 42"; tone = "success"; width = 300; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 64; children = [{ kind = "node"; id = "owner"; title = "Container<long>"; text = "T = long"; tone = "owner"; width = 220; }, { kind = "node"; id = "arg"; title = "LongSource"; text = "IValue<long>"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "bound"; title = "U : IValue<long>"; text = "Подставленное ограничение"; tone = "success"; width = 300; }, { kind = "node"; id = "result"; title = "Допустимо"; text = "Value = 77"; tone = "success"; width = 300; }] :
+        [{ kind = "row"; gap = 64; children = [{ kind = "node"; id = "owner"; title = "Container<int>"; text = "T = int"; tone = "owner"; width = 220; }, { kind = "node"; id = "arg"; title = "LongSource"; text = "IValue<long>"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "bound"; title = "U : IValue<int>"; text = "Подставленное ограничение"; tone = "error"; width = 300; }, { kind = "node"; id = "result"; title = "Отказ"; text = "Другой закрытый интерфейс"; tone = "error"; width = 300; }]);
     }
 }
 ```
@@ -355,19 +339,14 @@ diagram "Наследование и предварительное требов
         options = [{ label = "Наследование :"; value = "0"; }, { label = "Требование for"; value = "1"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "identity"; to = "health"; fromSide = "bottom"; toSide = "top"; label = ":"; mode = "rounded"; }, { from = "identity"; to = "evidence"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "body"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "identity"; to = "health"; fromSide = "bottom"; toSide = "top"; label = "for"; mode = "rounded"; }, { from = "identity"; to = "evidence"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "evidence"; to = "body"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "IHealthy : IIdentity"; text = "Эффективные требования: Health и Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Внутри тела"; text = "Id доступен через контракт"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "IHealthy for IIdentity"; text = "Член Health; свидетельство prerequisite IIdentity"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Внутри тела"; text = "Прямой доступ к Id запрещён; передача в подходящую функцию IIdentity допустима"; tone = "neutral"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "node"; id = "identity"; title = "IIdentity"; text = "uint Id"; tone = "read"; width = 220; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "health"; title = "IHealthy"; text = "int Health"; tone = "owner"; width = 220; }, { kind = "node"; id = "evidence"; title = "Импортированный член"; text = "uint Id"; tone = "success"; width = 220; }]; }, { kind = "node"; id = "body"; title = "entity.Id"; text = "Доступ к члену"; tone = "success"; width = 420; }] :
+        [{ kind = "node"; id = "identity"; title = "IIdentity"; text = "uint Id"; tone = "read"; width = 220; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "health"; title = "IHealthy"; text = "int Health"; tone = "owner"; width = 220; }, { kind = "node"; id = "evidence"; title = "Только evidence"; text = "uint Id"; tone = "neutral"; width = 220; }]; }, { kind = "node"; id = "body"; title = "GetId(ref entity)"; text = "Передача владельца; прямой Id запрещён"; tone = "success"; width = 420; }]);
     }
 }
 ```

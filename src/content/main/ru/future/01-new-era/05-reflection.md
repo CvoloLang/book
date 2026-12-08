@@ -107,30 +107,21 @@ diagram "Группированные поля в обычный pack"
     control scenario "Преобразование": steps
     {
         default = "0";
-        options = [{ label = "Дескрипторы"; value = "0"; }, { label = "ToPack()"; value = "1"; }, { label = "Явный selector"; value = "2"; }, { label = "Повтор имени"; value = "3"; }];
+        options = [{ label = "Дескрипторы"; value = "0"; }, { label = "ToPack()"; value = "1"; }, { label = "Selector"; value = "2"; }, { label = "Коллизия"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Логические пути"; text = "Current.Health · Maximum.Health"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Идентичность"; text = "Два разных слота типа int"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Обычное отображение"; text = "Групповые пути не являются обычными именами"; tone = "neutral"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Нельзя неявно убрать путь даже у одного поля"; tone = "error"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Выбранные элементы"; text = "CurrentHealth: int · MaximumHealth: int"; tone = "success"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Новые поля; без переноса значений и атрибутов"; tone = "owner"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Выбранные элементы"; text = "Health: int · Health: int"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Коллизия; нет выбора первого или последнего"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "Логические пути"; text = "Явное отображение"; tone = "owner"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "—"; text = "int"; tone = "neutral"; width = 200; }, { kind = "node"; id = "y"; title = "—"; text = "int"; tone = "neutral"; width = 200; }]; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "ToPack()"; text = "Групповые пути"; tone = "error"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "—"; text = "int"; tone = "neutral"; width = 200; }, { kind = "node"; id = "y"; title = "—"; text = "int"; tone = "neutral"; width = 200; }]; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "ToPack(selector)"; text = "Явное отображение"; tone = "owner"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "CurrentHealth"; text = "int"; tone = "success"; width = 200; }, { kind = "node"; id = "y"; title = "MaximumHealth"; text = "int"; tone = "success"; width = 200; }]; }] :
+        [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "ToPack(selector)"; text = "Явное отображение"; tone = "owner"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "Health"; text = "int"; tone = "error"; width = 200; }, { kind = "node"; id = "y"; title = "Health"; text = "int"; tone = "error"; width = 200; }]; }]);
     }
 }
 ```

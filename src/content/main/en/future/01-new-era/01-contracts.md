@@ -149,30 +149,21 @@ diagram "Independent input occurrences"
     control scenario "Signature": tabs
     {
         default = "0";
-        options = [{ label = "Sum"; value = "0"; }, { label = "One input"; value = "1"; }, { label = "Two inputs"; value = "2"; }, { label = "Explicit generics"; value = "3"; }];
+        options = [{ label = "Sum"; value = "0"; }, { label = "One input"; value = "1"; }, { label = "Ambiguous"; value = "2"; }, { label = "Explicit generics"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "second"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "second"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "first"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Sum(ref IHealth first, ref IHealth second)"; text = "first → Player; second → Enemy"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Accepted"; text = "Independent concrete owners; both satisfy IHealth"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "IHealth Restore(IHealth value)"; text = "value → Player; exactly one matching input"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Result"; text = "Player, including all its fields"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "IHealth Pick(IHealth first, IHealth second)"; text = "Two matching occurrences, even if both are Player"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Result binding is ambiguous"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "T SelectFirst<T,U>(T first, U second)"; text = "T → Player; U → Enemy; both constrained by IHealth"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Result"; text = "Player; T explicitly identifies the result"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "signature"; language = "cvolo"; code = "int Sum(ref IHealth first, ref IHealth second)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "IHealth"; text = "Player"; tone = "owner"; width = 210; }, { kind = "node"; id = "second"; title = "IHealth"; text = "Enemy"; tone = "read"; width = 210; }]; }, { kind = "node"; id = "result"; title = "int"; text = "Concrete result"; tone = "success"; width = 300; }] :
+        scenario == "1" ? [{ kind = "code"; id = "signature"; language = "cvolo"; code = "IHealth Restore(IHealth value)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "IHealth"; text = "Player"; tone = "owner"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Player"; text = "Concrete result"; tone = "success"; width = 300; }] :
+        scenario == "2" ? [{ kind = "code"; id = "signature"; language = "cvolo"; code = "IHealth Pick(IHealth first, IHealth second)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "IHealth"; text = "Player"; tone = "owner"; width = 210; }, { kind = "node"; id = "second"; title = "IHealth"; text = "Enemy"; tone = "read"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Ambiguous"; text = "Two matching occurrences"; tone = "error"; width = 300; }] :
+        [{ kind = "code"; id = "signature"; language = "cvolo"; code = "T SelectFirst<T,U>(T first, U second)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 60; children = [{ kind = "node"; id = "first"; title = "T"; text = "Player"; tone = "owner"; width = 210; }, { kind = "node"; id = "second"; title = "U"; text = "Enemy"; tone = "read"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Player"; text = "Concrete result"; tone = "success"; width = 300; }]);
     }
 }
 ```
@@ -259,23 +250,16 @@ diagram "Method-local specialization"
         options = [{ label = "int + IntSource"; value = "0"; }, { label = "long + LongSource"; value = "1"; }, { label = "int + LongSource"; value = "2"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "owner"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "arg"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "bound"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "owner"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "arg"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "bound"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "owner"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "arg"; to = "bound"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "bound"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<IntSource>"; text = "T=int; U=IntSource; required IValue<int>"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Accepted"; text = "Exact nominal evidence; value 42"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Container<long>.Assign<LongSource>"; text = "T=long; U=LongSource; required IValue<long>"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Accepted"; text = "Exact nominal evidence; value 77"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<LongSource>"; text = "Required IValue<int>; provided IValue<long>"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Numeric convertibility does not supply interface evidence"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 64; children = [{ kind = "node"; id = "owner"; title = "Container<int>"; text = "T = int"; tone = "owner"; width = 220; }, { kind = "node"; id = "arg"; title = "IntSource"; text = "IValue<int>"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "bound"; title = "U : IValue<int>"; text = "Substituted method bound"; tone = "success"; width = 300; }, { kind = "node"; id = "result"; title = "Accepted"; text = "Value = 42"; tone = "success"; width = 300; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 64; children = [{ kind = "node"; id = "owner"; title = "Container<long>"; text = "T = long"; tone = "owner"; width = 220; }, { kind = "node"; id = "arg"; title = "LongSource"; text = "IValue<long>"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "bound"; title = "U : IValue<long>"; text = "Substituted method bound"; tone = "success"; width = 300; }, { kind = "node"; id = "result"; title = "Accepted"; text = "Value = 77"; tone = "success"; width = 300; }] :
+        [{ kind = "row"; gap = 64; children = [{ kind = "node"; id = "owner"; title = "Container<int>"; text = "T = int"; tone = "owner"; width = 220; }, { kind = "node"; id = "arg"; title = "LongSource"; text = "IValue<long>"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "bound"; title = "U : IValue<int>"; text = "Substituted method bound"; tone = "error"; width = 300; }, { kind = "node"; id = "result"; title = "Rejected"; text = "Wrong closed interface"; tone = "error"; width = 300; }]);
     }
 }
 ```
@@ -354,19 +338,14 @@ diagram "Inheritance versus prerequisite"
         options = [{ label = "Inheritance :"; value = "0"; }, { label = "Prerequisite for"; value = "1"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "identity"; to = "health"; fromSide = "bottom"; toSide = "top"; label = ":"; mode = "rounded"; }, { from = "identity"; to = "evidence"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "body"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "identity"; to = "health"; fromSide = "bottom"; toSide = "top"; label = "for"; mode = "rounded"; }, { from = "identity"; to = "evidence"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "evidence"; to = "body"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "IHealthy : IIdentity"; text = "Effective requirements: Health and Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Inside body"; text = "Id is visible through the contract"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "IHealthy for IIdentity"; text = "Effective member: Health; prerequisite evidence: IIdentity"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Inside body"; text = "Direct Id access rejected; passing to a compatible IIdentity function is possible"; tone = "neutral"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "node"; id = "identity"; title = "IIdentity"; text = "uint Id"; tone = "read"; width = 220; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "health"; title = "IHealthy"; text = "int Health"; tone = "owner"; width = 220; }, { kind = "node"; id = "evidence"; title = "Imported member"; text = "uint Id"; tone = "success"; width = 220; }]; }, { kind = "node"; id = "body"; title = "entity.Id"; text = "Member access"; tone = "success"; width = 420; }] :
+        [{ kind = "node"; id = "identity"; title = "IIdentity"; text = "uint Id"; tone = "read"; width = 220; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "health"; title = "IHealthy"; text = "int Health"; tone = "owner"; width = 220; }, { kind = "node"; id = "evidence"; title = "Evidence only"; text = "uint Id"; tone = "neutral"; width = 220; }]; }, { kind = "node"; id = "body"; title = "GetId(ref entity)"; text = "Forward same owner; direct Id access rejected"; tone = "success"; width = 420; }]);
     }
 }
 ```

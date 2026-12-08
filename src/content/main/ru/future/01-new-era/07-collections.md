@@ -138,37 +138,26 @@ Q104–106 отдают приоритет выводу и проверяемы�
 ```diagram cvis
 diagram "Предикат живости не является утверждением истины"
 {
-    control scenario "Сценарий": steps
+    control scenario "Сценарий": tabs
     {
         default = "0";
-        options = [{ label = "Автоматический вывод"; value = "0"; }, { label = "Декларация"; value = "1"; }, { label = "Ложное утверждение"; value = "2"; }, { label = "Вне области"; value = "3"; }, { label = "Мутация"; value = "4"; }];
+        options = [{ label = "Вывод"; value = "0"; }, { label = "Декларация"; value = "1"; }, { label = "Ложный факт"; value = "2"; }, { label = "Вне bounds"; value = "3"; }, { label = "Мутация"; value = "4"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "index"; to = "s1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s1"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "index"; to = "s1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s1"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "index"; to = "s4"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s4"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "3" ? [{ from = "index"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "index"; to = "s1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "s1"; to = "proof"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Представление List"; text = "count ≤ capacity; жив только префикс, что доказано по коду"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Компилятор"; text = "Использует выведенные факты без обязательной аннотации"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "IsElementLive(index)"; text = "Чистый предикат над инициализированным count в допустимой области"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Компилятор"; text = "Проверяет соответствие фактическому lifetime"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Предикат всегда возвращает true"; text = "Недоступный слот не становится живым из-за bool"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Аннотация или предикат сами не дают доказательства"; tone = "error"; width = 540; }
-            ] :
-            scenario == "3" ? [
-                { kind = "node"; id = "slot-0"; title = "index ≥ capacity"; text = "False не доказывает существование допустимого пустого слота"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Bounds и lifetime аллокации независимы"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Изменился count или зависимая часть представления"; text = "Ранее выведенные сведения о живости могут устареть"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Компилятор"; text = "Инвалидирует затронутое доказательство и устанавливает его заново"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "1"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Доказанная живость"; text = "Выведено из кода"; tone = "success"; width = 500; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "1"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Доказанная живость"; text = "Проверенный предикат"; tone = "success"; width = 500; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "4"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Отказ"; text = "true ≠ Live"; tone = "error"; width = 500; }] :
+        scenario == "3" ? [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "3"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "6"; tone = "error"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Отказ"; text = "Нет допустимого слота"; tone = "error"; width = 500; }] :
+        [{ kind = "row"; gap = 15; children = [{ kind = "node"; id = "count"; title = "count"; text = "2"; tone = "owner"; width = 160; }, { kind = "node"; id = "cap"; title = "capacity"; text = "6"; tone = "read"; width = 160; }, { kind = "node"; id = "index"; title = "index"; text = "1"; tone = "read"; width = 160; }]; }, { kind = "row"; gap = 8; children = [{ kind = "node"; id = "s0"; title = "[0]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s1"; title = "[1]"; text = "Live"; tone = "success"; width = 76; }, { kind = "node"; id = "s2"; title = "[2]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s3"; title = "[3]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s4"; title = "[4]"; text = "Empty"; tone = "neutral"; width = 76; }, { kind = "node"; id = "s5"; title = "[5]"; text = "Empty"; tone = "neutral"; width = 76; }]; }, { kind = "node"; id = "proof"; title = "Перепроверить доказательство"; text = "Зависимые факты инвалидированы"; tone = "owner"; width = 500; }]);
     }
 }
 ```

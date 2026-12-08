@@ -128,30 +128,21 @@ diagram "Снимок компилятора и ответ IDE"
     control scenario "Событие": steps
     {
         default = "0";
-        options = [{ label = "Запрос"; value = "0"; }, { label = "Изменение"; value = "1"; }, { label = "Старый ответ"; value = "2"; }, { label = "Актуальный ответ"; value = "3"; }];
+        options = [{ label = "Запрос"; value = "0"; }, { label = "Правка"; value = "1"; }, { label = "Старый ответ"; value = "2"; }, { label = "Актуальный ответ"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "compiler"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ide"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "response"; to = "view"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "compiler"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ide"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "response"; to = "view"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "compiler"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ide"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "response"; to = "view"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "compiler"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ide"; to = "response"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "response"; to = "view"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Компилятор"; text = "Снимок S1 · target T1 · пакет P1"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Ожидает фактическую структуру и layout"; tone = "read"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Компилятор"; text = "Снимок S2 · target T1 · пакет P1"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Запрос S1 устарел"; tone = "neutral"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Ответ"; text = "S1 · T1 · P1"; tone = "neutral"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Отбрасывает старые сведения и offsets"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Ответ"; text = "S2 · T1 · P1"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Показывает факты; неизвестный layout не угадывается"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 60; children = [{ kind = "node"; id = "compiler"; title = "Compiler"; text = "S1 · T1 · P1"; tone = "owner"; width = 220; }, { kind = "node"; id = "ide"; title = "IDE"; text = "S1"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "response"; title = "Ответ"; text = "—"; tone = "neutral"; width = 330; }, { kind = "node"; id = "view"; title = "Type Expansion View"; text = "Ожидание"; tone = "neutral"; width = 440; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 60; children = [{ kind = "node"; id = "compiler"; title = "Compiler"; text = "S2 · T1 · P1"; tone = "owner"; width = 220; }, { kind = "node"; id = "ide"; title = "IDE"; text = "S2"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "response"; title = "Ответ"; text = "—"; tone = "neutral"; width = 330; }, { kind = "node"; id = "view"; title = "Type Expansion View"; text = "Ожидание"; tone = "neutral"; width = 440; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 60; children = [{ kind = "node"; id = "compiler"; title = "Compiler"; text = "S2 · T1 · P1"; tone = "owner"; width = 220; }, { kind = "node"; id = "ide"; title = "IDE"; text = "S2"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "response"; title = "Ответ"; text = "S1 · T1 · P1"; tone = "error"; width = 330; }, { kind = "node"; id = "view"; title = "Type Expansion View"; text = "Устаревшие данные отброшены"; tone = "error"; width = 440; }] :
+        [{ kind = "row"; gap = 60; children = [{ kind = "node"; id = "compiler"; title = "Compiler"; text = "S2 · T1 · P1"; tone = "owner"; width = 220; }, { kind = "node"; id = "ide"; title = "IDE"; text = "S2"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "response"; title = "Ответ"; text = "S2 · T1 · P1"; tone = "success"; width = 330; }, { kind = "node"; id = "view"; title = "Type Expansion View"; text = "Фактические поля и известный layout"; tone = "success"; width = 440; }]);
     }
 }
 ```

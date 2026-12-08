@@ -106,30 +106,21 @@ diagram "Grouped fields to an ordinary pack"
     control scenario "Conversion": steps
     {
         default = "0";
-        options = [{ label = "Descriptors"; value = "0"; }, { label = "ToPack()"; value = "1"; }, { label = "Explicit selector"; value = "2"; }, { label = "Duplicate selector"; value = "3"; }];
+        options = [{ label = "Descriptors"; value = "0"; }, { label = "ToPack()"; value = "1"; }, { label = "Selector"; value = "2"; }, { label = "Collision"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "a"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "convert"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "convert"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Logical paths"; text = "Current.Health · Maximum.Health"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Identity"; text = "Two distinct slots; both int"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Default mapping"; text = "Grouped paths cannot be ordinary labels"; tone = "neutral"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "No silent flattening, even for one grouped field"; tone = "error"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Selected entries"; text = "CurrentHealth: int · MaximumHealth: int"; tone = "success"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Destination"; text = "Fresh fields; no values or attributes transferred"; tone = "owner"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Selected entries"; text = "Health: int · Health: int"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Duplicate label; no first/last winner"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "Logical paths"; text = "Explicit mapping"; tone = "owner"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "—"; text = "int"; tone = "neutral"; width = 200; }, { kind = "node"; id = "y"; title = "—"; text = "int"; tone = "neutral"; width = 200; }]; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "ToPack()"; text = "Grouped paths"; tone = "error"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "—"; text = "int"; tone = "neutral"; width = 200; }, { kind = "node"; id = "y"; title = "—"; text = "int"; tone = "neutral"; width = 200; }]; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "ToPack(selector)"; text = "Explicit mapping"; tone = "owner"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "CurrentHealth"; text = "int"; tone = "success"; width = 200; }, { kind = "node"; id = "y"; title = "MaximumHealth"; text = "int"; tone = "success"; width = 200; }]; }] :
+        [{ kind = "row"; gap = 40; children = [{ kind = "node"; id = "a"; title = "Current.Health"; text = "int"; tone = "read"; width = 220; }, { kind = "node"; id = "b"; title = "Maximum.Health"; text = "int"; tone = "read"; width = 220; }]; }, { kind = "node"; id = "convert"; title = "ToPack(selector)"; text = "Explicit mapping"; tone = "owner"; width = 300; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "x"; title = "Health"; text = "int"; tone = "error"; width = 200; }, { kind = "node"; id = "y"; title = "Health"; text = "int"; tone = "error"; width = 200; }]; }]);
     }
 }
 ```

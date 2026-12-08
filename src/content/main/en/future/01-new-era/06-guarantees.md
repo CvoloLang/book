@@ -133,33 +133,24 @@ The model places the branch before writing Name, after activating its local defe
 ```diagram cvis
 diagram "Static foreach: runtime control flow"
 {
-    control scenario "Execution": steps
+    control scenario "Execution": tabs
     {
         default = "0";
-        options = [{ label = "Normal"; value = "0"; }, { label = "Continue at Name"; value = "1"; }, { label = "Break at Name"; value = "2"; }, { label = "Return at Name"; value = "3"; }];
+        options = [{ label = "Normal"; value = "0"; }, { label = "Continue"; value = "1"; }, { label = "Break"; value = "2"; }, { label = "Return"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "name"; to = "health"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "d3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "name"; to = "health"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "d3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Each executed iteration enters and exits its scope"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effects"; text = "Write Id, Name, Health; each activated defer runs"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Name skips remaining body; its activated defer runs"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effects"; text = "Write Id, Health; normal cleanup"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Id → Name"; text = "Name scope exits; Health never executes"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effects"; text = "Write Id; no Health defer activation"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Id → Name → function exit"; text = "Ordinary return staging and scope cleanup (P02)"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effects"; text = "No Health execution; enclosing scopes exit normally"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // normal\n    writer.Write(field);\n}"; highlightLines = [1, 2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Write"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "Write"; tone = "success"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Write"; tone = "success"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "✓"; tone = "success"; width = 140; }]; }] :
+        scenario == "1" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // continue\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Write"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "continue"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Write"; tone = "success"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "✓"; tone = "success"; width = 140; }]; }] :
+        scenario == "2" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // break\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Write"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "break"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Not entered"; tone = "neutral"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "—"; tone = "neutral"; width = 140; }]; }] :
+        [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // return\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Write"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "return"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Not entered"; tone = "neutral"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "—"; tone = "neutral"; width = 140; }]; }]);
     }
 }
 ```

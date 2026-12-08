@@ -134,33 +134,24 @@ Val не является признаком фазы. Q95 утверждает 
 ```diagram cvis
 diagram "Статический foreach: управление выполнением"
 {
-    control scenario "Выполнение": steps
+    control scenario "Выполнение": tabs
     {
         default = "0";
-        options = [{ label = "Обычный проход"; value = "0"; }, { label = "Continue на Name"; value = "1"; }, { label = "Break на Name"; value = "2"; }, { label = "Return на Name"; value = "3"; }];
+        options = [{ label = "Normal"; value = "0"; }, { label = "Continue"; value = "1"; }, { label = "Break"; value = "2"; }, { label = "Return"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "name"; to = "health"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "d3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "name"; to = "health"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "health"; to = "d3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "id"; to = "name"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "id"; to = "d1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "name"; to = "d2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Каждая выполненная итерация имеет свою область"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Запись Id, Name, Health; все активированные defer"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Остаток тела Name пропущен; активный defer выполнен"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Запись Id, Health; обычная очистка"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Id → Name"; text = "Выход из области Name; Health не выполняется"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Запись Id; defer для Health не активируется"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Id → Name → выход из функции"; text = "Обычная подготовка return и очистка областей (P02)"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Health не выполняется; выход из внешних областей"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // normal\n    writer.Write(field);\n}"; highlightLines = [1, 2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Запись"; tone = "success"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "✓"; tone = "success"; width = 140; }]; }] :
+        scenario == "1" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // continue\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "continue"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Запись"; tone = "success"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "✓"; tone = "success"; width = 140; }]; }] :
+        scenario == "2" ? [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // break\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "break"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Нет входа"; tone = "neutral"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "—"; tone = "neutral"; width = 140; }]; }] :
+        [{ kind = "code"; id = "source"; language = "cvolo"; code = "foreach (val field in fields)\n{\n    // return\n    writer.Write(field);\n}"; highlightLines = [2, 3]; width = 500; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "id"; title = "Id"; text = "Запись"; tone = "success"; width = 140; }, { kind = "node"; id = "name"; title = "Name"; text = "return"; tone = "owner"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Нет входа"; tone = "neutral"; width = 140; }]; }, { kind = "row"; gap = 22; children = [{ kind = "node"; id = "d1"; title = "defer Id"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d2"; title = "defer Name"; text = "✓"; tone = "success"; width = 140; }, { kind = "node"; id = "d3"; title = "defer Health"; text = "—"; tone = "neutral"; width = 140; }]; }]);
     }
 }
 ```

@@ -94,30 +94,21 @@ diagram "Union generation versus composition"
     control scenario "Shape": tabs
     {
         default = "0";
-        options = [{ label = "Embed"; value = "0"; }, { label = "Whole payload"; value = "1"; }, { label = "Named and unnamed"; value = "2"; }, { label = "Singleton"; value = "3"; }];
+        options = [{ label = "Embed"; value = "0"; }, { label = "Whole payload"; value = "1"; }, { label = "Named + unnamed"; value = "2"; }, { label = "Singleton"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in0"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in1"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in1"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in2"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in1"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "union Error embed FileError"; text = "Imports Code:int and NotFound:void"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effective alternatives"; text = "Code · NotFound; no whole FileError payload"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Union<FileError, string>"; text = "Each pack entry generates a whole payload"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effective alternatives"; text = "FileError · string; no flattening"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Union<Code: int, int, int>"; text = "Label and canonical type are distinct selectors"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Effective alternatives"; text = "Code:int · unnamed int; repeated unnamed int coalesces"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Union<int, int>"; text = "One effective unnamed int alternative"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Identity"; text = "Distinct from Union<int> and int"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "union Error embed FileError"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "FileError"; text = "Source union"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "Code: int"; text = "Alternative"; tone = "owner"; width = 190; }, { kind = "node"; id = "out1"; title = "NotFound: void"; text = "Alternative"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Effective shape"; text = "Exactly one active alternative"; tone = "success"; width = 440; }] :
+        scenario == "1" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Union<FileError, string>"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "FileError"; text = "Pack entry"; tone = "read"; width = 155; }, { kind = "node"; id = "in1"; title = "string"; text = "Pack entry"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "FileError"; text = "Alternative"; tone = "owner"; width = 190; }, { kind = "node"; id = "out1"; title = "string"; text = "Alternative"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Effective shape"; text = "Exactly one active alternative"; tone = "success"; width = 440; }] :
+        scenario == "2" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Union<Code: int, int, int>"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "Code: int"; text = "Pack entry"; tone = "read"; width = 155; }, { kind = "node"; id = "in1"; title = "int"; text = "Pack entry"; tone = "read"; width = 155; }, { kind = "node"; id = "in2"; title = "int"; text = "Pack entry"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "Code: int"; text = "Alternative"; tone = "owner"; width = 190; }, { kind = "node"; id = "out1"; title = "unnamed int"; text = "Alternative"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Effective shape"; text = "Exactly one active alternative"; tone = "success"; width = 440; }] :
+        [{ kind = "code"; id = "src"; language = "cvolo"; code = "Union<int, int>"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "int"; text = "Pack entry"; tone = "read"; width = 155; }, { kind = "node"; id = "in1"; title = "int"; text = "Pack entry"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "unnamed int"; text = "Alternative"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Effective shape"; text = "Distinct nominal union"; tone = "success"; width = 440; }]);
     }
 }
 ```
@@ -172,27 +163,18 @@ diagram "Enum numbering and flags"
         options = [{ label = "Ordinary"; value = "0"; }, { label = "Flags"; value = "1"; }, { label = "Storage mismatch"; value = "2"; }, { label = "NonExhaustive"; value = "3"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "low"; to = "next"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "next"; to = "following"; fromSide = "right"; toSide = "left"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "bit1"; to = "bit0"; fromSide = "left"; toSide = "right"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "a"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "source"; to = "dest"; fromSide = "bottom"; toSide = "top"; label = "embed"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Source: High=10, Low=2"; text = "Extended: Next, Following"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Result"; text = "Next=3, Following=4; last effective value, not max+1"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Source masks: Read=1, Other=8"; text = "Destination explicitly Flags; implicit Next"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Result"; text = "Next=16; above highest occupied bit, not first gap"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Sources: int and uint"; text = "Even when every numeric value fits"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Exact common canonical storage required"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Source has NonExhaustive"; text = "Destination omits the attribute"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Destination must explicitly declare NonExhaustive"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 22; children = [{ kind = "node"; id = "high"; title = "High"; text = "10"; tone = "read"; width = 100; }, { kind = "node"; id = "low"; title = "Low"; text = "2"; tone = "read"; width = 100; }, { kind = "node"; id = "next"; title = "Next"; text = "3"; tone = "success"; width = 100; }, { kind = "node"; id = "following"; title = "Following"; text = "4"; tone = "success"; width = 100; }]; }, { kind = "node"; id = "rule"; title = "Last effective + 1"; text = "2 → 3 → 4"; tone = "success"; width = 400; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 10; children = [{ kind = "node"; id = "bit0"; title = "16"; text = "New"; tone = "success"; width = 85; }, { kind = "node"; id = "bit1"; title = "8"; text = "1"; tone = "owner"; width = 85; }, { kind = "node"; id = "bit2"; title = "4"; text = "0"; tone = "neutral"; width = 85; }, { kind = "node"; id = "bit3"; title = "2"; text = "0"; tone = "neutral"; width = 85; }, { kind = "node"; id = "bit4"; title = "1"; text = "1"; tone = "owner"; width = 85; }]; }, { kind = "node"; id = "rule"; title = "Above highest occupied bit"; text = "8 → 16"; tone = "success"; width = 400; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 60; children = [{ kind = "node"; id = "a"; title = "Source A"; text = "int"; tone = "read"; width = 180; }, { kind = "node"; id = "b"; title = "Source B"; text = "uint"; tone = "read"; width = 180; }]; }, { kind = "node"; id = "result"; title = "Rejected"; text = "Exact canonical storage required"; tone = "error"; width = 420; }] :
+        [{ kind = "node"; id = "source"; title = "Source"; text = "NonExhaustive"; tone = "read"; width = 300; }, { kind = "node"; id = "dest"; title = "Destination"; text = "Attribute omitted"; tone = "error"; width = 300; }]);
     }
 }
 ```

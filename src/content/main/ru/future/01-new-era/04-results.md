@@ -96,30 +96,21 @@ diagram "Генерация вариантов и композиция union"
     control scenario "Форма": tabs
     {
         default = "0";
-        options = [{ label = "Embed"; value = "0"; }, { label = "Целый payload"; value = "1"; }, { label = "Именованный и безымянный"; value = "2"; }, { label = "Singleton"; value = "3"; }];
+        options = [{ label = "Embed"; value = "0"; }, { label = "Целый payload"; value = "1"; }, { label = "Имя + тип"; value = "2"; }, { label = "Singleton"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in0"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in1"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in1"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in2"; to = "out1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "in0"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "in1"; to = "out0"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "union Error embed FileError"; text = "Импортирует Code:int и NotFound:void"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Варианты"; text = "Code · NotFound; нет целого FileError payload"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Union<FileError, string>"; text = "Каждый элемент pack создаёт целый payload"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Варианты"; text = "FileError · string; без раскрытия вложенных вариантов"; tone = "owner"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Union<Code: int, int, int>"; text = "Имя и канонический тип — разные селекторы"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Варианты"; text = "Code:int · безымянный int; повтор безымянного int объединён"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Union<int, int>"; text = "Один эффективный безымянный вариант int"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Идентичность"; text = "Отличается от Union<int> и int"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "union Error embed FileError"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "FileError"; text = "Исходный union"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "Code: int"; text = "Вариант"; tone = "owner"; width = 190; }, { kind = "node"; id = "out1"; title = "NotFound: void"; text = "Вариант"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Эффективная форма"; text = "Один активный вариант"; tone = "success"; width = 440; }] :
+        scenario == "1" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Union<FileError, string>"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "FileError"; text = "Элемент pack"; tone = "read"; width = 155; }, { kind = "node"; id = "in1"; title = "string"; text = "Элемент pack"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "FileError"; text = "Вариант"; tone = "owner"; width = 190; }, { kind = "node"; id = "out1"; title = "string"; text = "Вариант"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Эффективная форма"; text = "Один активный вариант"; tone = "success"; width = 440; }] :
+        scenario == "2" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Union<Code: int, int, int>"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "Code: int"; text = "Элемент pack"; tone = "read"; width = 155; }, { kind = "node"; id = "in1"; title = "int"; text = "Элемент pack"; tone = "read"; width = 155; }, { kind = "node"; id = "in2"; title = "int"; text = "Элемент pack"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "Code: int"; text = "Вариант"; tone = "owner"; width = 190; }, { kind = "node"; id = "out1"; title = "unnamed int"; text = "Вариант"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Эффективная форма"; text = "Один активный вариант"; tone = "success"; width = 440; }] :
+        [{ kind = "code"; id = "src"; language = "cvolo"; code = "Union<int, int>"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "in0"; title = "int"; text = "Элемент pack"; tone = "read"; width = 155; }, { kind = "node"; id = "in1"; title = "int"; text = "Элемент pack"; tone = "read"; width = 155; }]; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "out0"; title = "unnamed int"; text = "Вариант"; tone = "owner"; width = 190; }]; }, { kind = "node"; id = "note"; title = "Эффективная форма"; text = "Отдельный номинальный union"; tone = "success"; width = 440; }]);
     }
 }
 ```
@@ -172,30 +163,21 @@ diagram "Нумерация enum и Flags"
     control scenario "Правило": tabs
     {
         default = "0";
-        options = [{ label = "Обычный enum"; value = "0"; }, { label = "Flags"; value = "1"; }, { label = "Разное хранение"; value = "2"; }, { label = "NonExhaustive"; value = "3"; }];
+        options = [{ label = "Обычный"; value = "0"; }, { label = "Flags"; value = "1"; }, { label = "Разный storage"; value = "2"; }, { label = "NonExhaustive"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "low"; to = "next"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "next"; to = "following"; fromSide = "right"; toSide = "left"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "bit1"; to = "bit0"; fromSide = "left"; toSide = "right"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "a"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "source"; to = "dest"; fromSide = "bottom"; toSide = "top"; label = "embed"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Source: High=10, Low=2"; text = "Extended: Next, Following"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Next=3, Following=4; от последнего значения, не max+1"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Маски источника: Read=1, Other=8"; text = "Назначение явно Flags; неявный Next"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Next=16; выше старшего занятого бита, не первый пробел"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Источники: int и uint"; text = "Даже если все числовые значения помещаются"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Требуется точный общий канонический тип хранения"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Источник имеет NonExhaustive"; text = "В назначении атрибут пропущен"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Назначение должно явно объявить NonExhaustive"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 22; children = [{ kind = "node"; id = "high"; title = "High"; text = "10"; tone = "read"; width = 100; }, { kind = "node"; id = "low"; title = "Low"; text = "2"; tone = "read"; width = 100; }, { kind = "node"; id = "next"; title = "Next"; text = "3"; tone = "success"; width = 100; }, { kind = "node"; id = "following"; title = "Following"; text = "4"; tone = "success"; width = 100; }]; }, { kind = "node"; id = "rule"; title = "Последнее эффективное + 1"; text = "2 → 3 → 4"; tone = "success"; width = 400; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 10; children = [{ kind = "node"; id = "bit0"; title = "16"; text = "Новый"; tone = "success"; width = 85; }, { kind = "node"; id = "bit1"; title = "8"; text = "1"; tone = "owner"; width = 85; }, { kind = "node"; id = "bit2"; title = "4"; text = "0"; tone = "neutral"; width = 85; }, { kind = "node"; id = "bit3"; title = "2"; text = "0"; tone = "neutral"; width = 85; }, { kind = "node"; id = "bit4"; title = "1"; text = "1"; tone = "owner"; width = 85; }]; }, { kind = "node"; id = "rule"; title = "Выше старшего занятого бита"; text = "8 → 16"; tone = "success"; width = 400; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 60; children = [{ kind = "node"; id = "a"; title = "Source A"; text = "int"; tone = "read"; width = 180; }, { kind = "node"; id = "b"; title = "Source B"; text = "uint"; tone = "read"; width = 180; }]; }, { kind = "node"; id = "result"; title = "Отказ"; text = "Требуется одинаковый канонический storage"; tone = "error"; width = 420; }] :
+        [{ kind = "node"; id = "source"; title = "Source"; text = "NonExhaustive"; tone = "read"; width = 300; }, { kind = "node"; id = "dest"; title = "Destination"; text = "Атрибут отсутствует"; tone = "error"; width = 300; }]);
     }
 }
 ```

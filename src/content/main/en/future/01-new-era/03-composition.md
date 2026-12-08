@@ -97,30 +97,21 @@ diagram "One owning slot, multiple origin paths"
     control scenario "Operation": steps
     {
         default = "0";
-        options = [{ label = "Form"; value = "0"; }, { label = "Move"; value = "1"; }, { label = "Reinitialize"; value = "2"; }, { label = "Exit"; value = "3"; }];
+        options = [{ label = "Form"; value = "0"; }, { label = "Move"; value = "1"; }, { label = "Reinit"; value = "2"; }, { label = "Drop"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "slot"; to = "resource"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "newowner"; to = "resource"; fromSide = "left"; toSide = "right"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "slot"; to = "resource"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "a"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "b"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Identity.Name / Network.Name"; text = "Both paths resolve to one compatible owning slot"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Obligation"; text = "One live resource; one cleanup obligation"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Name"; text = "Legal move transfers the resource to a new owner"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Both paths"; text = "Unavailable; cannot read or move again"; tone = "error"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Name"; text = "Ordinary legal initialization establishes a new live value"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Both paths"; text = "Available again; still one slot"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Actual owner"; text = "Clean up the live slot once"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Origins"; text = "No automatic origin destructors or duplicate drop"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Live"; tone = "owner"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "R1"; tone = "success"; width = 200; }, { kind = "node"; id = "newowner"; title = "New owner"; text = "—"; tone = "neutral"; width = 200; }]; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Moved"; tone = "error"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "R1"; tone = "success"; width = 200; }, { kind = "node"; id = "newowner"; title = "New owner"; text = "R1"; tone = "owner"; width = 200; }]; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Live"; tone = "owner"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "R2"; tone = "success"; width = 200; }, { kind = "node"; id = "newowner"; title = "New owner"; text = "R1"; tone = "owner"; width = 200; }]; }] :
+        [{ kind = "row"; gap = 50; children = [{ kind = "node"; id = "a"; title = "Identity.Name"; text = "origin"; tone = "read"; width = 205; }, { kind = "node"; id = "b"; title = "Network.Name"; text = "origin"; tone = "read"; width = 205; }]; }, { kind = "node"; id = "slot"; title = "Account.Name"; text = "Destroyed"; tone = "neutral"; width = 240; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "resource"; title = "Resource"; text = "Released"; tone = "neutral"; width = 200; }, { kind = "node"; id = "newowner"; title = "New owner"; text = "R1"; tone = "owner"; width = 200; }]; }]);
     }
 }
 ```
@@ -188,33 +179,24 @@ Explicit fields come first, then the projection sources. Evaluate each expressio
 ```diagram cvis
 diagram "Projection with explicit fields and multiple sources"
 {
-    control scenario "Case": steps
+    control scenario "Case": tabs
     {
         default = "0";
-        options = [{ label = "Unique sources"; value = "0"; }, { label = "Conflict"; value = "1"; }, { label = "Explicit override"; value = "2"; }, { label = "Missing field"; value = "3"; }];
+        options = [{ label = "Unique"; value = "0"; }, { label = "Conflict"; value = "1"; }, { label = "Override"; value = "2"; }, { label = "Missing"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "px"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "id"; to = "tid"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "px"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ox"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "id"; to = "tid"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "ox"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "id"; to = "tid"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "px"; to = "x"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "py"; to = "y"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Player { ..position, ..identity }"; text = "position: X,Y; identity: Id; target: X,Y,Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Result"; text = "X,Y,Id; each selected field has one source"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Player { ..position, ..other, ..identity }"; text = "position: X,Y; other: X; identity: Id"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Two eligible X sources; no first/last winner"; tone = "error"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "Player { X = 100, ..position, ..other, ..identity }"; text = "Explicit X overrides both projected X fields"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Result"; text = "X=100, Y from position, Id from identity; other evaluated once with unused-source warning"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Player { ..position }"; text = "No eligible Id source"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "No default/zero fallback for missing Id"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "other.X"; text = "—"; tone = "neutral"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "uint"; tone = "read"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "2"; tone = "success"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "42"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Valid projection"; text = "Exact type and unique source required"; tone = "success"; width = 500; }] :
+        scenario == "1" ? [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "other.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "uint"; tone = "read"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "Conflict"; tone = "error"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "42"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Rejected"; text = "Exact type and unique source required"; tone = "error"; width = 500; }] :
+        scenario == "2" ? [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "X = 100"; text = "int"; tone = "owner"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "uint"; tone = "read"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "100"; tone = "success"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "42"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Valid projection"; text = "other still evaluated once; unused-source warning"; tone = "success"; width = 500; }] :
+        [{ kind = "row"; gap = 12; children = [{ kind = "node"; id = "px"; title = "position.X"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "py"; title = "position.Y"; text = "int"; tone = "read"; width = 120; }, { kind = "node"; id = "ox"; title = "other.X"; text = "—"; tone = "neutral"; width = 120; }, { kind = "node"; id = "id"; title = "identity.Id"; text = "—"; tone = "neutral"; width = 120; }]; }, { kind = "row"; gap = 26; children = [{ kind = "node"; id = "x"; title = "Player.X"; text = "2"; tone = "success"; width = 140; }, { kind = "node"; id = "y"; title = "Player.Y"; text = "5"; tone = "success"; width = 140; }, { kind = "node"; id = "tid"; title = "Player.Id"; text = "?"; tone = "error"; width = 140; }]; }, { kind = "node"; id = "status"; title = "Rejected"; text = "Exact type and unique source required"; tone = "error"; width = 500; }]);
     }
 }
 ```
@@ -248,37 +230,26 @@ The examples distinguish Q15/Q16 formation rules. The constructor and subsequent
 ```diagram cvis
 diagram "RequireConstructor: formation versus transfer"
 {
-    control scenario "Case": steps
+    control scenario "Case": tabs
     {
         default = "0";
-        options = [{ label = "Implicit default"; value = "0"; }, { label = "Explicit constructor"; value = "1"; }, { label = "Ordinary mutation"; value = "2"; }, { label = "Embed"; value = "3"; }, { label = "Nested field"; value = "4"; }];
+        options = [{ label = "Default"; value = "0"; }, { label = "Constructor"; value = "1"; }, { label = "Mutation"; value = "2"; }, { label = "Embed"; value = "3"; }, { label = "Nested field"; value = "4"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "3" ? [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "policy"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "authority"; to = "target"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; id = "slot-0"; title = "Percentage value;"; text = "No explicit authorized constructor invocation"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Even if a parameterless constructor exists"; tone = "error"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; id = "slot-0"; title = "Percentage(150)"; text = "Authorized constructor caps Value at 100"; tone = "owner"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Live value"; text = "Value = 100"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; id = "slot-0"; title = "value.Value = 150"; text = "Assume a mutable binding and ordinary legal access"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Live value"; text = "Value = 150; not a readonly or permanent invariant"; tone = "success"; width = 540; }
-            ] :
-            scenario == "3" ? [
-                { kind = "node"; id = "slot-0"; title = "Player embed Health"; text = "Marked origin is not a nested Health object"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Formation"; text = "Player follows its own policy; actual fields still checked"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; id = "slot-0"; title = "Entity with a Health field"; text = "A real marked Health value must be formed or transferred legally"; tone = "read"; width = 540; },
-                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Unauthorized aggregate construction of Health"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 20;
+        children = (scenario == "0" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Percentage value;"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Percentage"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Formation path"; text = "Implicit"; tone = "error"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Percentage"; text = "Not formed"; tone = "error"; width = 300; }] :
+        scenario == "1" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Percentage(150)"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Percentage"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Formation path"; text = "Explicit constructor"; tone = "success"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Percentage"; text = "Value = 100"; tone = "owner"; width = 300; }] :
+        scenario == "2" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "value.Value = 150"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Percentage"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Formation path"; text = "Already live"; tone = "success"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Percentage"; text = "Value = 150"; tone = "owner"; width = 300; }] :
+        scenario == "3" ? [{ kind = "code"; id = "src"; language = "cvolo"; code = "Player embed Health"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Health"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Formation path"; text = "Distinct owner"; tone = "success"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Player"; text = "Own formation policy"; tone = "owner"; width = 300; }] :
+        [{ kind = "code"; id = "src"; language = "cvolo"; code = "Entity.Health"; highlightLines = [1]; width = 540; }, { kind = "row"; gap = 50; children = [{ kind = "node"; id = "policy"; title = "Health"; text = "RequireConstructor"; tone = "read"; width = 215; }, { kind = "node"; id = "authority"; title = "Formation path"; text = "Unauthorized literal"; tone = "error"; width = 215; }]; }, { kind = "node"; id = "target"; title = "Health"; text = "Not formed"; tone = "error"; width = 300; }]);
     }
 }
 ```
