@@ -172,7 +172,7 @@ diagram "Общая библиотека"
 ```diagram cvis
 diagram "Цепочка зависимостей"
 {
-    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "math"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "mathLibrary"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
 
     column
     {
@@ -183,7 +183,7 @@ diagram "Цепочка зависимостей"
             gap = 48;
             node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
             node rules "GameRules" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
-            node math "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+            node mathLibrary "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
         }
     }
 }

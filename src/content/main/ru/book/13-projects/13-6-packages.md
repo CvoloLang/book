@@ -169,7 +169,7 @@ Score: 400
 ```diagram cvis
 diagram "Транзитивные зависимости пакетов"
 {
-    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "math"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
+    edges = [{ from = "demo"; to = "rules"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }, { from = "rules"; to = "mathLibrary"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }];
 
     row
     {
@@ -177,7 +177,7 @@ diagram "Транзитивные зависимости пакетов"
         gap = 48;
         node demo "GameDemo" { width = 145; height = 52; tone = "read"; style = { padding = 7; fontSize = 14; }; }
         node rules "GameRules" { code = "1.0.0"; width = 145; height = 64; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
-        node math "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
+        node mathLibrary "GameMath" { width = 145; height = 52; tone = "owner"; style = { padding = 7; fontSize = 14; }; }
     }
 }
 ```
