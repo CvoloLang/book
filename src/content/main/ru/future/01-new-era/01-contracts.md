@@ -142,7 +142,41 @@ IHealth Restore(IHealth value)
 }
 ```
 
-Для входного `Player` результатом является `Player`, включая `Id`. Это сокращённая форма идеи `T Restore<T>(T value) where T : IHealth`, а не возвращаемый абстрактный объект. Другой подходящий тип вернуть нельзя. Передача по значению использует Copy/Move всего владельца; `ref` остаётся читающим заимствованием, `refvar` — обычным изменяемым заимствованием. Контракт не ограничивает заимствование только полем Health и не обещает потокобезопасность. Повторные входные аннотации одного канонического закрытого контракта должны связываться с одним конкретным владельцем, даже при написании через alias. Разные закрытые специализации не следует отождествлять. Если нужны независимые владельцы, выразите их отдельными generic-параметрами. Возврат без входной привязки не выводится; ref-возвраты требуют отдельного решения.
+Для входного `Player` результатом является `Player`, включая `Id`. Это сокращённая форма идеи `T Restore<T>(T value) where T : IHealth`, а не возвращаемый абстрактный объект. Другой подходящий тип вернуть нельзя. Передача по значению использует Copy/Move всего владельца; `ref` остаётся читающим заимствованием, `refvar` — обычным изменяемым заимствованием. Контракт не ограничивает заимствование только полем Health и не обещает потокобезопасность. Q19/Q40–43: каждое прямое или вложенное входное вхождение структурного контракта связывается независимо. Аннотация результата требует ровно одного канонического совпадающего входного вхождения, даже если несколько вхождений связываются с одним владельцем. Общий generic T выражает равенство, разные параметры — независимость. Вывода только по результату нет. Q44 допускает ref-возвраты при наличии проверенной инфраструктуры безопасного возврата ссылок. Эти правила не заменяют обычную привязку поведенческих контрактов.
+
+```diagram cvis
+diagram "Независимые входные вхождения контракта"
+{
+    control scenario "Сигнатура": tabs
+    {
+        default = "0";
+        options = [{ label = "Sum"; value = "0"; }, { label = "Один вход"; value = "1"; }, { label = "Два входа"; value = "2"; }, { label = "Явные generics"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Sum(ref IHealth first, ref IHealth second)"; text = "first → Player; second → Enemy"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Допустимо"; text = "Независимые конкретные владельцы; оба подходят IHealth"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth Restore(IHealth value)"; text = "value → Player; одно подходящее вхождение"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Player со всеми полями"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth Pick(IHealth first, IHealth second)"; text = "Два подходящих вхождения, даже если оба Player"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Привязка результата неоднозначна"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "T SelectFirst<T,U>(T first, U second)"; text = "T → Player; U → Enemy; оба ограничены IHealth"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Результат"; text = "Player; T явно задаёт тип результата"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Полный пример зависимого ограничения метода
 
@@ -217,6 +251,36 @@ int main()
 
 Ожидаемый вывод — 42 и 77 (не результаты выполненного теста). Вызов для Container<int> с LongSource не удовлетворяет IValue<int>, несмотря на числовую совместимость int и long. Ограничение не распространяется на соседние методы. Метод использует отдельно подставленные аргументы владельца и собственные аргументы. Конкретный вызов не получает дополнительного runtime объекта контракта. Условия применимости Copy/Move и обычного receiver остаются действующими.
 
+```diagram cvis
+diagram "Специализация ограничения отдельного метода"
+{
+    control scenario "Вызов": tabs
+    {
+        default = "0";
+        options = [{ label = "int + IntSource"; value = "0"; }, { label = "long + LongSource"; value = "1"; }, { label = "int + LongSource"; value = "2"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<IntSource>"; text = "T=int; U=IntSource; требуется IValue<int>"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Допустимо"; text = "Точное nominal evidence; значение 42"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Container<long>.Assign<LongSource>"; text = "T=long; U=LongSource; требуется IValue<long>"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Допустимо"; text = "Точное nominal evidence; значение 77"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<LongSource>"; text = "Требуется IValue<int>; есть IValue<long>"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Отказ"; text = "Числовая конвертируемость не даёт свидетельства интерфейса"; tone = "error"; width = 540; }
+            ]
+        );
+    }
+}
+```
+
 ## Один generic-контракт для независимых форм данных
 
 
@@ -277,6 +341,36 @@ int main()
 Ожидаемый вывод — 42 и 7. Counter не имеет generic-параметров, но удовлетворяет IValue<int>. Box<bool> не удовлетворяет ему. Это специальное правило data-only protocol: исторический INC отдельно сохраняет существующую контекстную политику обычных protocol (width-lock для прямого dispatch и уже существующее исключение для constructed generic where). Номинальный interface не требует совпадения арности владельца и контракта: нужна явная реализация точной закрытой специализации. Обычные (включая смешанные) protocol сохраняют существующую контекстную политику; наследуемый data-only контракт добавляет требования полей без собственного width-lock.
 
 Для наследования data-only protocol допустимы только data-only базы, даже если обычный protocol пока содержит только поля. Prerequisite for ограничивает владельца, но не импортирует членов. Повтор локального требования остаётся ошибкой; совпадающие наследуемые требования объединяются. В первом проекте поле и метод с одинаковым простым именем конфликтуют. Последние детальные правила сохранены из старой редакции для проверки перед freeze.
+
+### Наследование импортирует члены, `for` — нет
+
+В примере data-only контракт IIdentity требует Id, а IHealthy объявляет Health. Q39 позволяет передавать доказанный prerequisite того же владельца по обычным правилам доступа и заимствования.
+
+```diagram cvis
+diagram "Наследование и предварительное требование"
+{
+    control scenario "Отношение": tabs
+    {
+        default = "0";
+        options = [{ label = "Наследование :"; value = "0"; }, { label = "Требование for"; value = "1"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealthy : IIdentity"; text = "Эффективные требования: Health и Id"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Внутри тела"; text = "Id доступен через контракт"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "IHealthy for IIdentity"; text = "Член Health; свидетельство prerequisite IIdentity"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Внутри тела"; text = "Прямой доступ к Id запрещён; передача в подходящую функцию IIdentity допустима"; tone = "neutral"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Генерация требований, а не только полей
 

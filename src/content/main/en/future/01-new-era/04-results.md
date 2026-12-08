@@ -29,11 +29,13 @@ The contextual initializer and Enemy creation are illustrative; assume Enemy and
 ## Type-generated and named alternatives
 
 ```cvolo
-union HealthUnion<T, U> embed T, U;
-union Union<..N> embed ..N;
+union Union<..N>
+{
+    public ..N;
+}
 ```
 
-Generated alternatives deduplicate repeated canonical payload types, including aliases. This does not remove generic arguments or change nominal specialization identity. A one-alternative union stays a union. Generated selector syntax and implicit payload injection remain open.
+The pack-body form is the approved generation direction (candidate grammar). Unnamed alternatives deduplicate canonical payload types including aliases. Generic arguments and nominal identity remain unchanged. A singleton stays a union. Q06 permits implicit injection into a unique eligible unnamed exact-type alternative under ordinary ownership and formation rules. Exact selector grammar remains a gate.
 
 ```cvolo
 union FileError
@@ -54,7 +56,7 @@ union Error embed FileError, NetworkError
 }
 ```
 
-This includes named source variants, not their payload fields. Repeated canonical origins coalesce; independently named alternatives do not collapse solely because payload types match. Dependent union operands (nested payload versus including alternatives) need a separate policy. Source and destination tags need not match. Exactly one payload is active; only its live resource is destroyed.
+Embed imports effective alternatives of union operands, including dependent operands resolved to unions. Primitive, struct and enum operands are rejected. Pack-body generation instead produces whole payloads. Repeated canonical origins coalesce; independent names remain distinct. Source and destination tags need not match. Only the active payload is live where applicable.
 
 ```diagram cvis
 diagram "Explicit result and generated variants"
@@ -84,7 +86,41 @@ diagram "Explicit result and generated variants"
 }
 ```
 
-The proposal orders effective alternatives by written source order, then local variants. Canonical-origin dedup differs from generated-type dedup. Named and generated alternatives do not merge solely by payload type. Independent same-name merges require compatible type, visibility, attributes and lifecycle (policy open). Special Option/Result/Error semantics, NPO representation, methods and nominal evidence do not transfer automatically. Semantic authorization and layout eligibility for NPO are distinct: whether the final composed union independently qualifies for NPO remains open, as do supported variant counts and discriminator encoding. Raw unsafe unions are out of scope. Tag rules concern tagged unions; inactive variants are not simultaneously live fields.
+Q60–69: effective alternatives follow source order then local declarations. Independent same-name variants merge only with proven compatible type, access, modifiers, attributes and lifecycle; Q46 remains deferred. Named and unnamed variants do not merge by payload type. Zero effective alternatives reject. Choose the smallest sufficient supported discriminator including reserved states. Singleton tag removal and shape-based NPO are allowed only with proven representation and state safety; they do not confer canonical Option/Result privileges. Exact encoding remains a gate. Raw unsafe unions are outside scope.
+
+```diagram cvis
+diagram "Union generation versus composition"
+{
+    control scenario "Shape": tabs
+    {
+        default = "0";
+        options = [{ label = "Embed"; value = "0"; }, { label = "Whole payload"; value = "1"; }, { label = "Named and unnamed"; value = "2"; }, { label = "Singleton"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "union Error embed FileError"; text = "Imports Code:int and NotFound:void"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effective alternatives"; text = "Code · NotFound; no whole FileError payload"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Union<FileError, string>"; text = "Each pack entry generates a whole payload"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effective alternatives"; text = "FileError · string; no flattening"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Union<Code: int, int, int>"; text = "Label and canonical type are distinct selectors"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effective alternatives"; text = "Code:int · unnamed int; repeated unnamed int coalesces"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Union<int, int>"; text = "One effective unnamed int alternative"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Identity"; text = "Distinct from Union<int> and int"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Enums
 
@@ -102,7 +138,7 @@ enum NetworkError : int embed BaseError
 }
 ```
 
-NetworkError preserves original numeric values, not renumbered variants. The resulting enum is a separate nominal type storing one integral value. There is no implicit conversion from BaseError. Same-name conflicting values fail; exact storage, alias and automatic numbering policy needs approval.
+NetworkError preserves original numeric values, not renumbered variants. The resulting enum is a separate nominal type storing one integral value. There is no implicit conversion from BaseError. Same-name conflicting values fail; compatible same-name/same-value constants merge. Distinct names sharing a value are permitted in composed ordinary non-Flags enums.
 
 ```cvolo
 [Flags]
@@ -125,7 +161,41 @@ Flags should preserve masks and validate destination attributes, occupied bits a
 
 > **Release boundary:** two payload-read failures were reported with `=`. The `:` forms are control cases, not confirmed failures. This regression is independent of New Era; fix status is unverified.
 
-Source expressions evaluate in their original lexical scope; resolved numbers are preserved. The initial proposal requires equal canonical integral storage; omitted storage inference and implicit numbering remain open. Overflow is invalid, with no silent narrowing/widening/sign reinterpretation. Explicit local constants can refer to included constants. Flags is not inherited blindly: explicit compatible attributes and zero, masks and occupied bits are review items. No generic enum is introduced.
+Q70–78: source values are resolved in their original scope. Omitted storage infers common exact canonical integral storage. Ordinary implicit numbering follows the last effective constant, not the maximum. Flags require explicit compatible declarations; implicit flags use the next bit above the highest occupied bit. NonExhaustive must be explicit in the destination if any source requires it. Overflow rejects. No generic enum.
+
+```diagram cvis
+diagram "Enum numbering and flags"
+{
+    control scenario "Policy": tabs
+    {
+        default = "0";
+        options = [{ label = "Ordinary"; value = "0"; }, { label = "Flags"; value = "1"; }, { label = "Storage mismatch"; value = "2"; }, { label = "NonExhaustive"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Source: High=10, Low=2"; text = "Extended: Next, Following"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Result"; text = "Next=3, Following=4; last effective value, not max+1"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Source masks: Read=1, Other=8"; text = "Destination explicitly Flags; implicit Next"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Result"; text = "Next=16; above highest occupied bit, not first gap"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Sources: int and uint"; text = "Even when every numeric value fits"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Exact common canonical storage required"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Source has NonExhaustive"; text = "Destination omits the attribute"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Destination must explicitly declare NonExhaustive"; tone = "error"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Diamond enum composition
 

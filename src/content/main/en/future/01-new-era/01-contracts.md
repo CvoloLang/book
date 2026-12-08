@@ -141,7 +141,41 @@ IHealth Restore(IHealth value)
 }
 ```
 
-For a Player input the result is Player, including Id. This is the short form of the idea T Restore<T>(T value) where T : IHealth, not an abstract runtime object. Returning a different matching owner is invalid. Value passing uses Copy/Move for the entire owner; ref and refvar retain ordinary read-only and mutable borrow rules. The contract does not create field-limited borrowing or thread safety. Repeated input annotations of the same canonical closed contract must bind to one concrete owner, including equivalent alias spellings. Distinct closed specializations must not be conflated. Use independent generic parameters for independent owners. There is no result-only inference; reference returns need further design.
+For a Player input the result is Player, including Id. This is the short form of the idea T Restore<T>(T value) where T : IHealth, not an abstract runtime object. Returning a different matching owner is invalid. Value passing uses Copy/Move for the entire owner; ref and refvar retain ordinary read-only and mutable borrow rules. The contract does not create field-limited borrowing or thread safety. Q19/Q40–43: every direct or nested structural input occurrence binds independently. A structural return annotation requires exactly one canonical matching input occurrence, even if multiple occurrences bind the same owner. Explicit shared generic T expresses equality; distinct parameters express independence. No result-only inference. Q44 reference returns require verified safe returned-reference infrastructure. These rules do not replace ordinary behavioral contract binding.
+
+```diagram cvis
+diagram "Independent input occurrences"
+{
+    control scenario "Signature": tabs
+    {
+        default = "0";
+        options = [{ label = "Sum"; value = "0"; }, { label = "One input"; value = "1"; }, { label = "Two inputs"; value = "2"; }, { label = "Explicit generics"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Sum(ref IHealth first, ref IHealth second)"; text = "first → Player; second → Enemy"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Accepted"; text = "Independent concrete owners; both satisfy IHealth"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth Restore(IHealth value)"; text = "value → Player; exactly one matching input"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Result"; text = "Player, including all its fields"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth Pick(IHealth first, IHealth second)"; text = "Two matching occurrences, even if both are Player"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Result binding is ambiguous"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "T SelectFirst<T,U>(T first, U second)"; text = "T → Player; U → Enemy; both constrained by IHealth"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Result"; text = "Player; T explicitly identifies the result"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## A complete dependent method constraint example
 
@@ -216,6 +250,36 @@ int main()
 
 Expected output is 42 and 77, not executed test results. Calling Container<int> with LongSource fails IValue<int>, despite numeric compatibility between int and long. The constraint does not restrict neighboring methods. Owner and method arguments are substituted independently. Concrete calls need no extra runtime contract object. Ordinary Copy/Move and receiver rules still apply.
 
+```diagram cvis
+diagram "Method-local specialization"
+{
+    control scenario "Call": tabs
+    {
+        default = "0";
+        options = [{ label = "int + IntSource"; value = "0"; }, { label = "long + LongSource"; value = "1"; }, { label = "int + LongSource"; value = "2"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<IntSource>"; text = "T=int; U=IntSource; required IValue<int>"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Accepted"; text = "Exact nominal evidence; value 42"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Container<long>.Assign<LongSource>"; text = "T=long; U=LongSource; required IValue<long>"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Accepted"; text = "Exact nominal evidence; value 77"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Container<int>.Assign<LongSource>"; text = "Required IValue<int>; provided IValue<long>"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Numeric convertibility does not supply interface evidence"; tone = "error"; width = 540; }
+            ]
+        );
+    }
+}
+```
+
 ## One generic data contract for independent owner shapes
 
 
@@ -276,6 +340,36 @@ int main()
 Expected output is 42 and 7. Counter has no generic parameters but satisfies IValue<int>; Box<bool> does not. This is specific to data-only protocols. The earlier INC separately preserves the existing context-dependent ordinary-protocol policy (width-lock for direct dispatch, existing exception for constructed generic where checks). A nominal interface does not require equal owner and contract arity: it needs explicit conformance to the exact closed specialization. Ordinary (including mixed) protocols retain their existing context-dependent policy; an inherited data-only contract adds field requirements without its own width-lock.
 
 Data-only inheritance permits only data-only bases, even if an ordinary protocol currently has only fields. A for prerequisite restricts owners without importing members. Repeated local requirements remain duplicates; compatible inherited requirements merge. In the first design a field and method with the same simple name conflict. These details are retained from the historical revision for review before freezing.
+
+### Inheritance imports members; `for` does not
+
+The following data-only example assumes IIdentity requires Id, and IHealthy declares Health. Q39 permits forwarding the proven prerequisite for the same owner under ordinary access and borrowing rules.
+
+```diagram cvis
+diagram "Inheritance versus prerequisite"
+{
+    control scenario "Relation": tabs
+    {
+        default = "0";
+        options = [{ label = "Inheritance :"; value = "0"; }, { label = "Prerequisite for"; value = "1"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealthy : IIdentity"; text = "Effective requirements: Health and Id"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Inside body"; text = "Id is visible through the contract"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "IHealthy for IIdentity"; text = "Effective member: Health; prerequisite evidence: IIdentity"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Inside body"; text = "Direct Id access rejected; passing to a compatible IIdentity function is possible"; tone = "neutral"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Generating requirements, not only fields
 
