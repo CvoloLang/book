@@ -150,7 +150,7 @@ diagram "Static foreach: runtime control flow"
     val limit = branch == "break" || branch == "return" ? 2 : 3;
     val completed = min(cursor, limit);
 
-    action step "Execute next" when cursor < limit
+    action executeIteration "Execute next" when cursor < limit
     {
         cursor += 1;
     }

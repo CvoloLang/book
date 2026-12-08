@@ -151,7 +151,7 @@ diagram "Статический foreach: управление выполнени
     val limit = branch == "break" || branch == "return" ? 2 : 3;
     val completed = min(cursor, limit);
 
-    action step "Следующая итерация" when cursor < limit
+    action executeIteration "Следующая итерация" when cursor < limit
     {
         cursor += 1;
     }
