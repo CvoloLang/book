@@ -35,10 +35,30 @@ Console.WriteLine(another(30));
 
 Оба делегата используют один захваченный бонус. Схематически связь можно представить следующим образом:
 
-```text
-calculate ───┐
-             ├──> окружение замыкания
-another ─────┘       bonus = 15
+```diagram cvis
+diagram "Два делегата — одно окружение"
+{
+    control copied "another": toggle { default = true; }
+
+    edges = (copied ? [
+        { from = "firstDelegate"; to = "environment"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; },
+        { from = "secondDelegate"; to = "environment"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }
+    ] : [{ from = "firstDelegate"; to = "environment"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }]);
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 48;
+            node firstDelegate "calculate" { code = "DamageRule"; width = 124; height = 64; tone = "read"; style = { padding = 6; fontSize = 14; }; }
+            node environment "Окружение" { code = "bonus = 15"; width = 148; height = 64; tone = "owner"; style = { padding = 6; fontSize = 14; }; }
+            node secondDelegate "another" { code = copied ? "DamageRule" : "—"; width = 124; height = 64; tone = copied ? "read" : "neutral"; style = { padding = 6; fontSize = 14; }; }
+        }
+        text { width = 520; text = copied ? "Копируется делегат, а не окружение." : "Один делегат использует окружение."; }
+    }
+}
 ```
 
 Владельцем окружения является область выполнения, в которой создана лямбда, а не каждая переменная делегата. В текущей модели безопасных делегатов окружение не переносится автоматически в кучу и не получает счётчик владельцев.
@@ -133,6 +153,43 @@ DamageRule CreateRule(int bonus)
 Замена захвата на `move` не решает проблему. Она меняет владение захваченными данными, но не превращает делегат во владельца самого окружения и не разрешает вернуть его из функции.
 
 Для захвата через `ref` действует аналогичное ограничение: попытка вернуть делегат, заимствующий локальные данные, запрещена (`CVL1316`).
+
+```diagram cvis
+diagram "Почему нельзя вернуть замыкание"
+{
+    control scenario "Операция": tabs
+    {
+        options = [{ label = "Вызов внутри CreateRule"; value = 0; }, { label = "return calculate"; value = 1; }];
+        default = 0;
+    }
+
+    edges = (scenario == 0 ? [{ from = "localDelegate"; to = "contextValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }] : [{ from = "localDelegate"; to = "outsideValue"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "error"; style = { strokeWidth = 2.5; }; }]);
+
+    column
+    {
+        width = 660;
+        gap = 44;
+        group "CreateRule(int bonus)"
+        {
+            style = { padding = 10; fontSize = 14; };
+            row
+            {
+                gap = 48;
+                node localDelegate "calculate" { code = "DamageRule"; width = 148; height = 64; tone = "read"; style = { padding = 6; fontSize = 14; }; }
+                node contextValue "Локальное окружение" { code = "bonus = 15"; width = 180; height = 64; tone = "owner"; style = { padding = 6; fontSize = 14; }; }
+            }
+        }
+        node outsideValue
+        {
+            title = scenario == 0 ? "Допустимый локальный вызов" : "CVL1318";
+            text = scenario == 0 ? "Окружение существует." : "Возврат запрещён: окружение не переживает функцию.";
+            width = 440;
+            tone = scenario == 0 ? "success" : "error";
+            style = { padding = 8; fontSize = 14; };
+        }
+    }
+}
+```
 
 ### Передача конфигурации явно
 

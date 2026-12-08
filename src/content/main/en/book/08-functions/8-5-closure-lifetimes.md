@@ -35,10 +35,30 @@ Console.WriteLine(another(30));
 
 Both delegates use the same captured bonus. Their relationship can be illustrated as follows:
 
-```text
-calculate ───┐
-             ├──> closure environment
-another ─────┘       bonus = 15
+```diagram cvis
+diagram "Two delegates — one environment"
+{
+    control copied "another": toggle { default = true; }
+
+    edges = (copied ? [
+        { from = "firstDelegate"; to = "environment"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; },
+        { from = "secondDelegate"; to = "environment"; fromSide = "left"; toSide = "right"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }
+    ] : [{ from = "firstDelegate"; to = "environment"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }]);
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 48;
+            node firstDelegate "calculate" { code = "DamageRule"; width = 124; height = 64; tone = "read"; style = { padding = 6; fontSize = 14; }; }
+            node environment "Environment" { code = "bonus = 15"; width = 148; height = 64; tone = "owner"; style = { padding = 6; fontSize = 14; }; }
+            node secondDelegate "another" { code = copied ? "DamageRule" : "—"; width = 124; height = 64; tone = copied ? "read" : "neutral"; style = { padding = 6; fontSize = 14; }; }
+        }
+        text { width = 520; text = copied ? "The delegate is copied, not its environment." : "One delegate uses the environment."; }
+    }
+}
 ```
 
 The environment belongs to the execution scope in which the lambda was created, not to each delegate variable. In the current safe-delegate model, the environment is not automatically moved to the heap or reference-counted.
@@ -133,6 +153,43 @@ After `CreateRule` completes, the capturing lambda's environment must not remain
 Replacing the capture with `move` does not solve the problem. It changes ownership of captured data, but does not make the delegate the owner of the environment itself or allow it to be returned from the function.
 
 A similar restriction applies to `ref` capture: returning a delegate that borrows local data is prohibited (`CVL1316`).
+
+```diagram cvis
+diagram "Why a closure cannot escape"
+{
+    control scenario "Operation": tabs
+    {
+        options = [{ label = "Call inside CreateRule"; value = 0; }, { label = "return calculate"; value = 1; }];
+        default = 0;
+    }
+
+    edges = (scenario == 0 ? [{ from = "localDelegate"; to = "contextValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = "read"; style = { strokeWidth = 2.5; }; }] : [{ from = "localDelegate"; to = "outsideValue"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 3; tone = "error"; style = { strokeWidth = 2.5; }; }]);
+
+    column
+    {
+        width = 660;
+        gap = 44;
+        group "CreateRule(int bonus)"
+        {
+            style = { padding = 10; fontSize = 14; };
+            row
+            {
+                gap = 48;
+                node localDelegate "calculate" { code = "DamageRule"; width = 148; height = 64; tone = "read"; style = { padding = 6; fontSize = 14; }; }
+                node contextValue "Local environment" { code = "bonus = 15"; width = 180; height = 64; tone = "owner"; style = { padding = 6; fontSize = 14; }; }
+            }
+        }
+        node outsideValue
+        {
+            title = scenario == 0 ? "Valid local call" : "CVL1318";
+            text = scenario == 0 ? "The environment is alive." : "Return forbidden: the environment cannot outlive the function.";
+            width = 440;
+            tone = scenario == 0 ? "success" : "error";
+            style = { padding = 8; fontSize = 14; };
+        }
+    }
+}
+```
 
 ### Passing configuration explicitly
 

@@ -46,12 +46,42 @@ int main()
 
 Схематически после изменения переменной состояние выглядит так:
 
-```text
-attackRange = 20
+```diagram cvis
+diagram "Снимок значения при создании замыкания"
+{
+    control changed "attackRange": number { min = 0; max = 30; default = 20; }
+    control distance "distance": number { min = 0; max = 30; default = 15; }
 
-canAttack
-    окружение замыкания
-        attackRange = 10
+    column
+    {
+        width = 660;
+        gap = 10;
+        row
+        {
+            gap = 28;
+            node "Исходная переменная" { code = concat("attackRange = ", changed); width = 210; height = 62; tone = "neutral"; style = { padding = 6; fontSize = 14; }; }
+            group "canAttack"
+            {
+                style = { padding = 8; fontSize = 14; };
+                node "Захваченная копия" { code = "attackRange = 10"; width = 210; height = 62; tone = "read"; style = { padding = 6; fontSize = 14; }; }
+            }
+        }
+        node
+        {
+            code = concat("canAttack(", distance, ") = ", distance, " <= 10");
+            width = 450;
+            style = { padding = 8; fontSize = 14; };
+        }
+        node
+        {
+            code = distance <= 10 ? "true (1)" : "false (0)";
+            tone = distance <= 10 ? "success" : "neutral";
+            width = 150;
+            height = 38;
+            style = { padding = 5; };
+        }
+    }
+}
 ```
 
 В Cvolo захват по умолчанию не означает совместный доступ к изменяемой внешней переменной. Он создаёт неизменяемый снимок копируемых данных.
