@@ -29,30 +29,57 @@ diagram "Three borrows, one value"
         visibleWhen = false;
     }
 
-    action first "first -= 20" when (health > -981)
+    action firstWrite "first -= 20" when health >= -980
     {
         health -= 20;
     }
 
-    action second "second += 5" when (health < 996)
+    action secondWrite "second += 5" when health <= 995
     {
         health += 5;
     }
 
-    action resetValues "Reset"
+    action resetValue "Reset"
     {
         reset health;
     }
 
     column
     {
-        gap = 12;
-        children = [
-            { kind = "row"; gap = 10; children = [{ kind = "node"; id = "borrow-0"; title = "first (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-1"; title = "second (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-2"; title = "reader (ref)"; text = concat(health); tone = "read"; width = 180; }]; },
-            { kind = "metric"; title = "health"; code = concat(health); width = 240; },
-            { kind = "text"; text = "reader observes updates but cannot write."; }
-        ];
+        gap = 36;
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "node"; id = "first"; title = "first"; text = "refvar"; tone = "write"; width = 155; action = "firstWrite"; },
+                { kind = "node"; id = "second"; title = "second"; text = "refvar"; tone = "write"; width = 155; action = "secondWrite"; },
+                { kind = "node"; id = "reader"; title = "reader"; text = "ref"; tone = "read"; width = 155; }
+            ];
+        }
+
+        node place
+        {
+            title = "health";
+            code = formatNumber(health);
+            text = "One live place; one value";
+            tone = "owner";
+            width = 270;
+        }
+
+        metric
+        {
+            title = "Value observed through reader";
+            code = formatNumber(health);
+            width = 270;
+        }
+
+        text "Both writable paths update the same value. The reader cannot write. Sequential model only.";
     }
+
+    first.bottom -> place.top { tone = "write"; }
+    second.bottom -> place.top { tone = "write"; }
+    reader.bottom -> place.top { tone = "read"; }
 }
 ```
 
@@ -97,29 +124,19 @@ diagram "Mutation versus invalidation"
     control scenario "Operation": tabs
     {
         default = "0";
-        options = [{ label = "Stable write"; value = "0"; }, { label = "Reallocate"; value = "1"; }, { label = "Past last use"; value = "2"; }];
+        options = [{ label = "Stable write"; value = "0"; }, { label = "Reallocation"; value = "1"; }, { label = "Past last use"; value = "2"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "borrow"; to = "old"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "old"; to = "new"; fromSide = "right"; toSide = "left"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "borrow"; to = "old"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "old"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "old"; to = "new"; fromSide = "right"; toSide = "left"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "Borrow"; text = "refvar to live slot"; tone = "write"; width = 540; },
-                { kind = "node"; title = "Operation"; text = "Scalar changes, slot stays live"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Later use allowed when other proofs hold"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Borrow"; text = "Reference to old backing"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Operation"; text = "Old allocation ends"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Later use is invalid"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Borrow"; text = "No surviving copy remains usable (proved)"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "Operation"; text = "Relocation"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Not blocked by this borrow"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "borrow"; title = "refvar hp"; text = "Storage S1 · epoch 1"; tone = "read"; width = 250; }, { kind = "row"; gap = 42; children = [{ kind = "node"; id = "old"; title = "S1 / epoch 1"; text = "Health: 90 · Live"; tone = "owner"; width = 230; }, { kind = "node"; id = "new"; title = "Later use"; text = "Same place, still live"; tone = "success"; width = 230; }]; }] :
+        scenario == "1" ? [{ kind = "node"; id = "borrow"; title = "refvar hp"; text = "Storage S1 · epoch 1"; tone = "read"; width = 250; }, { kind = "row"; gap = 42; children = [{ kind = "node"; id = "old"; title = "S1 / epoch 1"; text = "Invalidated"; tone = "error"; width = 230; }, { kind = "node"; id = "new"; title = "S2 / epoch 2"; text = "New backing, not old origin"; tone = "owner"; width = 230; }]; }, { kind = "node"; id = "result"; title = "Rejected"; text = "A later use depends on expired S1"; tone = "error"; width = 420; }] :
+        [{ kind = "node"; id = "borrow"; title = "refvar hp"; text = "All retained copies proved dead"; tone = "neutral"; width = 380; }, { kind = "row"; gap = 42; children = [{ kind = "node"; id = "old"; title = "S1 / epoch 1"; text = "Relocated"; tone = "neutral"; width = 230; }, { kind = "node"; id = "new"; title = "S2 / epoch 2"; text = "New backing"; tone = "owner"; width = 230; }]; }, { kind = "node"; id = "result"; title = "Not blocked by this borrow"; text = "Other ownership and lifetime checks still apply"; tone = "success"; width = 450; }]);
     }
 }
 ```

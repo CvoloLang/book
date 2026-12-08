@@ -31,26 +31,16 @@ diagram "What the called function does"
         options = [{ label = "UpdatePhysics"; value = "0"; }, { label = "Reserve"; value = "1"; }, { label = "Opaque call"; value = "2"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "call"; to = "position"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "call"; to = "velocity"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "borrow"; to = "health"; fromSide = "top"; toSide = "bottom"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "call"; to = "old"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "call"; to = "new"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "borrow"; to = "old"; fromSide = "top"; toSide = "bottom"; mode = "rounded"; }] :
+        [{ from = "call"; to = "reachable"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "borrow"; to = "reachable"; fromSide = "top"; toSide = "bottom"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "Dependency"; text = "hp → Player.Health"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Verified effects"; text = "Stable Position/Velocity writes, no invalidation"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Later hp"; text = "Allowed with ordinary proofs"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Dependency"; text = "element → buffer.backing"; tone = "read"; width = 540; },
-                { kind = "node"; title = "May invalidate"; text = "Old allocation may end"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Later element"; text = "Reject"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Dependency"; text = "Reachable region"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Effects"; text = "Unknown; not an empty summary"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Later use"; text = "Reject without sufficient guarantees"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "call"; title = "UpdatePhysics"; text = "Verified effects"; tone = "owner"; width = 260; }, { kind = "row"; gap = 20; children = [{ kind = "node"; id = "position"; title = "Position"; text = "Stable write"; tone = "write"; width = 140; }, { kind = "node"; id = "velocity"; title = "Velocity"; text = "Stable write"; tone = "write"; width = 140; }, { kind = "node"; id = "health"; title = "Health"; text = "Live; preserved"; tone = "success"; width = 140; }]; }, { kind = "node"; id = "borrow"; title = "hp"; text = "Later use permitted if other proofs hold"; tone = "success"; width = 460; }] :
+        scenario == "1" ? [{ kind = "node"; id = "call"; title = "Reserve"; text = "May reallocate"; tone = "error"; width = 260; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "old"; title = "Backing S1"; text = "May end"; tone = "error"; width = 210; }, { kind = "node"; id = "new"; title = "Backing S2"; text = "Possible new backing"; tone = "owner"; width = 210; }]; }, { kind = "node"; id = "borrow"; title = "element"; text = "Later use rejected without proof of preservation"; tone = "error"; width = 470; }] :
+        [{ kind = "node"; id = "call"; title = "Unknown effects"; text = "Not an empty summary"; tone = "error"; width = 300; }, { kind = "row"; gap = 30; children = [{ kind = "node"; id = "reachable"; title = "Reachable backing"; text = "Cannot assume preserved"; tone = "error"; width = 230; }, { kind = "node"; id = "isolated"; title = "Isolated local"; text = "Proved unreachable"; tone = "success"; width = 230; }]; }, { kind = "node"; id = "borrow"; title = "Later use"; text = "Reject reachable dependency without sufficient guarantees"; tone = "error"; width = 470; }]);
     }
 }
 ```
@@ -72,24 +62,16 @@ diagram "Swap-remove and identity"
         options = [{ label = "Storage invalidated"; value = "0"; }, { label = "Slot stays live"; value = "1"; }, { label = "Generation handle"; value = "2"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "before"; to = "old"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "old"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "before"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "original"; to = "slot"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "slot"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "handle"; to = "slot"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "slot"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "Slot"; text = "Old address is invalid"; tone = "error"; width = 540; },
-                { kind = "node"; title = "refvar"; text = "Later access rejected"; tone = "error"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Slot"; text = "Now holds another entity"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "refvar"; text = "Memory safety does not guarantee original EntityId"; tone = "read"; width = 540; },
-                { kind = "node"; title = "API"; text = "May define separate epoch policy"; tone = "neutral"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Handle"; text = "Old generation"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Resolve"; text = "None / error under library contract"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "before"; title = "refvar"; text = "S1 · epoch 1"; tone = "read"; width = 250; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "old"; title = "Slot S1"; text = "Entity 42 · Invalid"; tone = "error"; width = 210; }, { kind = "node"; id = "new"; title = "Slot S2"; text = "Entity 77 · Live"; tone = "owner"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Rejected"; text = "Old storage epoch expired"; tone = "error"; width = 420; }] :
+        scenario == "1" ? [{ kind = "node"; id = "before"; title = "refvar"; text = "S1 · epoch 1"; tone = "read"; width = 250; }, { kind = "row"; gap = 40; children = [{ kind = "node"; id = "original"; title = "Before"; text = "Entity 42"; tone = "neutral"; width = 210; }, { kind = "node"; id = "slot"; title = "After"; text = "Entity 77 · S1"; tone = "owner"; width = 210; }]; }, { kind = "node"; id = "result"; title = "Different entity"; text = "Only if resource and borrow epoch remain valid"; tone = "success"; width = 480; }] :
+        [{ kind = "node"; id = "handle"; title = "Handle"; text = "Index 0 · generation 1"; tone = "read"; width = 280; }, { kind = "node"; id = "slot"; title = "Slot 0"; text = "Entity 77 · generation 2"; tone = "owner"; width = 280; }, { kind = "node"; id = "result"; title = "None / Error"; text = "Library identity check fails"; tone = "error"; width = 420; }]);
     }
 }
 ```

@@ -24,25 +24,16 @@ diagram "Deferred initialization"
         options = [{ label = "Both branches"; value = "0"; }, { label = "Only if"; value = "1"; }, { label = "Option.None"; value = "2"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "start"; to = "yes"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "start"; to = "no"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "yes"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "no"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "join"; to = "publish"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "start"; to = "yes"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "start"; to = "no"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "yes"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "no"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "join"; to = "publish"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "start"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "join"; to = "publish"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "Construction"; text = "Required edge not yet assigned"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "if / else"; text = "Valid borrow assigned on each branch"; tone = "write"; width = 540; },
-                { kind = "node"; title = "Publication"; text = "Allowed after complete initialization proof"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Construction"; text = "Edge not assigned yet"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "Join"; text = "One path still lacks an edge"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Read / return"; text = "Reject even inside unbound"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Optional field"; text = "Fully initialized absence"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Meaning"; text = "Not an uninitialized nonnullable reference"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "start"; title = "unbound"; text = "Required edge uninitialized"; tone = "neutral"; width = 330; }, { kind = "row"; gap = 64; children = [{ kind = "node"; id = "yes"; title = "if"; text = "InitRef"; tone = "write"; width = 190; }, { kind = "node"; id = "no"; title = "else"; text = "InitRef"; tone = "write"; width = 190; }]; }, { kind = "node"; id = "join"; title = "Join"; text = "InitRef"; tone = "success"; width = 220; }, { kind = "node"; id = "publish"; title = "Read / publication"; text = "Other mandatory proofs still required"; tone = "success"; width = 450; }] :
+        scenario == "1" ? [{ kind = "node"; id = "start"; title = "unbound"; text = "Required edge uninitialized"; tone = "neutral"; width = 330; }, { kind = "row"; gap = 64; children = [{ kind = "node"; id = "yes"; title = "if"; text = "InitRef"; tone = "write"; width = 190; }, { kind = "node"; id = "no"; title = "else"; text = "UninitRef"; tone = "error"; width = 190; }]; }, { kind = "node"; id = "join"; title = "Join"; text = "MaybeInitRef"; tone = "error"; width = 220; }, { kind = "node"; id = "publish"; title = "Read / publication rejected"; text = "One reachable path lacks initialization"; tone = "error"; width = 450; }] :
+        [{ kind = "node"; id = "start"; title = "Option<ref Node>"; text = "None"; tone = "read"; width = 330; }, { kind = "node"; id = "join"; title = "Initialized optional value"; text = "Live"; tone = "success"; width = 330; }, { kind = "node"; id = "publish"; title = "Ordinary valid absence"; text = "Not an uninitialized nonnullable ref"; tone = "success"; width = 450; }]);
     }
 }
 ```

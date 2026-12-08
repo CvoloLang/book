@@ -12,28 +12,60 @@ Consider the v5.2 timeline: owner x lives from t0 to t9; r is created at t1; a c
 ```diagram cvis
 diagram "Last use belongs to the value"
 {
-    control scenario "Scenario": tabs
+    control dropAt "Owner drop time": tabs
     {
-        default = "0";
-        options = [{ label = "Drop after t7"; value = "0"; }, { label = "Drop at t4"; value = "1"; }];
+        default = 9;
+        options = [{ label = "t9"; value = 9; }, { label = "t4"; value = 4; }];
     }
 
-    column
+    canvas(width: 560, height: 250)
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "t1–t3"; text = "Local r"; tone = "read"; width = 540; },
-                { kind = "node"; title = "t2–t7"; text = "Copy holder.edge"; tone = "read"; width = 540; },
-                { kind = "node"; title = "t9"; text = "Owner drop"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "t3"; text = "Local name is no longer used"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "t4"; text = "Owner drop"; tone = "error"; width = 540; },
-                { kind = "node"; title = "t7"; text = "Retained holder.edge still needed — reject"; tone = "error"; width = 540; }
-            ]
-        );
+        text(x: 8, y: 5)
+        {
+            text = "Time →";
+        }
+
+        node ownerStart "x"(x: 20, y: 40, width: 70, height: 44)
+        {
+            text = "t0";
+            tone = "owner";
+        }
+
+        node ownerEnd "Drop"(x: dropAt == 9 ? 460 : 215, y: 40, width: 85, height: 44)
+        {
+            text = concat("t", dropAt);
+            tone = dropAt == 9 ? "success" : "error";
+        }
+
+        node localStart "r"(x: 70, y: 110, width: 70, height: 44)
+        {
+            text = "t1";
+            tone = "read";
+        }
+
+        node localEnd "Last r"(x: 165, y: 110, width: 85, height: 44)
+        {
+            text = "t3";
+            tone = "read";
+        }
+
+        node retainedStart "holder.edge"(x: 120, y: 185, width: 120, height: 44)
+        {
+            text = "t2";
+            tone = "read";
+        }
+
+        node retainedEnd "Last edge"(x: 365, y: 185, width: 105, height: 44)
+        {
+            text = "t7";
+            tone = dropAt == 9 ? "success" : "error";
+        }
     }
+
+    ownerStart.right -> ownerEnd.left { mode = "straight"; tone = "owner"; }
+    localStart.right -> localEnd.left { mode = "straight"; tone = "read"; }
+    retainedStart.right -> retainedEnd.left { mode = "straight"; tone = dropAt == 9 ? "read" : "error"; }
+    localStart.bottom -> retainedStart.top { mode = "rounded"; tone = "read"; }
 }
 ```
 
@@ -51,34 +83,21 @@ diagram "Owning graph root"
     control scenario "Action": tabs
     {
         default = "0";
-        options = [{ label = "Live graph"; value = "0"; }, { label = "Move root"; value = "1"; }, { label = "Return only ref"; value = "2"; }, { label = "Drop with external borrow"; value = "3"; }];
+        options = [{ label = "Live graph"; value = "0"; }, { label = "Move root"; value = "1"; }, { label = "Return ref"; value = "2"; }, { label = "Drop with borrow"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }, { from = "previous"; to = "root"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }, { from = "n2"; to = "external"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }, { from = "n2"; to = "external"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "RingOwner"; text = "Owns Pool and nodes 1, 2, 3"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Borrow links"; text = "1 → 2 → 3 → 1"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Cycle allowed with proved lifetime"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Old owner"; text = "Moved"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "New owner"; text = "Same stable backing; obligations transferred"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Allowed if dependent references remain valid"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; title = "Local root"; text = "Not transferred"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Option<ref Node> does not own nodes"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Exit"; text = "Invalid borrowed return rejected"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "External borrow"; text = "Used later"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Root drop"; text = "Invalidates dependent backing"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Reject"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "root"; title = "RingOwner"; text = "Owns pool"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "One actual backing"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "result"; title = "Live graph"; text = "Non-owning cycle; one owner"; tone = "success"; width = 480; }] :
+        scenario == "1" ? [{ kind = "node"; id = "previous"; title = "Old root"; text = "Moved"; tone = "neutral"; width = 220; }, { kind = "node"; id = "root"; title = "New owner"; text = "Moved ownership; stable backing"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "One actual backing"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "result"; title = "Conditional move"; text = "Only if all dependencies remain valid"; tone = "success"; width = 480; }] :
+        scenario == "2" ? [{ kind = "node"; id = "root"; title = "RingOwner"; text = "Owns pool"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "One actual backing"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "external"; title = "Option<ref Node>"; text = "Borrow only; no owner transfer"; tone = "error"; width = 320; }, { kind = "node"; id = "result"; title = "Return rejected"; text = "Local backing cannot escape as a borrow"; tone = "error"; width = 480; }] :
+        [{ kind = "node"; id = "root"; title = "RingOwner"; text = "Owns pool"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "One actual backing"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "external"; title = "External borrow"; text = "Later use requires backing"; tone = "error"; width = 320; }, { kind = "node"; id = "result"; title = "Drop rejected"; text = "External dependency still usable"; tone = "error"; width = 480; }]);
     }
 }
 ```

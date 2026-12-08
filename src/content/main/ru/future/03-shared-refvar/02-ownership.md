@@ -12,28 +12,60 @@
 ```diagram cvis
 diagram "Последнее использование относится к значению"
 {
-    control scenario "Сценарий": tabs
+    control dropAt "Момент уничтожения владельца": tabs
     {
-        default = "0";
-        options = [{ label = "Drop после t7"; value = "0"; }, { label = "Drop в t4"; value = "1"; }];
+        default = 9;
+        options = [{ label = "t9"; value = 9; }, { label = "t4"; value = 4; }];
     }
 
-    column
+    canvas(width: 560, height: 250)
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "t1–t3"; text = "Локальный r"; tone = "read"; width = 540; },
-                { kind = "node"; title = "t2–t7"; text = "Копия holder.edge"; tone = "read"; width = 540; },
-                { kind = "node"; title = "t9"; text = "Owner drop"; tone = "success"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "t3"; text = "Локальное имя больше не используется"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "t4"; text = "Owner drop"; tone = "error"; width = 540; },
-                { kind = "node"; title = "t7"; text = "Сохранённый holder.edge ещё нужен — отклонить"; tone = "error"; width = 540; }
-            ]
-        );
+        text(x: 8, y: 5)
+        {
+            text = "Время →";
+        }
+
+        node ownerStart "x"(x: 20, y: 40, width: 70, height: 44)
+        {
+            text = "t0";
+            tone = "owner";
+        }
+
+        node ownerEnd "Drop"(x: dropAt == 9 ? 460 : 215, y: 40, width: 85, height: 44)
+        {
+            text = concat("t", dropAt);
+            tone = dropAt == 9 ? "success" : "error";
+        }
+
+        node localStart "r"(x: 70, y: 110, width: 70, height: 44)
+        {
+            text = "t1";
+            tone = "read";
+        }
+
+        node localEnd "Last r"(x: 165, y: 110, width: 85, height: 44)
+        {
+            text = "t3";
+            tone = "read";
+        }
+
+        node retainedStart "holder.edge"(x: 120, y: 185, width: 120, height: 44)
+        {
+            text = "t2";
+            tone = "read";
+        }
+
+        node retainedEnd "Last edge"(x: 365, y: 185, width: 105, height: 44)
+        {
+            text = "t7";
+            tone = dropAt == 9 ? "success" : "error";
+        }
     }
+
+    ownerStart.right -> ownerEnd.left { mode = "straight"; tone = "owner"; }
+    localStart.right -> localEnd.left { mode = "straight"; tone = "read"; }
+    retainedStart.right -> retainedEnd.left { mode = "straight"; tone = dropAt == 9 ? "read" : "error"; }
+    localStart.bottom -> retainedStart.top { mode = "rounded"; tone = "read"; }
 }
 ```
 
@@ -51,34 +83,21 @@ diagram "Владеющий корень графа"
     control scenario "Действие": tabs
     {
         default = "0";
-        options = [{ label = "Граф жив"; value = "0"; }, { label = "Перенести root"; value = "1"; }, { label = "Вернуть только ref"; value = "2"; }, { label = "Drop с внешней ссылкой"; value = "3"; }];
+        options = [{ label = "Живой граф"; value = "0"; }, { label = "Move корня"; value = "1"; }, { label = "Возврат ref"; value = "2"; }, { label = "Drop при borrow"; value = "3"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }, { from = "previous"; to = "root"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "2" ? [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }, { from = "n2"; to = "external"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "root"; to = "pool"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n1"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n2"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "pool"; to = "n3"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "n1"; to = "n2"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n2"; to = "n3"; fromSide = "right"; toSide = "left"; mode = "rounded"; }, { from = "n3"; to = "n1"; fromSide = "bottom"; toSide = "bottom"; mode = "rounded"; }, { from = "n2"; to = "external"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "RingOwner"; text = "Владеет Pool и узлами 1, 2, 3"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Borrow links"; text = "1 → 2 → 3 → 1"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Цикл допустим при доказанном lifetime"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Старый owner"; text = "Перемещён"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "Новый owner"; text = "Тот же стабильный backing; все обязанности переданы"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Допустимо, если зависимые ссылки остаются valid"; tone = "success"; width = 540; }
-            ] :
-            scenario == "2" ? [
-                { kind = "node"; title = "Локальный root"; text = "Не передан"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Option<ref Node> не владеет узлами"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Выход"; text = "Недействительный borrowed return отклоняется"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Внешний borrow"; text = "Будет использован позже"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Root drop"; text = "Инвалидирует зависимый backing"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Отклонить"; tone = "error"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "root"; title = "RingOwner"; text = "Владеет pool"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "Одно реальное хранение"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "result"; title = "Живой граф"; text = "Невладеющий цикл; один владелец"; tone = "success"; width = 480; }] :
+        scenario == "1" ? [{ kind = "node"; id = "previous"; title = "Старый корень"; text = "Moved"; tone = "neutral"; width = 220; }, { kind = "node"; id = "root"; title = "Новый владелец"; text = "Передано владение; стабильное хранение"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "Одно реальное хранение"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "result"; title = "Условный move"; text = "Только если все зависимости сохраняются"; tone = "success"; width = 480; }] :
+        scenario == "2" ? [{ kind = "node"; id = "root"; title = "RingOwner"; text = "Владеет pool"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "Одно реальное хранение"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "external"; title = "Option<ref Node>"; text = "Только borrow; владелец не передан"; tone = "error"; width = 320; }, { kind = "node"; id = "result"; title = "Возврат запрещён"; text = "Локальное хранение не может уйти как borrow"; tone = "error"; width = 480; }] :
+        [{ kind = "node"; id = "root"; title = "RingOwner"; text = "Владеет pool"; tone = "owner"; width = 270; }, { kind = "node"; id = "pool"; title = "Pool"; text = "Одно реальное хранение"; tone = "owner"; width = 230; }, { kind = "row"; gap = 36; children = [{ kind = "node"; id = "n1"; title = "Node 1"; text = "Next → 2"; tone = "read"; width = 125; }, { kind = "node"; id = "n2"; title = "Node 2"; text = "Next → 3"; tone = "read"; width = 125; }, { kind = "node"; id = "n3"; title = "Node 3"; text = "Next → 1"; tone = "read"; width = 125; }]; }, { kind = "node"; id = "external"; title = "Внешний borrow"; text = "Позднее использование требует хранения"; tone = "error"; width = 320; }, { kind = "node"; id = "result"; title = "Drop запрещён"; text = "Внешняя зависимость ещё используется"; tone = "error"; width = 480; }]);
     }
 }
 ```

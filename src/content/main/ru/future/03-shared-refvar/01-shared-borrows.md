@@ -29,30 +29,57 @@ diagram "Три ссылки, одно значение"
         visibleWhen = false;
     }
 
-    action first "first -= 20" when (health > -981)
+    action firstWrite "first -= 20" when health >= -980
     {
         health -= 20;
     }
 
-    action second "second += 5" when (health < 996)
+    action secondWrite "second += 5" when health <= 995
     {
         health += 5;
     }
 
-    action resetValues "Сброс"
+    action resetValue "Сброс"
     {
         reset health;
     }
 
     column
     {
-        gap = 12;
-        children = [
-            { kind = "row"; gap = 10; children = [{ kind = "node"; id = "borrow-0"; title = "first (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-1"; title = "second (refvar)"; text = concat(health); tone = "write"; width = 180; }, { kind = "node"; id = "borrow-2"; title = "reader (ref)"; text = concat(health); tone = "read"; width = 180; }]; },
-            { kind = "metric"; title = "health"; code = concat(health); width = 240; },
-            { kind = "text"; text = "reader видит изменения, но сам не записывает."; }
-        ];
+        gap = 36;
+
+        row
+        {
+            gap = 12;
+            children = [
+                { kind = "node"; id = "first"; title = "first"; text = "refvar"; tone = "write"; width = 155; action = "firstWrite"; },
+                { kind = "node"; id = "second"; title = "second"; text = "refvar"; tone = "write"; width = 155; action = "secondWrite"; },
+                { kind = "node"; id = "reader"; title = "reader"; text = "ref"; tone = "read"; width = 155; }
+            ];
+        }
+
+        node place
+        {
+            title = "health";
+            code = formatNumber(health);
+            text = "Одно живое место; одно значение";
+            tone = "owner";
+            width = 270;
+        }
+
+        metric
+        {
+            title = "Значение через reader";
+            code = formatNumber(health);
+            width = 270;
+        }
+
+        text "Оба изменяемых пути изменяют одно значение. Reader не может писать. Только последовательная модель.";
     }
+
+    first.bottom -> place.top { tone = "write"; }
+    second.bottom -> place.top { tone = "write"; }
+    reader.bottom -> place.top { tone = "read"; }
 }
 ```
 
@@ -97,29 +124,19 @@ diagram "Изменение против инвалидирования"
     control scenario "Операция": tabs
     {
         default = "0";
-        options = [{ label = "Stable write"; value = "0"; }, { label = "Reallocate"; value = "1"; }, { label = "Последнее использование прошло"; value = "2"; }];
+        options = [{ label = "Стабильная запись"; value = "0"; }, { label = "Перевыделение"; value = "1"; }, { label = "После последнего использования"; value = "2"; }];
     }
+
+    edges = (scenario == "0" ? [{ from = "borrow"; to = "old"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "old"; to = "new"; fromSide = "right"; toSide = "left"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "borrow"; to = "old"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "old"; to = "result"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "old"; to = "new"; fromSide = "right"; toSide = "left"; mode = "rounded"; }]);
 
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "Borrow"; text = "refvar на живой слот"; tone = "write"; width = 540; },
-                { kind = "node"; title = "Операция"; text = "Меняется скаляр, слот остаётся живым"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Последующее использование допустимо при прочих доказательствах"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Borrow"; text = "Ссылка на старый backing"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Операция"; text = "Старая allocation заканчивается"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Позднее использование запрещено"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Borrow"; text = "Ни одной живой копии больше нет (доказано)"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "Операция"; text = "Переразмещение"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Результат"; text = "Не блокируется этой ссылкой"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "borrow"; title = "refvar hp"; text = "Storage S1 · epoch 1"; tone = "read"; width = 250; }, { kind = "row"; gap = 42; children = [{ kind = "node"; id = "old"; title = "S1 / epoch 1"; text = "Health: 90 · Live"; tone = "owner"; width = 230; }, { kind = "node"; id = "new"; title = "Следующее обращение"; text = "То же живое место"; tone = "success"; width = 230; }]; }] :
+        scenario == "1" ? [{ kind = "node"; id = "borrow"; title = "refvar hp"; text = "Storage S1 · epoch 1"; tone = "read"; width = 250; }, { kind = "row"; gap = 42; children = [{ kind = "node"; id = "old"; title = "S1 / epoch 1"; text = "Недействителен"; tone = "error"; width = 230; }, { kind = "node"; id = "new"; title = "S2 / epoch 2"; text = "Новое хранение, не прежний origin"; tone = "owner"; width = 230; }]; }, { kind = "node"; id = "result"; title = "Отказ"; text = "Позднее обращение зависит от истёкшего S1"; tone = "error"; width = 420; }] :
+        [{ kind = "node"; id = "borrow"; title = "refvar hp"; text = "Все сохранённые копии доказанно не используются"; tone = "neutral"; width = 380; }, { kind = "row"; gap = 42; children = [{ kind = "node"; id = "old"; title = "S1 / epoch 1"; text = "Перемещено"; tone = "neutral"; width = 230; }, { kind = "node"; id = "new"; title = "S2 / epoch 2"; text = "Новое хранение"; tone = "owner"; width = 230; }]; }, { kind = "node"; id = "result"; title = "Этот borrow не препятствует"; text = "Остальные проверки владения и lifetime сохраняются"; tone = "success"; width = 450; }]);
     }
 }
 ```

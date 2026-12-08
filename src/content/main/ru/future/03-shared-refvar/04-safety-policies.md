@@ -24,25 +24,16 @@ diagram "Отложенная инициализация"
         options = [{ label = "Обе ветви"; value = "0"; }, { label = "Только if"; value = "1"; }, { label = "Option.None"; value = "2"; }];
     }
 
+    edges = (scenario == "0" ? [{ from = "start"; to = "yes"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "start"; to = "no"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "yes"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "no"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "join"; to = "publish"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        scenario == "1" ? [{ from = "start"; to = "yes"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "start"; to = "no"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "yes"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "no"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "join"; to = "publish"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }] :
+        [{ from = "start"; to = "join"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }, { from = "join"; to = "publish"; fromSide = "bottom"; toSide = "top"; mode = "rounded"; }]);
+
     column
     {
-        gap = 12;
-        children = (
-            scenario == "0" ? [
-                { kind = "node"; title = "Создание"; text = "Обязательная связь ещё не задана"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "if / else"; text = "На каждой ветви задаётся допустимый borrow"; tone = "write"; width = 540; },
-                { kind = "node"; title = "Публикация"; text = "Допустима после доказательства полной инициализации"; tone = "success"; width = 540; }
-            ] :
-            scenario == "1" ? [
-                { kind = "node"; title = "Создание"; text = "Поле ещё не задано"; tone = "neutral"; width = 540; },
-                { kind = "node"; title = "Join"; text = "На одной ветви связь отсутствует"; tone = "error"; width = 540; },
-                { kind = "node"; title = "Read / return"; text = "Отклонить, даже внутри unbound"; tone = "error"; width = 540; }
-            ] :
-            [
-                { kind = "node"; title = "Optional field"; text = "Полностью инициализированное отсутствие"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Смысл"; text = "Не равно uninitialized nonnullable reference"; tone = "success"; width = 540; }
-            ]
-        );
+        gap = 22;
+        children = (scenario == "0" ? [{ kind = "node"; id = "start"; title = "unbound"; text = "Обязательная ссылка не инициализирована"; tone = "neutral"; width = 330; }, { kind = "row"; gap = 64; children = [{ kind = "node"; id = "yes"; title = "if"; text = "InitRef"; tone = "write"; width = 190; }, { kind = "node"; id = "no"; title = "else"; text = "InitRef"; tone = "write"; width = 190; }]; }, { kind = "node"; id = "join"; title = "Join"; text = "InitRef"; tone = "success"; width = 220; }, { kind = "node"; id = "publish"; title = "Чтение / публикация"; text = "Остальные обязательные доказательства сохраняются"; tone = "success"; width = 450; }] :
+        scenario == "1" ? [{ kind = "node"; id = "start"; title = "unbound"; text = "Обязательная ссылка не инициализирована"; tone = "neutral"; width = 330; }, { kind = "row"; gap = 64; children = [{ kind = "node"; id = "yes"; title = "if"; text = "InitRef"; tone = "write"; width = 190; }, { kind = "node"; id = "no"; title = "else"; text = "UninitRef"; tone = "error"; width = 190; }]; }, { kind = "node"; id = "join"; title = "Join"; text = "MaybeInitRef"; tone = "error"; width = 220; }, { kind = "node"; id = "publish"; title = "Чтение / публикация запрещены"; text = "На одном достижимом пути нет инициализации"; tone = "error"; width = 450; }] :
+        [{ kind = "node"; id = "start"; title = "Option<ref Node>"; text = "None"; tone = "read"; width = 330; }, { kind = "node"; id = "join"; title = "Инициализированное optional-значение"; text = "Live"; tone = "success"; width = 330; }, { kind = "node"; id = "publish"; title = "Обычное допустимое отсутствие"; text = "Не неинициализированный nonnullable ref"; tone = "success"; width = 450; }]);
     }
 }
 ```
