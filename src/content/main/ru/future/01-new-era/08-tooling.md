@@ -114,12 +114,52 @@ diagram "Эффективное представление"
 ```
 
 
-Отдельная расширенная панель с этапами фильтра, причинами исключения, результирующим pack и layout — второй вариант, полезный, но не обязательный для MVP. Источник сведений — реальные символы компилятора и target layout, не независимое вычисление в редакторе. Навигация ведёт к существующим декларациям и происхождению, не выдуманным позициям. Поддержка разных клиентов LSP требует fallback; private данные из пакета не раскрываются без права доступа.
+Отдельная расширенная панель с этапами фильтра, причинами исключения, результирующим pack и layout — второй вариант, полезный, но не обязательный для MVP. Источник сведений — реальные символы компилятора и target layout, не независимое вычисление в редакторе. Навигация ведёт к существующим декларациям и происхождению, не выдуманным позициям. Поддержка разных клиентов LSP требует fallback; Q45 разрешает полные метаданные доступного типа, включая private-поля; недоступные типы по ссылкам не раскрываются.
 
 [История выбора интерфейса](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/19%20-%20Type%20Expansion%20View.md).
+
+### Отбрасывание устаревших результатов
+
+То же правило действует при смене target или версии пакета. Инспекция не инициирует регистрацию runtime reflection.
+
+```diagram cvis
+diagram "Снимок компилятора и ответ IDE"
+{
+    control scenario "Событие": steps
+    {
+        default = "0";
+        options = [{ label = "Запрос"; value = "0"; }, { label = "Изменение"; value = "1"; }, { label = "Старый ответ"; value = "2"; }, { label = "Актуальный ответ"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Компилятор"; text = "Снимок S1 · target T1 · пакет P1"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Ожидает фактическую структуру и layout"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Компилятор"; text = "Снимок S2 · target T1 · пакет P1"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Запрос S1 устарел"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Ответ"; text = "S1 · T1 · P1"; tone = "neutral"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Отбрасывает старые сведения и offsets"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Ответ"; text = "S2 · T1 · P1"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Показывает факты; неизвестный layout не угадывается"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Что дальше
 
 Эти главы описывают пользовательскую задумку. Они не заменяют INC и не утверждают, что 0.0.22 уже доступна. Следующий шаг — сверить примеры и ограничения с полными источниками, восстановить отдельные требования и согласовать открытые формы синтаксиса. [К началу New Era](index.md).
 
 **Источники проекта:** [Type Expansion View](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Type%20Expansion%20View.md).
+
+[Реестр авторских решений Q81–Q108](https://github.com/IgorShaposhnikov/Cvolo002123/blob/598979c1f6a52e1385f5fd57bac23fcb4b1f3b07/0.0.22/Detailed-Review/AUTHOR-AGREED-Q81-Q108-RU.md).

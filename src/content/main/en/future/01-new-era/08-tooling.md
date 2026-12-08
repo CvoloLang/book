@@ -113,12 +113,52 @@ diagram "Effective representation"
 ```
 
 
-A separate advanced panel showing filter stages, exclusion reasons, resulting pack and layout is a useful second option, not a mandatory MVP. Real compiler symbols and target layout supply the facts, not independent editor calculations. Navigation targets actual declarations and origins, never fabricated locations. LSP clients need appropriate fallbacks; inaccessible package-private information must not be disclosed.
+A separate advanced panel showing filter stages, exclusion reasons, resulting pack and layout is a useful second option, not a mandatory MVP. Real compiler symbols and target layout supply the facts, not independent editor calculations. Navigation targets actual declarations and origins, never fabricated locations. LSP clients need appropriate fallbacks; Q45 permits full metadata of accessible types, including private fields; linked inaccessible types must not be disclosed.
 
 [Design rationale (RU)](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/19%20-%20Type%20Expansion%20View.md).
+
+### Rejecting stale inspection results
+
+The same rule applies when the target or package revision changes. Inspection never triggers runtime reflection registration.
+
+```diagram cvis
+diagram "Compiler snapshot and IDE response"
+{
+    control scenario "Event": steps
+    {
+        default = "0";
+        options = [{ label = "Request"; value = "0"; }, { label = "Edit"; value = "1"; }, { label = "Old response"; value = "2"; }, { label = "Current response"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Compiler"; text = "Snapshot S1 · target T1 · package P1"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Wait for authoritative shape and layout"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Compiler"; text = "Snapshot S2 · target T1 · package P1"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "S1 request obsolete"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Response"; text = "S1 · T1 · P1"; tone = "neutral"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Discard stale facts; do not render old offsets"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Response"; text = "S2 · T1 · P1"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IDE"; text = "Render actual facts; unknown layout stays unknown"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## What's next
 
 These chapters preserve the intended user-facing design. They neither replace INCs nor claim 0.0.22 is available. The next step is to compare examples and limits with full sources, recover individual requirements and approve open syntax choices. [Back to New Era](index.md).
 
 **Design sources:** [Type Expansion View](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Type%20Expansion%20View.md).
+
+[Author decision record Q81–Q108](https://github.com/IgorShaposhnikov/Cvolo002123/blob/598979c1f6a52e1385f5fd57bac23fcb4b1f3b07/0.0.22/Detailed-Review/AUTHOR-AGREED-Q81-Q108-RU.md).

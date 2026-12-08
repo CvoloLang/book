@@ -12,7 +12,7 @@ var size = typeof<Player>().Size;
 var count = typeof<Player>().Fields.Length;
 ```
 
-This is candidate syntax: the historically inspected typeof(T) produces Type, while sizeof<T>(), alignof<T>(), offsetof<T>(Member) already provide layout information. A richer static descriptor identifies types and real fields, names, attributes, origins and accessibility; size and offset are known only for a resolved layout on the active target. A merged embed slot appears once. An open generic need not have a concrete size. A descriptor is not runtime FieldInfo and does not grant private access.
+The distinct static typeof<T>() form is approved: the historically inspected typeof(T) produces Type, while sizeof<T>(), alignof<T>(), offsetof<T>(Member) already provide layout information. A richer static descriptor identifies types and real fields, names, attributes, origins and accessibility; size and offset are known only for a resolved layout on the active target. A merged embed slot appears once. An open generic need not have a concrete size. A descriptor is not runtime FieldInfo and does not grant private access.
 
 ## From description to concrete type
 
@@ -55,7 +55,7 @@ alias ..SerializableFields<T> = typeof<T>().Fields
 alias PlayerDto = Dto<..SerializableFields<Player>>;
 ```
 
-Reflection API forms (typeof<T>(), Where, HasAttribute, ToPack) are candidates. Serializable is a user-defined marker in this example, not an automatic serializer. Obtain accessible descriptors, select marked fields, convert to a named pack, and expand. PlayerDto becomes the ordinary specialization Dto<Id: uint, Name: string, Current: int, Maximum: int>. SessionToken is excluded.
+The static typeof<T>() form and explicit ToPack() semantics are approved; exact collection and selector signatures remain candidates. Serializable is a user-defined marker in this example, not an automatic serializer. Obtain full metadata of an accessible type, select marked fields, convert to a named pack, and expand. PlayerDto becomes the ordinary specialization Dto<Id: uint, Name: string, Current: int, Maximum: int>. SessionToken is excluded.
 
 ```diagram cvis
 diagram "From Player to PlayerDto"
@@ -96,6 +96,44 @@ The new type does not automatically inherit methods, constructors, nominal evide
 
 Named packs could also support Pick/Omit or Partial and exploratory structure-of-arrays (SoA) designs, but operation sets and FieldSpec remain open. SoA cannot supply an ordinary ref to a struct scattered across separate arrays; borrowing, length and lifetime remain ordinary responsibilities.
 
+### Grouped field conversion
+
+Q84–86 require explicit conversion. This is a conceptual selector model; its exact result syntax remains a gate.
+
+```diagram cvis
+diagram "Grouped fields to an ordinary pack"
+{
+    control scenario "Conversion": steps
+    {
+        default = "0";
+        options = [{ label = "Descriptors"; value = "0"; }, { label = "ToPack()"; value = "1"; }, { label = "Explicit selector"; value = "2"; }, { label = "Duplicate selector"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Logical paths"; text = "Current.Health · Maximum.Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Identity"; text = "Two distinct slots; both int"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Default mapping"; text = "Grouped paths cannot be ordinary labels"; tone = "neutral"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "No silent flattening, even for one grouped field"; tone = "error"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Selected entries"; text = "CurrentHealth: int · MaximumHealth: int"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Destination"; text = "Fresh fields; no values or attributes transferred"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Selected entries"; text = "Health: int · Health: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Rejected"; text = "Duplicate label; no first/last winner"; tone = "error"; width = 540; }
+            ]
+        );
+    }
+}
+```
+
 ## Explicit runtime reflection
 
 ```cvolo
@@ -117,7 +155,7 @@ var name = Console.ReadLine();
 int? result = Reflection.ReadField<Player, int>(ref player, name);
 ```
 
-Typed reads are candidates: wrong exact type, missing or inaccessible field yields None or a defined error. A resource field cannot be silently copied; borrowing/writing requires lifetime, capabilities and access checks. Metadata does not grant private access, arbitrary invocation, boxing or the ability to form a static type from a string. Runtime schemas use dynamic data or precompiled choices. No JIT or Reflection.Emit is implied.
+Lookup returns Option; typed value operations return Result for type, owner or restriction failures. Exact signatures remain candidates. A resource field cannot be silently copied; borrowing/writing requires lifetime, capabilities and access checks. Reflection can bypass ordinary visibility subject to ReflectionRestriction and all ownership/lifetime rules; it does not grant arbitrary invocation, boxing or static type generation from a string. Runtime schemas use dynamic data or precompiled choices. No JIT or Reflection.Emit is implied.
 
 ## Three representations of information
 
@@ -131,11 +169,11 @@ The existing Type contains id and name but does not itself enumerate all fields.
 
 A Field descriptor identifies a concrete slot of its owner, not merely the type of a field with a particular name. ToPack deliberately changes the meaning: future members acquire their own identity and layout. A merged embed slot has one descriptor and potentially multiple origins. Independently hidden fields retain distinct identities without becoming accessible to outside code.
 
-Name, count and size may materialize as scalar constants without a full runtime table. That does not permit storing an arbitrary static descriptor in a runtime variable. Initial coverage is types and fields; parameters, methods, union variants, enum constants and attributes need category-specific rules. The typeof spelling, local static bindings and descriptor-sequence representation remain open.
+Name, count and size may materialize as scalar constants without a full runtime table. That does not permit storing an arbitrary static descriptor in a runtime variable. Initial coverage is types and fields; parameters, methods, union variants, enum constants and attributes need category-specific rules. Ordinary val/var static bindings are approved; exact sequence representation remains open.
 
 ## An inspector with typed reads
 
-Suppose a Player has accessible int Health=80 and uint Id=42, and hidden int Secret. This is a separate teaching model, not a replacement declaration for the preceding Player. The inspector requests int through the candidate ReadField API. Select a field name:
+Suppose a Player has accessible int Health=80 and uint Id=42, and private int Secret with ReflectionRestriction(Read). This is a separate teaching model, not a replacement declaration for the preceding Player. The inspector requests int through the candidate ReadField API. Select a field name:
 
 
 ```diagram cvis
@@ -154,20 +192,20 @@ diagram "Runtime field lookup"
             scenario == "0" ? [
                 { kind = "node"; title = "Request"; text = "ReadField<Player, int>(ref player, name)"; tone = "read"; width = 540; },
                 { kind = "node"; title = "Field"; text = "int Health = 80"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Result"; text = "Some(80) when Copy is legal"; tone = "success"; width = 540; }
+                { kind = "node"; title = "Result"; text = "Result.Ok(80) when Copy is legal"; tone = "success"; width = 540; }
             ] :
             scenario == "1" ? [
                 { kind = "node"; title = "Request"; text = "Expected int"; tone = "read"; width = 540; },
                 { kind = "node"; title = "Field"; text = "uint Id = 42"; tone = "owner"; width = 540; },
-                { kind = "node"; title = "Result"; text = "None / exact-type error"; tone = "error"; width = 540; }
+                { kind = "node"; title = "Result"; text = "Result: exact-type error"; tone = "error"; width = 540; }
             ] :
             scenario == "2" ? [
-                { kind = "node"; title = "Request"; text = "External context without access"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Result"; text = "None / access error; value not displayed"; tone = "error"; width = 540; }
+                { kind = "node"; title = "Request"; text = "ReflectionRestriction(Read)"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Result: read restriction; value not displayed"; tone = "error"; width = 540; }
             ] :
             [
                 { kind = "node"; title = "Request"; text = "Field absent"; tone = "read"; width = 540; },
-                { kind = "node"; title = "Result"; text = "None / missing-field error"; tone = "error"; width = 540; }
+                { kind = "node"; title = "Result"; text = "Option.None"; tone = "error"; width = 540; }
             ]
         );
     }
@@ -175,7 +213,7 @@ diagram "Runtime field lookup"
 ```
 
 
-Some/None describe a possible contract, not a finalized choice of Option/Result. Runtime metadata grants no more authority than ordinary access. Resource reads cannot secretly copy an owner. Reference returns require a lifetime tied to the actual owner; writes require a valid mutable receiver and legal lifecycle transitions. Union access requires an active-variant check. Disclosure of hidden metadata names is a separate open policy.
+Q45/Q89–93 distinguish metadata lookup (Option) from typed value operations (Result). Full metadata of accessible types includes private members, but ReflectionRestriction and ordinary ownership, lifetime, borrow and representation safety still apply. Resource reads cannot secretly copy an owner. Reference returns require proven provenance and lifetime; union access requires the active variant.
 
 Tables should be emitted explicitly for requested or registered types, not every object. Registration of closed generic types, linker retention, table lifetime/immutability and ABI remain open. A single 32-bit Type.id hash cannot prove type equality, nor can equal display names. Lookup cost and binary size require measurement rather than promises of zero or necessarily high overhead.
 
@@ -188,3 +226,5 @@ Design rationale: [Compile-time Reflection](https://github.com/IgorShaposhnikov/
 Next: [guarantees and static evaluation](06-guarantees.md).
 
 **Design sources:** [Compile-time Reflection Core](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compile-time%20Reflection%20Core.md) · [Reflection Pack Transformations](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Reflection%20Pack%20Transformations.md) · [Runtime Reflection](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Runtime%20Reflection.md).
+
+[Author decision record Q81–Q108](https://github.com/IgorShaposhnikov/Cvolo002123/blob/598979c1f6a52e1385f5fd57bac23fcb4b1f3b07/0.0.22/Detailed-Review/AUTHOR-AGREED-Q81-Q108-RU.md).

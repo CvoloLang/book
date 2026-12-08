@@ -13,7 +13,7 @@ struct Pair<T>
     public T Second;
 }
 
-Pair<T> Duplicate<T>(T value) where T : CopyType
+Pair<T> Duplicate<T>(T value) where typeof<T>().IsCopyType
 {
     return Pair<T>
     {
@@ -23,7 +23,7 @@ Pair<T> Duplicate<T>(T value) where T : CopyType
 }
 ```
 
-CopyType is a candidate compiler-recognized constraint, with IsCopyType<T>() as an alternative. It expresses the existing Copy/Resource Move classification. Positive compiler-proven Copy evidence is required, not merely the absence of known Resource Move classification. If T cannot be copied the algorithm is ineligible. Copy does not mean safe bitwise copying, raw serialization or thread safety. sizeof<T>() <= 64 is a layout fact, not proof of native ABI correctness. GPU/FFI also requires field formats, offsets, stride, endian and matching ABI.
+Q99 approves typeof<T>().IsCopyType as the canonical compiler property. A satisfied recognized constraint supplies positive Copy evidence; a user bool does not. Copy does not imply bitwise copying, raw serialization, FFI validity or thread safety.
 
 ## Logical combinations
 
@@ -67,7 +67,7 @@ diagram "Generic body guarantees"
 
 ```cvolo
 alias NetworkData<T> = where
-    IsCopyType<T>() && sizeof<T>() <= 1024;
+    typeof<T>().IsCopyType && sizeof<T>() <= 1024;
 
 alias NetworkEntity<T> = where
     T : IIdentity && NetworkData<T>;
@@ -76,24 +76,24 @@ alias NetworkEntity<T> = where
 Where templates are candidates: they must transport evidence, not merely a boolean. Ordinary predicates may reject a type but cannot create safety evidence. Thread capabilities and a general concurrency model are deferred.
 
 ```cvolo
-struct Storage<..N> where ..N : CopyType
+struct Storage<..N> where ..N : Copyable
 {
     public ..N;
 }
 ```
 
-Both where ..N : CopyType and where N : CopyType are being considered. Every entry must satisfy the requirement, not merely one. Empty packs satisfy a universal condition but still need a valid effective declaration. With OR each entry may satisfy a different branch.
+Q102 distinguishes where N : Copyable (scalar) from where ..N : Copyable (every pack entry). Copyable is an illustrative ordinary contract, not the builtin Copy property. Empty packs satisfy universal requirements but not necessarily declaration legality.
 
 ## Static loop expansion
 
 ```cvolo
-foreach (var field in ..Fields)
+foreach (val field in fields)
 {
     writer.Write(field.Get(ref value));
 }
 ```
 
-Fields is a proposed static descriptor sequence. For Id, Name and Health the model yields three concrete runtime writer.Write calls. Ordinary foreach remains a runtime loop. The compiler does not execute writer effects.
+fields is a static descriptor sequence; the semantic domain determines expansion. For Id, Name and Health the model yields three concrete runtime writer.Write calls. Ordinary foreach remains a runtime loop. The compiler does not execute writer effects.
 
 ```diagram cvis
 diagram "Static loop"
@@ -124,14 +124,52 @@ diagram "Static loop"
 }
 ```
 
-Val is not a compile-time qualifier. No mandatory comptime marker is needed for already static alias/where contexts. Start with restricted deterministic expressions and filters, then investigate reusable functions. Exact marker, captures, arithmetic, limits and break/continue/return/defer remain open. Network, files, clocks and arbitrary runtime effects must not run implicitly. A runtime value cannot become a static pack argument.
+Val is not a phase qualifier. Q95 approves restricted deterministic evaluation, filters and simple reusable helpers; general CTFE remains future scope. Q96–98 approve ordinary foreach, break, continue, return and defer. Exact helper vocabulary and lowering remain gates. No hidden runtime effects during compilation.
+
+### Runtime control in a static expansion
+
+The model places the branch before writing Name, after activating its local defer. Every path preserves ordinary cleanup; the static shape is unchanged.
+
+```diagram cvis
+diagram "Static foreach: runtime control flow"
+{
+    control scenario "Execution": steps
+    {
+        default = "0";
+        options = [{ label = "Normal"; value = "0"; }, { label = "Continue at Name"; value = "1"; }, { label = "Break at Name"; value = "2"; }, { label = "Return at Name"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Each executed iteration enters and exits its scope"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effects"; text = "Write Id, Name, Health; each activated defer runs"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Name skips remaining body; its activated defer runs"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effects"; text = "Write Id, Health; normal cleanup"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Id → Name"; text = "Name scope exits; Health never executes"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effects"; text = "Write Id; no Health defer activation"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Id → Name → function exit"; text = "Ordinary return staging and scope cleanup (P02)"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Effects"; text = "No Health execution; enclosing scopes exit normally"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## A reusable constraint as part of a library contract
 
 
 ```cvolo
 alias NetworkData<T> = where
-    IsCopyType<T>() && sizeof<T>() <= 1024;
+    typeof<T>().IsCopyType && sizeof<T>() <= 1024;
 
 alias NetworkEntity<T> = where
     T : IIdentity && NetworkData<T>;
@@ -163,12 +201,12 @@ diagram "Checking every entry"
         children = (
             scenario == "0" ? [
                 { kind = "node"; title = "Entries"; text = "X: int · Y: int"; tone = "read"; width = 540; },
-                { kind = "node"; title = "CopyType"; text = "Both satisfy"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Copy evidence"; text = "Both satisfy"; tone = "success"; width = 540; },
                 { kind = "node"; title = "Result"; text = "Valid subject to ordinary rules"; tone = "owner"; width = 540; }
             ] :
             scenario == "1" ? [
                 { kind = "node"; title = "Entries"; text = "Id: int · Image: owning Texture"; tone = "read"; width = 540; },
-                { kind = "node"; title = "CopyType"; text = "Image is not copyable"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Copy evidence"; text = "Image is not copyable"; tone = "error"; width = 540; },
                 { kind = "node"; title = "Result"; text = "Specialization rejected"; tone = "error"; width = 540; }
             ] :
             [
@@ -238,10 +276,12 @@ diagram "Evaluation phases"
 ```
 
 
-No hidden HTTP, clocks, files or mutable runtime globals during compilation. Layout uses the target, not the host platform. Static foreach expands operations without executing runtime effects; break/continue/return/defer semantics need separate agreement. No general AST macro or full evaluator without demonstrated need.
+No hidden runtime effects during compilation. Static foreach expands concrete operations into the ordinary CFG; Q97–98 preserve control flow and P02 cleanup. Full CTFE and AST macros are outside initial scope.
 
 Design rationale: [Capabilities](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/17%20-%20Compiler%20Capabilities%20and%20Constraint%20Templates.md), [Static Evaluation](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/18%20-%20Compile-time%20Evaluation%20and%20Static%20Iteration.md).
 
 Next: [custom collections](07-collections.md).
 
 **Design sources:** [Compiler Capabilities and Constraint Templates](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compiler%20Capabilities%20and%20Constraint%20Templates.md) · [Compile-time Evaluation and Static Iteration](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compile-time%20Evaluation%20and%20Static%20Iteration.md).
+
+[Author decision record Q81–Q108](https://github.com/IgorShaposhnikov/Cvolo002123/blob/598979c1f6a52e1385f5fd57bac23fcb4b1f3b07/0.0.22/Detailed-Review/AUTHOR-AGREED-Q81-Q108-RU.md).

@@ -13,7 +13,7 @@ struct Pair<T>
     public T Second;
 }
 
-Pair<T> Duplicate<T>(T value) where T : CopyType
+Pair<T> Duplicate<T>(T value) where typeof<T>().IsCopyType
 {
     return Pair<T>
     {
@@ -23,7 +23,7 @@ Pair<T> Duplicate<T>(T value) where T : CopyType
 }
 ```
 
-CopyType — кандидат специального ограничения, альтернатива IsCopyType<T>(). Оно выражает уже существующую классификацию Copy/Resource Move. Нужна положительная гарантия Copy от компилятора, а не просто отсутствие установленного Resource Move. Если T нельзя копировать, такой алгоритм не подходит. Copy не означает безопасное побитовое копирование, сериализацию сырых байтов или потокобезопасность. `sizeof<T>() <= 64` — факт о layout, не доказательство корректности нативного ABI. Для GPU/FFI нужны также форматы полей, смещения, stride, endian и согласованный ABI.
+Q99 утверждает typeof<T>().IsCopyType как каноническое свойство компилятора. Выполненное распознанное ограничение даёт положительное доказательство Copy; пользовательский bool не даёт. Copy не означает побитовое копирование, сырую сериализацию, FFI или потокобезопасность.
 
 ## Логические комбинации
 
@@ -67,7 +67,7 @@ diagram "Гарантии в generic теле"
 
 ```cvolo
 alias NetworkData<T> = where
-    IsCopyType<T>() && sizeof<T>() <= 1024;
+    typeof<T>().IsCopyType && sizeof<T>() <= 1024;
 
 alias NetworkEntity<T> = where
     T : IIdentity && NetworkData<T>;
@@ -77,24 +77,24 @@ alias NetworkEntity<T> = where
 
 
 ```cvolo
-struct Storage<..N> where ..N : CopyType
+struct Storage<..N> where ..N : Copyable
 {
     public ..N;
 }
 ```
 
-Обсуждаются обе записи where ..N : CopyType и where N : CopyType. Проверяется каждый элемент, не хотя бы один. Пустой пакет удовлетворяет универсальному условию, но итоговый тип всё равно должен быть допустим. Для OR в пакете каждая запись может удовлетворять своей ветви.
+Q102 различает where N : Copyable (один generic) и where ..N : Copyable (каждый элемент pack). Copyable — пример обычного контракта, не встроенное свойство Copy. Пустой pack удовлетворяет универсальному условию, но итоговое объявление проверяется отдельно.
 
 ## Статическое раскрытие цикла
 
 ```cvolo
-foreach (var field in ..Fields)
+foreach (val field in fields)
 {
     writer.Write(field.Get(ref value));
 }
 ```
 
-Fields — предполагаемая статическая последовательность дескрипторов. Для Id, Name, Health модель соответствует трём конкретным runtime вызовам writer.Write. Обычный foreach остаётся runtime циклом. Действия writer не исполняются компилятором.
+fields — статическая последовательность дескрипторов; раскрытие определяется семантической категорией. Для Id, Name, Health модель соответствует трём конкретным runtime вызовам writer.Write. Обычный foreach остаётся runtime циклом. Действия writer не исполняются компилятором.
 
 ```diagram cvis
 diagram "Статический цикл"
@@ -125,14 +125,52 @@ diagram "Статический цикл"
 }
 ```
 
-Val сам по себе не означает compile-time. Не требуется обязательный comptime в уже статическом контексте alias/where. Предлагается сначала ограниченное детерминированное вычисление выражений и фильтров, затем исследование повторно используемых функций; точный маркер, captures, арифметика, лимиты, break/continue/return/defer остаются открытыми. Сеть, файлы, часы и произвольные runtime effects не должны выполняться скрытно. Runtime значение не может стать аргументом статического пакета.
+Val не является признаком фазы. Q95 утверждает ограниченное детерминированное вычисление, фильтры и простые переиспользуемые функции; полный CTFE отложен. Q96–98 утверждают обычные foreach, break, continue, return и defer. Точный набор операций и lowering ещё проверяются. Никаких скрытых runtime-эффектов при компиляции.
+
+### Runtime-управление при статическом раскрытии
+
+В модели ветвление происходит перед записью Name, после активации локального defer. Каждый путь сохраняет обычную очистку; статическая форма не меняется.
+
+```diagram cvis
+diagram "Статический foreach: управление выполнением"
+{
+    control scenario "Выполнение": steps
+    {
+        default = "0";
+        options = [{ label = "Обычный проход"; value = "0"; }, { label = "Continue на Name"; value = "1"; }, { label = "Break на Name"; value = "2"; }, { label = "Return на Name"; value = "3"; }];
+    }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Каждая выполненная итерация имеет свою область"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Запись Id, Name, Health; все активированные defer"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Id → Name → Health"; text = "Остаток тела Name пропущен; активный defer выполнен"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Запись Id, Health; обычная очистка"; tone = "success"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "Id → Name"; text = "Выход из области Name; Health не выполняется"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Запись Id; defer для Health не активируется"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Id → Name → выход из функции"; text = "Обычная подготовка return и очистка областей (P02)"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Эффекты"; text = "Health не выполняется; выход из внешних областей"; tone = "success"; width = 540; }
+            ]
+        );
+    }
+}
+```
 
 ## Шаблон ограничений как часть контракта библиотеки
 
 
 ```cvolo
 alias NetworkData<T> = where
-    IsCopyType<T>() && sizeof<T>() <= 1024;
+    typeof<T>().IsCopyType && sizeof<T>() <= 1024;
 
 alias NetworkEntity<T> = where
     T : IIdentity && NetworkData<T>;
@@ -164,12 +202,12 @@ diagram "Проверка каждого элемента"
         children = (
             scenario == "0" ? [
                 { kind = "node"; title = "Элементы"; text = "X: int · Y: int"; tone = "read"; width = 540; },
-                { kind = "node"; title = "CopyType"; text = "Оба удовлетворяют"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Copy evidence"; text = "Оба удовлетворяют"; tone = "success"; width = 540; },
                 { kind = "node"; title = "Результат"; text = "Допустимо при прочих правилах"; tone = "owner"; width = 540; }
             ] :
             scenario == "1" ? [
                 { kind = "node"; title = "Элементы"; text = "Id: int · Image: owning Texture"; tone = "read"; width = 540; },
-                { kind = "node"; title = "CopyType"; text = "Image не копируемый"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Copy evidence"; text = "Image не копируемый"; tone = "error"; width = 540; },
                 { kind = "node"; title = "Результат"; text = "Специализация отклоняется"; tone = "error"; width = 540; }
             ] :
             [
@@ -239,10 +277,12 @@ diagram "Фазы вычисления"
 ```
 
 
-Никаких скрытых HTTP, часов, файлов или mutable runtime globals при компиляции. Layout рассчитывается для целевой, не хост-платформы. Статический foreach раскрывает операции, но не исполняет их runtime эффекты; поведение break/continue/return/defer нужно отдельно согласовать. Не вводим общий AST macro или полный evaluator без необходимости.
+Никаких скрытых runtime-эффектов при компиляции. Static foreach раскрывает конкретные операции в обычный CFG; Q97–98 сохраняют управление и очистку P02. Полный CTFE и AST macro вне начального scope.
 
 Пояснительные записки: [Capabilities](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/17%20-%20Compiler%20Capabilities%20and%20Constraint%20Templates.md), [Static Evaluation](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Rationale-RU/18%20-%20Compile-time%20Evaluation%20and%20Static%20Iteration.md).
 
 Далее: [пользовательские коллекции](07-collections.md).
 
 **Источники проекта:** [Compiler Capabilities and Constraint Templates](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compiler%20Capabilities%20and%20Constraint%20Templates.md) · [Compile-time Evaluation and Static Iteration](https://github.com/IgorShaposhnikov/Cvolo002123/blob/dc2d04b6b69362791c61c4035f76a4ea5430d6e3/0.0.22/Specifications/Inc%20-%20Compile-time%20Evaluation%20and%20Static%20Iteration.md).
+
+[Реестр авторских решений Q81–Q108](https://github.com/IgorShaposhnikov/Cvolo002123/blob/598979c1f6a52e1385f5fd57bac23fcb4b1f3b07/0.0.22/Detailed-Review/AUTHOR-AGREED-Q81-Q108-RU.md).
