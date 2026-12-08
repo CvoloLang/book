@@ -84,6 +84,48 @@ The operation finishes before the session in which it was performed. This is a n
 
 When execution leaves a loop body, the deferred action registered during that iteration also runs. When leaving both an inner and an outer block, the inner block's actions run first.
 
+```diagram cvis
+diagram "Reverse defer order"
+{
+    control stage "Step": steps
+    {
+        options = [{ label = "Register session close"; value = 0; }, { label = "Register operation finish"; value = 1; }, { label = "Work"; value = 2; }, { label = "Exit: finish operation"; value = 3; }, { label = "Exit: close session"; value = 4; }];
+        default = 0;
+    }
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 32;
+            group "Pending actions"
+            {
+                style = { padding = 8; fontSize = 14; };
+                column
+                {
+                    gap = 6;
+                    node "Finish operation" { code = "defer"; width = 200; height = 48; tone = stage >= 1 && stage < 3 ? "owner" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                    node "Close session" { code = "defer"; width = 200; height = 48; tone = stage < 4 ? "owner" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                }
+            }
+            group "Executed actions"
+            {
+                style = { padding = 8; fontSize = 14; };
+                column
+                {
+                    gap = 6;
+                    node { title = stage >= 3 ? "Finish operation" : "—"; width = 200; height = 48; tone = stage >= 3 ? "success" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                    node { title = stage >= 4 ? "Close session" : "—"; width = 200; height = 48; tone = stage >= 4 ? "success" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                }
+            }
+        }
+        text { width = 500; text = stage < 3 ? "Deferred actions have not executed yet." : "The last registered action executes first."; }
+    }
+}
+```
+
 ## Capturing Values
 
 In Cvolo, `defer` captures the values of external variables used as ordinary expressions at registration time. This matters if a variable changes before execution leaves the block:

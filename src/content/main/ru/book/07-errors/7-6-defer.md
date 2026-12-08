@@ -84,6 +84,48 @@ defer
 
 При выходе из тела цикла отложенное действие этой итерации также выполняется. Действия внутреннего блока выполняются раньше действий внешнего блока при выходе из обоих.
 
+```diagram cvis
+diagram "Обратный порядок defer"
+{
+    control stage "Шаг": steps
+    {
+        options = [{ label = "Регистрация закрытия сессии"; value = 0; }, { label = "Регистрация завершения операции"; value = 1; }, { label = "Работа"; value = 2; }, { label = "Выход: завершение операции"; value = 3; }, { label = "Выход: закрытие сессии"; value = 4; }];
+        default = 0;
+    }
+
+    column
+    {
+        width = 660;
+        gap = 12;
+        row
+        {
+            gap = 32;
+            group "Ожидающие действия"
+            {
+                style = { padding = 8; fontSize = 14; };
+                column
+                {
+                    gap = 6;
+                    node "Завершение операции" { code = "defer"; width = 200; height = 48; tone = stage >= 1 && stage < 3 ? "owner" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                    node "Закрытие сессии" { code = "defer"; width = 200; height = 48; tone = stage < 4 ? "owner" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                }
+            }
+            group "Выполненные действия"
+            {
+                style = { padding = 8; fontSize = 14; };
+                column
+                {
+                    gap = 6;
+                    node { title = stage >= 3 ? "Завершение операции" : "—"; width = 200; height = 48; tone = stage >= 3 ? "success" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                    node { title = stage >= 4 ? "Закрытие сессии" : "—"; width = 200; height = 48; tone = stage >= 4 ? "success" : "neutral"; style = { padding = 5; fontSize = 14; }; }
+                }
+            }
+        }
+        text { width = 500; text = stage < 3 ? "Действия ещё не выполняются." : "Последнее зарегистрированное действие выполняется первым."; }
+    }
+}
+```
+
 ## Захват значений
 
 В Cvolo `defer` захватывает значения внешних переменных, используемых как обычные выражения, в момент регистрации. Это важно, если переменная может измениться до выхода из блока:

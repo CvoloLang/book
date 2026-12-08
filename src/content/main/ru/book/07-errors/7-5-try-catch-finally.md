@@ -130,6 +130,36 @@ ApplySettings(120, 80);
 
 Нельзя передавать управление за пределы самого `finally` через `return` или выходящий из него `break`/`continue`. В текущей версии внутри `finally` также нельзя объявлять `defer`.
 
+```diagram cvis
+diagram "Путь выполнения try / catch / finally"
+{
+    control scenario "Входные данные" : tabs
+    {
+        options = [{ label = "(70, 80)"; value = 0; }, { label = "(120, 80)"; value = 1; }, { label = "(70, -5)"; value = 2; }];
+        default = 0;
+    }
+
+    edges = (scenario == 2 ? [{ from = "volume"; to = "brightness"; fromSide = "right"; toSide = "left"; arrow = true; gap = 2; tone = "success"; style = { strokeWidth = 2.5; }; }, { from = "brightness"; to = "handler"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; tone = "error"; style = { strokeWidth = 2.5; }; }, { from = "handler"; to = "cleanup"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; tone = "success"; style = { strokeWidth = 2.5; }; }] : [
+        { from = "volume"; to = (scenario == 1 ? "handler" : "brightness"); fromSide = "right"; toSide = scenario == 1 ? "top" : "left"; arrow = true; gap = 2; tone = scenario == 1 ? "error" : "success"; style = { strokeWidth = 2.5; }; },
+        { from = (scenario == 0 ? "brightness" : "handler"); to = "cleanup"; fromSide = "bottom"; toSide = "top"; arrow = true; gap = 2; tone = "success"; style = { strokeWidth = 2.5; }; }
+    ]);
+
+    column
+    {
+        width = 660;
+        gap = 44;
+        row
+        {
+            gap = 48;
+            node volume "try: volume" { code = scenario == 1 ? "Err" : "70"; width = 150; height = 58; tone = scenario == 1 ? "error" : "success"; style = { padding = 6; }; }
+            node brightness "try: brightness" { code = scenario == 1 ? "—" : (scenario == 2 ? "Err" : "80"); width = 150; height = 58; tone = scenario == 1 ? "neutral" : (scenario == 2 ? "error" : "success"); style = { padding = 6; }; }
+        }
+        node handler "catch" { code = scenario == 0 ? "—" : (scenario == 1 ? "AboveMaximum" : "BelowMinimum"); width = 180; height = 54; tone = scenario == 0 ? "neutral" : "error"; style = { padding = 6; }; }
+        node cleanup "finally" { text = "Проверка завершена"; width = 240; height = 54; tone = "success"; style = { padding = 6; }; }
+    }
+}
+```
+
 ## Что именно обрабатывает `try`?
 
 Конструкция предназначена для поддерживаемых компилятором операций с типом результата, например прямых вызовов в инициализации переменной внутри `try`. Она не перехватывает произвольные ошибки процессора, нарушения доступа к памяти или завершение процесса. Это не механизм исключений и не автоматическая передача ошибок из одной функции в другую.

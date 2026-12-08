@@ -67,6 +67,43 @@ Result<int, SettingError> ValidatePercent(int value)
 
 Возвращаемый тип показывает, что результат проверки содержит либо допустимый `int`, либо `SettingError`. При `0` функция возвращает успешный результат: нулевой уровень громкости допустим. При `120` возвращается ошибка `AboveMaximum`. Ошибка передаётся обычным возвращаемым значением, а не через исключение.
 
+```diagram cvis
+diagram "Проверка допустимого диапазона"
+{
+    control inputValue "value": number
+    {
+        min = -20;
+        max = 120;
+        default = 75;
+    }
+
+    val valid = (inputValue >= 0 && inputValue <= 100);
+
+    edges = [{ from = "call"; to = "resultValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = valid ? "success" : "error"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        row
+        {
+            gap = 48;
+            node call "ValidatePercent" { code = concat("(", inputValue, ")"); width = 158; height = 68; style = { padding = 6; }; }
+            group resultValue "Result<int, SettingError>"
+            {
+                style = { padding = 8; fontSize = 14; };
+                cells
+                {
+                    node "Вариант" { code = valid ? "Ok" : "Err"; width = 78; height = 54; tone = valid ? "success" : "error"; style = { padding = 5; }; }
+                    node "Данные" { code = valid ? formatNumber(inputValue) : (inputValue < 0 ? "BelowMinimum" : "AboveMaximum"); width = 150; height = 54; tone = valid ? "success" : "error"; style = { padding = 5; fontSize = 14; }; }
+                }
+            }
+        }
+        text "Допустимый диапазон: 0–100 включительно.";
+    }
+}
+```
+
 ## Обработка результата
 
 Для получения содержимого используем проверку вариантов объединения. Следующая функция может находиться рядом с `ValidatePercent` в программе с `using System;`:

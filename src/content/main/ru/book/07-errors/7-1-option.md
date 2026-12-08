@@ -98,6 +98,40 @@ int main()
 
 Выражение `coordinate is Some x` проверяет активный вариант и предоставляет значение типа `int` в переменной `x`. Обработка вариантов подробнее рассматривается в следующей статье.
 
+```diagram cvis
+diagram "Поиск координаты"
+{
+    control checkpoint "id": tabs
+    {
+        options = [{ label = "1"; value = 1; }, { label = "2"; value = 2; }, { label = "3"; value = 3; }];
+        default = 1;
+    }
+
+    edges = [{ from = "call"; to = "resultValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        row
+        {
+            gap = 48;
+            node call "FindCheckpointX" { code = concat("(", checkpoint, ")"); width = 174; height = 68; style = { padding = 6; }; }
+            group resultValue "int?"
+            {
+                style = { padding = 8; };
+                cells
+                {
+                    node "Вариант" { code = checkpoint == 3 ? "None" : "Some"; width = 92; height = 54; tone = "read"; style = { padding = 5; }; }
+                    node "Значение" { code = checkpoint == 3 ? "—" : (checkpoint == 1 ? "0" : "-20"); width = 92; height = 54; tone = checkpoint == 3 ? "neutral" : "success"; style = { padding = 5; }; }
+                }
+            }
+        }
+        text { width = 500; text = checkpoint == 3 ? "Точка отсутствует. None не содержит числа." : "Точка найдена. Даже 0 — полноценное значение."; }
+    }
+}
+```
+
 ## Изменение необязательного значения
 
 Как и для других типов, изменяемость переменной задаётся с помощью `var`. Например, игра может хранить идентификатор выбранной контрольной точки, а затем сбросить выбор:

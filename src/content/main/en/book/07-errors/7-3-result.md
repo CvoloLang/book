@@ -67,6 +67,43 @@ Result<int, SettingError> ValidatePercent(int value)
 
 The return type indicates that validation produces either a valid `int` or a `SettingError`. For `0`, the function returns a successful result because zero volume is valid. For `120`, it returns `AboveMaximum`. The error is returned as an ordinary value rather than thrown as an exception.
 
+```diagram cvis
+diagram "Validating the allowed range"
+{
+    control inputValue "value": number
+    {
+        min = -20;
+        max = 120;
+        default = 75;
+    }
+
+    val valid = (inputValue >= 0 && inputValue <= 100);
+
+    edges = [{ from = "call"; to = "resultValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; tone = valid ? "success" : "error"; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        row
+        {
+            gap = 48;
+            node call "ValidatePercent" { code = concat("(", inputValue, ")"); width = 158; height = 68; style = { padding = 6; }; }
+            group resultValue "Result<int, SettingError>"
+            {
+                style = { padding = 8; fontSize = 14; };
+                cells
+                {
+                    node "Variant" { code = valid ? "Ok" : "Err"; width = 78; height = 54; tone = valid ? "success" : "error"; style = { padding = 5; }; }
+                    node "Payload" { code = valid ? formatNumber(inputValue) : (inputValue < 0 ? "BelowMinimum" : "AboveMaximum"); width = 150; height = 54; tone = valid ? "success" : "error"; style = { padding = 5; fontSize = 14; }; }
+                }
+            }
+        }
+        text "Valid range: 0–100 inclusive.";
+    }
+}
+```
+
 ## Handling a Result
 
 Use union pattern matching to retrieve the payload. The following function can be placed alongside `ValidatePercent` in a program with `using System;`:

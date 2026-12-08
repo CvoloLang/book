@@ -98,6 +98,40 @@ The function's return type is `int?`, so the caller knows in advance that a resu
 
 The expression `coordinate is Some x` tests the active variant and makes its `int` payload available as `x`. The next article covers variant handling in more detail.
 
+```diagram cvis
+diagram "Finding a coordinate"
+{
+    control checkpoint "id": tabs
+    {
+        options = [{ label = "1"; value = 1; }, { label = "2"; value = 2; }, { label = "3"; value = 3; }];
+        default = 1;
+    }
+
+    edges = [{ from = "call"; to = "resultValue"; fromSide = "right"; toSide = "left"; arrow = true; gap = 3; style = { strokeWidth = 2.5; }; }];
+
+    column
+    {
+        width = 660;
+        gap = 10;
+        row
+        {
+            gap = 48;
+            node call "FindCheckpointX" { code = concat("(", checkpoint, ")"); width = 174; height = 68; style = { padding = 6; }; }
+            group resultValue "int?"
+            {
+                style = { padding = 8; };
+                cells
+                {
+                    node "Variant" { code = checkpoint == 3 ? "None" : "Some"; width = 92; height = 54; tone = "read"; style = { padding = 5; }; }
+                    node "Value" { code = checkpoint == 3 ? "—" : (checkpoint == 1 ? "0" : "-20"); width = 92; height = 54; tone = checkpoint == 3 ? "neutral" : "success"; style = { padding = 5; }; }
+                }
+            }
+        }
+        text { width = 500; text = checkpoint == 3 ? "Checkpoint missing. None carries no integer." : "Checkpoint found. Even 0 is a valid value."; }
+    }
+}
+```
+
 ## Updating an Optional Value
 
 As with other types, `var` controls whether the variable can be modified. For example, a game may store the identifier of a selected checkpoint and later clear the selection:
