@@ -57,120 +57,38 @@ alias PlayerDto = Dto<..SerializableFields<Player>>;
 
 Reflection API forms (typeof<T>(), Where, HasAttribute, ToPack) are candidates. Serializable is a user-defined marker in this example, not an automatic serializer. Obtain accessible descriptors, select marked fields, convert to a named pack, and expand. PlayerDto becomes the ordinary specialization Dto<Id: uint, Name: string, Current: int, Maximum: int>. SessionToken is excluded.
 
-```diagram
+```diagram cvis
+diagram "From Player to PlayerDto"
 {
-  "title": "From Player to PlayerDto",
-  "width": 660,
-  "controls": [
+    control scenario "Stage": steps
     {
-      "kind": "steps",
-      "id": "scenario",
-      "label": "Stage",
-      "options": [
-        {
-          "label": "Source type",
-          "value": "0"
-        },
-        {
-          "label": "Filter",
-          "value": "1"
-        },
-        {
-          "label": "Pack",
-          "value": "2"
-        },
-        {
-          "label": "Concrete DTO",
-          "value": "3"
-        }
-      ],
-      "default": "0",
-      "playback": {
-        "interval": 1500
-      }
+        default = "0";
+        options = [{ label = "Source type"; value = "0"; }, { label = "Filter"; value = "1"; }, { label = "Pack"; value = "2"; }, { label = "Concrete DTO"; value = "3"; }];
+        playback = { interval = 1500; };
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Player",
-            "text": "Id · Name · Current · Maximum · SessionToken",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Descriptors",
-            "text": "Origins, types and attributes",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Selected",
-            "text": "Id · Name · Current · Maximum",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Excluded",
-            "text": "SessionToken: no Serializable marker",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "SerializableFields<Player>",
-            "text": "Id: uint · Name: string · Current: int · Maximum: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Dto<..N>",
-            "text": "Expand ordinary fields",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "PlayerDto",
-            "text": "Id · Name · Current · Maximum",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Layout",
-            "text": "New slots; offsets calculated again",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Player"; text = "Id · Name · Current · Maximum · SessionToken"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Descriptors"; text = "Origins, types and attributes"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Selected"; text = "Id · Name · Current · Maximum"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Excluded"; text = "SessionToken: no Serializable marker"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "SerializableFields<Player>"; text = "Id: uint · Name: string · Current: int · Maximum: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Dto<..N>"; text = "Expand ordinary fields"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "PlayerDto"; text = "Id · Name · Current · Maximum"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Layout"; text = "New slots; offsets calculated again"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -220,123 +138,39 @@ Name, count and size may materialize as scalar constants without a full runtime 
 Suppose a Player has accessible int Health=80 and uint Id=42, and hidden int Secret. This is a separate teaching model, not a replacement declaration for the preceding Player. The inspector requests int through the candidate ReadField API. Select a field name:
 
 
-```diagram
+```diagram cvis
+diagram "Runtime field lookup"
 {
-  "title": "Runtime field lookup",
-  "width": 660,
-  "controls": [
+    control scenario "Name": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Name",
-      "default": "0",
-      "options": [
-        {
-          "label": "Health",
-          "value": "0"
-        },
-        {
-          "label": "Id",
-          "value": "1"
-        },
-        {
-          "label": "Secret",
-          "value": "2"
-        },
-        {
-          "label": "Unknown name",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Health"; value = "0"; }, { label = "Id"; value = "1"; }, { label = "Secret"; value = "2"; }, { label = "Unknown name"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Request",
-            "text": "ReadField<Player, int>(ref player, name)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Field",
-            "text": "int Health = 80",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Some(80) when Copy is legal",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Request",
-            "text": "Expected int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Field",
-            "text": "uint Id = 42",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "None / exact-type error",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Request",
-            "text": "External context without access",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "None / access error; value not displayed",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Request",
-            "text": "Field absent",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "None / missing-field error",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Request"; text = "ReadField<Player, int>(ref player, name)"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Field"; text = "int Health = 80"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Some(80) when Copy is legal"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Request"; text = "Expected int"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Field"; text = "uint Id = 42"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Result"; text = "None / exact-type error"; tone = "error"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Request"; text = "External context without access"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "None / access error; value not displayed"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Request"; text = "Field absent"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "None / missing-field error"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

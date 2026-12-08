@@ -56,89 +56,31 @@ union Error embed FileError, NetworkError
 
 This includes named source variants, not their payload fields. Repeated canonical origins coalesce; independently named alternatives do not collapse solely because payload types match. Dependent union operands (nested payload versus including alternatives) need a separate policy. Source and destination tags need not match. Exactly one payload is active; only its live resource is destroyed.
 
-```diagram
+```diagram cvis
+diagram "Explicit result and generated variants"
 {
-  "title": "Explicit result and generated variants",
-  "width": 660,
-  "controls": [
+    control scenario "Specialization": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Specialization",
-      "options": [
-        {
-          "label": "Player, Enemy",
-          "value": "0"
-        },
-        {
-          "label": "Enemy, Enemy",
-          "value": "1"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Player, Enemy"; value = "0"; }, { label = "Enemy, Enemy"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "HealthUnion<Player, Enemy>",
-            "text": "First: Player · Second: Enemy",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Generated",
-            "text": "Player · Enemy",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Storage",
-            "text": "One active payload, not two fields",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "HealthUnion<Enemy, Enemy>",
-            "text": "First: Enemy · Second: Enemy",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Generated",
-            "text": "Enemy (one canonical type)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Identity",
-            "text": "Still HealthUnion<Enemy, Enemy>",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "HealthUnion<Player, Enemy>"; text = "First: Player · Second: Enemy"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Generated"; text = "Player · Enemy"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Storage"; text = "One active payload, not two fields"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "HealthUnion<Enemy, Enemy>"; text = "First: Enemy · Second: Enemy"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Generated"; text = "Enemy (one canonical type)"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Identity"; text = "Still HealthUnion<Enemy, Enemy>"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -214,83 +156,31 @@ enum Failure : int embed Local, Remote
 Common.None is reachable along two paths but included once. Failure contains None=0, LocalFailure=1, RemoteFailure=2, Unexpected=3. Original numbers are not recalculated by traversal order. The effective set participates in switch/exhaustiveness; one Failure variable stores one integral value, not four fields.
 
 
-```diagram
+```diagram cvis
+diagram "Shared constants and origins"
 {
-  "title": "Shared constants and origins",
-  "width": 660,
-  "controls": [
+    control scenario "View": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "View",
-      "default": "0",
-      "options": [
-        {
-          "label": "Graph",
-          "value": "0"
-        },
-        {
-          "label": "Effective set",
-          "value": "1"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Graph"; value = "0"; }, { label = "Effective set"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Common",
-            "text": "None = 0",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Local / Remote",
-            "text": "Both include Common",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Failure",
-            "text": "Includes Local and Remote",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Failure",
-            "text": "None=0 · LocalFailure=1 · RemoteFailure=2 · Unexpected=3",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "None",
-            "text": "One declaration, two origin paths",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "One integral value",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Common"; text = "None = 0"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Local / Remote"; text = "Both include Common"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Failure"; text = "Includes Local and Remote"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Failure"; text = "None=0 · LocalFailure=1 · RemoteFailure=2 · Unexpected=3"; tone = "success"; width = 540; },
+                { kind = "node"; title = "None"; text = "One declaration, two origin paths"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "One integral value"; tone = "neutral"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

@@ -47,149 +47,41 @@ struct C embed A, B
 
 With compatible public Y fields, C has one Y slot, not two. Type, accessibility, mutability and lifecycle must be compatible. Independent hidden state does not merge by name. Resource fields with incompatible or unproven initialization/destruction cannot merge. One slot means one object, one move state and one destruction obligation. The order of individual embedded origins' constructor and destructor actions remains open: it cannot override the approved physical-field cleanup order or permit dropping a shared slot twice.
 
-```diagram
+```diagram cvis
+diagram "A + B state"
 {
-  "title": "A + B state",
-  "width": 660,
-  "controls": [
+    control scenario "B.Y field": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "B.Y field",
-      "options": [
-        {
-          "label": "Compatible public",
-          "value": "0"
-        },
-        {
-          "label": "Private",
-          "value": "1"
-        },
-        {
-          "label": "Protected",
-          "value": "2"
-        },
-        {
-          "label": "Wrong type",
-          "value": "3"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Compatible public"; value = "0"; }, { label = "Private"; value = "1"; }, { label = "Protected"; value = "2"; }, { label = "Wrong type"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "A",
-            "text": "public int X; public int Y;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "B",
-            "text": "public int Y; public int Z;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "C",
-            "text": "X · Y (A and B) · Z",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "A",
-            "text": "public int X; public int Y;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "B",
-            "text": "private int Y; public int Z;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "C",
-            "text": "X · A.Y · B.Y (private) · Z",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "A",
-            "text": "public int X; public int Y;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "B",
-            "text": "protected int Y; public int Z;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "C",
-            "text": "X · A.Y · B.Y (protected) · Z",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "A",
-            "text": "public int Y;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "B",
-            "text": "public float Y;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "C",
-            "text": "Conflicting accessible fields",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "A"; text = "public int X; public int Y;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "B"; text = "public int Y; public int Z;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "C"; text = "X · Y (A and B) · Z"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "A"; text = "public int X; public int Y;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "B"; text = "private int Y; public int Z;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "C"; text = "X · A.Y · B.Y (private) · Z"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "A"; text = "public int X; public int Y;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "B"; text = "protected int Y; public int Z;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "C"; text = "X · A.Y · B.Y (protected) · Z"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "A"; text = "public int Y;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "B"; text = "public float Y;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "C"; text = "Conflicting accessible fields"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -370,109 +262,37 @@ extension Player
 With compatible public fields, Reset yields Current=50 and Level=1. The first call writes 100, the second writes 50 to the same physical slot. Health and Energy are not independent subobjects here. Competing methods without an outer resolution are not selected by embed order; distinct overloads can coexist. Associated functions and constructors are not automatically promoted.
 
 
-```diagram
+```diagram cvis
+diagram "One Current, two origins"
 {
-  "title": "One Current, two origins",
-  "width": 660,
-  "controls": [
+    control scenario "Stage": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Stage",
-      "default": "0",
-      "options": [
-        {
-          "label": "Before Reset",
-          "value": "0"
-        },
-        {
-          "label": "Health.Reset",
-          "value": "1"
-        },
-        {
-          "label": "Energy.Reset",
-          "value": "2"
-        },
-        {
-          "label": "Finish",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Before Reset"; value = "0"; }, { label = "Health.Reset"; value = "1"; }, { label = "Energy.Reset"; value = "2"; }, { label = "Finish"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Player",
-            "text": "Current · Level",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Origins",
-            "text": "Health.Current = Energy.Current (one slot)",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Current",
-            "text": "100",
-            "tone": "write",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Level",
-            "text": "Not assigned by this method yet",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Current",
-            "text": "50",
-            "tone": "write",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Level",
-            "text": "Not assigned by this method yet",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Current",
-            "text": "50",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Level",
-            "text": "1",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Player"; text = "Current · Level"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Origins"; text = "Health.Current = Energy.Current (one slot)"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Current"; text = "100"; tone = "write"; width = 540; },
+                { kind = "node"; title = "Level"; text = "Not assigned by this method yet"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Current"; text = "50"; tone = "write"; width = 540; },
+                { kind = "node"; title = "Level"; text = "Not assigned by this method yet"; tone = "neutral"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Current"; text = "50"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Level"; text = "1"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

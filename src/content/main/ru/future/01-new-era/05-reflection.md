@@ -58,120 +58,38 @@ alias PlayerDto = Dto<..SerializableFields<Player>>;
 Все формы reflection API (typeof<T>(), Where, HasAttribute, ToPack) здесь кандидаты. Serializable — пользовательская метка из примера, не автоматический сериализатор. Сначала получаем доступные описания полей, затем выбираем помеченные, преобразуем в именованный pack и раскрываем его. PlayerDto становится обычной специализацией `Dto<Id: uint, Name: string, Current: int, Maximum: int>`. SessionToken не включается.
 
 
-```diagram
+```diagram cvis
+diagram "От Player к PlayerDto"
 {
-  "title": "От Player к PlayerDto",
-  "width": 660,
-  "controls": [
+    control scenario "Этап": steps
     {
-      "kind": "steps",
-      "id": "scenario",
-      "label": "Этап",
-      "options": [
-        {
-          "label": "Исходный тип",
-          "value": "0"
-        },
-        {
-          "label": "Фильтр",
-          "value": "1"
-        },
-        {
-          "label": "Пакет",
-          "value": "2"
-        },
-        {
-          "label": "Конкретный DTO",
-          "value": "3"
-        }
-      ],
-      "default": "0",
-      "playback": {
-        "interval": 1500
-      }
+        default = "0";
+        options = [{ label = "Исходный тип"; value = "0"; }, { label = "Фильтр"; value = "1"; }, { label = "Пакет"; value = "2"; }, { label = "Конкретный DTO"; value = "3"; }];
+        playback = { interval = 1500; };
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Player",
-            "text": "Id · Name · Current · Maximum · SessionToken",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Дескрипторы",
-            "text": "Происхождение, типы и атрибуты",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Выбрано",
-            "text": "Id · Name · Current · Maximum",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Исключено",
-            "text": "SessionToken: нет Serializable",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "SerializableFields<Player>",
-            "text": "Id: uint · Name: string · Current: int · Maximum: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Dto<..N>",
-            "text": "Раскрытие обычных полей",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "PlayerDto",
-            "text": "Id · Name · Current · Maximum",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Layout",
-            "text": "Новые слоты; смещения вычисляются заново",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Player"; text = "Id · Name · Current · Maximum · SessionToken"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Дескрипторы"; text = "Происхождение, типы и атрибуты"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Выбрано"; text = "Id · Name · Current · Maximum"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Исключено"; text = "SessionToken: нет Serializable"; tone = "neutral"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; id = "slot-0"; title = "SerializableFields<Player>"; text = "Id: uint · Name: string · Current: int · Maximum: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Dto<..N>"; text = "Раскрытие обычных полей"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "PlayerDto"; text = "Id · Name · Current · Maximum"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Layout"; text = "Новые слоты; смещения вычисляются заново"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -221,123 +139,39 @@ Field descriptor отвечает на вопрос «какой конкрет�
 Предположим, объект Player содержит доступные int Health=80 и uint Id=42, а также скрытое int Secret. Это отдельная учебная модель, не новое объявление Player из предыдущего примера. Инспектор запрашивает int через кандидатный ReadField. Выберите имя поля:
 
 
-```diagram
+```diagram cvis
+diagram "Runtime-поиск поля"
 {
-  "title": "Runtime-поиск поля",
-  "width": 660,
-  "controls": [
+    control scenario "Имя": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Имя",
-      "default": "0",
-      "options": [
-        {
-          "label": "Health",
-          "value": "0"
-        },
-        {
-          "label": "Id",
-          "value": "1"
-        },
-        {
-          "label": "Secret",
-          "value": "2"
-        },
-        {
-          "label": "Неизвестное имя",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Health"; value = "0"; }, { label = "Id"; value = "1"; }, { label = "Secret"; value = "2"; }, { label = "Неизвестное имя"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Запрос",
-            "text": "ReadField<Player, int>(ref player, name)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Поле",
-            "text": "int Health = 80",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Some(80) при законном Copy",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Запрос",
-            "text": "Ожидается int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Поле",
-            "text": "uint Id = 42",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "None / ошибка точного типа",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Запрос",
-            "text": "Внешний контекст без доступа",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "None / ошибка доступа; содержимое не показано",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Запрос",
-            "text": "Поле отсутствует",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "None / ошибка отсутствия",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Запрос"; text = "ReadField<Player, int>(ref player, name)"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Поле"; text = "int Health = 80"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Some(80) при законном Copy"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Запрос"; text = "Ожидается int"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Поле"; text = "uint Id = 42"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "None / ошибка точного типа"; tone = "error"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Запрос"; text = "Внешний контекст без доступа"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "None / ошибка доступа; содержимое не показано"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Запрос"; text = "Поле отсутствует"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "None / ошибка отсутствия"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

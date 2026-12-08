@@ -58,89 +58,31 @@ union Error embed FileError, NetworkError
 В этом случае включаются именованные варианты исходных union, а не поля их payload. Повтор одного канонического источника учитывается один раз, независимые именованные альтернативы не схлопываются только из-за одинакового типа. Политика зависимого операнда, который сам разрешается в union (вложенный payload или включение набора), ещё не утверждена. Теги исходного и итогового union не обязаны совпадать. Активен ровно один payload; уничтожается только его живой ресурс.
 
 
-```diagram
+```diagram cvis
+diagram "Явный результат и генерируемые варианты"
 {
-  "title": "Явный результат и генерируемые варианты",
-  "width": 660,
-  "controls": [
+    control scenario "Специализация": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Специализация",
-      "options": [
-        {
-          "label": "Player, Enemy",
-          "value": "0"
-        },
-        {
-          "label": "Enemy, Enemy",
-          "value": "1"
-        }
-      ],
-      "default": "0"
+        default = "0";
+        options = [{ label = "Player, Enemy"; value = "0"; }, { label = "Enemy, Enemy"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "HealthUnion<Player, Enemy>",
-            "text": "First: Player · Second: Enemy",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Генерируемые",
-            "text": "Player · Enemy",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Хранение",
-            "text": "Один активный payload, не два поля",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "HealthUnion<Enemy, Enemy>",
-            "text": "First: Enemy · Second: Enemy",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Генерируемые",
-            "text": "Enemy (один канонический тип)",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Идентичность",
-            "text": "Остаётся HealthUnion<Enemy, Enemy>",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "HealthUnion<Player, Enemy>"; text = "First: Player · Second: Enemy"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Генерируемые"; text = "Player · Enemy"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Хранение"; text = "Один активный payload, не два поля"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "HealthUnion<Enemy, Enemy>"; text = "First: Enemy · Second: Enemy"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Генерируемые"; text = "Enemy (один канонический тип)"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Идентичность"; text = "Остаётся HealthUnion<Enemy, Enemy>"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -217,83 +159,31 @@ enum Failure : int embed Local, Remote
 Common.None достигается двумя путями, но включается один раз. Failure содержит None=0, LocalFailure=1, RemoteFailure=2, Unexpected=3. Исходные числа не пересчитываются по порядку обхода. Все варианты образуют итоговый набор для switch/exhaustiveness; одна переменная Failure хранит одно интегральное значение, а не четыре поля.
 
 
-```diagram
+```diagram cvis
+diagram "Общие константы и происхождение"
 {
-  "title": "Общие константы и происхождение",
-  "width": 660,
-  "controls": [
+    control scenario "Представление": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Представление",
-      "default": "0",
-      "options": [
-        {
-          "label": "Граф",
-          "value": "0"
-        },
-        {
-          "label": "Итог",
-          "value": "1"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Граф"; value = "0"; }, { label = "Итог"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Common",
-            "text": "None = 0",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Local / Remote",
-            "text": "Оба включают Common",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Failure",
-            "text": "Включает Local и Remote",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Failure",
-            "text": "None=0 · LocalFailure=1 · RemoteFailure=2 · Unexpected=3",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "None",
-            "text": "Одна декларация, два пути происхождения",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "Одно интегральное значение",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Common"; text = "None = 0"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Local / Remote"; text = "Оба включают Common"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Failure"; text = "Включает Local и Remote"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Failure"; text = "None=0 · LocalFailure=1 · RemoteFailure=2 · Unexpected=3"; tone = "success"; width = 540; },
+                { kind = "node"; title = "None"; text = "Одна декларация, два пути происхождения"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "Одно интегральное значение"; tone = "neutral"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
