@@ -15,103 +15,34 @@ struct PlayerState
 
 For a concrete pack containing Id, X and Health, the editor could show virtual field declarations, origins and actual target layout. An open generic shows only known guarantees; unknown offsets are not fabricated.
 
-```diagram
+```diagram cvis
+diagram "Type Expansion View"
 {
-  "title": "Type Expansion View",
-  "width": 660,
-  "controls": [
+    control scenario "Detail": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Detail",
-      "options": [
-        {
-          "label": "Source",
-          "value": "0"
-        },
-        {
-          "label": "Expansion",
-          "value": "1"
-        },
-        {
-          "label": "Layout",
-          "value": "2"
-        }
-      ],
-      "default": "0"
+        options = [{ label = "Source"; value = "0"; }, { label = "Expansion"; value = "1"; }, { label = "Layout"; value = "2"; }];
+        default = "0";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "PlayerState",
-            "text": "public ..Fields;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Source file",
-            "text": "Unchanged",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Fields",
-            "text": "Id: uint · X: float · Health: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "PlayerState",
-            "text": "uint Id; float X; int Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Origins",
-            "text": "Each field has a source description",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Concrete specialization",
-            "text": "Size, alignment, offsets are target facts",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Open generic",
-            "text": "Unknown layout stays unknown",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "PlayerState"; text = "public ..Fields;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Source file"; text = "Unchanged"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Fields"; text = "Id: uint · X: float · Health: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "PlayerState"; text = "uint Id; float X; int Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Origins"; text = "Each field has a source description"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Concrete specialization"; text = "Size, alignment, offsets are target facts"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Open generic"; text = "Unknown layout stays unknown"; tone = "neutral"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -143,129 +74,41 @@ struct PlayerState
 This illustrates three four-byte fields, not a universal target layout promise. Metadata is muted and field declarations emphasized; no line is inserted into source. A merged slot appears once with all authorized origins. A bodyless declaration uses hover or a separate virtual view rather than fake braces and source ranges.
 
 
-```diagram
+```diagram cvis
+diagram "Effective representation"
 {
-  "title": "Effective representation",
-  "width": 660,
-  "controls": [
+    control scenario "Category": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Category",
-      "default": "0",
-      "options": [
-        {
-          "label": "Struct",
-          "value": "0"
-        },
-        {
-          "label": "Merged embed",
-          "value": "1"
-        },
-        {
-          "label": "Union",
-          "value": "2"
-        },
-        {
-          "label": "Enum",
-          "value": "3"
-        },
-        {
-          "label": "Open generic",
-          "value": "4"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Struct"; value = "0"; }, { label = "Merged embed"; value = "1"; }, { label = "Union"; value = "2"; }, { label = "Enum"; value = "3"; }, { label = "Open generic"; value = "4"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "PlayerState",
-            "text": "Id · X · Health",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Layout",
-            "text": "Size / alignment / offsets from compiler",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Current",
-            "text": "One physical slot",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Origins",
-            "text": "Health.Current · Energy.Current",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Discriminator",
-            "text": "Active alternative",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Payload",
-            "text": "Overlapping variant storage",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Constants",
-            "text": "Names and numbers",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "One integral value",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "4": [
-          {
-            "kind": "node",
-            "title": "Known",
-            "text": "Declared requirements",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Layout",
-            "text": "Unknown sizes and offsets are not displayed",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "PlayerState"; text = "Id · X · Health"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Layout"; text = "Size / alignment / offsets from compiler"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Current"; text = "One physical slot"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Origins"; text = "Health.Current · Energy.Current"; tone = "read"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Discriminator"; text = "Active alternative"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Payload"; text = "Overlapping variant storage"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "3" ? [
+                { kind = "node"; title = "Constants"; text = "Names and numbers"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "One integral value"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Known"; text = "Declared requirements"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Layout"; text = "Unknown sizes and offsets are not displayed"; tone = "neutral"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

@@ -30,230 +30,42 @@ This is candidate API syntax and a prefix description, **not a complete safe Lis
 
 Try initializing a slot and taking the last element. Capacity is fixed to four here; growth and payload are intentionally not modeled.
 
-```diagram
+```diagram cvis
+diagram "Live elements and allocated storage"
 {
-  "title": "Live elements and allocated storage",
-  "caption": "Teaching model of a four-slot prefix, not a List<T> implementation.",
-  "width": 660,
-  "controls": [
+    control count "Count": number
     {
-      "kind": "number",
-      "id": "count",
-      "label": "Count",
-      "min": 0,
-      "max": 4,
-      "default": 2,
-      "visibleWhen": false
+        min = 0;
+        max = 4;
+        default = 2;
+        visibleWhen = false;
     }
-  ],
-  "actions": [
+
+    action append "Initialize" when (count < 4)
     {
-      "id": "append",
-      "label": "Initialize",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "count"
-          },
-          4
-        ]
-      },
-      "updates": [
-        {
-          "target": "count",
-          "op": "increment"
-        }
-      ]
-    },
-    {
-      "id": "take",
-      "label": "Take last",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "count",
-          "op": "increment",
-          "value": -1
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Reset",
-      "updates": [
-        {
-          "target": "count",
-          "op": "reset"
-        }
-      ]
+        count += 1;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "metric",
-        "title": "Count / Capacity",
-        "code": {
-          "$concat": [
-            {
-              "$var": "count"
-            },
-            " / 4"
-          ]
-        },
-        "width": 200
-      },
-      {
-        "kind": "row",
-        "gap": 8,
-        "children": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "[0]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  0,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Live",
-              "else": "Vacant"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  0,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "[1]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  1,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Live",
-              "else": "Vacant"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  1,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "[2]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  2,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Live",
-              "else": "Vacant"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  2,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "slot-3",
-            "title": "[3]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  3,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Live",
-              "else": "Vacant"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  3,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Allocation remains; slot liveness changes."
-      }
-    ]
-  }
+
+    action take "Take last" when (count > 0)
+    {
+        count -= 1;
+    }
+
+    action resetValues "Reset"
+    {
+        reset count;
+    }
+
+    column
+    {
+        gap = 12;
+        children = [
+            { kind = "metric"; title = "Count / Capacity"; code = concat(count, " / 4"); width = 200; },
+            { kind = "row"; gap = 8; children = [{ kind = "node"; id = "slot-0"; title = "[0]"; text = ((0 < count) ? "Live" : "Vacant"); tone = ((0 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-1"; title = "[1]"; text = ((1 < count) ? "Live" : "Vacant"); tone = ((1 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-2"; title = "[2]"; text = ((2 < count) ? "Live" : "Vacant"); tone = ((2 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-3"; title = "[3]"; text = ((3 < count) ? "Live" : "Vacant"); tone = ((3 < count) ? "owner" : "neutral"); width = 135; }]; },
+            { kind = "text"; text = "Allocation remains; slot liveness changes."; },
+            { kind = "text"; text = "Teaching model of a four-slot prefix, not a List<T> implementation."; }
+        ];
+    }
 }
 ```
 
@@ -284,109 +96,37 @@ Allocation, slot, live object and resource are different things. Even if zero-si
 Safe access needs relevant bounds, alignment, provenance, allocation lifetime and capability. Known invalid operations are compile-time errors; permitted dynamic uncertainty needs sufficient checking before access using evaluated operands without repeating evaluation. If no sufficient check or proof exists, safe code is rejected. Verified contracts and trusted unsafe assumptions are distinct.
 
 
-```diagram
+```diagram cvis
+diagram "Slot access"
 {
-  "title": "Slot access",
-  "width": 660,
-  "controls": [
+    control scenario "Known facts": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Known facts",
-      "default": "0",
-      "options": [
-        {
-          "label": "Proven",
-          "value": "0"
-        },
-        {
-          "label": "Dynamic index",
-          "value": "1"
-        },
-        {
-          "label": "Known vacant",
-          "value": "2"
-        },
-        {
-          "label": "Unproven",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Proven"; value = "0"; }, { label = "Dynamic index"; value = "1"; }, { label = "Known vacant"; value = "2"; }, { label = "Unproven"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Live slot, bounds and borrow established",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Allowed; redundant check unnecessary",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Sufficient supported check exists",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Check before access; failure follows panic policy",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Read a moved-out object",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Compile-time error",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Operation",
-            "text": "Unknown provenance or overlap",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Reject safe code without sufficient checking",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Operation"; text = "Live slot, bounds and borrow established"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Allowed; redundant check unnecessary"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Operation"; text = "Sufficient supported check exists"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Check before access; failure follows panic policy"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Operation"; text = "Read a moved-out object"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Compile-time error"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Operation"; text = "Unknown provenance or overlap"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Reject safe code without sufficient checking"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -396,83 +136,31 @@ Safe access needs relevant bounds, alignment, provenance, allocation lifetime an
 Some on extraction transfers an object from a valid live slot without destroying the transferred resource. None when no extraction occurred must not inherit successful Take effects. If an argument was consumed on both paths, failure does not automatically restore it. Ok/Err similarly require the actual described effects. Exact outcome clauses for annotations remain open.
 
 
-```diagram
+```diagram cvis
+diagram "Conditional Take"
 {
-  "title": "Conditional Take",
-  "width": 660,
-  "controls": [
+    control scenario "Outcome": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Outcome",
-      "default": "0",
-      "options": [
-        {
-          "label": "Some",
-          "value": "0"
-        },
-        {
-          "label": "None",
-          "value": "1"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Some"; value = "0"; }, { label = "None"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Before",
-            "text": "Slot holds resource R",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "After",
-            "text": "Slot unavailable; result owns R",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Destruction",
-            "text": "Result owner is responsible for R",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Before",
-            "text": "No object to extract",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "After",
-            "text": "No successful transfer occurred",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Arguments",
-            "text": "Consumption common to both outcomes remains",
-            "tone": "read",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Before"; text = "Slot holds resource R"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "After"; text = "Slot unavailable; result owns R"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Destruction"; text = "Result owner is responsible for R"; tone = "read"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Before"; text = "No object to extract"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "After"; text = "No successful transfer occurred"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Arguments"; text = "Consumption common to both outcomes remains"; tone = "read"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -496,89 +184,33 @@ Temporary invariant violations during internal mutation require tracking actual 
 The ObjectPool figure uses a conceptual occupied/vacant state only for illustration: the API may use a free list or another representation. Releasing a slot does not free the entire allocation. An old handle does not automatically access a new object in the same slot; the actual generation policy is container-specific.
 
 
-```diagram
+```diagram cvis
+diagram "Reusing a slot"
 {
-  "title": "Reusing a slot",
-  "width": 660,
-  "controls": [
+    control scenario "State": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "State",
-      "default": "0",
-      "options": [
-        {
-          "label": "Before release",
-          "value": "0"
-        },
-        {
-          "label": "Release",
-          "value": "1"
-        },
-        {
-          "label": "Reuse",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Before release"; value = "0"; }, { label = "Release"; value = "1"; }, { label = "Reuse"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Slot 1",
-            "text": "Live object A",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Handle",
-            "text": "Refers to A under valid conditions",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Slot 1",
-            "text": "Vacant; A destroyed under release contract",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Handle",
-            "text": "No longer grants access to A",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Slot 1",
-            "text": "New object B",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Old handle",
-            "text": "Index alone cannot authorize access to B",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Slot 1"; text = "Live object A"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Handle"; text = "Refers to A under valid conditions"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Slot 1"; text = "Vacant; A destroyed under release contract"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Handle"; text = "No longer grants access to A"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Slot 1"; text = "New object B"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Old handle"; text = "Index alone cannot authorize access to B"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

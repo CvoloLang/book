@@ -16,103 +16,34 @@ struct PlayerState
 Для конкретного пакета с Id, X, Health редактор может показать виртуальные строки с типами полей, их происхождением и реальным layout на целевой платформе. В открытом generic показываются только известные гарантии; неизвестный offset не выдумывается.
 
 
-```diagram
+```diagram cvis
+diagram "Type Expansion View"
 {
-  "title": "Type Expansion View",
-  "width": 660,
-  "controls": [
+    control scenario "Уровень детализации": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Уровень детализации",
-      "options": [
-        {
-          "label": "Исходник",
-          "value": "0"
-        },
-        {
-          "label": "Раскрытие",
-          "value": "1"
-        },
-        {
-          "label": "Layout",
-          "value": "2"
-        }
-      ],
-      "default": "0"
+        options = [{ label = "Исходник"; value = "0"; }, { label = "Раскрытие"; value = "1"; }, { label = "Layout"; value = "2"; }];
+        default = "0";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "PlayerState",
-            "text": "public ..Fields;",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Исходный файл",
-            "text": "Не изменяется",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Fields",
-            "text": "Id: uint · X: float · Health: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "PlayerState",
-            "text": "uint Id; float X; int Health;",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Происхождение",
-            "text": "Каждое поле имеет исходное описание",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Конкретная специализация",
-            "text": "Размер, align, offsets — факты выбранной платформы",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Open generic",
-            "text": "Неизвестный layout остаётся неизвестным",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "PlayerState"; text = "public ..Fields;"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Исходный файл"; text = "Не изменяется"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; id = "slot-0"; title = "Fields"; text = "Id: uint · X: float · Health: int"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "PlayerState"; text = "uint Id; float X; int Health;"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Происхождение"; text = "Каждое поле имеет исходное описание"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Конкретная специализация"; text = "Размер, align, offsets — факты выбранной платформы"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Open generic"; text = "Неизвестный layout остаётся неизвестным"; tone = "neutral"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -144,129 +75,41 @@ struct PlayerState
 Это пример визуального представления для трёх четырёхбайтовых полей, не обещание layout любого target. Служебные сведения приглушены, декларации полей выделены; ни одной строки не добавляется в исходник. Объединённый слот виден один раз со всеми допустимыми origins. Для bodyless объявления применяется hover или отдельный виртуальный вид, а не искусственные скобки и фиктивные source ranges.
 
 
-```diagram
+```diagram cvis
+diagram "Эффективное представление"
 {
-  "title": "Эффективное представление",
-  "width": 660,
-  "controls": [
+    control scenario "Категория": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Категория",
-      "default": "0",
-      "options": [
-        {
-          "label": "Struct",
-          "value": "0"
-        },
-        {
-          "label": "Merged embed",
-          "value": "1"
-        },
-        {
-          "label": "Union",
-          "value": "2"
-        },
-        {
-          "label": "Enum",
-          "value": "3"
-        },
-        {
-          "label": "Open generic",
-          "value": "4"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Struct"; value = "0"; }, { label = "Merged embed"; value = "1"; }, { label = "Union"; value = "2"; }, { label = "Enum"; value = "3"; }, { label = "Open generic"; value = "4"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "PlayerState",
-            "text": "Id · X · Health",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Layout",
-            "text": "Size / alignment / offsets из компилятора",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Current",
-            "text": "Один физический слот",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Origins",
-            "text": "Health.Current · Energy.Current",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Discriminator",
-            "text": "Активная альтернатива",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Payload",
-            "text": "Перекрывающееся хранение вариантов",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Constants",
-            "text": "Имена и числа",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Storage",
-            "text": "Одно интегральное значение",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "4": [
-          {
-            "kind": "node",
-            "title": "Known",
-            "text": "Объявленные требования",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Layout",
-            "text": "Неизвестные размеры и offsets не показываются",
-            "tone": "neutral",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "PlayerState"; text = "Id · X · Health"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Layout"; text = "Size / alignment / offsets из компилятора"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Current"; text = "Один физический слот"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Origins"; text = "Health.Current · Energy.Current"; tone = "read"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Discriminator"; text = "Активная альтернатива"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Payload"; text = "Перекрывающееся хранение вариантов"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "3" ? [
+                { kind = "node"; title = "Constants"; text = "Имена и числа"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Storage"; text = "Одно интегральное значение"; tone = "owner"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Known"; text = "Объявленные требования"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Layout"; text = "Неизвестные размеры и offsets не показываются"; tone = "neutral"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

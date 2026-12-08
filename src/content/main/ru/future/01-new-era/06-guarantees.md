@@ -35,89 +35,31 @@ where T : (IHealth || IEnergy) && IIdentity
 
 AND предоставляет совместные доказанные требования. OR разрешает любую ветвь, но тело видит лишь гарантии, общие для всех допустимых ветвей. Если только IHealth имеет Health, при IHealth || IEnergy нельзя обращаться к Health без дополнительного доказательства. Одинакового имени члена в разных ветвях недостаточно: нужны совместимые гарантии и однозначное свидетельство доступа. Точные грамматика и правила пересечения требований открыты.
 
-```diagram
+```diagram cvis
+diagram "Гарантии в generic теле"
 {
-  "title": "Гарантии в generic теле",
-  "width": 660,
-  "controls": [
+    control scenario "Ограничение": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Ограничение",
-      "options": [
-        {
-          "label": "AND",
-          "value": "0"
-        },
-        {
-          "label": "OR",
-          "value": "1"
-        }
-      ],
-      "default": "0"
+        options = [{ label = "AND"; value = "0"; }, { label = "OR"; value = "1"; }];
+        default = "0";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "IPosition",
-            "text": "X, Y",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Доступно",
-            "text": "Health, X, Y",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "IEnergy",
-            "text": "Energy",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Доступно",
-            "text": "Ни Health, ни Energy не гарантированы",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IPosition"; text = "X, Y"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Доступно"; text = "Health, X, Y"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IEnergy"; text = "Energy"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Доступно"; text = "Ни Health, ни Energy не гарантированы"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -154,92 +96,32 @@ foreach (var field in ..Fields)
 
 Fields — предполагаемая статическая последовательность дескрипторов. Для Id, Name, Health модель соответствует трём конкретным runtime вызовам writer.Write. Обычный foreach остаётся runtime циклом. Действия writer не исполняются компилятором.
 
-```diagram
+```diagram cvis
+diagram "Статический цикл"
 {
-  "title": "Статический цикл",
-  "width": 660,
-  "controls": [
+    control scenario "Этап": steps
     {
-      "kind": "steps",
-      "id": "scenario",
-      "label": "Этап",
-      "options": [
-        {
-          "label": "Компиляция",
-          "value": "0"
-        },
-        {
-          "label": "Выполнение",
-          "value": "1"
-        }
-      ],
-      "default": "0",
-      "playback": {
-        "interval": 1500
-      }
+        options = [{ label = "Компиляция"; value = "0"; }, { label = "Выполнение"; value = "1"; }];
+        default = "0";
+        playback = { interval = 1500; };
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Fields",
-            "text": "Id · Name · Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Раскрытие",
-            "text": "Три статически выбранные операции",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Runtime эффекты",
-            "text": "Ещё не выполнены",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Write #1",
-            "text": "value.Id",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Write #2",
-            "text": "value.Name",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Write #3",
-            "text": "value.Health",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Fields"; text = "Id · Name · Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Раскрытие"; text = "Три статически выбранные операции"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Runtime эффекты"; text = "Ещё не выполнены"; tone = "neutral"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Write #1"; text = "value.Id"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Write #2"; text = "value.Name"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Write #3"; text = "value.Health"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -267,110 +149,36 @@ void Process<T>(ref T value) where NetworkEntity<T>
 Для pack универсальная проверка означает, что один неподходящий элемент отклоняет всю специализацию. Повтор одного типа с разными именами не отменяет проверки, а пустой pack удовлетворяет условию только в логическом смысле: результат должен оставаться допустимой декларацией. Для IHealth || IEnergy каждый элемент может удовлетворять своей ветви; общий выбор одной ветви для всего пакета не требуется.
 
 
-```diagram
+```diagram cvis
+diagram "Проверка каждого элемента"
 {
-  "title": "Проверка каждого элемента",
-  "width": 660,
-  "controls": [
+    control scenario "Pack": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Pack",
-      "default": "0",
-      "options": [
-        {
-          "label": "Все Copy",
-          "value": "0"
-        },
-        {
-          "label": "Один ресурс",
-          "value": "1"
-        },
-        {
-          "label": "Пустой",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Все Copy"; value = "0"; }, { label = "Один ресурс"; value = "1"; }, { label = "Пустой"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Элементы",
-            "text": "X: int · Y: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "CopyType",
-            "text": "Оба удовлетворяют",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Допустимо при прочих правилах",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Элементы",
-            "text": "Id: int · Image: owning Texture",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "CopyType",
-            "text": "Image не копируемый",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Специализация отклоняется",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Элементы",
-            "text": "Нет элементов",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Универсальное условие",
-            "text": "Выполнено",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Декларация",
-            "text": "Допустимость результата проверяется отдельно",
-            "tone": "read",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Элементы"; text = "X: int · Y: int"; tone = "read"; width = 540; },
+                { kind = "node"; title = "CopyType"; text = "Оба удовлетворяют"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Допустимо при прочих правилах"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Элементы"; text = "Id: int · Image: owning Texture"; tone = "read"; width = 540; },
+                { kind = "node"; title = "CopyType"; text = "Image не копируемый"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Специализация отклоняется"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Элементы"; text = "Нет элементов"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Универсальное условие"; text = "Выполнено"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Декларация"; text = "Допустимость результата проверяется отдельно"; tone = "read"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -398,103 +206,35 @@ bool ShouldSerialize(Field field)
 В первом этапе предполагаются ограниченные выражения, статически связанные лямбды и разрешённые запросы дескрипторов. Захват runtime-значения в фильтре недопустим; порядок вычисления, overflow, разрешённые вызовы, циклы/рекурсия и лимиты ещё требуют определения.
 
 
-```diagram
+```diagram cvis
+diagram "Фазы вычисления"
 {
-  "title": "Фазы вычисления",
-  "width": 660,
-  "controls": [
+    control scenario "Источник значения": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Источник значения",
-      "default": "0",
-      "options": [
-        {
-          "label": "Тип известен",
-          "value": "0"
-        },
-        {
-          "label": "Скаляр",
-          "value": "1"
-        },
-        {
-          "label": "Ввод пользователя",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Тип известен"; value = "0"; }, { label = "Скаляр"; value = "1"; }, { label = "Ввод пользователя"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Вход",
-            "text": "Дескриптор поля, доступность, атрибут",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Фаза",
-            "text": "Статический фильтр (кандидат)",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Именованный pack после разрешённого преобразования",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Вход",
-            "text": "sizeof<T>() на активном target",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Статическое число; может стать runtime-константой",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Вход",
-            "text": "Имя поля, полученное после запуска",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Статический alias",
-            "text": "Runtime-зависимость недопустима",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Альтернатива",
-            "text": "Явный runtime lookup",
-            "tone": "read",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Вход"; text = "Дескриптор поля, доступность, атрибут"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Фаза"; text = "Статический фильтр (кандидат)"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Именованный pack после разрешённого преобразования"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Вход"; text = "sizeof<T>() на активном target"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Статическое число; может стать runtime-константой"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Вход"; text = "Имя поля, полученное после запуска"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Статический alias"; text = "Runtime-зависимость недопустима"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Альтернатива"; text = "Явный runtime lookup"; tone = "read"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

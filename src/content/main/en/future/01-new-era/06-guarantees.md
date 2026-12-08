@@ -35,89 +35,31 @@ where T : (IHealth || IEnergy) && IIdentity
 
 AND combines evidence. OR accepts either branch but the body can use only guarantees shared by every valid branch. If only IHealth has Health, IHealth || IEnergy does not permit Health access without additional proof. Matching member names across branches are insufficient: compatible guarantees and unambiguous access evidence are required. Exact grammar and requirement intersection remain open.
 
-```diagram
+```diagram cvis
+diagram "Generic body guarantees"
 {
-  "title": "Generic body guarantees",
-  "width": 660,
-  "controls": [
+    control scenario "Constraint": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Constraint",
-      "options": [
-        {
-          "label": "AND",
-          "value": "0"
-        },
-        {
-          "label": "OR",
-          "value": "1"
-        }
-      ],
-      "default": "0"
+        options = [{ label = "AND"; value = "0"; }, { label = "OR"; value = "1"; }];
+        default = "0";
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "IPosition",
-            "text": "X, Y",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Available",
-            "text": "Health, X, Y",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "IHealth",
-            "text": "Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "IEnergy",
-            "text": "Energy",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Available",
-            "text": "Neither Health nor Energy is guaranteed",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IPosition"; text = "X, Y"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Available"; text = "Health, X, Y"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "IHealth"; text = "Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "IEnergy"; text = "Energy"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Available"; text = "Neither Health nor Energy is guaranteed"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -153,92 +95,32 @@ foreach (var field in ..Fields)
 
 Fields is a proposed static descriptor sequence. For Id, Name and Health the model yields three concrete runtime writer.Write calls. Ordinary foreach remains a runtime loop. The compiler does not execute writer effects.
 
-```diagram
+```diagram cvis
+diagram "Static loop"
 {
-  "title": "Static loop",
-  "width": 660,
-  "controls": [
+    control scenario "Stage": steps
     {
-      "kind": "steps",
-      "id": "scenario",
-      "label": "Stage",
-      "options": [
-        {
-          "label": "Compilation",
-          "value": "0"
-        },
-        {
-          "label": "Execution",
-          "value": "1"
-        }
-      ],
-      "default": "0",
-      "playback": {
-        "interval": 1500
-      }
+        options = [{ label = "Compilation"; value = "0"; }, { label = "Execution"; value = "1"; }];
+        default = "0";
+        playback = { interval = 1500; };
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Fields",
-            "text": "Id · Name · Health",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Expansion",
-            "text": "Three statically selected operations",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Runtime effects",
-            "text": "Not executed yet",
-            "tone": "neutral",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "Write #1",
-            "text": "value.Id",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "Write #2",
-            "text": "value.Name",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "Write #3",
-            "text": "value.Health",
-            "tone": "success",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; id = "slot-0"; title = "Fields"; text = "Id · Name · Health"; tone = "read"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Expansion"; text = "Three statically selected operations"; tone = "owner"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Runtime effects"; text = "Not executed yet"; tone = "neutral"; width = 540; }
+            ] :
+            [
+                { kind = "node"; id = "slot-0"; title = "Write #1"; text = "value.Id"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-1"; title = "Write #2"; text = "value.Name"; tone = "success"; width = 540; },
+                { kind = "node"; id = "slot-2"; title = "Write #3"; text = "value.Health"; tone = "success"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -266,110 +148,36 @@ This complete source fragment adds an application of NetworkEntity<T> to Process
 Universal pack checking means one invalid entry rejects the whole specialization. Repeating a type under different labels does not waive checking, and an empty pack satisfies the predicate only logically: the resulting declaration must still be legal. For IHealth || IEnergy each entry may satisfy its own branch; the whole pack need not choose one common branch.
 
 
-```diagram
+```diagram cvis
+diagram "Checking every entry"
 {
-  "title": "Checking every entry",
-  "width": 660,
-  "controls": [
+    control scenario "Pack": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Pack",
-      "default": "0",
-      "options": [
-        {
-          "label": "All Copy",
-          "value": "0"
-        },
-        {
-          "label": "One resource",
-          "value": "1"
-        },
-        {
-          "label": "Empty",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "All Copy"; value = "0"; }, { label = "One resource"; value = "1"; }, { label = "Empty"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Entries",
-            "text": "X: int · Y: int",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "CopyType",
-            "text": "Both satisfy",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Valid subject to ordinary rules",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Entries",
-            "text": "Id: int · Image: owning Texture",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "CopyType",
-            "text": "Image is not copyable",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Specialization rejected",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Entries",
-            "text": "No entries",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Universal condition",
-            "text": "Satisfied",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Declaration",
-            "text": "Effective validity checked separately",
-            "tone": "read",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Entries"; text = "X: int · Y: int"; tone = "read"; width = 540; },
+                { kind = "node"; title = "CopyType"; text = "Both satisfy"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Valid subject to ordinary rules"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Entries"; text = "Id: int · Image: owning Texture"; tone = "read"; width = 540; },
+                { kind = "node"; title = "CopyType"; text = "Image is not copyable"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Specialization rejected"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Entries"; text = "No entries"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Universal condition"; text = "Satisfied"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Declaration"; text = "Effective validity checked separately"; tone = "read"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -397,103 +205,35 @@ This is the original example of an investigated static function. If Field is a c
 The proposed first stage supports restricted expressions, statically bound lambdas and permitted descriptor queries. Capturing runtime values in a static filter is invalid; evaluation order, overflow, permitted calls, loops/recursion and limits still require definition.
 
 
-```diagram
+```diagram cvis
+diagram "Evaluation phases"
 {
-  "title": "Evaluation phases",
-  "width": 660,
-  "controls": [
+    control scenario "Value source": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Value source",
-      "default": "0",
-      "options": [
-        {
-          "label": "Known type",
-          "value": "0"
-        },
-        {
-          "label": "Scalar",
-          "value": "1"
-        },
-        {
-          "label": "User input",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Known type"; value = "0"; }, { label = "Scalar"; value = "1"; }, { label = "User input"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Input",
-            "text": "Field descriptor, visibility, attribute",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Phase",
-            "text": "Static filter (candidate)",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Named pack after permitted conversion",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Input",
-            "text": "sizeof<T>() for the active target",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Result",
-            "text": "Static number; may materialize as a runtime constant",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Input",
-            "text": "Field name received after launch",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Static alias",
-            "text": "Runtime dependency is invalid",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Alternative",
-            "text": "Explicit runtime lookup",
-            "tone": "read",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Input"; text = "Field descriptor, visibility, attribute"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Phase"; text = "Static filter (candidate)"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Named pack after permitted conversion"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Input"; text = "sizeof<T>() for the active target"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Result"; text = "Static number; may materialize as a runtime constant"; tone = "success"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Input"; text = "Field name received after launch"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Static alias"; text = "Runtime dependency is invalid"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Alternative"; text = "Explicit runtime lookup"; tone = "read"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 

@@ -30,230 +30,42 @@ public extension List<T>
 
 Попробуйте инициализировать слот и извлечь последний элемент. Здесь Capacity фиксирована в четыре слота, рост и payload намеренно не моделируются.
 
-```diagram
+```diagram cvis
+diagram "Живые элементы и выделенная память"
 {
-  "title": "Живые элементы и выделенная память",
-  "caption": "Учебный префикс из четырёх слотов, не реализация List<T>.",
-  "width": 660,
-  "controls": [
+    control count "Count": number
     {
-      "kind": "number",
-      "id": "count",
-      "label": "Count",
-      "min": 0,
-      "max": 4,
-      "default": 2,
-      "visibleWhen": false
+        min = 0;
+        max = 4;
+        default = 2;
+        visibleWhen = false;
     }
-  ],
-  "actions": [
+
+    action append "Инициализировать" when (count < 4)
     {
-      "id": "append",
-      "label": "Инициализировать",
-      "enabledWhen": {
-        "$op": "lt",
-        "args": [
-          {
-            "$var": "count"
-          },
-          4
-        ]
-      },
-      "updates": [
-        {
-          "target": "count",
-          "op": "increment"
-        }
-      ]
-    },
-    {
-      "id": "take",
-      "label": "Извлечь последний",
-      "enabledWhen": {
-        "$op": "gt",
-        "args": [
-          {
-            "$var": "count"
-          },
-          0
-        ]
-      },
-      "updates": [
-        {
-          "target": "count",
-          "op": "increment",
-          "value": -1
-        }
-      ]
-    },
-    {
-      "id": "reset",
-      "label": "Сброс",
-      "updates": [
-        {
-          "target": "count",
-          "op": "reset"
-        }
-      ]
+        count += 1;
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": [
-      {
-        "kind": "metric",
-        "title": "Count / Capacity",
-        "code": {
-          "$concat": [
-            {
-              "$var": "count"
-            },
-            " / 4"
-          ]
-        },
-        "width": 200
-      },
-      {
-        "kind": "row",
-        "gap": 8,
-        "children": [
-          {
-            "kind": "node",
-            "id": "slot-0",
-            "title": "[0]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  0,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  0,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "slot-1",
-            "title": "[1]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  1,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  1,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "slot-2",
-            "title": "[2]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  2,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  2,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          },
-          {
-            "kind": "node",
-            "id": "slot-3",
-            "title": "[3]",
-            "text": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  3,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "Живой",
-              "else": "Свободен"
-            },
-            "tone": {
-              "$if": {
-                "$op": "lt",
-                "args": [
-                  3,
-                  {
-                    "$var": "count"
-                  }
-                ]
-              },
-              "then": "owner",
-              "else": "neutral"
-            },
-            "width": 135
-          }
-        ]
-      },
-      {
-        "kind": "text",
-        "text": "Память остаётся выделенной; меняется живость слота."
-      }
-    ]
-  }
+
+    action take "Извлечь последний" when (count > 0)
+    {
+        count -= 1;
+    }
+
+    action resetValues "Сброс"
+    {
+        reset count;
+    }
+
+    column
+    {
+        gap = 12;
+        children = [
+            { kind = "metric"; title = "Count / Capacity"; code = concat(count, " / 4"); width = 200; },
+            { kind = "row"; gap = 8; children = [{ kind = "node"; id = "slot-0"; title = "[0]"; text = ((0 < count) ? "Живой" : "Свободен"); tone = ((0 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-1"; title = "[1]"; text = ((1 < count) ? "Живой" : "Свободен"); tone = ((1 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-2"; title = "[2]"; text = ((2 < count) ? "Живой" : "Свободен"); tone = ((2 < count) ? "owner" : "neutral"); width = 135; }, { kind = "node"; id = "slot-3"; title = "[3]"; text = ((3 < count) ? "Живой" : "Свободен"); tone = ((3 < count) ? "owner" : "neutral"); width = 135; }]; },
+            { kind = "text"; text = "Память остаётся выделенной; меняется живость слота."; },
+            { kind = "text"; text = "Учебный префикс из четырёх слотов, не реализация List<T>."; }
+        ];
+    }
 }
 ```
 
@@ -284,109 +96,37 @@ List может использовать count/capacity, RingBuffer — head/cou
 Для безопасного обращения нужны соответствующие bounds, alignment, provenance, allocation lifetime и разрешённая capability. Известное нарушение отклоняется при компиляции; допустимая динамическая неопределённость требует достаточной проверки до операции, с текущими операндами без повторного вычисления. Если такой проверки нет и доказательства недостаточно, safe код отклоняется. Проверенный контракт и доверенное unsafe предположение не следует смешивать.
 
 
-```diagram
+```diagram cvis
+diagram "Обращение к слоту"
 {
-  "title": "Обращение к слоту",
-  "width": 660,
-  "controls": [
+    control scenario "Что известно": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Что известно",
-      "default": "0",
-      "options": [
-        {
-          "label": "Доказано",
-          "value": "0"
-        },
-        {
-          "label": "Динамический индекс",
-          "value": "1"
-        },
-        {
-          "label": "Известно пусто",
-          "value": "2"
-        },
-        {
-          "label": "Нет доказательства",
-          "value": "3"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Доказано"; value = "0"; }, { label = "Динамический индекс"; value = "1"; }, { label = "Известно пусто"; value = "2"; }, { label = "Нет доказательства"; value = "3"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Живой слот, bounds и borrow доказаны",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Разрешено; лишняя проверка не нужна",
-            "tone": "success",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Достаточная поддерживаемая проверка существует",
-            "tone": "read",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Проверка до доступа; failure по panic policy",
-            "tone": "owner",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Чтение перемещённого объекта",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Ошибка компиляции",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "3": [
-          {
-            "kind": "node",
-            "title": "Операция",
-            "text": "Неизвестное происхождение или overlap",
-            "tone": "error",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Результат",
-            "text": "Safe код отклоняется, если нет достаточной проверки",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Операция"; text = "Живой слот, bounds и borrow доказаны"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Разрешено; лишняя проверка не нужна"; tone = "success"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Операция"; text = "Достаточная поддерживаемая проверка существует"; tone = "read"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Проверка до доступа; failure по panic policy"; tone = "owner"; width = 540; }
+            ] :
+            scenario == "2" ? [
+                { kind = "node"; title = "Операция"; text = "Чтение перемещённого объекта"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Ошибка компиляции"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Операция"; text = "Неизвестное происхождение или overlap"; tone = "error"; width = 540; },
+                { kind = "node"; title = "Результат"; text = "Safe код отклоняется, если нет достаточной проверки"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -396,83 +136,31 @@ List может использовать count/capacity, RingBuffer — head/cou
 Результат Some при извлечении переносит объект из действительного живого слота, не уничтожая перенесённый ресурс. Результат None, когда извлечения не было, не должен получать эффект успешного Take. Если аргумент операции был потреблён на обеих ветвях, неуспех не восстанавливает его автоматически. Аналогично необходимо различать Ok/Err по реально описанным эффектам. Точные outcome clauses атрибутов не утверждены.
 
 
-```diagram
+```diagram cvis
+diagram "Условный Take"
 {
-  "title": "Условный Take",
-  "width": 660,
-  "controls": [
+    control scenario "Результат": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Результат",
-      "default": "0",
-      "options": [
-        {
-          "label": "Some",
-          "value": "0"
-        },
-        {
-          "label": "None",
-          "value": "1"
-        }
-      ]
+        default = "0";
+        options = [{ label = "Some"; value = "0"; }, { label = "None"; value = "1"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "До",
-            "text": "Слот содержит ресурс R",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "После",
-            "text": "Слот недоступен; R принадлежит результату",
-            "tone": "success",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Уничтожение",
-            "text": "Владелец результата отвечает за R",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "До",
-            "text": "Извлекаемого объекта нет",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "После",
-            "text": "Успешного переноса не было",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Аргументы",
-            "text": "Потребление по общей части контракта сохраняется",
-            "tone": "read",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "До"; text = "Слот содержит ресурс R"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "После"; text = "Слот недоступен; R принадлежит результату"; tone = "success"; width = 540; },
+                { kind = "node"; title = "Уничтожение"; text = "Владелец результата отвечает за R"; tone = "read"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "До"; text = "Извлекаемого объекта нет"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "После"; text = "Успешного переноса не было"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Аргументы"; text = "Потребление по общей части контракта сохраняется"; tone = "read"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
@@ -496,89 +184,33 @@ List может использовать count/capacity, RingBuffer — head/cou
 Для ObjectPool показанная ниже схема использует условный bitmap только для иллюстрации: API может использовать free list или другое состояние. Освобождение слота не освобождает всю allocation. Старый handle не получает автоматически доступ к новому объекту в том же слоте; конкретная generation policy остаётся контейнерной.
 
 
-```diagram
+```diagram cvis
+diagram "Повторное использование слота"
 {
-  "title": "Повторное использование слота",
-  "width": 660,
-  "controls": [
+    control scenario "Состояние": tabs
     {
-      "kind": "tabs",
-      "id": "scenario",
-      "label": "Состояние",
-      "default": "0",
-      "options": [
-        {
-          "label": "До release",
-          "value": "0"
-        },
-        {
-          "label": "Release",
-          "value": "1"
-        },
-        {
-          "label": "Reuse",
-          "value": "2"
-        }
-      ]
+        default = "0";
+        options = [{ label = "До release"; value = "0"; }, { label = "Release"; value = "1"; }, { label = "Reuse"; value = "2"; }];
     }
-  ],
-  "body": {
-    "kind": "column",
-    "gap": 12,
-    "children": {
-      "$switch": "scenario",
-      "cases": {
-        "0": [
-          {
-            "kind": "node",
-            "title": "Slot 1",
-            "text": "Живой объект A",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Handle",
-            "text": "Ссылается на A в допустимых условиях",
-            "tone": "read",
-            "width": 540
-          }
-        ],
-        "1": [
-          {
-            "kind": "node",
-            "title": "Slot 1",
-            "text": "Свободен; A уничтожен по контракту release",
-            "tone": "neutral",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Handle",
-            "text": "Больше не даёт доступ к A",
-            "tone": "error",
-            "width": 540
-          }
-        ],
-        "2": [
-          {
-            "kind": "node",
-            "title": "Slot 1",
-            "text": "Новый объект B",
-            "tone": "owner",
-            "width": 540
-          },
-          {
-            "kind": "node",
-            "title": "Старый handle",
-            "text": "Нельзя считать ссылкой на B только по индексу",
-            "tone": "error",
-            "width": 540
-          }
-        ]
-      }
+
+    column
+    {
+        gap = 12;
+        children = (
+            scenario == "0" ? [
+                { kind = "node"; title = "Slot 1"; text = "Живой объект A"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Handle"; text = "Ссылается на A в допустимых условиях"; tone = "read"; width = 540; }
+            ] :
+            scenario == "1" ? [
+                { kind = "node"; title = "Slot 1"; text = "Свободен; A уничтожен по контракту release"; tone = "neutral"; width = 540; },
+                { kind = "node"; title = "Handle"; text = "Больше не даёт доступ к A"; tone = "error"; width = 540; }
+            ] :
+            [
+                { kind = "node"; title = "Slot 1"; text = "Новый объект B"; tone = "owner"; width = 540; },
+                { kind = "node"; title = "Старый handle"; text = "Нельзя считать ссылкой на B только по индексу"; tone = "error"; width = 540; }
+            ]
+        );
     }
-  }
 }
 ```
 
