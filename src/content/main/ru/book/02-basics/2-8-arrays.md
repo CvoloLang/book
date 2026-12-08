@@ -56,34 +56,67 @@ prices[1] = 90; // Недопустимо: var не указан
 
 Записи `int[3] prices = { 120, 80, 160 };` и `val int[3] prices = { 120, 80, 160 };` **эквивалентны**: обе объявляют неизменяемую переменную типа `int[3]`. Если тип указан явно, `val` можно опустить. Как и у других переменных, тип и изменяемость массива независимы - это правило описано в разделе [2.2 «Встроенные типы»](2-2-primitive-types.md). Размер массива остаётся фиксированным независимо от изменяемости. Подробнее об изменяемости переменных - в разделе [2.1 «Переменные и изменяемость»](2-1-variables-and-mutability.md).
 
+Нажмите на ячейку, чтобы выбрать индекс. Введите новое значение и запишите его в выбранный элемент. Длина массива не меняется.
+
 ```diagram cvis
-diagram "Доступ к элементам фиксированного массива"
+diagram "Чтение и изменение массива"
 {
-    control index "Индекс": slider
+    control values "prices": list
+    {
+        itemType = "number";
+        maxLength = 3;
+        default = [120, 80, 160];
+        visibleWhen = false;
+    }
+
+    control selected "Индекс": number
     {
         min = 0;
         max = 2;
         default = 1;
+        visibleWhen = false;
     }
 
-    control first "prices[0]": slider { min = 0; max = 200; step = 10; default = 120; }
-    control second "prices[1]": slider { min = 0; max = 200; step = 10; default = 80; }
-    control third "prices[2]": slider { min = 0; max = 200; step = 10; default = 160; }
+    control price "Новое значение": number
+    {
+        min = 0;
+        max = 999;
+        default = 80;
+    }
 
-    val values = [first, second, third];
+    action select0 "prices[0]" hidden
+    {
+        selected = 0;
+        price = at(values, 0);
+    }
+
+    action select1 "prices[1]" hidden
+    {
+        selected = 1;
+        price = at(values, 1);
+    }
+
+    action select2 "prices[2]" hidden
+    {
+        selected = 2;
+        price = at(values, 2);
+    }
+
+    action write "Записать в выбранную ячейку"
+    {
+        values = values.map((item, i) => i == selected ? price : item);
+    }
 
     column
     {
-        gap = 16;
-        group "var int[3] prices"
+        width = 660;
+        gap = 8;
+        text "var int[3] prices";
+        cells
         {
-            cells
-            {
-                children = [0, 1, 2].map(i => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(at(values, i)); tone = i == index ? "success" : "neutral"; });
-            }
+            children = values.map((item, i) => { kind = "node"; id = concat("price-", i); title = concat("[", i, "]"); code = formatNumber(item); width = 82; height = 50; tone = i == selected ? "success" : "neutral"; action = concat("select", i); style = { padding = 5; }; });
         }
-        text { text = concat("prices[", index, "] = ", at(values, index)); }
-        text "Три соседних элемента. Изменение значения не меняет длину массива.";
+        text { text = concat("prices[", selected, "] = ", at(values, selected)); }
     }
 }
 ```

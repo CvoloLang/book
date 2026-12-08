@@ -46,38 +46,28 @@ The call `Multiply(3, 4)` passes two numbers to the function. It calculates thei
 
 The `main()` function has a special role: program execution begins there. We introduced this entry point in section [1.1 "Hello World"](../01-introduction/1-1-hello-world.md).
 
+Follow four steps: arguments initialize parameters, the function calculates the product, and the result is stored in `first`.
+
 ```diagram cvis
-diagram "Passing arguments and returning a value"
+diagram "Executing Multiply(3, 4)"
 {
     control stage "Step": steps
     {
-        options = [{ label = "Arguments"; value = 0; }, { label = "Multiply(3, 4)"; value = 1; }, { label = "return 12"; value = 2; }];
+        options = [{ label = "Call"; value = 0; }, { label = "Parameters"; value = 1; }, { label = "Calculate"; value = 2; }, { label = "Return result"; value = 3; }];
         default = 0;
     }
 
-    edges = (stage == 1 ? [{ from = "arguments"; to = "parameters"; fromSide = "bottom"; toSide = "top"; }] : stage == 2 ? [{ from = "result"; to = "first"; fromSide = "top"; toSide = "bottom"; }] : []);
-
-    column
+    row
     {
-        gap = 48;
-        group "main()"
-        {
-            row
-            {
-                node arguments "Multiply(3, 4)" { code = "3, 4"; tone = stage == 1 ? "read" : "neutral"; }
-                node first "first" { code = stage == 2 ? "12" : "—"; tone = stage == 2 ? "success" : "neutral"; }
-            }
-        }
-
-        group "Multiply"
-        {
-            column
-            {
-                node parameters "Parameters" { code = stage == 1 ? "left = 3; right = 4" : "—"; tone = stage == 1 ? "read" : "neutral"; }
-                node result "return left * right" { code = stage == 0 ? "—" : "3 * 4 = 12"; tone = stage == 2 ? "success" : "neutral"; }
-            }
-        }
-        text { text = stage == 0 ? "Before the call, the parameters do not exist yet." : stage == 1 ? "Arguments initialize the call parameters." : "The call has ended and its result is stored in first."; }
+        width = 660;
+        gap = 10;
+        node "Multiply" { code = "3, 4"; tone = stage == 0 ? "success" : "neutral"; width = 110; height = 64; style = { padding = 6; }; }
+        text "→";
+        node "Parameters" { code = stage >= 1 && stage < 3 ? "left = 3\nright = 4" : "—"; tone = stage == 1 ? "success" : "neutral"; width = 125; height = 64; style = { padding = 6; }; }
+        text "→";
+        node "left * right" { code = stage >= 2 ? "3 * 4 = 12" : "—"; tone = stage == 2 ? "success" : "neutral"; width = 125; height = 64; style = { padding = 6; }; }
+        text "→";
+        node "first" { code = stage == 3 ? "12" : "—"; tone = stage == 3 ? "success" : "neutral"; width = 92; height = 64; style = { padding = 6; }; }
     }
 }
 ```

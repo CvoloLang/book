@@ -22,26 +22,34 @@ var current = start;
 
 The variable `start` is initialized to `10`, while `current` is initialized to the value of `start`. The compiler infers `int` as the type of both variables.
 
+Initialization copies the integer `10`. Changing `current` leaves `start` unchanged.
+
 ```diagram cvis
-diagram "Independent start and current values"
+diagram "Copying a value"
 {
-    control current "New current value": slider
+    control stage "Action": tabs
     {
-        min = 0;
-        max = 20;
-        default = 10;
+        options = [{ label = "var current = start"; value = 0; }, { label = "Change current"; value = 1; }];
+        default = 0;
     }
 
-    column
+    control changed "current": number
     {
-        gap = 16;
-        row
-        {
-            node "val start" { code = "10"; tone = "read"; width = 140; }
-            node "var current" { code = formatNumber(current); tone = "success"; width = 140; }
-        }
-        text { text = concat("current = ", current, ";"); }
-        text "The initial integer is copied. Changing current does not affect start; assigning to start is forbidden.";
+        min = 0;
+        max = 99;
+        default = 15;
+        visibleWhen = stage == 1;
+    }
+
+    edges = (stage == 0 ? [{ from = "source"; to = "target"; fromSide = "right"; toSide = "left"; label = "Copy"; }] : []);
+
+    row
+    {
+        width = 660;
+        gap = 72;
+
+        node source "val start" { code = "10"; width = 132; height = 48; tone = "neutral"; style = { padding = 6; }; }
+        node target "var current" { code = stage == 0 ? "10" : formatNumber(changed); width = 132; height = 48; tone = "success"; style = { padding = 6; }; }
     }
 }
 ```

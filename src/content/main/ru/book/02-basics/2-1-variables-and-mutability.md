@@ -22,26 +22,34 @@ var current = start;
 
 Переменная `start` инициализируется значением `10`, а `current` - значением `start`. Компилятор определяет тип обеих переменных как `int`.
 
+При инициализации копируется число `10`. После изменения `current` значение `start` остаётся прежним.
+
 ```diagram cvis
-diagram "Независимые значения start и current"
+diagram "Копирование значения"
 {
-    control current "Новое значение current": slider
+    control stage "Действие": tabs
     {
-        min = 0;
-        max = 20;
-        default = 10;
+        options = [{ label = "var current = start"; value = 0; }, { label = "Изменить current"; value = 1; }];
+        default = 0;
     }
 
-    column
+    control changed "current": number
     {
-        gap = 16;
-        row
-        {
-            node "val start" { code = "10"; tone = "read"; width = 140; }
-            node "var current" { code = formatNumber(current); tone = "success"; width = 140; }
-        }
-        text { text = concat("current = ", current, ";"); }
-        text "Начальное значение скопировано. Изменение current не затрагивает start; присваивание start запрещено.";
+        min = 0;
+        max = 99;
+        default = 15;
+        visibleWhen = stage == 1;
+    }
+
+    edges = (stage == 0 ? [{ from = "source"; to = "target"; fromSide = "right"; toSide = "left"; label = "Копия"; }] : []);
+
+    row
+    {
+        width = 660;
+        gap = 72;
+
+        node source "val start" { code = "10"; width = 132; height = 48; tone = "neutral"; style = { padding = 6; }; }
+        node target "var current" { code = stage == 0 ? "10" : formatNumber(changed); width = 132; height = 48; tone = "success"; style = { padding = 6; }; }
     }
 }
 ```

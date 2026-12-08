@@ -27,18 +27,62 @@ The `~` row shows only the eight least significant bits. This operator takes a s
 We also encountered `&` and `|` with `bool` values in section [2.5 "Comparisons and Logical Expressions"](2-5-comparisons-and-logic.md). Here, they operate on integers and process each bit separately.
 
 ```diagram cvis
-diagram "Bitwise operations on the four low bits"
+diagram "Bitwise operations"
 {
-    control a "A": bits
+    control a "A": number
     {
-        count = 4;
+        min = 0;
+        max = 15;
         default = 12;
+        visibleWhen = false;
     }
 
-    control b "B": bits
+    action flipA0 "Toggle bit A[0]" hidden
     {
-        count = 4;
+        a = bitXor(a, 1, 4);
+    }
+
+    action flipA1 "Toggle bit A[1]" hidden
+    {
+        a = bitXor(a, 2, 4);
+    }
+
+    action flipA2 "Toggle bit A[2]" hidden
+    {
+        a = bitXor(a, 4, 4);
+    }
+
+    action flipA3 "Toggle bit A[3]" hidden
+    {
+        a = bitXor(a, 8, 4);
+    }
+
+    control b "B": number
+    {
+        min = 0;
+        max = 15;
         default = 10;
+        visibleWhen = false;
+    }
+
+    action flipB0 "Toggle bit B[0]" hidden
+    {
+        b = bitXor(b, 1, 4);
+    }
+
+    action flipB1 "Toggle bit B[1]" hidden
+    {
+        b = bitXor(b, 2, 4);
+    }
+
+    action flipB2 "Toggle bit B[2]" hidden
+    {
+        b = bitXor(b, 4, 4);
+    }
+
+    action flipB3 "Toggle bit B[3]" hidden
+    {
+        b = bitXor(b, 8, 4);
     }
 
     control op "Operator": tabs
@@ -47,29 +91,42 @@ diagram "Bitwise operations on the four low bits"
         default = "and";
     }
 
-    val leftValue = mask(a, "unsigned");
-    val rightValue = mask(b, "unsigned");
-    val result = (op == "and" ? bitAnd(leftValue, rightValue, 4) : (op == "or" ? bitOr(leftValue, rightValue, 4) : bitXor(leftValue, rightValue, 4)));
+    val result = (op == "and" ? bitAnd(a, b, 4) : (op == "or" ? bitOr(a, b, 4) : bitXor(a, b, 4)));
 
     column
     {
-        gap = 12;
-        text { text = concat("A = ", leftValue); }
-        cells
+        width = 660;
+        gap = 8;
+        text "Click the bits in A and B";
+        row
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(leftValue, i, 4), 1, 4)); tone = bitAnd(shiftRight(leftValue, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+            gap = 8;
+            text { text = concat("A = ", a); width = 122; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("a-", i); title = formatNumber(bitAnd(shiftRight(a, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(a, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipA", i); });
+            }
         }
-        text { text = concat("B = ", rightValue); }
-        cells
+        row
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(rightValue, i, 4), 1, 4)); tone = bitAnd(shiftRight(rightValue, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+            gap = 8;
+            text { text = concat("B = ", b); width = 122; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("b-", i); title = formatNumber(bitAnd(shiftRight(b, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(b, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipB", i); });
+            }
         }
-        divider;
-        text { text = concat("A ", op == "and" ? "&" : op == "or" ? "|" : "^", " B = ", result); }
-        cells
+        divider { width = 320; height = 4; }
+        row
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "success" : "neutral"; });
+            gap = 8;
+            text { text = concat("Result = ", result); width = 122; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("result-", i); title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "read" : "neutral"; style = { padding = 4; fontSize = 16; };  });
+            }
         }
+        text { text = concat(a, " ", op == "and" ? "&" : (op == "or" ? "|" : "^"), " ", b, " = ", result); }
     }
 }
 ```
@@ -88,45 +145,85 @@ For nonnegative integers, `>>` and `>>>` often produce the same result. The diff
 
 The expression `1 << n` is especially useful for creating a mask with a single `1` bit at position `n`.
 
+Click the four low bits of A. The eight low bits of a nonnegative `int` are shown; higher bits are zero.
+
 ```diagram cvis
 diagram "Bit shifts"
 {
-    control a "A": bits
-    {
-        count = 4;
-        default = 3;
-    }
-
-    control count "Positions": slider
+    control a "A": number
     {
         min = 0;
-        max = 3;
-        default = 2;
+        max = 15;
+        default = 3;
+        visibleWhen = false;
+    }
+
+    action flipA0 "Toggle bit A[0]" hidden
+    {
+        a = bitXor(a, 1, 4);
+    }
+
+    action flipA1 "Toggle bit A[1]" hidden
+    {
+        a = bitXor(a, 2, 4);
+    }
+
+    action flipA2 "Toggle bit A[2]" hidden
+    {
+        a = bitXor(a, 4, 4);
+    }
+
+    action flipA3 "Toggle bit A[3]" hidden
+    {
+        a = bitXor(a, 8, 4);
+    }
+
+    control count "Positions": tabs
+    {
+        options = [{ label = "0"; value = 0; }, { label = "1"; value = 1; }, { label = "2"; value = 2; }, { label = "3"; value = 3; }];
+        default = 1;
     }
 
     control direction "Direction": tabs
     {
-        options = [{ label = "<<"; value = "left"; }, { label = ">>"; value = "right"; }];
+        options = [{ label = "Left (<<)"; value = "left"; }, { label = "Right (>>)"; value = "right"; }];
         default = "left";
     }
 
-    val value = mask(a, "unsigned");
-    val result = (direction == "left" ? shiftLeft(value, count, 8) : shiftRight(value, count, 8));
+    val result = (direction == "left" ? shiftLeft(a, count, 8) : shiftRight(a, count, 8));
 
     column
     {
-        gap = 12;
-        text { text = concat("A = ", value); }
-        cells
+        width = 660;
+        gap = 8;
+        row
         {
-            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(value, i, 8), 1, 8)); tone = bitAnd(shiftRight(value, i, 8), 1, 8) == 1 ? "read" : "neutral"; });
+            gap = 8;
+            text { text = concat("A = ", a); width = 104; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-3"; title = formatNumber(bitAnd(shiftRight(a, 3, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 3, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA3"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-2"; title = formatNumber(bitAnd(shiftRight(a, 2, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 2, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA2"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-1"; title = formatNumber(bitAnd(shiftRight(a, 1, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 1, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA1"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-0"; title = formatNumber(bitAnd(shiftRight(a, 0, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 0, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA0"; style = { padding = 4; }; }
+                ];
+            }
         }
-        text { text = concat(direction == "left" ? "<<" : ">>", " ", count, " = ", result); }
-        cells
+        row
         {
-            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "success" : "neutral"; });
+            gap = 8;
+            text { text = concat("Result = ", result); width = 104; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); width = 42; height = 38; tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "read" : "neutral"; style = { padding = 4; }; });
+            }
         }
-        text "The eight low bits of nonnegative int values are shown; higher bits are zero.";
+        text { text = concat(a, direction == "left" ? " << " : " >> ", count, " = ", result); }
     }
 }
 ```

@@ -56,34 +56,67 @@ prices[1] = 90; // Not allowed: var was not specified
 
 The declarations `int[3] prices = { 120, 80, 160 };` and `val int[3] prices = { 120, 80, 160 };` are **equivalent**: both declare an immutable variable of type `int[3]`. When the type is specified explicitly, `val` can be omitted. As with other variables, an array's type and mutability are independent properties - this rule is explained in section [2.2 "Built-in types"](2-2-primitive-types.md). The array's size remains fixed regardless of its mutability. For more on variable mutability, see section [2.1 "Variables and Mutability"](2-1-variables-and-mutability.md).
 
+Click a cell to select its index. Enter a new value and write it to the selected element. The array length stays fixed.
+
 ```diagram cvis
-diagram "Accessing a fixed-size array"
+diagram "Reading and editing an array"
 {
-    control index "Index": slider
+    control values "prices": list
+    {
+        itemType = "number";
+        maxLength = 3;
+        default = [120, 80, 160];
+        visibleWhen = false;
+    }
+
+    control selected "Index": number
     {
         min = 0;
         max = 2;
         default = 1;
+        visibleWhen = false;
     }
 
-    control first "prices[0]": slider { min = 0; max = 200; step = 10; default = 120; }
-    control second "prices[1]": slider { min = 0; max = 200; step = 10; default = 80; }
-    control third "prices[2]": slider { min = 0; max = 200; step = 10; default = 160; }
+    control price "New value": number
+    {
+        min = 0;
+        max = 999;
+        default = 80;
+    }
 
-    val values = [first, second, third];
+    action select0 "prices[0]" hidden
+    {
+        selected = 0;
+        price = at(values, 0);
+    }
+
+    action select1 "prices[1]" hidden
+    {
+        selected = 1;
+        price = at(values, 1);
+    }
+
+    action select2 "prices[2]" hidden
+    {
+        selected = 2;
+        price = at(values, 2);
+    }
+
+    action write "Write to selected cell"
+    {
+        values = values.map((item, i) => i == selected ? price : item);
+    }
 
     column
     {
-        gap = 16;
-        group "var int[3] prices"
+        width = 660;
+        gap = 8;
+        text "var int[3] prices";
+        cells
         {
-            cells
-            {
-                children = [0, 1, 2].map(i => { kind = "node"; title = concat("[", i, "]"); code = formatNumber(at(values, i)); tone = i == index ? "success" : "neutral"; });
-            }
+            children = values.map((item, i) => { kind = "node"; id = concat("price-", i); title = concat("[", i, "]"); code = formatNumber(item); width = 82; height = 50; tone = i == selected ? "success" : "neutral"; action = concat("select", i); style = { padding = 5; }; });
         }
-        text { text = concat("prices[", index, "] = ", at(values, index)); }
-        text "Three contiguous elements. Changing a value does not change the array length.";
+        text { text = concat("prices[", selected, "] = ", at(values, selected)); }
     }
 }
 ```

@@ -27,18 +27,62 @@
 Операторы `&` и `|` встречались и при работе с `bool` в разделе [2.5 «Сравнения и логические выражения»](2-5-comparisons-and-logic.md). Здесь они применяются к целым числам и обрабатывают каждый бит отдельно.
 
 ```diagram cvis
-diagram "Побитовые операции над младшими четырьмя битами"
+diagram "Побитовые операции"
 {
-    control a "A": bits
+    control a "A": number
     {
-        count = 4;
+        min = 0;
+        max = 15;
         default = 12;
+        visibleWhen = false;
     }
 
-    control b "B": bits
+    action flipA0 "Переключить бит A[0]" hidden
     {
-        count = 4;
+        a = bitXor(a, 1, 4);
+    }
+
+    action flipA1 "Переключить бит A[1]" hidden
+    {
+        a = bitXor(a, 2, 4);
+    }
+
+    action flipA2 "Переключить бит A[2]" hidden
+    {
+        a = bitXor(a, 4, 4);
+    }
+
+    action flipA3 "Переключить бит A[3]" hidden
+    {
+        a = bitXor(a, 8, 4);
+    }
+
+    control b "B": number
+    {
+        min = 0;
+        max = 15;
         default = 10;
+        visibleWhen = false;
+    }
+
+    action flipB0 "Переключить бит B[0]" hidden
+    {
+        b = bitXor(b, 1, 4);
+    }
+
+    action flipB1 "Переключить бит B[1]" hidden
+    {
+        b = bitXor(b, 2, 4);
+    }
+
+    action flipB2 "Переключить бит B[2]" hidden
+    {
+        b = bitXor(b, 4, 4);
+    }
+
+    action flipB3 "Переключить бит B[3]" hidden
+    {
+        b = bitXor(b, 8, 4);
     }
 
     control op "Оператор": tabs
@@ -47,29 +91,42 @@ diagram "Побитовые операции над младшими четыр�
         default = "and";
     }
 
-    val leftValue = mask(a, "unsigned");
-    val rightValue = mask(b, "unsigned");
-    val result = (op == "and" ? bitAnd(leftValue, rightValue, 4) : (op == "or" ? bitOr(leftValue, rightValue, 4) : bitXor(leftValue, rightValue, 4)));
+    val result = (op == "and" ? bitAnd(a, b, 4) : (op == "or" ? bitOr(a, b, 4) : bitXor(a, b, 4)));
 
     column
     {
-        gap = 12;
-        text { text = concat("A = ", leftValue); }
-        cells
+        width = 660;
+        gap = 8;
+        text "Нажимайте на биты A и B";
+        row
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(leftValue, i, 4), 1, 4)); tone = bitAnd(shiftRight(leftValue, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+            gap = 8;
+            text { text = concat("A = ", a); width = 122; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("a-", i); title = formatNumber(bitAnd(shiftRight(a, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(a, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipA", i); });
+            }
         }
-        text { text = concat("B = ", rightValue); }
-        cells
+        row
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(rightValue, i, 4), 1, 4)); tone = bitAnd(shiftRight(rightValue, i, 4), 1, 4) == 1 ? "read" : "neutral"; });
+            gap = 8;
+            text { text = concat("B = ", b); width = 122; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("b-", i); title = formatNumber(bitAnd(shiftRight(b, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(b, i, 4), 1, 4) == 1 ? "success" : "neutral"; style = { padding = 4; fontSize = 16; }; action = concat("flipB", i); });
+            }
         }
-        divider;
-        text { text = concat("A ", op == "and" ? "&" : op == "or" ? "|" : "^", " B = ", result); }
-        cells
+        divider { width = 320; height = 4; }
+        row
         {
-            children = [3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "success" : "neutral"; });
+            gap = 8;
+            text { text = concat("Результат = ", result); width = 122; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [3, 2, 1, 0].map(i => { kind = "node"; id = concat("result-", i); title = formatNumber(bitAnd(shiftRight(result, i, 4), 1, 4)); width = 46; height = 38; tone = bitAnd(shiftRight(result, i, 4), 1, 4) == 1 ? "read" : "neutral"; style = { padding = 4; fontSize = 16; };  });
+            }
         }
+        text { text = concat(a, " ", op == "and" ? "&" : (op == "or" ? "|" : "^"), " ", b, " = ", result); }
     }
 }
 ```
@@ -88,45 +145,85 @@ diagram "Побитовые операции над младшими четыр�
 
 Сдвиг `1 << n` особенно удобен для создания маски с единственной единицей в позиции `n`.
 
+Нажимайте на четыре младших бита числа A. Показаны восемь младших битов неотрицательного `int`; старшие биты равны нулю.
+
 ```diagram cvis
 diagram "Сдвиг битов"
 {
-    control a "A": bits
-    {
-        count = 4;
-        default = 3;
-    }
-
-    control count "Позиций": slider
+    control a "A": number
     {
         min = 0;
-        max = 3;
-        default = 2;
+        max = 15;
+        default = 3;
+        visibleWhen = false;
+    }
+
+    action flipA0 "Переключить бит A[0]" hidden
+    {
+        a = bitXor(a, 1, 4);
+    }
+
+    action flipA1 "Переключить бит A[1]" hidden
+    {
+        a = bitXor(a, 2, 4);
+    }
+
+    action flipA2 "Переключить бит A[2]" hidden
+    {
+        a = bitXor(a, 4, 4);
+    }
+
+    action flipA3 "Переключить бит A[3]" hidden
+    {
+        a = bitXor(a, 8, 4);
+    }
+
+    control count "Позиций": tabs
+    {
+        options = [{ label = "0"; value = 0; }, { label = "1"; value = 1; }, { label = "2"; value = 2; }, { label = "3"; value = 3; }];
+        default = 1;
     }
 
     control direction "Направление": tabs
     {
-        options = [{ label = "<<"; value = "left"; }, { label = ">>"; value = "right"; }];
+        options = [{ label = "Влево (<<)"; value = "left"; }, { label = "Вправо (>>)"; value = "right"; }];
         default = "left";
     }
 
-    val value = mask(a, "unsigned");
-    val result = (direction == "left" ? shiftLeft(value, count, 8) : shiftRight(value, count, 8));
+    val result = (direction == "left" ? shiftLeft(a, count, 8) : shiftRight(a, count, 8));
 
     column
     {
-        gap = 12;
-        text { text = concat("A = ", value); }
-        cells
+        width = 660;
+        gap = 8;
+        row
         {
-            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(value, i, 8), 1, 8)); tone = bitAnd(shiftRight(value, i, 8), 1, 8) == 1 ? "read" : "neutral"; });
+            gap = 8;
+            text { text = concat("A = ", a); width = 104; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; title = "0"; width = 42; height = 38; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-3"; title = formatNumber(bitAnd(shiftRight(a, 3, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 3, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA3"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-2"; title = formatNumber(bitAnd(shiftRight(a, 2, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 2, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA2"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-1"; title = formatNumber(bitAnd(shiftRight(a, 1, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 1, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA1"; style = { padding = 4; }; },
+                    { kind = "node"; id = "a-0"; title = formatNumber(bitAnd(shiftRight(a, 0, 4), 1, 4)); width = 42; height = 38; tone = bitAnd(shiftRight(a, 0, 4), 1, 4) == 1 ? "success" : "neutral"; action = "flipA0"; style = { padding = 4; }; }
+                ];
+            }
         }
-        text { text = concat(direction == "left" ? "<<" : ">>", " ", count, " = ", result); }
-        cells
+        row
         {
-            children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "success" : "neutral"; });
+            gap = 8;
+            text { text = concat("Результат = ", result); width = 104; style = { textAlign = "end"; }; }
+            cells
+            {
+                children = [7, 6, 5, 4, 3, 2, 1, 0].map(i => { kind = "node"; title = formatNumber(bitAnd(shiftRight(result, i, 8), 1, 8)); width = 42; height = 38; tone = bitAnd(shiftRight(result, i, 8), 1, 8) == 1 ? "read" : "neutral"; style = { padding = 4; }; });
+            }
         }
-        text "Показаны младшие восемь битов неотрицательных int; старшие биты равны нулю.";
+        text { text = concat(a, direction == "left" ? " << " : " >> ", count, " = ", result); }
     }
 }
 ```
